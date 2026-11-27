@@ -5685,3 +5685,19 @@ appeared without any hardware-keyboard change. The XCTest harness logs
 untouched `EditDrinkPushUITests`); they are not build warnings and not new.
 
 **Open:** none.
+
+## 2026-11-27 — Addendum to quick-261127-phg: HIG sources verified by the orchestrating session
+
+The executor's entry above says the HIG text was not returned. The orchestrating session of the
+same task did retrieve it through Xcode MCP `DocumentationSearch` before the prototype was built:
+
+- HIG "Virtual keyboards" → iOS, iPadOS: "Place custom controls above the keyboard
+  thoughtfully… make sure they're relevant to the current task… If you use a standard toolbar to
+  contain your controls, it automatically adopts Liquid Glass." Developer guidance links
+  `ToolbarItemPlacement` (SwiftUI). This backs the `.keyboard` toolbar item.
+- HIG "Virtual keyboards" → Best practices: "Consider customizing the Return key type if it helps
+  clarify the text-entry experience", with developer guidance `submitLabel(_:)` (SwiftUI). This
+  backs `.submitLabel(.done)` on the name field.
+- HIG "Accessibility" → Mobility: "Offer alternatives to gestures… also make a button available so
+  people can tap or use an assistive device." This is why the button exists alongside
+  interactive scroll-dismiss.
