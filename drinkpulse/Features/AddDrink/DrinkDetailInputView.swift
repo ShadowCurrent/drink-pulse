@@ -100,6 +100,7 @@ struct DrinkDetailInputView: View {
             .brandRowBackground()
         }
         .brandListBackground()
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle(preset.name)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

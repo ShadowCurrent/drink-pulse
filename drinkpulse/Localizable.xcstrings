@@ -1456,6 +1456,17 @@
         }
       }
     },
+    "keyboard.hide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Keyboard"
+          }
+        }
+      }
+    },
     "List" : {
 
     },

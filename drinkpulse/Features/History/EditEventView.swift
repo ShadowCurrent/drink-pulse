@@ -148,6 +148,7 @@ struct EditEventView: View {
             .brandRowBackground()
         }
         .brandListBackground()
+        .scrollDismissesKeyboard(.interactively)
         // Bound presentation, closed through the binding: a link whose destination called
         // `dismiss()` popped all the way back to History on iOS 27.2 (UI test).
         .navigationDestination(isPresented: $showTypeList) {

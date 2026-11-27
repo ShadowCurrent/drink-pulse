@@ -19,7 +19,9 @@ struct CustomNameSuggestionSection: View {
         Section {
             nameField
                 .autocorrectionDisabled()
+                .submitLabel(.done)
                 .focused($isFieldFocused)
+                .keyboardDismissButton($isFieldFocused)
                 .accessibilityLabel(String(localized: "editDrink.customName"))
 
             if isFieldFocused && !suggestions.isEmpty {

@@ -3,6 +3,8 @@ import SwiftUI
 struct EditNotesSection: View {
     @Binding var notes: String
 
+    @FocusState private var isFieldFocused: Bool
+
     private let maxLength = 500
 
     var body: some View {
@@ -13,6 +15,8 @@ struct EditNotesSection: View {
                 axis: .vertical
             )
             .lineLimit(3...6)
+            .focused($isFieldFocused)
+            .keyboardDismissButton($isFieldFocused)
             .onChange(of: notes) { _, new in
                 if new.count > maxLength {
                     notes = String(new.prefix(maxLength))

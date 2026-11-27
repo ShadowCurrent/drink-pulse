@@ -4,6 +4,7 @@ struct PriceCurrencySection: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Binding var priceText: String
     @Binding var currencyCode: String
+    @FocusState private var isFieldFocused: Bool
 
     private var selected: CurrencyOption { CurrencyCatalog.option(for: currencyCode) }
 
@@ -12,6 +13,8 @@ struct PriceCurrencySection: View {
             DPAdaptiveStack(spacing: 12) {
                 priceField
                     .keyboardType(.decimalPad)
+                    .focused($isFieldFocused)
+                    .keyboardDismissButton($isFieldFocused)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 if !dynamicTypeSize.isAccessibilitySize {
