@@ -319,6 +319,12 @@ Decided in [ADR-0013](decisions/0013-accessibility-motion-and-adaptive-layout.md
   compile under `#if DEBUG`; Release gets a stub with the same API where every flag is `false`
   and every hook a no-op, so production call sites build unchanged. The fakes
   (`UITestHealthStore`, `UITestNotificationCenter`) still compile in Release but are unreachable.
+- `DesignSystem/KeyboardDismissButton.swift` (quick 261127-phg): `keyboardDismissButton(_:)` takes a
+  `FocusState<Bool>.Binding` and adds a `.keyboard` toolbar item with an icon-only Hide Keyboard
+  button (identifier `keyboard.hide`) only while that field is focused. Each text field owns its
+  own `FocusState` (a form-level focus did not reach fields inside `Section`s). Used by
+  `CustomNameSuggestionSection`, `EditNotesSection` and `PriceCurrencySection`, so Add Drink and
+  Edit Drink both get it; both forms also set `.scrollDismissesKeyboard(.interactively)`.
 - `DesignSystem/DPAdaptiveStack.swift` and the `DynamicTypeSize.isAccessibilitySize` rule: side by side at regular
   sizes, stacked at accessibility sizes (`AnyLayout`), `ScaledMetric` for fixed sizes, wrapping instead of one-line
   limits, never a `dynamicTypeSize` range cap.

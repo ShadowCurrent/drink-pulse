@@ -63,7 +63,7 @@ drinkpulse/                          # repo root
 
 **`drinkpulse/DesignSystem/`:**
 - Purpose: tokens, cards, motion, adaptive layout, risk palette
-- Contains: `Brand.swift`, `BrandBackground.swift`, `BrandCardStyle.swift`, `BrandTypography.swift`, `DPArcProgress.swift`, `DPAdaptiveStack.swift`, `DPMotion.swift`, `DPSemanticColors.swift`, `MetricTile.swift`, `LimitGaugeRow.swift`, `RiskLevel+Status.swift`, `RiskLevel+Tone.swift`, `AppStorageKeys.swift`
+- Contains: `Brand.swift`, `BrandBackground.swift`, `BrandCardStyle.swift`, `BrandTypography.swift`, `DPArcProgress.swift`, `DPAdaptiveStack.swift`, `DPMotion.swift`, `DPSemanticColors.swift`, `KeyboardDismissButton.swift`, `MetricTile.swift`, `LimitGaugeRow.swift`, `RiskLevel+Status.swift`, `RiskLevel+Tone.swift`, `AppStorageKeys.swift`
 
 **`drinkpulseTests/`:**
 - Purpose: unit tests (Swift Testing and legacy XCTest)

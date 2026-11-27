@@ -2,7 +2,19 @@
 
 _Update this file at the end of every session._
 
-## Status: date of birth removed (2026-11-27)
+## Status: keyboard dismiss button added (2026-11-27)
+
+**2026-11-27:** quick task 261127-phg on `main` — a Hide Keyboard button above the keyboard on
+Add Drink step 2 (name, notes, price) and on Edit Drink (name), plus interactive
+scroll-to-dismiss on both forms. New `keyboardDismissButton(_:)` modifier in `DesignSystem/`,
+`keyboard.hide` = "Hide Keyboard". Four new UI tests plus the Custom Name, Currency and Edit
+Drink push regression classes: 12 of 12 green on the iPhone 18 Pro simulator, 0 warnings. Scoped
+run only; nothing pushed.
+
+**Next:** remaining owner decisions — the onboarding audit contrast issues (open-questions, plan
+0048 follow-ups) and when to run the full suite + coverage on `main`.
+
+## Historical: date of birth removed (2026-11-27)
 
 **2026-11-27:** quick task 261127-l7y on `main` — date of birth removed from the UI (onboarding
 About You, Settings Profile), the model (`SchemaV4` frozen, new `SchemaV5` + lightweight

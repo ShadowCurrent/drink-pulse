@@ -5614,3 +5614,74 @@ on the project's testable-code denominator not re-measured. No full suite.
 "DOB" in the health-data privacy list — owner to update (agents do not edit them). Two test
 files already over 300 lines before this task (`HealthServiceTests.swift` 302,
 `InsightsViewModelTests+Aggregates.swift` 322; existing todo) are unchanged.
+
+## 2026-11-27 18:40 — Keyboard dismiss button on Add Drink and Edit Drink (quick 261127-phg)
+
+**Bug:** on Add Drink step 2 there was no way to hide the keyboard once a text field was
+focused. There was no keyboard toolbar. The notes field (and the name and price fields at
+accessibility sizes) use `axis: .vertical`, where Return inserts a newline. The price field uses
+a decimal pad, which has no Return key. Focus was only ever cleared by tapping a name suggestion.
+
+**What shipped:**
+- `DesignSystem/KeyboardDismissButton.swift`: `keyboardDismissButton(_:)` adds a `.keyboard`
+  toolbar item with an icon-only "Hide Keyboard" button (identifier `keyboard.hide`) while the
+  field's `FocusState<Bool>` is true. Owner-approved on a physical device before this task.
+- Each field owns a per-field `@FocusState` and applies `.focused(_:)` plus
+  `.keyboardDismissButton(_:)`: `CustomNameSuggestionSection`, `EditNotesSection`,
+  `PriceCurrencySection`. Add Drink and Edit Drink both reuse these sections.
+- `.submitLabel(.done)` on the name field.
+- `.scrollDismissesKeyboard(.interactively)` on the Add Drink step 2 form and, for parity, on
+  the Edit Drink `Form`.
+- String Catalog: `keyboard.hide` = "Hide Keyboard" (English only). It is the button title and
+  its accessibility label; without the value VoiceOver would read the raw key.
+
+**Apple sources consulted (Xcode MCP `DocumentationSearch`, SwiftUI):**
+- `/documentation/SwiftUI/ToolbarItemPlacement/keyboard` — "On iOS, keyboard items are above the
+  software keyboard when present, or at the bottom of the screen when a hardware keyboard is
+  attached." Its sample hides a trailing `DoneButton()`; `DoneButton` is not a SwiftUI API (it
+  appears only in that sample), so the button is built by hand.
+- `/documentation/SwiftUI/View/scrollDismissesKeyboard(_:)` and
+  `/documentation/SwiftUI/ScrollDismissesKeyboardMode/interactively` — the keyboard tracks the
+  scroll gesture; people can scroll it off the display or reverse to cancel. The page also says
+  scrollable content other than `TextEditor` dismisses the keyboard on scroll by default when
+  linked against iOS 16 or later, so `.interactively` is an explicit choice of the interactive
+  mode.
+- `/documentation/SwiftUI/View/focused(_:)` and `/documentation/SwiftUI/FocusState` — setting
+  the bound value to `false` makes SwiftUI dismiss focus; this is what the button does.
+- `submitLabel(_:)`: the search did not return a page for it, so no claim is made from
+  documentation; the modifier compiles against the iOS 27.2 SDK with no warning.
+- HIG "Virtual keyboards" (`/design/Human-Interface-Guidelines/virtual-keyboards`): the search
+  returned only its Related, tvOS and visionOS excerpts, not the iOS guidance text, so no HIG
+  statement is cited as verified here. The HIG "Accessibility" page also came back as a
+  Related excerpt only.
+- Availability: the results did not show introduction versions. All APIs build for the iOS 27
+  deployment target (Debug build against the iOS 27.2 SDK, 0 warnings).
+
+**Decisions / rejected alternatives:**
+- Icon-only button (`keyboard.chevron.compact.down`), not a "Done" label: avoids confusion with
+  the existing confirm/save button on the same screen.
+- Rejected: one form-level `.focused` on the `Form`. It did not reach the fields inside the
+  `Section`s and failed on device. Per-field focus state is the pattern kept.
+- No SwiftUI preview and no unit test for `KeyboardDismissButton.swift`, by judgement: it is a
+  view modifier (siblings `WithMotion.swift`, `FirstRunReveal.swift` have no preview), a
+  `.keyboard` toolbar item cannot render in the canvas without a focused field and a software
+  keyboard, every host section already has previews, and it is a pure presentation modifier
+  without logic, so it is outside the unit-coverage denominator. The UI tests are the gate.
+- Interactive scroll-dismiss is not UI-tested: a drag-driven keyboard dismissal is
+  timing-sensitive and would be flaky. Its presence is a grep gate and the owner checked it on
+  device.
+
+**Tests (iPhone 18 Pro simulator only, scoped, no full suite, no coverage re-measurement):**
+12 of 12 passed. New: `KeyboardDismissUITests` (`test_nameField_hideButtonHidesKeyboard`,
+`test_notesField_hideButtonHidesKeyboard`, `test_priceField_hideButtonHidesKeyboard`) and
+`EditKeyboardDismissUITests` (`test_editDrinkNameField_hideButtonHidesKeyboard`). Each asserts the
+keyboard is up (so it cannot pass vacuously), the Hide Keyboard button appears, and tapping it
+removes both; the name tests also keep the typed text, and the Edit test checks the screen did
+not pop. Regression: `CustomNameAutocompleteUITests` (1), `CurrencyUITests` (2),
+`EditDrinkPushUITests` (5). Xcode MCP `RunSomeTests` did not list the new test class (project not
+re-indexed yet), so the run used `xcodebuild test -only-testing:`. The simulator keyboard
+appeared without any hardware-keyboard change. The XCTest harness logs
+"Invalid frame dimension (negative or non-finite)" warnings on several tests (also on the
+untouched `EditDrinkPushUITests`); they are not build warnings and not new.
+
+**Open:** none.
