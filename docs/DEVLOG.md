@@ -5701,3 +5701,38 @@ same task did retrieve it through Xcode MCP `DocumentationSearch` before the pro
 - HIG "Accessibility" → Mobility: "Offer alternatives to gestures… also make a button available so
   people can tap or use an assistive device." This is why the button exists alongside
   interactive scroll-dismiss.
+
+## 2026-11-28 15:55 — quick-261128-lzy: keep the Add Drink grabber on quick close-and-reopen
+
+**What changed:** In `AddDrinkView`, `.presentationDragIndicator(.visible)` moved from the
+`NavigationStack` onto its root content view (`DrinkTypeListView`), and an explicit
+`.presentationDetents([.large])` was added next to it. The sheet is presented from
+`RootShellView`. Closing the sheet and quickly reopening it sometimes showed it without the
+grabber (observed on a physical device); with this arrangement the owner verified on the device
+that the grabber stays. The prototype comment became a final comment.
+
+**Why this shape:** The cause is empirical. Apple's docs do not describe a re-present race, so the
+fix is the combination that was verified on the device, kept as one unit.
+
+**Apple sources (Xcode MCP `DocumentationSearch`, SwiftUI):**
+- `presentationDragIndicator(_:)`: "Sets the visibility of the drag indicator on top of a sheet."
+- `presentationDetents(_:)`: "Sets the available detents for the enclosing sheet." and "By default,
+  sheets support the large detent."
+- Availability: the doc search results do not show it. Taken from the iOS 27.2 SDK SwiftUI
+  `.swiftinterface`: both modifiers are `@available(iOS 16.0, macOS 13.0, tvOS 16.0, watchOS 9.0, *)`.
+  The project targets iOS 27, so both are available.
+
+**Rejected alternatives:** only filing Feedback with Apple (the app still needs a working sheet);
+bisecting the two modifiers to find the minimal one (the owner chose to keep the verified
+combination).
+
+**Tests (iPhone 18 Pro simulator only, scoped, no full suite):** new
+`AddDrinkDragIndicatorUITests.test_addDrinkSheet_reopenedImmediately_stillShowsDragIndicator`
+opens Add Drink, then three times taps Cancel and reopens without waiting for the dismissal,
+asserting the `Sheet Grabber` button on every open. It passed on the fixed source. Red check:
+against the pre-fix source (`HEAD~1` version of `AddDrinkView.swift`) it also passed, so
+XCUITest does not reproduce the race (taps wait for idle); the test pins the flow, and the
+physical-device check by the owner is the evidence for the fix. The new class was not listed by
+Xcode MCP `RunSomeTests` (project not re-indexed), so the run used `xcodebuild test -only-testing:`.
+
+**Open:** none.
