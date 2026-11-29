@@ -1,12 +1,12 @@
 import XCTest
 
-/// History List search by custom name (plan-0039), native `.searchable` since plan 0045.
+/// History List search by custom name (plan-0039). The search is a UISearchController since ADR-0015.
 ///
 /// Dataset `search`: "Guinness" today (500 ml), "Tyskie" 200 days ago
 /// (500 ml, outside the list window) and an unnamed 330 ml beer today.
-/// System search controls (field, clear, Cancel) are matched by element type and
-/// position, never by label (the simulator locale is Polish); scopes use the
-/// app-owned labels All / Named / Unnamed.
+/// System search controls (clear, Cancel) are matched by element type and position, never by
+/// label (the simulator locale is Polish); the field and the List / Calendar control are matched
+/// by identifier; scopes use the app-owned labels All / Named / Unnamed.
 @MainActor
 final class HistorySearchUITests: XCTestCase {
     var app: XCUIApplication!
@@ -33,7 +33,7 @@ final class HistorySearchUITests: XCTestCase {
     // MARK: - Helpers
 
     private var searchField: XCUIElement {
-        app.searchFields.firstMatch
+        app.historySearchField
     }
 
     /// The system clear button inside the search field.
@@ -74,7 +74,7 @@ final class HistorySearchUITests: XCTestCase {
     }
 
     private func tapScope(_ label: String) {
-        let scope = app.segmentedControls.buttons[label]
+        let scope = app.historyScopeButton(label)
         XCTAssertTrue(scope.waitForExistence(timeout: 5), "Scope '\(label)' should be shown")
         scope.tap()
     }
@@ -142,17 +142,17 @@ final class HistorySearchUITests: XCTestCase {
                       "After cancel the unnamed 330 ml row should be back")
         XCTAssertTrue(app.staticTexts["No earlier entries"].waitForExistence(timeout: 10),
                       "After cancel the paginated list should load to its end footer")
-        XCTAssertFalse(app.segmentedControls.buttons["Named"].exists,
+        XCTAssertFalse(app.historyScopeButton("Named").exists,
                        "After cancel the scope picker should be gone")
     }
 
     func test_segmentSwitch_keepsPickerInPlace_andHidesSearchInCalendar() throws {
         launchAndOpenHistory()
-        let listSegment = app.navigationBars.segmentedControls.buttons["List"]
+        let listSegment = app.historySegmentButton("List")
         XCTAssertTrue(listSegment.waitForExistence(timeout: 10))
         XCTAssertTrue(searchField.waitForExistence(timeout: 5), "List shows the search field")
         let listFrame = listSegment.frame
-        app.navigationBars.segmentedControls.buttons["Calendar"].tap()
+        app.historySegmentButton("Calendar").tap()
         XCTAssertTrue(searchField.waitForNonExistence(timeout: 5),
                       "Calendar should not show the search field")
         XCTAssertEqual(listSegment.frame.minY, listFrame.minY, accuracy: 1,

@@ -30,8 +30,8 @@ extension HistoryInteractionUITests {
     }
 
     func tapSegment(_ label: String) {
-        // The picker sits in the navigation bar's principal slot (plan 0045, D0045-1).
-        let segment = app.navigationBars.segmentedControls.buttons[label]
+        // The picker is the History navigation item's title view, found by identifier.
+        let segment = app.historySegmentButton(label)
         XCTAssertTrue(segment.waitForExistence(timeout: 5),
                       "History segment '\(label)' should exist")
         segment.tap()

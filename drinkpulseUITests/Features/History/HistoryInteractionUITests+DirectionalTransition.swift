@@ -30,7 +30,7 @@ extension HistoryInteractionUITests {
         openHistoryTab()
 
         for label in ["Calendar", "List", "Calendar", "List"] {
-            let segmentButton = app.navigationBars.segmentedControls.buttons[label]
+            let segmentButton = app.historySegmentButton(label)
             XCTAssertTrue(segmentButton.waitForExistence(timeout: 5),
                           "History segment '\(label)' should exist")
             segmentButton.tap()
@@ -42,8 +42,7 @@ extension HistoryInteractionUITests {
                       "After a rapid tap burst ending on List, the 'Today' section header should be visible")
     }
 
-    /// The content follows the picker after the thumb animation (`HistoryView.applyPickerSegment`).
-    /// A burst ending on Calendar must land on Calendar, not on a cancelled earlier selection.
+    /// A burst ending on Calendar must land on Calendar.
     func test_segmentSwitch_rapidTapsEndingOnCalendar_showsCalendar() throws {
         launchApp()
         openHistoryTab()
@@ -51,13 +50,13 @@ extension HistoryInteractionUITests {
                       "List should show the seeded beer row before the burst")
 
         for label in ["Calendar", "List", "Calendar", "List", "Calendar"] {
-            app.navigationBars.segmentedControls.buttons[label].tap()
+            app.historySegmentButton(label).tap()
         }
 
         let todayCell = calendarDayCell(forTodayNumber: currentDayNumber())
         XCTAssertTrue(todayCell.waitForExistence(timeout: 5),
                       "After a rapid burst ending on Calendar, the calendar should be shown")
-        XCTAssertTrue(app.navigationBars.segmentedControls.buttons["Calendar"].isSelected,
+        XCTAssertTrue(app.historySegmentButton("Calendar").isSelected,
                       "The picker should still show Calendar once the content has caught up")
     }
 

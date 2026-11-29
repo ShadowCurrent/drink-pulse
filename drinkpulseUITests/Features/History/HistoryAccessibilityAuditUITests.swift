@@ -75,7 +75,7 @@ final class HistoryAccessibilityAuditUITests: XCTestCase {
     // MARK: - Calendar mode (plan 0045, Task 6)
 
     private func openCalendar(in app: XCUIApplication) -> Bool {
-        let segment = app.navigationBars.segmentedControls.buttons["Calendar"]
+        let segment = app.historySegmentButton("Calendar")
         guard segment.waitForExistence(timeout: 5) else {
             XCTFail("Calendar segment should exist")
             return false

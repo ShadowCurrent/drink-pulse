@@ -40,7 +40,7 @@ final class HistoryInteractionUITests: XCTestCase {
                       "Calendar segment should render today's day cell (number \(currentDayNumber()))")
         // The calendar's selected-day section reuses the day header (plan 0045, D0045-8), so the
         // List-only element is the search field.
-        XCTAssertTrue(app.searchFields.firstMatch.waitForNonExistence(timeout: 5),
+        XCTAssertTrue(app.historySearchField.waitForNonExistence(timeout: 5),
                       "Calendar segment should not show the List's search field")
 
         tapSegment("List")

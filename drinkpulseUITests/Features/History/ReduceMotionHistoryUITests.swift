@@ -29,7 +29,7 @@ final class ReduceMotionHistoryUITests: XCTestCase {
         let tab = app.tabBars.buttons["History"]
         XCTAssertTrue(tab.waitForExistence(timeout: 10), "History tab should be accessible after launch")
         tab.tap()
-        let segment = app.navigationBars.segmentedControls.buttons["Calendar"]
+        let segment = app.historySegmentButton("Calendar")
         XCTAssertTrue(segment.waitForExistence(timeout: 5), "History segment 'Calendar' should exist")
         segment.tap()
     }

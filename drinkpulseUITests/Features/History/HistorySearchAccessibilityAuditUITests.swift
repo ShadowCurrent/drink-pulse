@@ -25,7 +25,7 @@ final class HistorySearchAccessibilityAuditUITests: XCTestCase {
             return nil
         }
         tab.tap()
-        let field = app.searchFields.firstMatch
+        let field = app.historySearchField
         guard field.waitForExistence(timeout: 10) else {
             XCTFail("History search field should exist")
             return nil
