@@ -25,8 +25,12 @@ final class EditDrinkPushUITests: XCTestCase {
         openEdit()
         XCTAssertTrue(editBar.buttons["BackButton"].waitForExistence(timeout: 5),
                       "Edit Drink is pushed: the system Back button is shown")
-        XCTAssertTrue(app.tabBars.buttons["History"].exists,
-                      "A pushed Edit keeps the tab bar")
+        let historyTab = app.tabBars.buttons["History"]
+        XCTAssertTrue(waitUntil { !historyTab.exists || !historyTab.isHittable },
+                      "A pushed Edit hides the tab bar")
+        editBar.buttons["BackButton"].tap()
+        XCTAssertTrue(waitUntil { historyTab.exists && historyTab.isHittable },
+                      "Going back to History shows the tab bar again")
     }
 
     func test_save_popsToHistory_andShowsChange() throws {
@@ -90,6 +94,15 @@ final class EditDrinkPushUITests: XCTestCase {
     // MARK: - Helpers
 
     private var editBar: XCUIElement { app.navigationBars["Edit Drink"] }
+
+    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() {
+            guard Date() < deadline else { return false }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        return true
+    }
 
     private func openEdit() {
         let tab = app.tabBars.buttons["History"]

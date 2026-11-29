@@ -260,6 +260,11 @@ Delete, and Log Again through `EventActions`, plan 0047)
 - Per-tab: `NavigationStack`, except History (ADR-0015): its navigation controller is UIKit, and
   rows and Edit Drink push and pop through the `historyNavigation` environment value
   (`HistoryDestination`: `.editEvent(EditEventRoute)` for a row, `.typeList` for Edit's type list).
+  Pushed History pages (`HistoryPushedHostingController`) hide the tab bar with
+  `UITabBarController.setTabBarHidden(_:animated:)`; the History root shows it again in
+  `viewWillAppear`. `hidesBottomBarWhenPushed` has no effect, as the stack is nested in the
+  tab's hosting controller. Other tabs' pushed screens (Settings pickers at accessibility
+  sizes) keep the tab bar (HIG Tab bars).
   Value-based `NavigationLink(value:)` + `.navigationDestination(for:)` is used by the AddDrink
   flow (`AddDrinkRoute`: `.preset` / `.recent`, list → serving step).
   Today (`DashboardView`), Insights and Settings use `NavigationStack` for the title bar only.

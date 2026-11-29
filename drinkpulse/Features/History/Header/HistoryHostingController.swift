@@ -39,6 +39,12 @@ final class HistoryHostingController: UIHostingController<HistoryRootView> {
         applySearchAvailability()
     }
 
+    /// Shows the tab bar that a pushed Edit Drink hid (HistoryPushedHostingController).
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        tabBarController?.setTabBarHidden(false, animated: animated)
+    }
+
     func update(environment: ShellEnvironment) {
         self.environment = environment
         rootView = makeRootView()
@@ -92,7 +98,7 @@ final class HistoryHostingController: UIHostingController<HistoryRootView> {
     }
 
     private func pushedHost(_ content: some View) -> UIViewController {
-        UIHostingController(rootView: HistoryPushedPage(
+        HistoryPushedHostingController(rootView: HistoryPushedPage(
             content: content, environment: environment, navigation: navigation
         ))
     }

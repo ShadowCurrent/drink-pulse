@@ -5890,3 +5890,13 @@ unmerged branch `try/uikit-tab-lens`, but git shows those commits on `main` and 
 ## 2026-11-29 14:34 — device run of the tab reselect fix
 
 **What:** built and launched d85af8d on the owner's iPhone Dawid (iOS 27.2.1) via Xcode MCP for a hand check. The owner chose to skip the full suite before this device build; the full suite is still owed.
+
+## 2026-11-29 14:58 — device check fixes: reselect scroll dip, tab bar on Edit Drink
+
+**What:** (1) On the owner's iPhone the reselect scroll first moved down, then up. A per-frame log showed the offset jump 705.7 → 746.3 before the animation: collapsing the large title again after the inset measurement shifts the offset by the inset difference (40.7 pt) to keep content in place. `TabReselectScroller.expandedTopInset` now restores the offset a second time after the collapse; regression test `test_expandedTopInset_leavesOffsetUnchanged_underCollapsedLargeTitle` fails without the fix (752 → 804) and passes with it. (2) Owner decision: no tab bar on Edit Drink. `HistoryPushedHostingController` hides it in `viewWillAppear` (`UITabBarController.setTabBarHidden(_:animated:)`, Apple docs via Xcode MCP); `HistoryHostingController.viewWillAppear` shows it again (also covers a cancelled swipe back); a programmatic tab switch shows it before selecting. `hidesBottomBarWhenPushed` was tried first and has no effect, because History's navigation controller is not the tab's root. `EditDrinkPushUITests.test_tapRow_pushesEditDrink_withBackButton` now asserts the bar is hidden and returns after Back; the reselect-pops-Edit UI test was removed (no tab bar to tap there).
+
+**HIG note:** HIG Tab bars says to keep the tab bar visible while navigating, except under a modal. Hiding it on Edit Drink is an owner override for an edit flow.
+
+**Audit of other pushed screens:** History's Edit Drink and its type list (now hidden), Settings' navigation-link pickers (only at accessibility sizes) keep the bar. Today and Insights push nothing; Add Drink is a sheet and covers the bar.
+
+**Tests:** `TabReselectScrollerTests` + `TabReselectTests` 13/13, `EditDrinkPushUITests` 5/5, `UIKitTabShellUITests` 7/7 on the iPhone 18 Pro simulator. Build for testing: 0 warnings. Full suite still owed.

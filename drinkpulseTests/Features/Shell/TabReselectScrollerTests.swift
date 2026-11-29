@@ -66,4 +66,28 @@ import UIKit
     @Test func test_scrollToTop_returnsFalse_whenNoScrollView() {
         #expect(!TabReselectScroller.scrollToTop(in: makeRoot(), animated: false))
     }
+
+    /// Regression: measuring the expanded inset used to leave the offset shifted by the inset
+    /// difference, so the page jumped down before scrolling up (device check 2026-11-29).
+    @Test func test_expandedTopInset_leavesOffsetUnchanged_underCollapsedLargeTitle() {
+        let page = UIViewController()
+        let scrollView = UIScrollView()
+        scrollView.contentSize = CGSize(width: 400, height: 5_000)
+        page.view = scrollView
+        page.navigationItem.title = "Page"
+        page.navigationItem.largeTitleDisplayMode = .always
+        let navigation = UINavigationController(rootViewController: page)
+        navigation.navigationBar.prefersLargeTitles = true
+        window.rootViewController = navigation
+        window.makeKeyAndVisible()
+        navigation.view.layoutIfNeeded()
+        scrollView.contentOffset = CGPoint(x: 0, y: 700)
+        navigation.view.layoutIfNeeded()
+        let before = scrollView.contentOffset
+
+        let top = TabReselectScroller.expandedTopInset(of: scrollView, layoutRoot: navigation.view)
+
+        #expect(scrollView.contentOffset == before)
+        #expect(top >= scrollView.adjustedContentInset.top)
+    }
 }

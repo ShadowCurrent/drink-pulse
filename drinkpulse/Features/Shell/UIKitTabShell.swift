@@ -78,6 +78,9 @@ struct UIKitTabShell: UIViewControllerRepresentable {
             let identifier = Self.identifier(for: tab)
             guard let target = controller.tabs.first(where: { $0.identifier == identifier }),
                   controller.selectedTab !== target else { return }
+            // A pushed History edit screen hides the bar; a programmatic switch (a notification
+            // tap) must not land on another tab without it.
+            controller.setTabBarHidden(false, animated: false)
             controller.selectedTab = target
         }
 

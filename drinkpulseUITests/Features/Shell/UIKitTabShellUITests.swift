@@ -104,21 +104,6 @@ final class UIKitTabShellUITests: XCTestCase {
         XCTAssertTrue(guideline.waitForExistence(timeout: 5), "Settings is usable after the pop")
     }
 
-    func test_reselectingSelectedTab_onPushedEditDrink_popsToHistory() throws {
-        launchApp(extra: ["-dp_uitest_unit", "metric"])
-        tab("History").tap()
-        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "500 ml")).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 10), "Seeded beer row should be listed")
-        row.tap()
-        let editBar = app.navigationBars["Edit Drink"]
-        XCTAssertTrue(editBar.waitForExistence(timeout: 5), "Tapping a row opens Edit Drink")
-
-        tab("History").tap()
-        XCTAssertTrue(editBar.waitForNonExistence(timeout: 5),
-                      "Tapping the selected tab should pop Edit Drink back to History")
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "History list shows again after the pop")
-    }
-
     func test_tabBar_atAccessibilityXXXL_keepsFourTappableTabs() throws {
         launchApp(extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
 

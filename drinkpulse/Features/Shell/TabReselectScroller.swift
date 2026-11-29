@@ -16,7 +16,7 @@ enum TabReselectScroller {
     /// would leave the title collapsed. This pulls past the top so the navigation bar expands and
     /// reports its expanded inset, then restores the offset. It all runs before the next frame, so
     /// nothing is drawn in between; the animated scroll then expands the title as it arrives.
-    private static func expandedTopInset(of scrollView: UIScrollView, layoutRoot: UIView) -> CGFloat {
+    static func expandedTopInset(of scrollView: UIScrollView, layoutRoot: UIView) -> CGFloat {
         let original = scrollView.contentOffset
         let collapsedTop = scrollView.adjustedContentInset.top
         scrollView.contentOffset = CGPoint(x: original.x, y: -collapsedTop - overscroll)
@@ -24,6 +24,9 @@ enum TabReselectScroller {
         let expandedTop = scrollView.adjustedContentInset.top
         scrollView.contentOffset = original
         layoutRoot.layoutIfNeeded()
+        // Collapsing the title again shifts the offset by the inset difference to keep the
+        // content in place; without this second restore the page jumps down before scrolling up.
+        scrollView.contentOffset = original
         return max(collapsedTop, expandedTop)
     }
 
