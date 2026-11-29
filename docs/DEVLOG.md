@@ -5832,3 +5832,17 @@ equal-height pairs: no change.
 
 **Open:** none. Flagged for the owner: `.claude/context/current-focus.md` says the UIKit tab bar work is on
 unmerged branch `try/uikit-tab-lens`, but git shows those commits on `main` and no such local branch.
+
+## 2026-11-29 13:20 — quick 261129-ggr: UIKit-owned History header (ADR-0015)
+
+**What:** productionized the owner-approved prototype (df7f932). The History tab is a `UINavigationController` rooted at `HistoryHostingController` (`UIHostingController` subclass); `UISegmentedControl` in `navigationItem.titleView`; native `UISearchController` with scope bar and a results controller shown only while a filter is active; rows are `Button`s that push Edit Drink through a UIKit navigator; Edit Drink Save, Log Again and Delete pop, its type list pushes. `HistoryHeaderState` (23 unit tests, written first) holds the bar state. The 350 ms swap delay, `pickerSegment` and `HistorySearchableList` are gone. `ShellEnvironment` is passed to the header directly.
+
+**Why:** a segmented `Picker` in the SwiftUI toolbar lost its thumb animation when the swap changed the bar; the prototype showed the toolbar bridge is the cause.
+
+**Defects found in the simulator walk, fixed:** (1) a `preferredSearchBarPlacement` set in `viewDidLoad` read back as automatic once the search controller was attached later, so no search bar showed; it is now set at attach time. (2) With the results controller shown, the covered page list stayed in the accessibility tree; the hosting controller's view now has `accessibilityElementsHidden` while the filter is active (a SwiftUI `accessibilityHidden` did not remove the `List` rows).
+
+**Rejected:** SwiftUI toolbar control (still flickered), parent container with `setContentScrollView` (wrong insets), forced hard edge style (stuck band), keeping the delay, single-`List` refactor (not tried).
+
+**Owner override during the run:** run only `HistoryHeaderStateTests` and `EditDrinkPushUITests`; History UI tests belong to quick 261129-ggs. Before the override arrived, extra scoped UI classes had already run (results in the SUMMARY).
+
+**Open:** owner device checks (thumb animation, row highlight, AX layout), AGENTS.md wording, full suite owed, History UI test updates (261129-ggs).

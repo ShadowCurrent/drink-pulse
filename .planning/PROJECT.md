@@ -412,7 +412,7 @@ The following remains deferred until a future milestone schedules it:
 
 - **Tech stack**: SwiftUI + SwiftData + CloudKit (via SwiftData's built-in
   integration) only — no UIKit unless unavoidable (exceptions: the History
-  calendar wrapper and the shell tab bar, ADR-0014), no `ObservableObject`
+  calendar wrapper, the shell tab bar, ADR-0014, and the History header, ADR-0015), no `ObservableObject`
   / `@Published` / `@StateObject`, no CoreData, no third-party DI or
   database. Non-negotiable per CLAUDE.md.
 - **Platform**: iPhone first; minimum deployment iOS 27. iPad and an
@@ -470,6 +470,7 @@ The following remains deferred until a future milestone schedules it:
 | Phase 11 D11-22: gate the full accessibility audit class; fix findings instead of allow-listing | An allow-list would hide 311 distinct issues | ✓ Good — gated class 16/16 after fixes; ADR-0013 |
 | Phase 11 D11-33: accept unmeasured final-tree coverage and the 90.06% Domain shortfall as debt | No Domain file changed since the last measurement | ⚠️ Revisit — re-measure at the next milestone |
 | Quick 261129-0u3: UIKit tab bar with outline icons and a filled selected icon (exception to SwiftUI-only; HIG Tab bars deviation) | The stock bar fills every icon; the owner verified the flattened-bitmap mechanism on a device | ⚠️ Revisit — owner device check and AGENTS.md wording pending; ADR-0014 (branch `try/uikit-tab-lens`) |
+| Quick 261129-ggr: UIKit-owned History header (segmented control, native search with scope bar, push and pop) replaces the 350 ms segment-swap delay (exception to SwiftUI-only) | A SwiftUI toolbar control loses the thumb animation when the content swap changes the bar; the owner approved the UIKit prototype on a device | ⚠️ Revisit — owner device checks and AGENTS.md wording pending; ADR-0015 |
 
 ## Evolution
 

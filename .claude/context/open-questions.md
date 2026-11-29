@@ -7,9 +7,10 @@ _Move items here when they arise; remove them when resolved (note the resolution
 ## UIKit tab bar (quick 261129-0u3, branch `try/uikit-tab-lens`, 2026-11-29)
 
 **Question (a)**: AGENTS.md Stack still says "SwiftUI only. No UIKit unless wrapping something
-unavoidable". Should it name the shell tab bar as an exception?
+unavoidable". Should it name the shell tab bar and the History header (ADR-0015) as exceptions?
 
-**Current state**: ADR-0014 records the exception (shell only) and the HIG Tab bars deviation.
+**Current state**: ADR-0014 records the exception (shell only) and the HIG Tab bars deviation;
+ADR-0015 records the History header exception.
 AGENTS.md is owner-owned and was not edited.
 
 **To resolve**: owner decides whether to amend AGENTS.md.
@@ -540,21 +541,16 @@ but disables swipe-back unless a UIKit delegate bridge is added (variant F2, rej
 **To resolve**: Owner files a Feedback Assistant report with a minimal repro, or decides not to.
 
 
-## Remove the History segment-swap delay when iOS fixes it
+## UIKit History header: owner device checks (quick 261129-ggr, 2026-11-29)
 
-**Question**: Is the 350 ms delayed content swap in `HistoryView.applyPickerSegment` still needed?
+**Question**: Does the UIKit-owned History header behave on the physical device as the prototype did?
 
-**Current state**: Added 2026-11-26. A segmented `Picker` in the bar's `.principal` slot loses
-its thumb animation when the content swap changes the bar in the same transaction (search drawer
-on/off, new scroll view). iOS 27.2, device and simulator. Workaround: picker has its own state;
-content follows after 350 ms. Apple forums thread 835868 reports the same symptom, unanswered.
+**Current state**: simulator only (iPhone 18 Pro, iOS 27.2). Not judgeable from stills or through the
+interaction tool: the List / Calendar thumb animation with the immediate swap; the row tap highlight
+(default button style); typing into the search field (the tool cannot type; UI tests do).
+Re-tapping the History tab while Edit Drink is pushed pops to the History root (simulator). At
+accessibility size XXXL the segmented control keeps its system font. The full test suite is owed
+(three or more test classes were affected; the owner declined full and extra UI runs for this task).
 
-Device diagnosis (DEVLOG 2026-11-26 15:00): the trigger is the content swap rebuilding the
-`List` (new scroll view under the bar), not the search drawer. Keeping both contents mounted is
-smooth but leaves the bar tracking the wrong scroll view and leaks the hidden calendar into
-accessibility. Untried alternative: one `List` for both segments (switch swaps sections only).
-
-**To resolve**: On each new iOS release, set the delay to zero on device; if the thumb slides
-smoothly, remove `pickerSegment` and the task. Or plan the single-`List` refactor. Owner may file a Feedback Assistant report
-(minimal repro: segmented picker in `.principal` + content swap between a `.searchable` view and
-one without).
+**To resolve**: owner checks the thumb, the highlight, Back and swipe-back on Edit Drink, and the AX layout
+on the device; the History UI tests are updated by quick task 261129-ggs.
