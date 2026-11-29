@@ -5886,3 +5886,7 @@ unmerged branch `try/uikit-tab-lens`, but git shows those commits on `main` and 
 **Rejected:** clearing a per-tab `NavigationPath` (Settings' navigation-link pickers have no path to clear, and History is UIKit).
 
 **Living docs:** architecture.md Shell section updated.
+
+## 2026-11-29 14:34 — device run of the tab reselect fix
+
+**What:** built and launched d85af8d on the owner's iPhone Dawid (iOS 27.2.1) via Xcode MCP for a hand check. The owner chose to skip the full suite before this device build; the full suite is still owed.
