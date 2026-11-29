@@ -34,12 +34,23 @@ final class ShellTabBarController: UITabBarController {
         ) { (self: Self, _: UITraitCollection) in
             self.refreshImages(for: self.traitCollection)
         }
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(sceneWillEnterForeground),
+            name: UIScene.willEnterForegroundNotification, object: nil
+        )
+    }
+
+    /// Back from the background the bar is recomputed, so it can never stay hidden on a root
+    /// screen (`TabBarVisibility`).
+    @objc private func sceneWillEnterForeground() {
+        TabBarVisibility.update(self, animated: false)
     }
 
     /// The first real traits arrive only once the controller is in a window.
     override func viewIsAppearing(_ animated: Bool) {
         super.viewIsAppearing(animated)
         refreshImages(for: traitCollection)
+        TabBarVisibility.update(self, animated: false)
     }
 
     /// Re-renders every tab's images unless content size category and display scale are unchanged.

@@ -25,13 +25,16 @@ enum TabReselect {
         return TabReselectScroller.scrollToTop(in: view, animated: animated) ? .scrolledToTop : .none
     }
 
-    /// The innermost on-screen navigation controller under `root` with a screen pushed on its root.
-    static func pushedNavigationController(in root: UIViewController) -> UINavigationController? {
+    /// The innermost navigation controller under `root` with a screen pushed on its root. With
+    /// `onScreenOnly`, controllers whose view is not in a window are skipped.
+    static func pushedNavigationController(
+        in root: UIViewController, onScreenOnly: Bool = true
+    ) -> UINavigationController? {
         var found: UINavigationController?
         var queue: [UIViewController] = [root]
         while !queue.isEmpty {
             let controller = queue.removeFirst()
-            guard controller.viewIfLoaded?.window != nil else { continue }
+            guard controller.isViewLoaded, !onScreenOnly || controller.view.window != nil else { continue }
             if let navigation = controller as? UINavigationController, navigation.viewControllers.count > 1 {
                 found = navigation
             }

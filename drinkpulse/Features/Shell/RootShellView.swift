@@ -158,7 +158,7 @@ struct RootShellView: View {
     ) -> UIKitTabShell.Page {
         UIKitTabShell.Page(
             tab: tab, title: String(localized: titleKey), symbol: symbol,
-            content: AnyView(NavigationStack { content() }.modifier(shellEnvironment))
+            content: AnyView(NavigationStack { content().syncsTabBarVisibility() }.modifier(shellEnvironment))
         )
     }
 

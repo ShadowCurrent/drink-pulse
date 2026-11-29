@@ -14,7 +14,7 @@ layered on top of SwiftData without any custom backend. For the selected Xcode
 drinkpulse/
 ├── Domain/                   # SwiftData models + pure-Swift domain types; Calendar+Days.swift = shared day-list helper (Today, Insights)
 ├── Features/
-│   ├── Shell/                # RootShellView, UIKitTabShell + ShellTabBarController + TabSymbolImage + TabReselect/TabReselectScroller (UIKit tab bar, ADR-0014), ShellEnvironment, first-run onboarding cover, haptics
+│   ├── Shell/                # RootShellView, UIKitTabShell + ShellTabBarController + TabSymbolImage + TabReselect/TabReselectScroller + TabBarVisibility (UIKit tab bar, ADR-0014), ShellEnvironment, first-run onboarding cover, haptics
 │   ├── Dashboard/            # Today tab (type names stay Dashboard*): hero, tiles, limits, week chart
 │   ├── AddDrink/             # Two-step log-a-drink flow
 │   ├── History/              # Past events grouped by day; Header/ = UIKit-owned bar, search and push/pop (ADR-0015)
@@ -238,6 +238,16 @@ Delete, and Log Again through `EventActions`, plan 0047)
     on-screen navigation controller inside (the one behind a `NavigationStack`, or History's,
     ADR-0015). `TabReselectScroller` picks the largest visible vertical scroll view and targets
     the expanded large-title inset, so the title unfolds.
+  - The tab bar shows on a tab's root screen and hides while a screen is pushed over it (Edit
+    Drink and its type list, Settings pickers at accessibility sizes; owner decision, a HIG Tab
+    bars deviation). `hidesBottomBarWhenPushed` has no effect, as each navigation controller is
+    nested in the tab's hosting controller, so `TabBarVisibility` derives the state from the
+    selected tab's stack and applies `UITabBarController.setTabBarHidden(_:animated:)`. It is
+    recomputed, never toggled, on a root screen's `viewWillAppear` / `viewWillDisappear`
+    (`HistoryHostingController`; `TabBarVisibilitySync` behind each SwiftUI tab root), on tab
+    selection, on `viewIsAppearing` and on `UIScene.willEnterForegroundNotification`. A tab
+    reselect therefore only ever reaches a root screen (scroll to top); the pop-to-root path in
+    `TabReselect` stays for a bar shown over a pushed screen.
   - Each page is the root of its own `UIHostingController`, which does not inherit this view's
     environment, so `ShellEnvironment` injects what tab content reads (`modelContext`,
     `healthService`, `firstRunRevealed`, `addDrink`, `drinkLogged`, Debug `replayOnboarding`)
@@ -260,11 +270,7 @@ Delete, and Log Again through `EventActions`, plan 0047)
 - Per-tab: `NavigationStack`, except History (ADR-0015): its navigation controller is UIKit, and
   rows and Edit Drink push and pop through the `historyNavigation` environment value
   (`HistoryDestination`: `.editEvent(EditEventRoute)` for a row, `.typeList` for Edit's type list).
-  Pushed History pages (`HistoryPushedHostingController`) hide the tab bar with
-  `UITabBarController.setTabBarHidden(_:animated:)`; the History root shows it again in
-  `viewWillAppear`. `hidesBottomBarWhenPushed` has no effect, as the stack is nested in the
-  tab's hosting controller. Other tabs' pushed screens (Settings pickers at accessibility
-  sizes) keep the tab bar (HIG Tab bars).
+  The tab bar hides while any screen is pushed (see Shell, `TabBarVisibility`).
   Value-based `NavigationLink(value:)` + `.navigationDestination(for:)` is used by the AddDrink
   flow (`AddDrinkRoute`: `.preset` / `.recent`, list → serving step).
   Today (`DashboardView`), Insights and Settings use `NavigationStack` for the title bar only.

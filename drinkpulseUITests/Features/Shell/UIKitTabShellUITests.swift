@@ -20,6 +20,15 @@ final class UIKitTabShellUITests: XCTestCase {
 
     private func tab(_ name: String) -> XCUIElement { app.tabBars.buttons[name] }
 
+    private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() {
+            guard Date() < deadline else { return false }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        return true
+    }
+
     func test_tabBar_exposesFourLabelledTabs_withTodaySelected() throws {
         launchApp()
 
@@ -89,7 +98,7 @@ final class UIKitTabShellUITests: XCTestCase {
                        "Tapping the selected tab should scroll back up and expand the large title")
     }
 
-    func test_reselectingSelectedTab_onPushedSettingsScreen_popsToRoot() throws {
+    func test_pushedSettingsPicker_hidesTabBar_untilBack() throws {
         launchApp()
         tab("Settings").tap()
         let guideline = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Guideline'")).firstMatch
@@ -97,11 +106,13 @@ final class UIKitTabShellUITests: XCTestCase {
         guideline.tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForNonExistence(timeout: 5),
                       "The guideline list is pushed over Settings")
+        XCTAssertTrue(waitUntil { !tab("Settings").exists || !tab("Settings").isHittable },
+                      "A pushed picker hides the tab bar")
 
-        tab("Settings").tap()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5),
-                      "Tapping the selected tab should pop back to Settings")
-        XCTAssertTrue(guideline.waitForExistence(timeout: 5), "Settings is usable after the pop")
+        app.navigationBars.buttons["BackButton"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        XCTAssertTrue(waitUntil { tab("Settings").exists && tab("Settings").isHittable },
+                      "Going back to Settings shows the tab bar again")
     }
 
     func test_tabBar_atAccessibilityXXXL_keepsFourTappableTabs() throws {

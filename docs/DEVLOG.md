@@ -5900,3 +5900,19 @@ unmerged branch `try/uikit-tab-lens`, but git shows those commits on `main` and 
 **Audit of other pushed screens:** History's Edit Drink and its type list (now hidden), Settings' navigation-link pickers (only at accessibility sizes) keep the bar. Today and Insights push nothing; Add Drink is a sheet and covers the bar.
 
 **Tests:** `TabReselectScrollerTests` + `TabReselectTests` 13/13, `EditDrinkPushUITests` 5/5, `UIKitTabShellUITests` 7/7 on the iPhone 18 Pro simulator. Build for testing: 0 warnings. Full suite still owed.
+
+## 2026-11-29 16:55 — tab bar visibility derived from the navigation stack; Settings pickers hide it
+
+**What:** on the owner's iPhone the tab bar was found hidden on a root screen after the app was reopened following some minutes in the background. Not reproduced on the iPhone 18 Pro simulator: a temporary probe drove swipe back (complete and cancelled), Save, type list, rapid back/row, background on Edit, search result → Edit, and Calendar → Edit; all left the bar correct. The root cause on device is unknown. The design was the weak point: one screen hid the bar and relied on another `viewWillAppear` to show it again, so any missed call left it hidden.
+
+New `TabBarVisibility` (Features/Shell) computes the state from the selected tab: hidden exactly when that tab's navigation stack has a pushed screen (`TabReselect.pushedNavigationController(in:onScreenOnly: false)`). It applies it with `UITabBarController.setTabBarHidden(_:animated:)` and never toggles. It recomputes on a root screen's `viewWillAppear` / `viewWillDisappear` (`HistoryHostingController`, and `TabBarVisibilitySync` behind every SwiftUI tab root via `syncsTabBarVisibility()`), on tab selection (delegate and programmatic), on `viewIsAppearing`, and on `UIScene.willEnterForegroundNotification`. Returning to the app therefore always repairs a stale state. `HistoryPushedHostingController` was removed; pushed History pages are plain hosting controllers again. A debug `os.Logger` line records each change (a Bool only).
+
+**Owner decision:** Settings pickers (navigation-link style, at accessibility sizes) also hide the tab bar. This is a HIG Tab bars deviation: the HIG (via Xcode MCP) says to keep the tab bar visible while people navigate, except when a modal covers it.
+
+**Consequence:** with the bar hidden on every pushed screen, a tab reselect can only happen on a root screen, so it scrolls to the top. The pop-to-root path in `TabReselect` stays (unit-tested) but is not reachable now. `test_reselectingSelectedTab_onPushedSettingsScreen_popsToRoot` was replaced by `test_pushedSettingsPicker_hidesTabBar_untilBack`.
+
+**Rejected:** SwiftUI `.toolbarVisibility(.hidden, for: .tabBar)` on the picker options. Tried; it does not reach the UIKit `UITabBarController` (UI test failed).
+
+**Tests:** `TabBarVisibilityTests` (5, unit, including the stale-hidden regression), `TabReselectTests`, `TabReselectScrollerTests`, `UIKitTabShellUITests` 24/24; `EditDrinkPushUITests` 5/5; temporary History probe 13/13 over two runs (deleted). All on the iPhone 18 Pro simulator via Xcode MCP. Build for testing: 0 warnings. Full suite still owed.
+
+**Open:** the device root cause. If it shows again, the `Shell` log category records each visibility change.

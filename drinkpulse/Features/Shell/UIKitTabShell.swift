@@ -78,10 +78,9 @@ struct UIKitTabShell: UIViewControllerRepresentable {
             let identifier = Self.identifier(for: tab)
             guard let target = controller.tabs.first(where: { $0.identifier == identifier }),
                   controller.selectedTab !== target else { return }
-            // A pushed History edit screen hides the bar; a programmatic switch (a notification
-            // tap) must not land on another tab without it.
-            controller.setTabBarHidden(false, animated: false)
             controller.selectedTab = target
+            // A programmatic switch (a notification tap) can leave a tab with a pushed screen.
+            TabBarVisibility.update(controller, animated: false)
         }
 
         /// A tap on the already-selected tab pops to its root, or on the root scrolls to the top.
@@ -98,6 +97,7 @@ struct UIKitTabShell: UIViewControllerRepresentable {
             didSelectTab selectedTab: UITab,
             previousTab: UITab?
         ) {
+            TabBarVisibility.update(tabBarController, animated: false)
             guard let match = pages.first(where: { Self.identifier(for: $0.tab) == selectedTab.identifier })?.tab,
                   selection.wrappedValue != match else { return }
             selection.wrappedValue = match
