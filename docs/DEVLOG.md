@@ -5916,3 +5916,11 @@ New `TabBarVisibility` (Features/Shell) computes the state from the selected tab
 **Tests:** `TabBarVisibilityTests` (5, unit, including the stale-hidden regression), `TabReselectTests`, `TabReselectScrollerTests`, `UIKitTabShellUITests` 24/24; `EditDrinkPushUITests` 5/5; temporary History probe 13/13 over two runs (deleted). All on the iPhone 18 Pro simulator via Xcode MCP. Build for testing: 0 warnings. Full suite still owed.
 
 **Open:** the device root cause. If it shows again, the `Shell` log category records each visibility change.
+
+## 2026-11-29 21:03 — tab bar reveal follows the swipe back; SwiftUI TabView trial
+
+**Trial:** on owner request the native SwiftUI `TabView` was restored on branch `trial/swiftui-tabview` (commit 03fc1fb, not merged) and run on iPhone Dawid. The owner found it behaves the same as the UIKit shell, so main keeps the UIKit tab bar (ADR-0014). The branch is kept and not deleted.
+
+**What:** the owner's real complaint: with a pushed screen that hides the tab bar, a slight swipe back showed the full bar at once, and it could be tapped mid-swipe. `TabBarVisibility` now takes the root's `transitionCoordinator`. On a pop it shows the bar at once with alpha 0, a 24 pt offset and `isUserInteractionEnabled = false`. The fade and slide-in run in the second half of the transition (keyframe at relative start 0.5) via `UIViewControllerTransitionCoordinator.animateAlongsideTransition(in:animation:completion:)`. Apple docs (Xcode MCP) cover this for views outside the transition's container, and an interactive pop drives it by the swipe progress. The bar becomes tappable only in the completion. A cancelled swipe resets alpha and transform, then recomputes and hides the bar again. Reduce Motion: fade only. Hiding on a push is unchanged (`setTabBarHidden(true, animated:)`).
+
+**Tests:** new `EditDrinkPushUITests/test_cancelledSwipeBack_keepsTabBarHidden_onEditDrink`. `TabBarVisibilityTests` 5/5 and `EditDrinkPushUITests` 6/6 on the iPhone 18 Pro simulator. XCUITest cannot query mid-gesture, so the progress-driven fade is checked by hand on device. Full suite still owed.

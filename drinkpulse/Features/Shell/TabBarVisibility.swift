@@ -25,12 +25,56 @@ enum TabBarVisibility {
 
     /// Applies the state for the selected tab. Called when a tab or a root screen appears or
     /// disappears, and when the app returns to the foreground.
-    static func update(_ controller: UITabBarController, animated: Bool) {
+    /// With a `coordinator` (a push or pop in progress), showing the bar follows the transition.
+    static func update(
+        _ controller: UITabBarController, animated: Bool,
+        coordinator: (any UIViewControllerTransitionCoordinator)? = nil
+    ) {
         let hidden = hidesTabBar(for: controller.selectedTab?.viewController)
         guard hidden != controller.isTabBarHidden else { return }
         logger.debug("Tab bar hidden: \(hidden)")
-        controller.setTabBarHidden(hidden, animated: animated)
+        if !hidden, animated, let coordinator {
+            reveal(controller, alongside: coordinator)
+        } else {
+            controller.setTabBarHidden(hidden, animated: animated)
+        }
     }
+
+    /// Fades and slides the bar in over the second half of a pop, driven by the swipe-back
+    /// progress when the pop is interactive, and makes it tappable only once the pop has finished
+    /// (`UIViewControllerTransitionCoordinator.animateAlongsideTransition(in:animation:completion:)`:
+    /// the bar is outside the transition's container view). A cancelled swipe hides it again.
+    private static func reveal(
+        _ controller: UITabBarController,
+        alongside coordinator: any UIViewControllerTransitionCoordinator
+    ) {
+        let bar = controller.tabBar
+        controller.setTabBarHidden(false, animated: false)
+        bar.isUserInteractionEnabled = false
+        bar.alpha = 0
+        // Reduce Motion: fade only, no slide.
+        let offset = UIAccessibility.isReduceMotionEnabled ? 0 : revealOffset
+        bar.transform = CGAffineTransform(translationX: 0, y: offset)
+        let settle = {
+            bar.alpha = 1
+            bar.transform = .identity
+            bar.isUserInteractionEnabled = true
+        }
+        let started = coordinator.animateAlongsideTransition(in: bar, animation: { _ in
+            UIView.animateKeyframes(withDuration: 0, delay: 0, options: [.calculationModeLinear]) {
+                UIView.addKeyframe(withRelativeStartTime: 0.5, relativeDuration: 0.5) {
+                    bar.alpha = 1
+                    bar.transform = .identity
+                }
+            }
+        }, completion: { context in
+            settle()
+            if context.isCancelled { update(controller, animated: false) }
+        })
+        if !started { settle() }
+    }
+
+    private static let revealOffset: CGFloat = 24
 }
 
 /// Updates the shell's tab bar when a tab's SwiftUI root screen appears or disappears, which is
@@ -43,12 +87,18 @@ struct TabBarVisibilitySync: UIViewControllerRepresentable {
     final class Controller: UIViewController {
         override func viewWillAppear(_ animated: Bool) {
             super.viewWillAppear(animated)
-            if let tabBarController { TabBarVisibility.update(tabBarController, animated: animated) }
+            guard let tabBarController else { return }
+            TabBarVisibility.update(
+                tabBarController, animated: animated, coordinator: transitionCoordinator
+            )
         }
 
         override func viewWillDisappear(_ animated: Bool) {
             super.viewWillDisappear(animated)
-            if let tabBarController { TabBarVisibility.update(tabBarController, animated: animated) }
+            guard let tabBarController else { return }
+            TabBarVisibility.update(
+                tabBarController, animated: animated, coordinator: transitionCoordinator
+            )
         }
     }
 }

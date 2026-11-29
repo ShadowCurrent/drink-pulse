@@ -42,12 +42,18 @@ final class HistoryHostingController: UIHostingController<HistoryRootView> {
     /// A push over this root hides the tab bar and the pop back shows it (`TabBarVisibility`).
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        if let tabBarController { TabBarVisibility.update(tabBarController, animated: animated) }
+        guard let tabBarController else { return }
+        TabBarVisibility.update(
+            tabBarController, animated: animated, coordinator: transitionCoordinator
+        )
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        if let tabBarController { TabBarVisibility.update(tabBarController, animated: animated) }
+        guard let tabBarController else { return }
+        TabBarVisibility.update(
+            tabBarController, animated: animated, coordinator: transitionCoordinator
+        )
     }
 
     func update(environment: ShellEnvironment) {

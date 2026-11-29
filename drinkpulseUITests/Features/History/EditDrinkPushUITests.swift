@@ -33,6 +33,25 @@ final class EditDrinkPushUITests: XCTestCase {
                       "Going back to History shows the tab bar again")
     }
 
+    /// A swipe back that is let go early stays on Edit, so the bar it began to reveal hides again.
+    func test_cancelledSwipeBack_keepsTabBarHidden_onEditDrink() throws {
+        launch()
+        openEdit()
+        let window = app.windows.firstMatch
+        window.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5)).press(
+            forDuration: 0.05,
+            thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)),
+            withVelocity: .slow, thenHoldForDuration: 0.3
+        )
+        let historyTab = app.tabBars.buttons["History"]
+        XCTAssertTrue(editBar.waitForExistence(timeout: 5), "A short swipe stays on Edit Drink")
+        XCTAssertTrue(waitUntil { !historyTab.exists || !historyTab.isHittable },
+                      "The tab bar stays hidden after a cancelled swipe back")
+        editBar.buttons["BackButton"].tap()
+        XCTAssertTrue(waitUntil { historyTab.exists && historyTab.isHittable },
+                      "Back still shows the tab bar")
+    }
+
     func test_save_popsToHistory_andShowsChange() throws {
         launch()
         openEdit()
