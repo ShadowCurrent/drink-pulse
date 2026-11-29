@@ -4,6 +4,64 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ---
 
+## UIKit tab bar (quick 261129-0u3, branch `try/uikit-tab-lens`, 2026-11-29)
+
+**Question (a)**: AGENTS.md Stack still says "SwiftUI only. No UIKit unless wrapping something
+unavoidable". Should it name the shell tab bar as an exception?
+
+**Current state**: ADR-0014 records the exception (shell only) and the HIG Tab bars deviation.
+AGENTS.md is owner-owned and was not edited.
+
+**To resolve**: owner decides whether to amend AGENTS.md.
+
+**Question (b)**: Does the hardened bar behave on the physical device like the experiment?
+
+**Current state**: simulator only (iPhone 18 Pro). Not seen on a device: live fill under the dragged
+pill, icon size at larger text sizes (icons scale from 21 pt, capped at 26 pt), dark appearance.
+
+**To resolve**: owner device check of the branch build.
+
+**Question (c)**: What does the Large Content Viewer show for a tab at accessibility sizes?
+
+**Current state**: not verified on the simulator; the long-press could not be driven through the
+interaction tool. `UITab` is not a `UIBarItem` and has no large-content property, so nothing was
+set. The viewer shows the title plus the 21 to 26 pt bitmap, possibly soft.
+
+**To resolve**: owner device check at an accessibility text size; if the image is soft, decide
+whether a larger-resolution image is worth an extra render.
+
+**Question (d)**: Re-tapping the selected tab: pop to root and scroll to top.
+
+**Current state**: simulator: a pushed Settings screen pops to its root. Scroll to top was not
+checked (the list was already at the top). SwiftUI `TabView` offered both.
+
+**To resolve**: owner checks scroll to top on a long list (History) on the device.
+
+**Question (e)**: Icon size policy.
+
+**Current state**: scaled with Dynamic Type from 21 pt, capped at 26 pt (`TabSymbolImage.maximumPointSize`).
+Setting the cap equal to `basePointSize` makes icons fixed-size. Owner taste decision.
+
+**To resolve**: owner picks scaled (cap 26) or fixed icons.
+
+**Question (f)**: Merge `try/uikit-tab-lens` into `main`?
+
+**Current state**: three local commits plus the orchestrator's docs commit; not merged, not pushed.
+
+**To resolve**: owner decision after the device check.
+
+**Question (g)**: Unverified or pre-existing items from this task.
+
+**Current state**: the gated `AccessibilityAuditUITests` was not run (opt-in). Two test files exceed
+the 300-line ceiling and predate this task: `drinkpulseTests/Services/HealthServiceTests.swift`
+(302) and `drinkpulseTests/Features/Insights/InsightsViewModelTests+Aggregates.swift` (322).
+No test of this task is listed as known debt.
+
+**To resolve**: run the gated audit at the next full-suite checkpoint; split the two files.
+
+
+---
+
 ## Native UI port: sequencing and conflicts (plan 0040)
 
 **Question**: When does the native UI port start, and how do earlier plans that it reverses

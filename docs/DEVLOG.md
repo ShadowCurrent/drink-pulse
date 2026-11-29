@@ -5736,3 +5736,54 @@ physical-device check by the owner is the evidence for the fix. The new class wa
 Xcode MCP `RunSomeTests` (project not re-indexed), so the run used `xcodebuild test -only-testing:`.
 
 **Open:** none.
+
+## 2026-11-29 01:20 — quick-261129-0u3: UIKit tab bar with outline icons and filled selected icon
+
+**What changed (branch `try/uikit-tab-lens`, three local commits, nothing pushed):** the owner-verified
+experiment (UIKit `UITabBarController` with flattened template bitmaps, outline `image` and filled
+`selectedImage`) is now production code. New: `TabSymbolImage` (render policy), `ShellTabBarController`
+(owns the `UITab`s, re-renders on content size category and display scale changes), `UIKitTabShell`
+(bridge: guarded two-way selection, lazy hosts from the latest content through a weak coordinator),
+`ShellEnvironment` (environment passthrough). `RootShellView` uses them. ADR-0014 records the UIKit
+exception to the SwiftUI-only stack and the deliberate HIG Tab bars deviation.
+
+**Why:** the stock bar applies its fill variant to SF Symbol images, so every icon is filled. A plain
+template bitmap is not a symbol image, so the bar cannot auto-fill it and `selectedImage` decides.
+
+**Defects fixed from the experiment:** `\.healthService` was not passed to tab content (History Log
+Again and Delete and the Settings Health section would have stopped writing to Apple Health); a lazily
+created host started from stale content; the provider and the coordinator formed a retain cycle; the
+icons never followed Dynamic Type or display scale; the delegate wrote the binding on every selection.
+
+**Decisions:** icon size is Dynamic Type scaled from 21 pt at `large`, capped at 26 pt (one constant to
+flip for fixed-size icons). `UIFontMetrics.scaledValue` has no maximum-size overload, so the cap is a
+`min`. Tab titles stay the accessibility labels. `ShellEnvironment` is applied at the root and to each
+page. The Large Content Viewer was not changed: `UITab` is not a `UIBarItem` and has no large-content
+property, and the long-press could not be driven on the simulator.
+
+**Rejected alternatives:** SwiftUI `TabView` with `symbolVariants` (rejected by the owner); stock tab bar
+with SF Symbol images (all icons filled); a custom SwiftUI tab bar (loses the system Liquid Glass bar and
+its drag lens); keeping the experiment unhardened.
+
+**Apple sources:** UIKit "Configuring and displaying symbol images in your UI" (tab bars default to a fill
+variant), HIG "SF Symbols" Design variants and "Tab bars" Best practices ("Prefer filled symbols or icons
+for consistency with the platform"), `registerForTraitChanges(_:handler:)`, `UITabBarControllerDelegate`,
+`UIViewControllerRepresentable`. Availability from the iOS 27.2 SDK headers: `UITab` iOS 18.0,
+`UITab.selectedImage` iOS 26.1, `UITabBarController.init(tabs:)` / `selectedTab` iOS 18.0, trait
+registration iOS 17.0. Full table in ADR-0014.
+
+**Tests (iPhone 18 Pro simulator, scoped, no full suite):** `TabSymbolImageTests` and
+`ShellTabBarControllerTests` 23/23; `UIKitTabShellUITests` 5/5; regression 27/27 across
+`ShellNavigationUITests`, `WeeklySummaryTapUITests`, `LaunchHandoffUITests`,
+`OnboardingAuthorityUITests`, `DeveloperMenuUITests`, `SheetDismissTabSwitchUITests` (control test),
+`HistorySwipeActionsUITests`, `HealthSettingsUITests`, `ProbeAccessibilityAuditUITests`,
+`DashboardAccessibilityAuditUITests`. Build: 0 warnings. The gated `AccessibilityAuditUITests` was not run.
+
+**Simulator observations:** dark scheme from the app root reaches the pages and the bar; at AX XXXL the
+icons grow and are not clipped; re-tapping the selected Settings tab pops its pushed screen to the root
+(scroll to top not checked); Large Content Viewer not verified (owner device check).
+
+**Open:** AGENTS.md Stack still says SwiftUI only; owner device check; Large Content Viewer; scroll to
+top on re-tap; 26 pt cap versus fixed-size icons; merge decision for `try/uikit-tab-lens`. All in
+`.claude/context/open-questions.md`. Two pre-existing test files exceed 300 lines
+(`HealthServiceTests.swift` 302, `InsightsViewModelTests+Aggregates.swift` 322); not touched.

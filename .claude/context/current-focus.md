@@ -2,7 +2,21 @@
 
 _Update this file at the end of every session._
 
-## Status: keyboard dismiss button added (2026-11-27)
+## Status: UIKit tab bar with outline icons on `try/uikit-tab-lens` (2026-11-29)
+
+**2026-11-29:** quick task 261129-0u3 on branch `try/uikit-tab-lens` (not merged, nothing pushed,
+three local commits). The shell tab bar is now a UIKit `UITabBarController` with flattened template
+bitmaps: outline icons, the selected icon filled, also live under the dragged Liquid Glass pill
+(owner-verified mechanism). Hardened from the experiment: `healthService` passthrough, lazy hosts
+read the latest content, no retain cycle, guarded two-way selection, icons re-render on Dynamic Type
+and display scale. ADR-0014 records the exception to SwiftUI-only and the HIG deviation. Scoped
+tests green on the iPhone 18 Pro simulator, 0 warnings.
+
+**Owner checks pending:** the hardened bar on the physical device (live fill under the pill, icon
+size at larger text sizes, dark appearance, Large Content Viewer), whether to amend AGENTS.md, the
+26 pt cap versus fixed-size icons, and whether to merge `try/uikit-tab-lens` into `main`.
+
+## Historical: keyboard dismiss button added (2026-11-27)
 
 **2026-11-27:** quick task 261127-phg on `main` — a Hide Keyboard button above the keyboard on
 Add Drink step 2 (name, notes, price) and on Edit Drink (name), plus interactive

@@ -411,7 +411,8 @@ The following remains deferred until a future milestone schedules it:
 ## Constraints
 
 - **Tech stack**: SwiftUI + SwiftData + CloudKit (via SwiftData's built-in
-  integration) only — no UIKit unless unavoidable, no `ObservableObject`
+  integration) only — no UIKit unless unavoidable (exceptions: the History
+  calendar wrapper and the shell tab bar, ADR-0014), no `ObservableObject`
   / `@Published` / `@StateObject`, no CoreData, no third-party DI or
   database. Non-negotiable per CLAUDE.md.
 - **Platform**: iPhone first; minimum deployment iOS 27. iPad and an
@@ -468,6 +469,7 @@ The following remains deferred until a future milestone schedules it:
 | Phase 10 plan 10-13: assign the notification delegate synchronously in `App.init` | The detached hop missed killed-app taps (0 of 1 on device) | ✓ Good — owner device re-test 3 of 3, cost 5–7 ms |
 | Phase 11 D11-22: gate the full accessibility audit class; fix findings instead of allow-listing | An allow-list would hide 311 distinct issues | ✓ Good — gated class 16/16 after fixes; ADR-0013 |
 | Phase 11 D11-33: accept unmeasured final-tree coverage and the 90.06% Domain shortfall as debt | No Domain file changed since the last measurement | ⚠️ Revisit — re-measure at the next milestone |
+| Quick 261129-0u3: UIKit tab bar with outline icons and a filled selected icon (exception to SwiftUI-only; HIG Tab bars deviation) | The stock bar fills every icon; the owner verified the flattened-bitmap mechanism on a device | ⚠️ Revisit — owner device check and AGENTS.md wording pending; ADR-0014 (branch `try/uikit-tab-lens`) |
 
 ## Evolution
 

@@ -14,7 +14,7 @@ layered on top of SwiftData without any custom backend. For the selected Xcode
 drinkpulse/
 ├── Domain/                   # SwiftData models + pure-Swift domain types; Calendar+Days.swift = shared day-list helper (Today, Insights)
 ├── Features/
-│   ├── Shell/                # RootShellView — tab bar, first-run onboarding cover, haptics
+│   ├── Shell/                # RootShellView, UIKitTabShell + ShellTabBarController + TabSymbolImage (UIKit tab bar, ADR-0014), ShellEnvironment, first-run onboarding cover, haptics
 │   ├── Dashboard/            # Today tab (type names stay Dashboard*): hero, tiles, limits, week chart
 │   ├── AddDrink/             # Two-step log-a-drink flow
 │   ├── History/              # Past events grouped by day
@@ -216,12 +216,27 @@ Delete, and Log Again through `EventActions`, plan 0047)
   `.failed` shows `StartupErrorView` (Retry + Share Diagnostic Details) instead
   of crashing; Retry always re-runs the full `StoreBootstrap.makeContainer`
   open→recover→open sequence.
-- `RootShellView` — `TabView` with `Tab {}` value-based syntax. The Liquid Glass
-  tab-bar implementation was introduced for iOS 26; that is historical context,
-  while the current minimum deployment is iOS 27. A plain `TabView` (no wrapper,
-  no injected toolbars, no background wash; plan 0044) that houses all four main
-  tabs and owns the Add Drink sheet and the logging haptic. It injects two
-  environment actions on the `TabView` (outside `.sheet`, so the sheet sees them):
+- `RootShellView` — houses all four main tabs in `UIKitTabShell` and owns the Add Drink sheet
+  and the logging haptic. The tab bar is a UIKit `UITabBarController` (`ShellTabBarController`)
+  hosted by a `UIViewControllerRepresentable` (`UIKitTabShell`, ADR-0014): the system Liquid
+  Glass bar (no injected toolbars, no background wash; plan 0044) with outline icons and a
+  filled selected icon, live under the dragged pill. This is the one UIKit exception to the
+  SwiftUI-only stack in the shell, and a deliberate HIG Tab bars deviation (ADR-0014).
+  - `TabSymbolImage` flattens each SF Symbol into a plain template bitmap (a symbol image
+    would get the bar's automatic fill variant): `UITab.image` is the outline,
+    `UITab.selectedImage` the flattened `.fill`. Size is Dynamic Type scaled from 21 pt,
+    capped at 26 pt; `ShellTabBarController` re-renders on content size category and display
+    scale changes only.
+  - Selection flows only through `RootShellView.selectedTab`: the delegate writes the binding
+    only on a real change and `updateUIViewController` assigns `selectedTab` only when it
+    differs, so notification-driven changes (`.insights`, replay `.home`) reach the bar.
+    Tab hosts are created lazily from the latest page content through a weak coordinator.
+  - Each page is the root of its own `UIHostingController`, which does not inherit this view's
+    environment, so `ShellEnvironment` injects what tab content reads (`modelContext`,
+    `healthService`, `firstRunRevealed`, `addDrink`, `drinkLogged`, Debug `replayOnboarding`)
+    into every page. A new `@Entry` read by tab content must be added there. The root applies
+    the same modifier (outside `.sheet`, so the sheet and the onboarding cover see it).
+  It provides two environment actions through `ShellEnvironment`:
   - `\.addDrink` (`AddDrinkAction`): presents the Add Drink sheet. Screens that log
     drinks (Today, Insights, History) add `AddDrinkToolbarItem` to their own
     `.toolbar`: `ToolbarItem(.primaryAction)`, `Button` "Add Drink" + `plus`,
