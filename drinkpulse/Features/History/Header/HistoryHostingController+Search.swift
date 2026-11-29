@@ -51,6 +51,7 @@ extension HistoryHostingController {
             let controller = searchController
             controller.isActive = false
             controller.showsSearchResultsController = false
+            view.accessibilityElementsHidden = false
             controller.searchBar.text = nil
             controller.searchBar.selectedScopeButtonIndex = 0
             navigationItem.searchController = nil
@@ -58,9 +59,12 @@ extension HistoryHostingController {
         }
     }
 
-    /// The results controller is shown only while the filter is active.
+    /// The results controller is shown only while the filter is active. The page below stays in
+    /// the view hierarchy, so it is hidden from accessibility while the results cover it: a
+    /// covered list must not be readable by VoiceOver or found by UI queries.
     func syncResultsVisibility() {
         searchController.showsSearchResultsController = state.showsSearchResults
+        view.accessibilityElementsHidden = state.showsSearchResults
     }
 }
 
