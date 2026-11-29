@@ -30,43 +30,22 @@ struct RootShellView: View {
     @AppStorage(UITestHealthStore.sampleCountKey) private var healthSampleCount = 0
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.healthService) private var healthService
 
     private let reminderService = ReminderService()
     private let weeklySummaryService = WeeklySummaryService()
 
     var body: some View {
-        TabView(selection: $selectedTab) {
-            Tab(value: AppTab.home) {
-                NavigationStack { DashboardView() }
-            } label: {
-                Label(String(localized: "tab.home"), systemImage: "house")
-            }
-
-            Tab(value: AppTab.insights) {
-                NavigationStack { InsightsView() }
-            } label: {
-                Label(String(localized: "tab.insights"), systemImage: "chart.bar")
-            }
-
-            Tab(value: AppTab.history) {
-                NavigationStack { HistoryView() }
-            } label: {
-                Label(String(localized: "tab.history"), systemImage: "clock")
-            }
-
-            Tab(value: AppTab.settings) {
-                NavigationStack { SettingsView() }
-            } label: {
-                Label(String(localized: "tab.settings"), systemImage: "gearshape")
-            }
-        }
+        UIKitTabShell(selection: $selectedTab, pages: [
+            tabPage(.home, "tab.home", "house") { DashboardView() },
+            tabPage(.insights, "tab.insights", "chart.bar") { InsightsView() },
+            tabPage(.history, "tab.history", "clock") { HistoryView() },
+            tabPage(.settings, "tab.settings", "gearshape") { SettingsView() },
+        ])
+        .ignoresSafeArea()
         .sensoryFeedback(trigger: logPulse) { _, new in new?.feedback }
         // One success haptic when onboarding's Done sets `onboardingDone` (D0048-14).
         .sensoryFeedback(trigger: onboardingDone) { old, new in !old && new ? .success : nil }
-        .environment(\.firstRunRevealed, firstRunRevealed)
-        #if DEBUG
-        .environment(\.replayOnboarding, OnboardingReplayAction(action: replayOnboarding))
-        #endif
         .sheet(isPresented: $showAddDrink) {
             AddDrinkView()
         }
@@ -138,8 +117,40 @@ struct RootShellView: View {
                 selectedTab = .insights
             }
         }
-        .environment(\.addDrink, AddDrinkAction { showAddDrink = true })
-        .environment(\.drinkLogged, DrinkLoggedAction { playLogFeedback(for: $0) })
+        .modifier(shellEnvironment)
+    }
+
+    /// The environment the screens read. The root applies it for the Add Drink sheet and the
+    /// onboarding cover; each tab page gets it again, as a `UIHostingController` root does not
+    /// inherit this view's environment (ADR-0014).
+    private var shellEnvironment: ShellEnvironment {
+        #if DEBUG
+        ShellEnvironment(
+            modelContext: modelContext, healthService: healthService,
+            firstRunRevealed: firstRunRevealed,
+            addDrink: AddDrinkAction { showAddDrink = true },
+            drinkLogged: DrinkLoggedAction { playLogFeedback(for: $0) },
+            replayOnboarding: OnboardingReplayAction(action: replayOnboarding)
+        )
+        #else
+        ShellEnvironment(
+            modelContext: modelContext, healthService: healthService,
+            firstRunRevealed: firstRunRevealed,
+            addDrink: AddDrinkAction { showAddDrink = true },
+            drinkLogged: DrinkLoggedAction { playLogFeedback(for: $0) }
+        )
+        #endif
+    }
+
+    /// One tab page: its own navigation stack, with the shell environment injected.
+    private func tabPage(
+        _ tab: AppTab, _ titleKey: String.LocalizationValue, _ symbol: String,
+        @ViewBuilder content: () -> some View
+    ) -> UIKitTabShell.Page {
+        UIKitTabShell.Page(
+            tab: tab, title: String(localized: titleKey), symbol: symbol,
+            content: AnyView(NavigationStack { content() }.modifier(shellEnvironment))
+        )
     }
 
     /// One haptic per logged drink: `.warning` when it takes today over the daily limit.
