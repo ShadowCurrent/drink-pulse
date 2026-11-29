@@ -5862,3 +5862,17 @@ unmerged branch `try/uikit-tab-lens`, but git shows those commits on `main` and 
 **Living-docs audit:** README, PROJECT, architecture and domain unchanged (test-only change; UI tests are outside the unit coverage denominator).
 
 **Open:** the full suite is still owed and stays an owner decision; owner device checks from 261129-ggr; the two pre-existing audit findings.
+
+## 2026-11-29 14:15 — fix: reselecting a tab scrolls its page to the top
+
+**What:** after the UIKit tab bar (ADR-0014), tapping the selected tab no longer scrolled the page up. UIKit only does this when a tab's root view controller is a `UINavigationController`; the shell's roots are `UIHostingController`s, and SwiftUI's `TabView` used to handle it itself. New `TabReselectScroller` (Features/Shell) finds the largest visible vertical scroll view under the tab's view and scrolls it to the top with `setContentOffset(_:animated:)`. `UIKitTabShell.Coordinator` calls it from `tabBarController(_:shouldSelectTab:)` when the tapped tab is already selected (Apple docs: UITabBarControllerDelegate, UITabBarController, UIScrollView via Xcode MCP DocumentationSearch).
+
+**Discovery:** with a collapsed large title, `adjustedContentInset.top` is the collapsed value (116 vs 156.67 expanded on iPhone 18 Pro), so scrolling to `-adjustedContentInset.top` reached the content top but left the title collapsed. There is no public API for the system scroll-to-top. The scroller pulls past the top, lays out so the bar expands and reports its expanded inset, restores the offset (all before the next frame), then animates to the expanded top.
+
+**Rejected:** `UIView.animate` on `contentOffset` (collection views can drop cells mid-animation); a per-tab SwiftUI `ScrollPosition` (touches every tab); popping the SwiftUI `NavigationStack` to root (not asked, would bypass path state).
+
+**Tests:** `TabReselectScrollerTests` (5, unit) and `UIKitTabShellUITests/test_reselectingSelectedTab_scrollsPageBackToTop` (Settings: scroll, tap Settings, large title expands again), plus `test_tappingEachTab_movesSelectedState_andShowsItsScreen` — 7/7 on the iPhone 18 Pro simulator via Xcode MCP. Build for testing: 0 warnings.
+
+**Living docs:** architecture.md Shell section updated. README, PROJECT, domain unchanged.
+
+**Open:** owner device check of the feel; pushed screens are scrolled, not popped to root.

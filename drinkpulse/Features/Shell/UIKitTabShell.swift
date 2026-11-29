@@ -81,6 +81,14 @@ struct UIKitTabShell: UIViewControllerRepresentable {
             controller.selectedTab = target
         }
 
+        /// A tap on the already-selected tab scrolls its page to the top (TabReselectScroller).
+        func tabBarController(_ tabBarController: UITabBarController, shouldSelectTab tab: UITab) -> Bool {
+            if tab === tabBarController.selectedTab, let view = tab.viewController?.viewIfLoaded {
+                TabReselectScroller.scrollToTop(in: view)
+            }
+            return true
+        }
+
         /// User selection: the binding is written only when the tab actually differs.
         func tabBarController(
             _ tabBarController: UITabBarController,

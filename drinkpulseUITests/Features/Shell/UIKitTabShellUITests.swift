@@ -69,6 +69,26 @@ final class UIKitTabShellUITests: XCTestCase {
         XCTAssertTrue(tab("Insights").isSelected, "The tab bar should follow a selection made while running")
     }
 
+    func test_reselectingSelectedTab_scrollsPageBackToTop() throws {
+        launchApp()
+        tab("Settings").tap()
+        let bar = app.navigationBars["Settings"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 5))
+        let expandedHeight = bar.frame.height
+
+        app.collectionViews.firstMatch.swipeUp()
+        app.collectionViews.firstMatch.swipeUp()
+        XCTAssertLessThan(bar.frame.height, expandedHeight, "Scrolling down should collapse the large title")
+
+        tab("Settings").tap()
+        let deadline = Date().addingTimeInterval(5)
+        while bar.frame.height < expandedHeight, Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        XCTAssertEqual(bar.frame.height, expandedHeight, accuracy: 1,
+                       "Tapping the selected tab should scroll back up and expand the large title")
+    }
+
     func test_tabBar_atAccessibilityXXXL_keepsFourTappableTabs() throws {
         launchApp(extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
 
