@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v1.4
 status: Awaiting next milestone
 stopped_at: Milestone v1.4 complete and archived
-last_updated: "2026-11-29T08:50:51.239Z"
+last_updated: "2026-11-29T20:27:48.618Z"
 last_activity: 2026-11-29
 last_activity_desc: Milestone v1.4 completed and archived
-state_head: c70968753166430d878898bc9561477a5f15c4d5
+state_head: 92d1f1c75f6f5591a6db5ef745546abefac478b1
 progress:
   total_phases: 4
   completed_phases: 4
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-18)
 Phase: Milestone v1.4 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-11-29 - Completed quick task 261129-df8: Equal-height MetricTile pairs on Today (streak + Calories/Drinks tiles)
+Last activity: 2026-11-29 - Completed quick task 261129-thz: Formalize tab reselect and tab bar visibility
 
 ## Performance Metrics
 
@@ -194,6 +194,7 @@ Recent decisions affecting future work:
 | 261129-df8 | Equal-height MetricTile pairs on Today (streak + Calories/Drinks tiles) | 2026-11-29 | c709687 | [261129-df8-fix-equal-height-metrictile-pairs-on-tod](./quick/261129-df8-fix-equal-height-metrictile-pairs-on-tod/) |
 | 261129-ggr | Productionize the UIKit-owned History header (ADR-0015, no segment-swap delay) | 2026-11-29 | 407d5f1 | .planning/quick/261129-ggr-productionize-the-uikit-owned-history-header-from-prototype |
 | 261129-ggs | Update History UI tests for the UIKit header (stable ids, immediate-swap test) | 2026-11-29 | 2379571 | .planning/quick/261129-ggs-update-the-history-ui-tests-drinkpulseuitests-features-histo |
+| 261129-thz | Formalize tab reselect and tab bar visibility (review, test gaps, docs; no behavior change) | 2026-11-29 | 92d1f1c7 | [261129-thz-formalize-tab-reselect-and-tab-bar-visib](./quick/261129-thz-formalize-tab-reselect-and-tab-bar-visib/) |
 
 ### Roadmap Evolution
 

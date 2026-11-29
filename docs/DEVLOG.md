@@ -5944,3 +5944,7 @@ New `TabBarVisibility` (Features/Shell) computes the state from the selected tab
 **Decisions:** full suite rejected by the owner (scoped runs only); findings that would change behavior or production comments are recorded, not fixed; no new ADR written without the owner; nothing pushed.
 
 **Open:** see open-questions.md, "Tab reselect and tab bar visibility".
+
+## 2026-11-29 — Correction to the quick-task 261129-thz entry
+
+The entry above says the new UI tests "use no test hook". Precise wording: they add no new test hook, but they launch with the existing launch arguments (for example `-dp_onboarding_done YES`). No other change.
