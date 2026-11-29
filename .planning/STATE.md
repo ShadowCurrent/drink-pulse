@@ -192,6 +192,8 @@ Recent decisions affecting future work:
 | 261128-lzy | Fix Add Drink sheet drag indicator lost on quick reopen | 2026-11-28 | 58a1726 | [261128-lzy-fix-add-drink-sheet-drag-indicator-lost-](./quick/261128-lzy-fix-add-drink-sheet-drag-indicator-lost-/) |
 | 261129-0u3 | UIKit tab bar: outline icons, filled icon under the dragged glass pill | 2026-11-29 | 97f5ab7 | [261129-0u3-uikit-tab-bar-with-outline-icons-and-fil](./quick/261129-0u3-uikit-tab-bar-with-outline-icons-and-fil/) |
 | 261129-df8 | Equal-height MetricTile pairs on Today (streak + Calories/Drinks tiles) | 2026-11-29 | c709687 | [261129-df8-fix-equal-height-metrictile-pairs-on-tod](./quick/261129-df8-fix-equal-height-metrictile-pairs-on-tod/) |
+| 261129-ggr | Productionize the UIKit-owned History header (ADR-0015, no segment-swap delay) | 2026-11-29 | 407d5f1 | .planning/quick/261129-ggr-productionize-the-uikit-owned-history-header-from-prototype |
+| 261129-ggs | Update History UI tests for the UIKit header (stable ids, immediate-swap test) | 2026-11-29 | 2379571 | .planning/quick/261129-ggs-update-the-history-ui-tests-drinkpulseuitests-features-histo |
 
 ### Roadmap Evolution
 

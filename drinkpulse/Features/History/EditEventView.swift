@@ -6,7 +6,7 @@ import SwiftData
 struct EditEventView: View {
     let event: ConsumptionEvent
 
-    @Environment(\.dismiss) var dismiss
+    @Environment(\.historyNavigation) var navigation
     @Environment(\.modelContext) var modelContext
     @Environment(\.healthService) var healthService
     @Environment(\.accessibilityReduceMotion) var reduceMotion
@@ -14,7 +14,6 @@ struct EditEventView: View {
     @Query private var profiles: [UserProfile]
 
     @State var showDeleteConfirmation = false
-    @State private var showTypeList = false
 
     @State var category: DrinkCategory
     @State var icon: String
@@ -73,6 +72,17 @@ struct EditEventView: View {
         DrinkServingOptions.volumeOptions(for: preset, in: unitSystem, keeping: originalVolumeMl)
     }
 
+    /// Pushes the type list through the UIKit navigator and pops it on a tap. The pick is written
+    /// through a binding to the form's state, not through a copy of this view.
+    private func showTypeList() {
+        let categoryBinding = $category
+        let navigation = navigation
+        navigation.push(.typeList(current: category, onSelect: { tapped in
+            if let newCategory = tapped { categoryBinding.wrappedValue = newCategory }
+            navigation.pop()
+        }))
+    }
+
     private func syncAbvValues() {
         let values = DrinkServingOptions.abvValues(for: preset, stepPermille: abvStepPermille)
         guard values != abvValues else { return }
@@ -94,7 +104,7 @@ struct EditEventView: View {
             Group {
                 Section {
                     Button {
-                        showTypeList = true
+                        showTypeList()
                     } label: {
                         LabeledContent(String(localized: "editDrink.type")) {
                             HStack {
@@ -149,14 +159,6 @@ struct EditEventView: View {
         }
         .brandListBackground()
         .scrollDismissesKeyboard(.interactively)
-        // Bound presentation, closed through the binding: a link whose destination called
-        // `dismiss()` popped all the way back to History on iOS 27.2 (UI test).
-        .navigationDestination(isPresented: $showTypeList) {
-            DrinkTypeSelectionView(current: category) { tapped in
-                if let newCategory = tapped { category = newCategory }
-                showTypeList = false
-            }
-        }
         .navigationTitle(String(localized: "editDrink.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

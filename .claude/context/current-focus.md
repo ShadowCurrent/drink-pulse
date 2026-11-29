@@ -2,15 +2,23 @@
 
 _Update this file at the end of every session._
 
-## Status: UIKit tab bar with outline icons on `try/uikit-tab-lens` (2026-11-29)
+## Status: UIKit-owned History header on `feature/history-uikit-header` (2026-11-29)
 
-**2026-11-29:** quick task 261129-0u3 on branch `try/uikit-tab-lens` (not merged, nothing pushed,
-three local commits). The shell tab bar is now a UIKit `UITabBarController` with flattened template
-bitmaps: outline icons, the selected icon filled, also live under the dragged Liquid Glass pill
-(owner-verified mechanism). Hardened from the experiment: `healthService` passthrough, lazy hosts
-read the latest content, no retain cycle, guarded two-way selection, icons re-render on Dynamic Type
-and display scale. ADR-0014 records the exception to SwiftUI-only and the HIG deviation. Scoped
-tests green on the iPhone 18 Pro simulator, 0 warnings.
+**2026-11-29:** quick task 261129-ggr on branch `feature/history-uikit-header` (local commits, nothing
+pushed). The History bar is owned by UIKit (ADR-0015): a navigation controller rooted at a
+`UIHostingController` subclass, a `UISegmentedControl` in the title view, a native `UISearchController`
+with scope bar and results controller, and rows and Edit Drink pushing and popping through a UIKit
+navigator. The 350 ms segment-swap delay is gone. Quick task 261129-ggs (done, local commits): the History
+UI tests address the header by identifier (`history.segment`, `history.search.field` and so on), the
+audit exemption is re-keyed, and three new tests guard the immediate swap, the results controller and
+the result-row push. The History UI classes are green except two pre-existing audit findings (calendar
+standard `dynamicType`, search AX5 empty-state contrast). Next: the owner device checks in
+open-questions and the owed full suite (owner decision).
+
+**2026-11-29:** quick task 261129-0u3: the shell tab bar is a UIKit `UITabBarController` with flattened
+template bitmaps (outline icons, filled selected icon, ADR-0014). The earlier note that it sat on
+unmerged branch `try/uikit-tab-lens` was stale: `git branch --contains eb9142e` lists `main`. Owner checks
+pending: the hardened bar on the physical device and whether to amend AGENTS.md.
 
 **2026-11-29:** quick task 261129-df8, equal-height MetricTile pairs on Today (one modifier change in
 `MetricTile`, new `DashboardTilePairHeightUITests`); local commits, nothing pushed.

@@ -64,7 +64,7 @@ final class HistoryDaySectionsUITests: XCTestCase {
         launchApp(dataset: "paginationstress")
         let bar = app.navigationBars["History"]
         XCTAssertTrue(bar.waitForExistence(timeout: 10), "History navigation bar should exist")
-        let picker = bar.segmentedControls.firstMatch
+        let picker = app.historySegment
         XCTAssertTrue(picker.waitForExistence(timeout: 5), "The List / Calendar picker should be in the bar")
         XCTAssertTrue(picker.buttons["List"].exists, "Picker should offer List")
         XCTAssertTrue(picker.buttons["Calendar"].exists, "Picker should offer Calendar")

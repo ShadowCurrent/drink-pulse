@@ -67,6 +67,7 @@ struct HistoryListQueryView: View {
         .listStyle(.insetGrouped)
         .listSectionSpacing(.compact)
         .brandListBackground()
+        .accessibilityIdentifier(HistoryAccessibilityID.list)
         .onChange(of: events.map(\.modifiedDate), initial: true) { _, _ in refreshSections() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { refreshSections() }

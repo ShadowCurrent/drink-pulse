@@ -17,7 +17,7 @@ drinkpulse/
 │   ├── Shell/                # RootShellView, UIKitTabShell + ShellTabBarController + TabSymbolImage (UIKit tab bar, ADR-0014), ShellEnvironment, first-run onboarding cover, haptics
 │   ├── Dashboard/            # Today tab (type names stay Dashboard*): hero, tiles, limits, week chart
 │   ├── AddDrink/             # Two-step log-a-drink flow
-│   ├── History/              # Past events grouped by day
+│   ├── History/              # Past events grouped by day; Header/ = UIKit-owned bar, search and push/pop (ADR-0015)
 │   ├── Insights/             # Trends tab: area chart, weekday bars, health metrics
 │   └── Settings/             # Form: profile, guideline, preferences, notifications, Health, privacy, data
 ├── Services/                 # Platform-capability wrappers behind protocols (notifications, …)
@@ -250,9 +250,11 @@ Delete, and Log Again through `EventActions`, plan 0047)
     `DashboardViewModel.todayPct`, so no limit formula is duplicated), `.success`
     otherwise. Imports, the Health backfill and UI-test seeding insert without it,
     so they play no haptic. Opening the sheet plays none.
-- Per-tab: `NavigationStack`. Value-based `NavigationLink(value:)` +
-  `.navigationDestination(for:)` is used by the AddDrink flow (`AddDrinkRoute`: `.preset` /
-  `.recent`, list → serving step) and by History (`EditEventRoute`, row → Edit Drink).
+- Per-tab: `NavigationStack`, except History (ADR-0015): its navigation controller is UIKit, and
+  rows and Edit Drink push and pop through the `historyNavigation` environment value
+  (`HistoryDestination`: `.editEvent(EditEventRoute)` for a row, `.typeList` for Edit's type list).
+  Value-based `NavigationLink(value:)` + `.navigationDestination(for:)` is used by the AddDrink
+  flow (`AddDrinkRoute`: `.preset` / `.recent`, list → serving step).
   Today (`DashboardView`), Insights and Settings use `NavigationStack` for the title bar only.
 - Add Drink (plan 0047): step 1 `DrinkTypeListView` is a `List` with Recent (newest 50 events,
   `RecentDrinks.make`, at most 3 distinct drinks, hidden while searching) and the four family
@@ -270,28 +272,31 @@ Delete, and Log Again through `EventActions`, plan 0047)
   under it, and a "Today" toolbar button (`.topBarLeading`) off the current period (plan 0046). History
   (plan 0045) puts its List / Calendar segmented `Picker` in the bar's principal slot
   (`ToolbarItem(placement: .principal)`, `.fixedSize()`, inline title, `+` stays) and switches
-  modes with a plain state change (no slide). History List search is native
-  `.searchable(placement: .navigationBarDrawer(displayMode: .always))` with
-  `.searchScopes(…, activation: .onSearchPresentation)` (All / Named / Unnamed); a child view
-  reads `isSearching` and resets the scope when search ends. The calendar mode has no search.
+  modes with a plain state change (no slide). Since quick 261129-ggr (ADR-0015) the control is a
+  `UISegmentedControl` in `navigationItem.titleView` of a UIKit navigation controller whose root is
+  `HistoryHostingController` (a `UIHostingController` subclass), and the swap is immediate (no delay,
+  no mirror state): `HistoryHeaderState` is written by the bar items and read by the page. History
+  List search is a native `UISearchController` with the All / Named / Unnamed scope bar and a
+  results controller shown only while a filter is active; it is attached only on List with at
+  least one event. The calendar mode has no search.
   Edit Drink is pushed on History's stack (plan 0047): rows push `EditEventRoute(uuid:)`
   (the event's stable `uuid`; a fresh event's `persistentModelID` is temporary and changes on
   save), resolved by `EditEventDestination` with a live `@Query` on the `uuid` ("Drink
   Deleted" placeholder if it is gone). Edit has system Back, a confirm button, Log Again (logs
   the stored drink, discards unsaved edits) and Delete Drink (`confirmationDialog`), and pushes
-  its type list with `navigationDestination(isPresented:)`.
+  its type list through the History navigator (a UIKit push; Save, Log Again and Delete pop).
 - History container (plan 0045): an inset-grouped `List` with one `Section` per day; the header
   (`HistoryDayHeader`) shows the day title and "N drinks · total" (Σ `quantity`, display-unit
   mass) in a `ViewThatFits`. The list pages by count: its `@Query`
   uses a `FetchDescriptor` with `fetchLimit` = page limit + 1 (newest first), and each sentinel
   load grows the limit by `HistoryViewModel.listPageSize` (50). When more events exist, the oldest
   fetched day is held back until the next page (`HistoryViewModel.listPage`), so no shown day is
-  partial. Rows (`HistoryEventRow`) are `NavigationLink`s that push Edit, with
+  partial. Rows (`HistoryEventRow`) are `Button`s that ask the UIKit navigator to push Edit, with
   `historyRowActions`: leading swipe Log Again (no full swipe), trailing swipe Delete (full swipe,
   no confirmation, removes the Health sample), context menu Log Again + confirmed Delete, and the
   same two VoiceOver actions. Log Again and Delete run through `EventActions` (shared with
   Edit Drink; Log Again also writes the copy to Apple Health, plan 0047). Both modes use `brandListBackground()` / `brandRowBackground()` and
-  `.scrollEdgeEffectStyle(.soft, for: .top)`. The calendar mode is `DecoratedCalendar`, a
+  the system default (soft) scroll edge effect. The calendar mode is `DecoratedCalendar`, a
   `UIViewRepresentable` over `UICalendarView` (the one allowed UIKit wrapper on this screen,
   because SwiftUI's graphical `DatePicker` cannot mark dates), with `RiskLevel` decorations
   (`HistoryCalendarMarks`: small dot / medium dot / exclamation symbol) and the selected day's

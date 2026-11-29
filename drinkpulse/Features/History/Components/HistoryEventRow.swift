@@ -1,20 +1,33 @@
 import SwiftUI
 import SwiftData
 
-/// One drink in the History list, search results and calendar day. Tapping pushes Edit Drink
-/// on History's stack (plan 0047, D0047-8).
+/// One drink in the History list, search results and calendar day. Tapping asks the UIKit
+/// navigator to push Edit Drink (ADR-0015); a navigation link has no `NavigationStack` to push
+/// onto under the UIKit header and renders dimmed.
 struct HistoryEventRow: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.healthService) private var healthService
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.drinkLogged) private var drinkLogged
+    @Environment(\.historyNavigation) private var navigation
 
     let event: ConsumptionEvent
     let unitContext: RowUnitContext
 
     var body: some View {
-        NavigationLink(value: EditEventRoute(uuid: event.uuid)) {
-            EventRow(event: event, unitContext: unitContext)
+        // The default button style keeps the List's row tap highlight.
+        Button {
+            navigation.push(.editEvent(EditEventRoute(uuid: event.uuid)))
+        } label: {
+            HStack {
+                EventRow(event: event, unitContext: unitContext)
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(Color.primary)
+            .contentShape(.rect)
         }
         .accessibilityHint(String(localized: "history.row.editHint"))
         .historyRowActions(for: event, in: modelContext,
@@ -32,12 +45,12 @@ struct HistoryEventRow: View {
     let wine = ConsumptionEvent.previewWine
     container.mainContext.insert(beer)
     container.mainContext.insert(wine)
-    return NavigationStack { List {
+    return List {
         Section {
             HistoryEventRow(event: beer, unitContext: RowUnitContext(nil))
             HistoryEventRow(event: wine, unitContext: RowUnitContext(nil))
         }
     }
-    .listStyle(.insetGrouped) }
+    .listStyle(.insetGrouped)
     .modelContainer(container)
 }

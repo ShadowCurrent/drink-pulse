@@ -63,7 +63,7 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 
 | Layer | Technology |
 |-------|-----------|
-| UI | SwiftUI; UIKit only for the shell tab bar (ADR-0014) and the History calendar wrapper |
+| UI | SwiftUI; UIKit only for the shell tab bar (ADR-0014), the History header (ADR-0015) and the History calendar wrapper |
 | State | `@Observable` macro (Observation framework) |
 | Persistence | SwiftData |
 | Charts | Swift Charts |
