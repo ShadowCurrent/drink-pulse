@@ -41,6 +41,11 @@ extension HistoryHostingController {
         let attached = navigationItem.searchController != nil
         if state.showsSearch {
             guard !attached else { return }
+            // Set here, not in viewDidLoad: a placement set in viewDidLoad read back as
+            // automatic once the controller was attached later (iOS 27.2 simulator; cause not
+            // determined), and the search bar did not show. Stacked puts it under the title bar.
+            navigationItem.preferredSearchBarPlacement = .stacked
+            navigationItem.hidesSearchBarWhenScrolling = false
             navigationItem.searchController = searchController
         } else if attached {
             let controller = searchController

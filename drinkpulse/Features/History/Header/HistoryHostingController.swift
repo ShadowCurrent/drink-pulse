@@ -35,8 +35,6 @@ final class HistoryHostingController: UIHostingController<HistoryRootView> {
         definesPresentationContext = true
         navigationItem.titleView = makeSegmentedControl()
 
-        navigationItem.preferredSearchBarPlacement = .stacked
-        navigationItem.hidesSearchBarWhenScrolling = false
         state.onSearchAvailabilityChange = { [weak self] in self?.applySearchAvailability() }
         applySearchAvailability()
     }
