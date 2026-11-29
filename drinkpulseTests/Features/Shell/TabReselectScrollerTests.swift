@@ -54,6 +54,25 @@ import UIKit
         #expect(TabReselectScroller.primaryScrollView(in: root) === visible)
     }
 
+    @Test func test_primaryScrollView_skipsDisabledAndTransparentScrollViews() {
+        let root = makeRoot()
+        let disabled = scrollView(root.bounds, in: root)
+        disabled.isScrollEnabled = false
+        let transparent = scrollView(root.bounds, in: root)
+        transparent.alpha = 0.01
+        let visible = scrollView(CGRect(x: 0, y: 0, width: 100, height: 100), in: root)
+        #expect(TabReselectScroller.primaryScrollView(in: root) === visible)
+    }
+
+    @Test func test_primaryScrollView_skipsScrollViewsInsideHiddenParent() {
+        let root = makeRoot()
+        let parent = UIView(frame: root.bounds)
+        root.addSubview(parent)
+        _ = scrollView(parent.bounds, in: parent)
+        parent.isHidden = true
+        #expect(TabReselectScroller.primaryScrollView(in: root) == nil)
+    }
+
     @Test func test_scrollToTop_resetsOffsetToTopInset() {
         let root = makeRoot()
         let page = scrollView(root.bounds, in: root)

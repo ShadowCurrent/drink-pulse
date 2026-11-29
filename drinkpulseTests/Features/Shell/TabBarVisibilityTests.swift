@@ -55,4 +55,101 @@ import UIKit
         TabBarVisibility.update(controller, animated: false)
         #expect(!controller.isTabBarHidden)
     }
+
+    @Test func test_update_leavesVisibleBarUntouched_onRootScreen() throws {
+        let controller = try makeTabBarController(pushed: 0)
+        controller.tabBar.alpha = 0.5
+        TabBarVisibility.update(controller, animated: false)
+        #expect(!controller.isTabBarHidden)
+        #expect(controller.tabBar.alpha == 0.5)
+    }
+
+    @Test func test_update_hidesBar_whenAnimatedWithoutCoordinator() throws {
+        let controller = try makeTabBarController(pushed: 1)
+        TabBarVisibility.update(controller, animated: true)
+        #expect(controller.isTabBarHidden)
+    }
+
+    // MARK: Reveal alongside a pop
+
+    private func navigation(in controller: UITabBarController) throws -> UINavigationController {
+        let root = try #require(controller.selectedTab?.viewController)
+        return try #require(root.children.compactMap { $0 as? UINavigationController }.first)
+    }
+
+    /// A shell whose bar was hidden for a pushed screen and whose stack has just been popped.
+    private func makePoppedController() throws -> (UITabBarController, UINavigationController) {
+        let controller = try makeTabBarController(pushed: 1)
+        TabBarVisibility.update(controller, animated: false)
+        let navigation = try navigation(in: controller)
+        navigation.popToRootViewController(animated: false)
+        return (controller, navigation)
+    }
+
+    @Test func test_update_showsBarAtOnce_whenAnimatedWithoutStartingCoordinator() throws {
+        let (controller, _) = try makePoppedController()
+        let coordinator = FakeTransitionCoordinator(startsAnimation: false)
+        TabBarVisibility.update(controller, animated: true, coordinator: coordinator)
+        #expect(!controller.isTabBarHidden)
+        #expect(controller.tabBar.alpha == 1)
+        #expect(controller.tabBar.transform == .identity)
+        #expect(controller.tabBar.isUserInteractionEnabled)
+    }
+
+    @Test func test_update_doesNotReveal_whenNotAnimated() throws {
+        let (controller, _) = try makePoppedController()
+        let coordinator = FakeTransitionCoordinator()
+        TabBarVisibility.update(controller, animated: false, coordinator: coordinator)
+        #expect(coordinator.animateCallCount == 0)
+        #expect(!controller.isTabBarHidden)
+    }
+
+    @Test func test_update_revealsBarTransparentAndInert_untilTransitionEnds() throws {
+        let (controller, _) = try makePoppedController()
+        let coordinator = FakeTransitionCoordinator()
+        TabBarVisibility.update(controller, animated: true, coordinator: coordinator)
+        #expect(!controller.isTabBarHidden)
+        #expect(controller.tabBar.alpha == 0)
+        #expect(!controller.tabBar.isUserInteractionEnabled)
+
+        coordinator.runAnimation()
+        #expect(controller.tabBar.alpha == 1)
+        #expect(controller.tabBar.transform == .identity)
+        #expect(!controller.tabBar.isUserInteractionEnabled)
+
+        coordinator.finish(cancelled: false)
+        #expect(!controller.isTabBarHidden)
+        #expect(controller.tabBar.alpha == 1)
+        #expect(controller.tabBar.transform == .identity)
+        #expect(controller.tabBar.isUserInteractionEnabled)
+    }
+
+    @Test func test_update_hidesBarAgain_whenRevealIsCancelledOverPushedScreen() throws {
+        let (controller, navigation) = try makePoppedController()
+        let coordinator = FakeTransitionCoordinator()
+        TabBarVisibility.update(controller, animated: true, coordinator: coordinator)
+        // A cancelled swipe back leaves the screen on the stack.
+        navigation.pushViewController(UIViewController(), animated: false)
+        coordinator.finish(cancelled: true)
+        #expect(controller.isTabBarHidden)
+        #expect(controller.tabBar.alpha == 1)
+        #expect(controller.tabBar.transform == .identity)
+    }
+
+    @Test func test_update_isIgnored_whileRevealIsInFlight_andWorksAfterwards() throws {
+        let (controller, navigation) = try makePoppedController()
+        let coordinator = FakeTransitionCoordinator()
+        TabBarVisibility.update(controller, animated: true, coordinator: coordinator)
+        navigation.pushViewController(UIViewController(), animated: false)
+
+        TabBarVisibility.update(controller, animated: false)
+        #expect(!controller.isTabBarHidden, "A reveal in flight settles itself when it ends")
+
+        coordinator.finish(cancelled: false)
+        #expect(controller.isTabBarHidden, "The completion recomputes from the stack")
+
+        navigation.popToRootViewController(animated: false)
+        TabBarVisibility.update(controller, animated: false)
+        #expect(!controller.isTabBarHidden, "Updates apply again once the reveal has ended")
+    }
 }
