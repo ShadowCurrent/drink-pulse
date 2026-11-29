@@ -5932,3 +5932,15 @@ New `TabBarVisibility` (Features/Shell) computes the state from the selected tab
 ## 2026-11-29 21:11 — no tab bar flash on a cancelled swipe back
 
 **What:** owner saw the tab bar blink grey when a slight swipe back was cancelled. Cause: the reveal's completion reset alpha to 1 before hiding the bar, and the root's `viewWillDisappear` during the cancel started a second, animated hide that raced the reversing fade. Fix in `TabBarVisibility`: while a reveal is in flight, `update` does nothing; the completion owns the outcome. On cancel it hides the bar unanimated while it is still transparent, lays out, and only then resets alpha, transform and interaction. `TabBarVisibilityTests` 5/5 and `EditDrinkPushUITests` 6/6 on the iPhone 18 Pro simulator; build 0 warnings. Run on iPhone Dawid for a hand check. Full suite still owed.
+
+## 2026-11-29 21:30 — quick 261129-thz: formalized tab reselect and tab bar visibility
+
+**What:** formal review and test pass for the eight commits d940ba83..a7fc341f (tab reselect, tab bar visibility and reveal). No behavior change: `git diff dc48a955 -- drinkpulse` is empty. Apple documentation (Xcode MCP `DocumentationSearch`) was checked for `setTabBarHidden(_:animated:)`, `animateAlongsideTransition(in:animation:completion:)` (the completion can run even when it returns false), `UIViewControllerTransitionCoordinatorContext`, `shouldSelectTab`, `UIScene.willEnterForegroundNotification`, selector observers (no removal needed from iOS 9), `isReduceMotionEnabled` and HIG Tab bars. Review checks: all 14 touched Swift files are at most 300 lines; no print, force-unwrap, try-bang, `try?` or empty catch in the added production lines; the only logged value is a Bool; Swift 6 isolation is sound (the module defaults to `@MainActor`); UI tests are locale independent and use no test hook.
+
+**Tests added (no production change):** `FakeTransitionCoordinator` (test-only) drives `TabBarVisibility.update` through the reveal path: not started, finished, cancelled over a pushed screen, ignored while in flight, no reveal when not animated; plus the shell's appearance and scene-foreground triggers, and the scroller filters for disabled, near-transparent and hidden-parent scroll views. Scoped Xcode MCP runs on the iPhone 18 Pro simulator (iOS 27.2): `TabBarVisibilityTests`, `TabReselectTests`, `TabReselectScrollerTests` 28/28 in one call; `UIKitTabShellUITests` 7/7 and `EditDrinkPushUITests` 6/6, one class per call. Build 0 warnings.
+
+**Docs:** `docs/architecture.md` and `.claude/context/current-focus.md` said Settings pickers hide the bar at accessibility sizes only; the guideline picker pushes at every size, so both now say so. README Shell line updated. The `TabBarVisibility.swift` doc comment has the same wording and was left (production code frozen for this task).
+
+**Decisions:** full suite rejected by the owner (scoped runs only); findings that would change behavior or production comments are recorded, not fixed; no new ADR written without the owner; nothing pushed.
+
+**Open:** see open-questions.md, "Tab reselect and tab bar visibility".

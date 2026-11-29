@@ -239,8 +239,8 @@ Delete, and Log Again through `EventActions`, plan 0047)
     ADR-0015). `TabReselectScroller` picks the largest visible vertical scroll view and targets
     the expanded large-title inset, so the title unfolds.
   - The tab bar shows on a tab's root screen and hides while a screen is pushed over it (Edit
-    Drink and its type list, Settings pickers at accessibility sizes; owner decision, a HIG Tab
-    bars deviation). `hidesBottomBarWhenPushed` has no effect, as each navigation controller is
+    Drink and its type list, the Settings guideline picker, which always pushes, and the other
+    Settings pickers at accessibility sizes; owner decision, a HIG Tab bars deviation). `hidesBottomBarWhenPushed` has no effect, as each navigation controller is
     nested in the tab's hosting controller, so `TabBarVisibility` derives the state from the
     selected tab's stack and applies `UITabBarController.setTabBarHidden(_:animated:)`. It is
     recomputed, never toggled, on a root screen's `viewWillAppear` / `viewWillDisappear`

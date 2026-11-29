@@ -84,7 +84,7 @@ drinkpulse/
 │   ├── Domain/                  # SwiftData models, calculations, guideline engine
 │   ├── DesignSystem/            # Colour tokens, shared components
 │   ├── Features/
-│   │   ├── Shell/               # RootShellView — tab bar, UserProfile guard
+│   │   ├── Shell/               # RootShellView — UIKit tab bar (reselect, visibility), UserProfile guard
 │   │   ├── Onboarding/          # First-run setup (cover over the shell)
 │   │   ├── AddDrink/            # Type list (Recent, search) + drum-roll pickers
 │   │   ├── Dashboard/

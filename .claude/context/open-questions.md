@@ -4,6 +4,56 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ---
 
+## Tab reselect and tab bar visibility (quick 261129-thz, 2026-11-29)
+
+Review of d940ba83..a7fc341f. Production code was not changed; these items need an owner decision.
+
+**(a) Doc comment says Settings pickers hide the bar only at accessibility sizes (comment only).**
+`drinkpulse/Features/Shell/TabBarVisibility.swift` line 6 says "the Settings pickers at accessibility
+sizes". The guideline picker is `.pickerStyle(.navigationLink)` at every size
+(`Features/Settings/Components/GuidelineSection.swift` line 35) and the UI test
+`test_pushedSettingsPicker_hidesTabBar_untilBack` taps it at the default size, so it hides the bar
+always; only the Preferences pickers (`PreferencesSection.swift`) push at accessibility sizes. Living
+docs were corrected in this task. **Suggested fix:** reword the comment (no behavior change).
+
+**(b) `TabReselect.pushedNavigationController` "innermost" holds only along one chain.**
+Lines 28 to 44 of `TabReselect.swift` walk breadth first and keep the last pushed navigation
+controller found, so with two sibling pushed navigation controllers the later sibling wins, and a
+navigation controller nested in a screen that sits under a pushed screen also counts for
+`TabBarVisibility` (`onScreenOnly: false`). No screen has this layout today (one navigation
+controller per tab, none nested). **Suggested fix:** return the deepest pushed controller that is on
+the visible path, or narrow the doc comment to "the last found, breadth first". Only worth doing
+when a tab gets a nested or sibling navigation controller.
+
+**(c) The transparent bar is not hidden from VoiceOver while it fades in.** During a reveal the bar
+has alpha 0 and `isUserInteractionEnabled = false` but stays in the accessibility tree. The
+consulted documentation does not say whether VoiceOver can focus its items in that window (about one
+transition long), so this is unverified. **Suggested check:** one VoiceOver pass on a device (back
+from Edit Drink); if the items are focusable, set `accessibilityElementsHidden` on the bar for the
+reveal and restore it in `settle`.
+
+**(d) Edit Drink and Settings pickers hide the tab bar: write an ADR?** It is a HIG Tab bars
+deviation ("make sure the tab bar is visible when people navigate", exception: modals). ADR-0014
+(frozen) records only the earlier tab bar deviation, and DEVLOG 2026-11-29 holds this decision.
+Decide whether it needs its own ADR. Related: pop-to-root on reselect is unreachable while the bar
+is hidden on every pushed screen; decide whether that code in `TabReselect` stays.
+
+**(e) Device-only cause of a stale hidden bar.** The bar was once found hidden on a root screen
+after minutes in the background on the iPhone. Not reproduced on the simulator; the foreground
+recompute repairs it (now unit-tested through a posted `UIScene.willEnterForegroundNotification`).
+If it shows again, the `Shell` log category records each visibility change (a Bool only).
+
+**(f) Trial branch `trial/swiftui-tabview` (03fc1fb).** Not merged, kept until the owner says to
+delete it.
+
+**(g) Test gaps recorded as excluded UIKit glue.** The Reduce Motion branch of the reveal (system
+setting, no injection point), the progress-driven fade during a real swipe (XCUITest cannot query
+mid-gesture; hand check on device), and `UIKitTabShell.Coordinator.tabBarController(_:shouldSelectTab:)`
+(covered by `test_reselectingSelectedTab_scrollsPageBackToTop`). Minor, test only: `waitUntil` is
+duplicated in `UIKitTabShellUITests` and `EditDrinkPushUITests`.
+
+---
+
 ## History header UI tests (quick 261129-ggs, 2026-11-29)
 
 **Question**: Is `HistoryUnitDisplayUITests.test_unitSwitch_reRendersSubtitle` flaky or order dependent?

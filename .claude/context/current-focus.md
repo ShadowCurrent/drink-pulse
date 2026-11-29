@@ -4,17 +4,20 @@ _Update this file at the end of every session._
 
 ## Status: tab reselect + tab bar visibility on `main`, owner-approved on device (2026-11-29)
 
-**2026-11-29 evening:** ad-hoc work on `main`, commits d940ba8..a7fc341f, local, nothing pushed. Owner
-approved the feel on iPhone Dawid. Next: wrap it up as a GSD quick task (formal record, review,
-scoped tests only; no full suite, owner decision).
+**2026-11-29 evening:** ad-hoc work on `main`, commits d940ba8..a7fc341f, owner-approved on device.
+Formalized as quick task 261129-thz (local commits, nothing pushed): diff reviewed (rules, accessibility,
+Apple documentation; findings in the SUMMARY and open-questions), unit-test gaps filled (reveal path,
+scroller filters, foreground and appearance triggers), scoped Xcode MCP runs green on the iPhone 18 Pro
+simulator, 0 warnings, no production code changed. Next: the owner's decisions in open-questions
+("Tab reselect and tab bar visibility"); the full suite is still owed (owner decision).
 
 - **Tab reselect** (`Features/Shell/TabReselect.swift`, `TabReselectScroller.swift`, called from
   `UIKitTabShell.Coordinator.tabBarController(_:shouldSelectTab:)`): tapping the selected tab pops a
   pushed screen to root, else scrolls to top with the large title expanded (no downward dip).
 - **Tab bar visibility** (`Features/Shell/TabBarVisibility.swift`): hidden exactly while the selected
-  tab has a pushed screen (History Edit Drink + type list, Settings pickers at AX sizes; owner override
-  of HIG Tab bars). Recomputed, never toggled: root `viewWillAppear`/`viewWillDisappear`
-  (`HistoryHostingController`, `TabBarVisibilitySync` behind each SwiftUI tab root), tab selection,
+  tab has a pushed screen (History Edit Drink + type list, the Settings guideline picker at every size,
+  the other Settings pickers at AX sizes; owner override of HIG Tab bars). Recomputed, never toggled:
+  root `viewWillAppear`/`viewWillDisappear` (`HistoryHostingController`, `TabBarVisibilitySync` behind each SwiftUI tab root), tab selection,
   `viewIsAppearing`, `UIScene.willEnterForegroundNotification`. On pop the bar fades and slides in with
   the swipe progress (`animateAlongsideTransition(in:)`), tappable only after the pop; cancelled swipe
   hides it without a flash; Reduce Motion fades only. `HistoryPushedHostingController` was removed.
@@ -23,8 +26,9 @@ scoped tests only; no full suite, owner decision).
 - **Consequence:** pop-to-root on reselect is now unreachable (no bar on pushed screens); code kept.
 - **Trial branch** `trial/swiftui-tabview` (03fc1fb, native SwiftUI TabView): owner found it the same,
   not merged; kept until the owner says to delete it.
-- **Scoped tests (all green on iPhone 18 Pro sim):** unit `TabBarVisibilityTests`, `TabReselectTests`,
-  `TabReselectScrollerTests`; UI `UIKitTabShellUITests`, `EditDrinkPushUITests` (one UI class per run).
+- **Scoped tests (all green on iPhone 18 Pro sim, quick 261129-thz):** unit `TabBarVisibilityTests`,
+  `TabReselectTests`, `TabReselectScrollerTests` (28 tests); UI `UIKitTabShellUITests` (7),
+  `EditDrinkPushUITests` (6), one UI class per run.
 
 ## Historical: UIKit-owned History header on `feature/history-uikit-header` (2026-11-29)
 
