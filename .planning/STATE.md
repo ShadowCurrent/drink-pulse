@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v1.4
 status: Awaiting next milestone
 stopped_at: Milestone v1.4 complete and archived
-last_updated: "2026-11-28T14:55:24.284Z"
-last_activity: 2026-11-27
+last_updated: "2026-11-29T00:06:08.403Z"
+last_activity: 2026-11-28
 last_activity_desc: Milestone v1.4 completed and archived
-state_head: 58a172634b28186618c272e928f24c4671dc3e61
+state_head: 97f5ab721c1c2b54b9e2bff0d2739710d36460de
 progress:
   total_phases: 4
   completed_phases: 4
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-18)
 Phase: Milestone v1.4 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-11-28 - Completed quick task 261128-lzy: Fix Add Drink sheet drag indicator lost on quick reopen
+Last activity: 2026-11-29 - Completed quick task 261129-0u3: UIKit tab bar: outline icons, filled icon under the dragged glass pill
 
 ## Performance Metrics
 
@@ -190,6 +190,7 @@ Recent decisions affecting future work:
 | 261127-l7y | Remove date of birth from UI and SwiftData models (SchemaV5 + v4ToV5 migration) | 2026-11-27 | 6509a6b | [261127-l7y-remove-date-of-birth-from-ui-and-swiftda](./quick/261127-l7y-remove-date-of-birth-from-ui-and-swiftda/) |
 | 261127-phg | Keyboard dismiss button on Add Drink step 2 and Edit Drink forms | 2026-11-27 | faa77b7 | [261127-phg-keyboard-dismiss-button-on-add-drink-ste](./quick/261127-phg-keyboard-dismiss-button-on-add-drink-ste/) |
 | 261128-lzy | Fix Add Drink sheet drag indicator lost on quick reopen | 2026-11-28 | 58a1726 | [261128-lzy-fix-add-drink-sheet-drag-indicator-lost-](./quick/261128-lzy-fix-add-drink-sheet-drag-indicator-lost-/) |
+| 261129-0u3 | UIKit tab bar: outline icons, filled icon under the dragged glass pill | 2026-11-29 | 97f5ab7 | [261129-0u3-uikit-tab-bar-with-outline-icons-and-fil](./quick/261129-0u3-uikit-tab-bar-with-outline-icons-and-fil/) |
 
 ### Roadmap Evolution
 
