@@ -4,6 +4,19 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ---
 
+## History header UI tests (quick 261129-ggs, 2026-11-29)
+
+**Question**: Is `HistoryUnitDisplayUITests.test_unitSwitch_reRendersSubtitle` flaky or order dependent?
+
+**Current state**: it failed once in the 261129-ggr run ("US mode: EventRow should show 'fl oz'") and
+passed alone on the simulator in 261129-ggs (triage outcome C, nothing changed). Its failure was not
+reproduced, so the cause is unknown.
+
+**To resolve**: if it fails again, run it alone first; the owed full suite (owner decision) shows
+whether it fails only after other classes.
+
+---
+
 ## UIKit tab bar (quick 261129-0u3, branch `try/uikit-tab-lens`, 2026-11-29)
 
 **Question (a)**: AGENTS.md Stack still says "SwiftUI only. No UIKit unless wrapping something

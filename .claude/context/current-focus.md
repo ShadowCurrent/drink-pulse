@@ -8,9 +8,12 @@ _Update this file at the end of every session._
 pushed). The History bar is owned by UIKit (ADR-0015): a navigation controller rooted at a
 `UIHostingController` subclass, a `UISegmentedControl` in the title view, a native `UISearchController`
 with scope bar and results controller, and rows and Edit Drink pushing and popping through a UIKit
-navigator. The 350 ms segment-swap delay is gone. Next: sibling quick task 261129-ggs updates the History
-UI tests (new identifiers `history.segment`, `history.search.bar`, `history.search.field`,
-`history.search.resultsHost`, `history.list`); then the owner device checks in open-questions.
+navigator. The 350 ms segment-swap delay is gone. Quick task 261129-ggs (done, local commits): the History
+UI tests address the header by identifier (`history.segment`, `history.search.field` and so on), the
+audit exemption is re-keyed, and three new tests guard the immediate swap, the results controller and
+the result-row push. The History UI classes are green except two pre-existing audit findings (calendar
+standard `dynamicType`, search AX5 empty-state contrast). Next: the owner device checks in
+open-questions and the owed full suite (owner decision).
 
 **2026-11-29:** quick task 261129-0u3: the shell tab bar is a UIKit `UITabBarController` with flattened
 template bitmaps (outline icons, filled selected icon, ADR-0014). The earlier note that it sat on

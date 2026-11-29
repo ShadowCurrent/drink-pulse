@@ -5846,3 +5846,19 @@ unmerged branch `try/uikit-tab-lens`, but git shows those commits on `main` and 
 **Owner override during the run:** run only `HistoryHeaderStateTests` and `EditDrinkPushUITests`; History UI tests belong to quick 261129-ggs. Before the override arrived, extra scoped UI classes had already run (results in the SUMMARY).
 
 **Open:** owner device checks (thumb animation, row highlight, AX layout), AGENTS.md wording, full suite owed, History UI test updates (261129-ggs).
+
+## 2026-11-29 13:45 — quick 261129-ggs: History UI tests for the UIKit header
+
+**What:** History UI tests now address the header only by identifier. New `HistoryUITestElements.swift` holds `HistoryUIID` and `XCUIApplication` accessors (`historySegment`, `historySegmentButton`, `historyScopeButton`, `historySearchField`, `historyList`, `historyCalendar`, `historySearchResults`, `historySearchResultsHost`). Nine History UI test files migrated off bare segmented-control and `searchFields.firstMatch` queries; stale comments about the removed swap delay, the principal slot and the `.searchable` modifier were removed. The audit exemption in `HistoryAuditSystemControls` is keyed by `history.search.field` instead of the placeholder label, which fixes the five audit tests that failed `textClipped` after ADR-0015. Three new tests: `test_segmentSwitch_swapsContentImmediately` (new page within 0.3 s, old page gone), `test_search_resultsController_showsOnlyWhileFiltering`, `test_tapSearchResult_pushesEditDrink_andBackKeepsFilter`.
+
+**Why:** with a search active the scope bar is a second segmented control, so unqualified queries are ambiguous; the swap delay that tests used to wait out no longer exists and needed a guard.
+
+**`HistoryUnitDisplayUITests.test_unitSwitch_reRendersSubtitle` triage: outcome C (not reproduced).** The single method passed on the first run on the iPhone 18 Pro simulator, so the failure seen by 261129-ggr did not reproduce. No app or test change. It has a documented timing-flake history (plan 0016 execution journal) and failed in a run that followed other classes; it is treated as order or timing dependent, not as a defect of the History header. If it fails again, run it alone first and then walk Settings to History by hand.
+
+**Rejected:** keeping name-based queries (ambiguous while the scope bar shows), loosening the swap timeout (kept at 0.3 s), exempting the two pre-existing audit findings.
+
+**Runs (Xcode MCP, iPhone 18 Pro simulator, scoped; no full suite):** 1. `HistoryUnitDisplayUITests/test_unitSwitch_reRendersSubtitle` 1/1. 2. the three new tests plus `HistorySearchAccessibilityAuditUITests/test_historySearch_active_standard_hasNoAuditIssues` 4/4. 3. final run: `HistoryInteractionUITests`, `HistorySearchUITests`, `HistoryAccessibilityAuditUITests`, `HistorySearchAccessibilityAuditUITests`, `ReduceMotionHistoryUITests`, `HistoryDaySectionsUITests/test_segmentPicker_isInNavigationBar` 38/40. The two reds are the recorded pre-existing findings: `HistoryAccessibilityAuditUITests/test_historyCalendar_standard_hasNoAuditIssues` (`dynamicType` on calendar row texts, plans 0045 and 0047) and `HistorySearchAccessibilityAuditUITests/test_historySearch_active_ax5_hasNoAuditIssues` (`contrast` on the empty-state hint, plan 0045). Build for testing: 0 warnings, no UI test file over 300 lines.
+
+**Living-docs audit:** README, PROJECT, architecture and domain unchanged (test-only change; UI tests are outside the unit coverage denominator).
+
+**Open:** the full suite is still owed and stays an owner decision; owner device checks from 261129-ggr; the two pre-existing audit findings.
