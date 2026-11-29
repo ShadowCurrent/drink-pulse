@@ -1,11 +1,7 @@
 import UIKit
 
-/// Scrolls a tab's visible content to the top when the user taps its already-selected tab.
-///
-/// UIKit gives this for free only when a tab's root view controller is a `UINavigationController`.
-/// The shell's tab roots are `UIHostingController`s (SwiftUI `NavigationStack` inside), so the
-/// reselect gesture is handled here instead; SwiftUI's `TabView` did this on its own before the
-/// UIKit tab bar (ADR-0014).
+/// Scrolls a tab's visible content to the top when the user taps its already-selected tab while
+/// it shows its root screen (`TabReselect`).
 enum TabReselectScroller {
     /// Scrolls the main on-screen scroll view under `root` to its top. Returns whether one was found.
     @discardableResult

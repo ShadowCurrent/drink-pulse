@@ -14,7 +14,7 @@ layered on top of SwiftData without any custom backend. For the selected Xcode
 drinkpulse/
 ├── Domain/                   # SwiftData models + pure-Swift domain types; Calendar+Days.swift = shared day-list helper (Today, Insights)
 ├── Features/
-│   ├── Shell/                # RootShellView, UIKitTabShell + ShellTabBarController + TabSymbolImage + TabReselectScroller (UIKit tab bar, ADR-0014), ShellEnvironment, first-run onboarding cover, haptics
+│   ├── Shell/                # RootShellView, UIKitTabShell + ShellTabBarController + TabSymbolImage + TabReselect/TabReselectScroller (UIKit tab bar, ADR-0014), ShellEnvironment, first-run onboarding cover, haptics
 │   ├── Dashboard/            # Today tab (type names stay Dashboard*): hero, tiles, limits, week chart
 │   ├── AddDrink/             # Two-step log-a-drink flow
 │   ├── History/              # Past events grouped by day; Header/ = UIKit-owned bar, search and push/pop (ADR-0015)
@@ -231,10 +231,13 @@ Delete, and Log Again through `EventActions`, plan 0047)
     only on a real change and `updateUIViewController` assigns `selectedTab` only when it
     differs, so notification-driven changes (`.insights`, replay `.home`) reach the bar.
     Tab hosts are created lazily from the latest page content through a weak coordinator.
-  - Tapping the already-selected tab scrolls its page to the top (`TabReselectScroller`, called
-    from the delegate's `shouldSelectTab`). UIKit does this only when a tab's root is a
-    `UINavigationController`; ours are hosting controllers. It picks the largest visible
-    vertical scroll view and targets the expanded large-title inset, so the title unfolds.
+  - Tapping the already-selected tab behaves like a SwiftUI `TabView` (`TabReselect`, called
+    from the delegate's `shouldSelectTab`): a pushed screen pops to the tab's root first; on
+    the root the page scrolls to the top. UIKit does this only when a tab's root is a
+    `UINavigationController`; ours are hosting controllers, so `TabReselect` pops the innermost
+    on-screen navigation controller inside (the one behind a `NavigationStack`, or History's,
+    ADR-0015). `TabReselectScroller` picks the largest visible vertical scroll view and targets
+    the expanded large-title inset, so the title unfolds.
   - Each page is the root of its own `UIHostingController`, which does not inherit this view's
     environment, so `ShellEnvironment` injects what tab content reads (`modelContext`,
     `healthService`, `firstRunRevealed`, `addDrink`, `drinkLogged`, Debug `replayOnboarding`)

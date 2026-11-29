@@ -5876,3 +5876,13 @@ unmerged branch `try/uikit-tab-lens`, but git shows those commits on `main` and 
 **Living docs:** architecture.md Shell section updated. README, PROJECT, domain unchanged.
 
 **Open:** owner device check of the feel; pushed screens are scrolled, not popped to root.
+
+## 2026-11-29 14:20 — tab reselect pops to root first (SwiftUI TabView behavior)
+
+**What:** owner asked for reselect to work exactly like SwiftUI `TabView`. New `TabReselect` (Features/Shell): on a tap of the selected tab it pops the innermost on-screen `UINavigationController` with a pushed screen (`popToRootViewController(animated:)`); only when the tab already shows its root does it scroll to the top (`TabReselectScroller`). The navigation controllers are children of the tab's hosting controller: the one behind a SwiftUI `NavigationStack` (Settings picker lists) or History's UIKit one (Edit Drink, ADR-0015). The pop uses the same `UINavigationController` path as the back button and swipe-back, so SwiftUI keeps its stack in sync. Unsaved Edit Drink edits are discarded, as with Back.
+
+**Tests:** `TabReselectTests` (6, unit), `UIKitTabShellUITests/test_reselectingSelectedTab_onPushedSettingsScreen_popsToRoot` and `test_reselectingSelectedTab_onPushedEditDrink_popsToHistory`, plus the earlier scroll tests: 14/14 on the iPhone 18 Pro simulator via Xcode MCP. Build for testing: 0 warnings.
+
+**Rejected:** clearing a per-tab `NavigationPath` (Settings' navigation-link pickers have no path to clear, and History is UIKit).
+
+**Living docs:** architecture.md Shell section updated.
