@@ -25,6 +25,32 @@ extension HistoryInteractionUITests {
         }
     }
 
+    /// ADR-0015: the content swaps in the same instant as the tap; there is no delay to wait out.
+    func test_segmentSwitch_swapsContentImmediately() throws {
+        launchApp()
+        openHistoryTab()
+        let swapTimeout: TimeInterval = 0.3
+        XCTAssertTrue(app.historyList.waitForExistence(timeout: 10), "List page should show first")
+
+        for round in 1...2 {
+            app.historySegmentButton("Calendar").tap()
+            XCTAssertTrue(app.historyCalendar.waitForExistence(timeout: swapTimeout),
+                          "Round \(round): the calendar page should appear within \(swapTimeout) s of the tap")
+            XCTAssertFalse(app.historyList.exists,
+                           "Round \(round): the list page should be gone in the same instant")
+            XCTAssertTrue(app.historySegmentButton("Calendar").isSelected,
+                          "Round \(round): Calendar should be the selected segment")
+
+            app.historySegmentButton("List").tap()
+            XCTAssertTrue(app.historyList.waitForExistence(timeout: swapTimeout),
+                          "Round \(round): the list page should return within \(swapTimeout) s of the tap")
+            XCTAssertFalse(app.historyCalendar.exists,
+                           "Round \(round): the calendar page should be gone in the same instant")
+        }
+        XCTAssertTrue(app.historySearchField.waitForExistence(timeout: 5),
+                      "The List page shows the search field again")
+    }
+
     func test_segmentSwitch_rapidRepeatedTaps_endsInCorrectState() throws {
         launchApp()
         openHistoryTab()

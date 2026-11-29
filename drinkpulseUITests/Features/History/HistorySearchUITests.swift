@@ -163,6 +163,56 @@ final class HistorySearchUITests: XCTestCase {
                        "The picker must stay in place after returning to List")
     }
 
+    /// ADR-0015: the results controller covers the page only while a filter is active.
+    func test_search_resultsController_showsOnlyWhileFiltering() throws {
+        launchAndOpenHistory()
+        XCTAssertTrue(app.historyList.waitForExistence(timeout: 10), "Idle: the list page shows")
+        XCTAssertFalse(app.historySearchResults.exists, "Idle: no search results yet")
+        XCTAssertFalse(app.historyScopeButton("Named").exists, "Idle: the scope bar is hidden")
+
+        activateSearch()
+        for label in ["All", "Named", "Unnamed"] {
+            XCTAssertTrue(app.historyScopeButton(label).waitForExistence(timeout: 5),
+                          "Active search without text shows the '\(label)' scope")
+        }
+        XCTAssertTrue(app.historyList.exists, "Active search without text keeps the list page")
+        XCTAssertFalse(app.historySearchResults.exists, "Active search without text shows no results page")
+
+        searchField.typeText("guin")
+        XCTAssertTrue(app.historySearchResults.waitForExistence(timeout: 5),
+                      "Typing a filter shows the results page")
+        XCTAssertTrue(app.historySearchResultsHost.exists, "The results controller view is present")
+        XCTAssertTrue(app.historyList.waitForNonExistence(timeout: 5),
+                      "The covered list page is hidden from accessibility while results show")
+
+        let clear = clearButton
+        XCTAssertTrue(clear.waitForExistence(timeout: 5), "Clear button should show for a non-empty query")
+        clear.tap()
+        XCTAssertTrue(app.historySearchResults.waitForNonExistence(timeout: 5),
+                      "Clearing the text removes the results page")
+        XCTAssertTrue(app.historyList.waitForExistence(timeout: 5), "Clearing the text brings the list back")
+    }
+
+    func test_tapSearchResult_pushesEditDrink_andBackKeepsFilter() throws {
+        launchAndOpenHistory()
+        search("guin")
+        let guinness = row(containing: "Guinness")
+        XCTAssertTrue(guinness.waitForExistence(timeout: 5), "Search 'guin' should show Guinness")
+        guinness.tap()
+
+        let editBar = app.navigationBars["Edit Drink"]
+        XCTAssertTrue(editBar.waitForExistence(timeout: 5), "Tapping a result pushes Edit Drink")
+        let back = editBar.buttons["BackButton"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5), "The pushed Edit Drink shows the system Back button")
+        back.tap()
+
+        XCTAssertTrue(editBar.waitForNonExistence(timeout: 5), "Back leaves Edit Drink")
+        XCTAssertTrue(row(containing: "Guinness").waitForExistence(timeout: 5),
+                      "After Back the Guinness result is still listed")
+        XCTAssertFalse(row(containing: "330 ml").exists,
+                       "After Back the filter is still active: the unnamed 330 ml row stays hidden")
+    }
+
     /// Review focus 3: the same row actions on search results; a deleted row leaves the results.
     func test_swipeDelete_onSearchResult_removesIt() throws {
         launchAndOpenHistory()
