@@ -40,7 +40,7 @@ enum TabBarVisibility {
         }
     }
 
-    /// Fades and slides the bar in over the second half of a pop, driven by the swipe-back
+    /// Fades and slides the bar in over the whole pop, driven by the swipe-back
     /// progress when the pop is interactive, and makes it tappable only once the pop has finished
     /// (`UIViewControllerTransitionCoordinator.animateAlongsideTransition(in:animation:completion:)`:
     /// the bar is outside the transition's container view). A cancelled swipe hides it again.
@@ -61,12 +61,8 @@ enum TabBarVisibility {
             bar.isUserInteractionEnabled = true
         }
         let started = coordinator.animateAlongsideTransition(in: bar, animation: { _ in
-            UIView.animateKeyframes(withDuration: 0, delay: 0, options: [.calculationModeLinear]) {
-                UIView.addKeyframe(withRelativeStartTime: 0.5, relativeDuration: 0.5) {
-                    bar.alpha = 1
-                    bar.transform = .identity
-                }
-            }
+            bar.alpha = 1
+            bar.transform = .identity
         }, completion: { context in
             settle()
             if context.isCancelled { update(controller, animated: false) }

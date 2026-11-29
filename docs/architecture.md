@@ -246,8 +246,8 @@ Delete, and Log Again through `EventActions`, plan 0047)
     recomputed, never toggled, on a root screen's `viewWillAppear` / `viewWillDisappear`
     (`HistoryHostingController`; `TabBarVisibilitySync` behind each SwiftUI tab root), on tab
     selection, on `viewIsAppearing` and on `UIScene.willEnterForegroundNotification`. On a pop the
-    bar is shown at once but transparent and not tappable; it fades and slides in over the second
-    half of the transition through `animateAlongsideTransition(in:animation:completion:)` (so a
+    bar is shown at once but transparent and not tappable; it fades and slides in over the whole
+    transition through `animateAlongsideTransition(in:animation:completion:)` (so a
     swipe back drives it by its progress) and becomes tappable when the pop finishes. A
     cancelled swipe hides it again; Reduce Motion drops the slide. A tab
     reselect therefore only ever reaches a root screen (scroll to top); the pop-to-root path in
