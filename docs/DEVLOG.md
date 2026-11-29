@@ -5928,3 +5928,7 @@ New `TabBarVisibility` (Features/Shell) computes the state from the selected tab
 ## 2026-11-29 21:05 — tab bar reveal starts with the swipe
 
 **What:** owner asked for the bar to start appearing at the beginning of the swipe back, not at its midpoint. The 0.5 keyframe was dropped: the alongside animation now fades and slides the bar in over the whole pop, linear in the swipe progress while interactive. Tappable-only-after-the-pop and the cancel path are unchanged. Run on iPhone Dawid for a hand check. Full suite still owed.
+
+## 2026-11-29 21:11 — no tab bar flash on a cancelled swipe back
+
+**What:** owner saw the tab bar blink grey when a slight swipe back was cancelled. Cause: the reveal's completion reset alpha to 1 before hiding the bar, and the root's `viewWillDisappear` during the cancel started a second, animated hide that raced the reversing fade. Fix in `TabBarVisibility`: while a reveal is in flight, `update` does nothing; the completion owns the outcome. On cancel it hides the bar unanimated while it is still transparent, lays out, and only then resets alpha, transform and interaction. `TabBarVisibilityTests` 5/5 and `EditDrinkPushUITests` 6/6 on the iPhone 18 Pro simulator; build 0 warnings. Run on iPhone Dawid for a hand check. Full suite still owed.

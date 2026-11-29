@@ -30,6 +30,8 @@ enum TabBarVisibility {
         _ controller: UITabBarController, animated: Bool,
         coordinator: (any UIViewControllerTransitionCoordinator)? = nil
     ) {
+        // A reveal in flight settles itself when its transition ends (see `reveal`).
+        guard !revealing.contains(ObjectIdentifier(controller)) else { return }
         let hidden = hidesTabBar(for: controller.selectedTab?.viewController)
         guard hidden != controller.isTabBarHidden else { return }
         logger.debug("Tab bar hidden: \(hidden)")
@@ -49,6 +51,7 @@ enum TabBarVisibility {
         alongside coordinator: any UIViewControllerTransitionCoordinator
     ) {
         let bar = controller.tabBar
+        let key = ObjectIdentifier(controller)
         controller.setTabBarHidden(false, animated: false)
         bar.isUserInteractionEnabled = false
         bar.alpha = 0
@@ -56,21 +59,35 @@ enum TabBarVisibility {
         let offset = UIAccessibility.isReduceMotionEnabled ? 0 : revealOffset
         bar.transform = CGAffineTransform(translationX: 0, y: offset)
         let settle = {
-            bar.alpha = 1
             bar.transform = .identity
+            bar.alpha = 1
             bar.isUserInteractionEnabled = true
         }
+        revealing.insert(key)
         let started = coordinator.animateAlongsideTransition(in: bar, animation: { _ in
             bar.alpha = 1
             bar.transform = .identity
         }, completion: { context in
+            revealing.remove(key)
+            if context.isCancelled {
+                // Hide while still transparent and lay out, so the reset alpha is never drawn
+                // on a visible bar: otherwise a cancelled swipe flashes the glass grey.
+                controller.setTabBarHidden(true, animated: false)
+                controller.view.layoutIfNeeded()
+            }
             settle()
-            if context.isCancelled { update(controller, animated: false) }
+            update(controller, animated: false)
         })
-        if !started { settle() }
+        if !started {
+            revealing.remove(key)
+            settle()
+        }
     }
 
     private static let revealOffset: CGFloat = 24
+
+    /// Tab bar controllers whose bar is fading in alongside a transition.
+    @MainActor private static var revealing: Set<ObjectIdentifier> = []
 }
 
 /// Updates the shell's tab bar when a tab's SwiftUI root screen appears or disappears, which is
