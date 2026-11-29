@@ -5787,3 +5787,48 @@ icons grow and are not clipped; re-tapping the selected Settings tab pops its pu
 top on re-tap; 26 pt cap versus fixed-size icons; merge decision for `try/uikit-tab-lens`. All in
 `.claude/context/open-questions.md`. Two pre-existing test files exceed 300 lines
 (`HealthServiceTests.swift` 302, `InsightsViewModelTests+Aggregates.swift` 322); not touched.
+
+## 2026-11-29 09:50 — quick-261129-df8: equal-height MetricTile pairs on Today
+
+**What and why:** the Alcohol-Free Streak / Alcohol-Free This Month pair on Today showed unequal card heights
+when the streak was 0 (only the left tile shows the "Start one tomorrow" detail line). Root cause:
+`TilePair` gives each tile `.frame(maxHeight: .infinity)`, which only stretches an invisible frame; the
+`MetricTile` `GroupBox` stayed at content height (centered in that frame) because its content `VStack` was
+only width-flexible. The same latent defect hit Calories / Drinks: the flame and wineglass symbols have
+different heights, so the label rows differ and the cards were 85.3 pt vs 86.7 pt.
+
+**Fix:** one modifier change in `MetricTile`: the content `VStack` frame is now
+`.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)`, so the `GroupBox` fills the
+stretched frame and the content sits top-leading. Also an optional `identifier` pass-through
+(`accessibilityIdentifier`, applied after `accessibilityElement(children: .combine)`) with `today.tile.*`
+identifiers on the four Today tiles, and a `Tiles · unequal content` preview. `TilePair` is unchanged, so
+accessibility sizes still stack the tiles vertically.
+
+**Decisions and rejected alternatives:** a per-tile fixed minimum height (hard-codes a number that breaks
+with Dynamic Type and localisation and is still unequal below the minimum); `ViewThatFits` (measures a hidden
+alternative and the accessibility audit flags every text under it as `dynamicType`, see the existing
+`TilePair` comment); reworking `TilePair` with a `Grid` or a shared measured height (a larger change for a
+problem the tile can solve locally).
+
+**Apple sources (Xcode MCP DocumentationSearch):** SwiftUI `View.frame(minWidth:idealWidth:maxWidth:minHeight:idealHeight:maxHeight:alignment:)`
+(with both min and max constraints the frame adopts the proposed size clamped to them, and positions the
+child by `alignment`; with no max constraint the frame adopts the child's size); SwiftUI `Alignment.topLeading`
+(guide for the top and leading edges); SwiftUI `accessibilityIdentifier(_:)` (listed under View accessibility
+"Identity"). The search returned no page for `XCUIElement.frame` itself; it is used as in the existing UI tests.
+The search output carried no availability lines for these APIs; all are long-standing SwiftUI/XCUIAutomation
+API and the project builds against the iOS 27.2 SDK without warnings.
+
+**Tests (iPhone 18 Pro simulator, scoped, no full suite per owner instruction):** new
+`DashboardTilePairHeightUITests`. RED before the fix: the streak pair failed (122.7 pt vs 104.3 pt) and the
+Calories / Drinks pair failed too (85.3 pt vs 86.7 pt, tolerance 1 pt; the plan expected that one to pass).
+GREEN after the fix: both pass. Regression: `DashboardTilePairHeightUITests`, `DashboardUITests`,
+`DashboardAlcoholFreeUITests`, `DashboardDynamicTypeUITests`, `DashboardAccessibilityAuditUITests` 16/16.
+Build: 0 warnings. `RenderPreview` of the new preview: both texts top-aligned; the card chrome is not
+visible in the snapshot, so equal card heights are proven by the UI test, not by the picture.
+
+**Living-docs audit:** README.md and .planning/PROJECT.md do not mention MetricTile or TilePair: no change.
+docs/architecture.md "Shared card components" describes MetricTile and TilePair without contradicting
+equal-height pairs: no change.
+
+**Open:** none. Flagged for the owner: `.claude/context/current-focus.md` says the UIKit tab bar work is on
+unmerged branch `try/uikit-tab-lens`, but git shows those commits on `main` and no such local branch.

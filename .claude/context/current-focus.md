@@ -12,6 +12,9 @@ read the latest content, no retain cycle, guarded two-way selection, icons re-re
 and display scale. ADR-0014 records the exception to SwiftUI-only and the HIG deviation. Scoped
 tests green on the iPhone 18 Pro simulator, 0 warnings.
 
+**2026-11-29:** quick task 261129-df8, equal-height MetricTile pairs on Today (one modifier change in
+`MetricTile`, new `DashboardTilePairHeightUITests`); local commits, nothing pushed.
+
 **Owner checks pending:** the hardened bar on the physical device (live fill under the pill, icon
 size at larger text sizes, dark appearance, Large Content Viewer), whether to amend AGENTS.md, the
 26 pt cap versus fixed-size icons, and whether to merge `try/uikit-tab-lens` into `main`.
