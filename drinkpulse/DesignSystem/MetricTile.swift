@@ -32,7 +32,7 @@ struct MetricTile: View {
                         .foregroundStyle(Color.dpSecondaryText)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } label: {
             Label {
                 Text(title).fontDesign(.rounded)
@@ -82,4 +82,18 @@ struct MetricTile: View {
     }
     .brandBackground()
     .dynamicTypeSize(.accessibility5)
+}
+
+#Preview("Tiles · unequal content") {
+    ScrollView {
+        TilePair {
+            MetricTile(title: "Alcohol-Free Streak", systemImage: "trophy.fill", tint: .purple,
+                       value: "^[0 day](inflect: true)", detail: "Start one tomorrow")
+        } second: {
+            MetricTile(title: "Alcohol-Free This Month", systemImage: "moon.fill", tint: .teal,
+                       value: "^[12 day](inflect: true)")
+        }
+        .padding()
+    }
+    .brandBackground()
 }
