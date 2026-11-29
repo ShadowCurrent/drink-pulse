@@ -70,6 +70,38 @@ import UIKit
         #expect(controller.isTabBarHidden)
     }
 
+    // MARK: Triggers on the shell's tab bar controller
+
+    private func makeShell(pushed: Int) throws -> ShellTabBarController {
+        let scene = try #require(
+            UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        )
+        let tabRoot = makeTabRoot(pushed: pushed)
+        let shell = ShellTabBarController(specs: [
+            ShellTabBarController.TabSpec(
+                identifier: "one", title: "One", symbol: "house", viewController: { _ in tabRoot }
+            ),
+        ])
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = shell
+        window.makeKeyAndVisible()
+        shell.view.layoutIfNeeded()
+        return shell
+    }
+
+    @Test func test_shell_hidesBar_whenItAppearsOverPushedScreen() throws {
+        let shell = try makeShell(pushed: 1)
+        #expect(shell.isTabBarHidden)
+    }
+
+    /// Back from the background the bar is recomputed, so a stale hidden bar never survives.
+    @Test func test_shell_showsStaleHiddenBar_whenSceneEntersForeground() throws {
+        let shell = try makeShell(pushed: 0)
+        shell.setTabBarHidden(true, animated: false)
+        NotificationCenter.default.post(name: UIScene.willEnterForegroundNotification, object: nil)
+        #expect(!shell.isTabBarHidden)
+    }
+
     // MARK: Reveal alongside a pop
 
     private func navigation(in controller: UITabBarController) throws -> UINavigationController {
