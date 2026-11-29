@@ -1,0 +1,91 @@
+import SwiftUI
+import UIKit
+
+/// Root of the History navigation controller: hosts the SwiftUI page, owns the List / Calendar
+/// control in the bar and pushes and pops pages (ADR-0015). Search is in
+/// `HistoryHostingController+Search`.
+///
+/// No edge effect style is set: the system default (soft) is the owner-approved look; a forced
+/// hard style leaves a stuck band under the bar on iOS 27.2.
+@MainActor
+final class HistoryHostingController: UIHostingController<HistoryRootView> {
+    let state: HistoryHeaderState
+    private(set) var environment: ShellEnvironment
+
+    init(environment: ShellEnvironment, initialSegment: HistorySegment) {
+        let state = HistoryHeaderState(segment: initialSegment)
+        self.state = state
+        self.environment = environment
+        super.init(rootView: HistoryRootView(
+            state: state, environment: environment, navigation: HistoryNavigation()
+        ))
+        // `self` cannot be captured before `super.init`, so the real navigator comes now.
+        rootView = makeRootView()
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = String(localized: "tab.history")
+        definesPresentationContext = true
+        navigationItem.titleView = makeSegmentedControl()
+    }
+
+    func update(environment: ShellEnvironment) {
+        self.environment = environment
+        rootView = makeRootView()
+    }
+
+    // MARK: - Bar
+
+    private func makeSegmentedControl() -> UISegmentedControl {
+        let actions = HistorySegment.allCases.map { segment in
+            UIAction(title: segment.label) { [weak self] _ in self?.state.select(segment) }
+        }
+        let control = UISegmentedControl(frame: .zero, actions: actions)
+        control.selectedSegmentIndex = state.segmentIndex
+        control.accessibilityLabel = String(localized: "history.segment.picker")
+        control.accessibilityIdentifier = HistoryAccessibilityID.segment
+        return control
+    }
+
+    // MARK: - Navigation
+
+    /// Held weakly by the closures: rows in the root page, the search results controller and
+    /// every pushed page share it, and none of them may keep this controller alive.
+    var navigation: HistoryNavigation {
+        HistoryNavigation(
+            push: { [weak self] in self?.push($0) },
+            pop: { [weak self] in self?.pop() }
+        )
+    }
+
+    private func makeRootView() -> HistoryRootView {
+        HistoryRootView(state: state, environment: environment, navigation: navigation)
+    }
+
+    /// Ignored while a transition runs: a rapid second tap must not start a nested push.
+    private func push(_ destination: HistoryDestination) {
+        guard let navigationController, navigationController.transitionCoordinator == nil else { return }
+        let page: UIViewController
+        switch destination {
+        case .editEvent(let route):
+            page = pushedHost(EditEventDestination(route: route))
+        case .typeList(let current, let onSelect):
+            page = pushedHost(DrinkTypeSelectionView(current: current, onSelect: onSelect))
+        }
+        navigationController.pushViewController(page, animated: true)
+    }
+
+    /// Does nothing on the root (UINavigationController.popViewController).
+    private func pop() {
+        navigationController?.popViewController(animated: true)
+    }
+
+    private func pushedHost(_ content: some View) -> UIViewController {
+        UIHostingController(rootView: HistoryPushedPage(
+            content: content, environment: environment, navigation: navigation
+        ))
+    }
+}

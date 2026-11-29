@@ -39,7 +39,7 @@ struct RootShellView: View {
         UIKitTabShell(selection: $selectedTab, pages: [
             tabPage(.home, "tab.home", "house") { DashboardView() },
             tabPage(.insights, "tab.insights", "chart.bar") { InsightsView() },
-            tabPage(.history, "tab.history", "clock") { HistoryView() },
+            historyPage,
             tabPage(.settings, "tab.settings", "gearshape") { SettingsView() },
         ])
         .ignoresSafeArea()
@@ -140,6 +140,15 @@ struct RootShellView: View {
             drinkLogged: DrinkLoggedAction { playLogFeedback(for: $0) }
         )
         #endif
+    }
+
+    /// History is the exception (ADR-0015): its navigation controller is owned by UIKit, and the
+    /// shell environment is passed to it directly.
+    private var historyPage: UIKitTabShell.Page {
+        UIKitTabShell.Page(
+            tab: .history, title: String(localized: "tab.history"), symbol: "clock",
+            content: AnyView(HistoryHeader(environment: shellEnvironment).ignoresSafeArea())
+        )
     }
 
     /// One tab page: its own navigation stack, with the shell environment injected.
