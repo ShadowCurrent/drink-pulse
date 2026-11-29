@@ -26,7 +26,7 @@ extension EditEventView {
         event.notes     = trimmedNotes.isEmpty ? nil : trimmedNotes
         event.touch()
         HealthWriteHooks.update(event, in: modelContext, using: healthService)
-        dismiss()
+        navigation.pop()
     }
 
     /// Logs the stored drink again; unsaved edits on the form are discarded (D0047-9).
@@ -35,11 +35,11 @@ extension EditEventView {
             event, in: modelContext, healthService: healthService,
             reduceMotion: reduceMotion, drinkLogged: drinkLogged
         )
-        dismiss()
+        navigation.pop()
     }
 
     func deleteEvent() {
-        dismiss()
+        navigation.pop()
         EventActions.delete(event, in: modelContext, healthService: healthService, reduceMotion: reduceMotion)
     }
 }

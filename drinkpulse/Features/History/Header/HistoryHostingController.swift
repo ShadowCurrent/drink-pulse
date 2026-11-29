@@ -12,6 +12,10 @@ final class HistoryHostingController: UIHostingController<HistoryRootView> {
     let state: HistoryHeaderState
     private(set) var environment: ShellEnvironment
 
+    /// Created on first use. Members the search extension needs are internal, not private.
+    lazy var resultsHost: UIHostingController<HistorySearchResultsRootView> = makeResultsHost()
+    lazy var searchController: UISearchController = makeSearchController()
+
     init(environment: ShellEnvironment, initialSegment: HistorySegment) {
         let state = HistoryHeaderState(segment: initialSegment)
         self.state = state
@@ -30,11 +34,17 @@ final class HistoryHostingController: UIHostingController<HistoryRootView> {
         title = String(localized: "tab.history")
         definesPresentationContext = true
         navigationItem.titleView = makeSegmentedControl()
+
+        navigationItem.preferredSearchBarPlacement = .stacked
+        navigationItem.hidesSearchBarWhenScrolling = false
+        state.onSearchAvailabilityChange = { [weak self] in self?.applySearchAvailability() }
+        applySearchAvailability()
     }
 
     func update(environment: ShellEnvironment) {
         self.environment = environment
         rootView = makeRootView()
+        resultsHost.rootView = makeResultsRootView()
     }
 
     // MARK: - Bar
