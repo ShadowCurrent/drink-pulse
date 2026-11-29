@@ -220,8 +220,9 @@ Delete, and Log Again through `EventActions`, plan 0047)
   and the logging haptic. The tab bar is a UIKit `UITabBarController` (`ShellTabBarController`)
   hosted by a `UIViewControllerRepresentable` (`UIKitTabShell`, ADR-0014): the system Liquid
   Glass bar (no injected toolbars, no background wash; plan 0044) with outline icons and a
-  filled selected icon, live under the dragged pill. This is the one UIKit exception to the
-  SwiftUI-only stack in the shell, and a deliberate HIG Tab bars deviation (ADR-0014).
+  filled selected icon, live under the dragged pill. This is one of the three allowed UIKit
+  areas (with the History header and `DecoratedCalendar`; AGENTS.md Stack, ADR-0016), and a
+  deliberate HIG Tab bars deviation (ADR-0014). The icon style is a product decision.
   - `TabSymbolImage` flattens each SF Symbol into a plain template bitmap (a symbol image
     would get the bar's automatic fill variant): `UITab.image` is the outline,
     `UITab.selectedImage` the flattened `.fill`. Size is Dynamic Type scaled from 21 pt,
@@ -292,9 +293,8 @@ Delete, and Log Again through `EventActions`, plan 0047)
   ink and drop the decorative emoji at accessibility sizes (audit, plan 0047 Task 6).
 - In-tab controls: Insights keeps its period picker as the first content row, the navigator
   under it, and a "Today" toolbar button (`.topBarLeading`) off the current period (plan 0046). History
-  (plan 0045) puts its List / Calendar segmented `Picker` in the bar's principal slot
-  (`ToolbarItem(placement: .principal)`, `.fixedSize()`, inline title, `+` stays) and switches
-  modes with a plain state change (no slide). Since quick 261129-ggr (ADR-0015) the control is a
+  puts its List / Calendar control in the bar (inline title, `+` stays) and switches modes with a
+  plain state change (no slide). Since quick 261129-ggr (ADR-0015) the control is a
   `UISegmentedControl` in `navigationItem.titleView` of a UIKit navigation controller whose root is
   `HistoryHostingController` (a `UIHostingController` subclass), and the swap is immediate (no delay,
   no mirror state): `HistoryHeaderState` is written by the bar items and read by the page. History

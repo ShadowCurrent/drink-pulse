@@ -5948,3 +5948,11 @@ New `TabBarVisibility` (Features/Shell) computes the state from the selected tab
 ## 2026-11-29 — Correction to the quick-task 261129-thz entry
 
 The entry above says the new UI tests "use no test hook". Precise wording: they add no new test hook, but they launch with the existing launch arguments (for example `-dp_onboarding_done YES`). No other change.
+
+## 2026-11-29 — UIKit exceptions: AGENTS.md rule and ADR-0016
+
+**What:** review of the three UIKit areas (shell tab bar, History header, `DecoratedCalendar`). AGENTS.md Stack now names them as the only allowed UIKit areas and adds an owner rule: no extending UIKit, no new UIKit components and no rewriting SwiftUI code in UIKit unless the owner explicitly asks or it is absolutely necessary, and in both cases ask for approval first with pros, cons and alternatives. New ADR-0016 supplements the frozen ADR-0014 and ADR-0015: the tab icon style is recorded as a product decision (SwiftUI `Tab` takes one `image`/`systemImage`, no selected image; `DocumentationSearch`, SwiftUI); the swipe-back defect seen with the native `TabView` trial (branch `trial/swiftui-tabview`) is recorded as the technical reason for `TabBarVisibility` (`toolbarVisibility(_:for:)` takes only a `Visibility`, no transition hook); the History header gets a recheck on each new iOS release; the calendar reason is recorded. `docs/architecture.md`: the "one UIKit exception" wording and the stale principal-`Picker` sentence are corrected. Open question (a) on AGENTS.md is resolved and removed.
+
+**Rejected:** editing ADR-0014/0015 in place (frozen); returning to SwiftUI `TabView` (loses the icon style; swipe-back defect stays while the bar hides on pushed screens).
+
+**Open:** none new. Docs only, no code change, so no build or test run.

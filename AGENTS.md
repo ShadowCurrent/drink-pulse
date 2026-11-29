@@ -122,7 +122,24 @@ except to append new (English) entries.
 
 ## Stack (non-negotiable)
 
-- **UI**: SwiftUI only. No UIKit unless wrapping something unavoidable.
+- **UI**: SwiftUI first. UIKit is allowed only in these three existing
+  areas (rationale in ADR-0014, ADR-0015, ADR-0016):
+  - **Shell tab bar** (`Features/Shell/`, ADR-0014): outline icons with a
+    filled selected icon (a product decision; SwiftUI `Tab` has no selected
+    image) and a tab bar reveal that follows the swipe back (needs the
+    UIKit transition coordinator).
+  - **History header** (`Features/History/Header/`, ADR-0015): works around
+    an iOS 27.2 SwiftUI toolbar defect; recheck on each new iOS release and
+    propose a return to SwiftUI when the defect is gone.
+  - **History calendar** (`DecoratedCalendar`, `UICalendarView`): SwiftUI
+    `DatePicker` cannot decorate dates.
+
+  Fixes and maintenance inside these areas are fine. **Do not extend UIKit,
+  write new UIKit components, or rewrite existing SwiftUI code in UIKit**
+  unless I explicitly ask for it or it is absolutely necessary. In both
+  cases, **ask me for approval first**, with a list of pros, cons and
+  alternatives (including the SwiftUI options checked in Apple
+  documentation). Do not start before I approve.
 - **State**: `@Observable` macro (Observation framework). Do NOT use
   `ObservableObject` / `@Published` / `@StateObject`.
 - **Persistence**: SwiftData. Do NOT propose CoreData.

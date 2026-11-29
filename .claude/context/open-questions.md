@@ -69,15 +69,6 @@ whether it fails only after other classes.
 
 ## UIKit tab bar (quick 261129-0u3, branch `try/uikit-tab-lens`, 2026-11-29)
 
-**Question (a)**: AGENTS.md Stack still says "SwiftUI only. No UIKit unless wrapping something
-unavoidable". Should it name the shell tab bar and the History header (ADR-0015) as exceptions?
-
-**Current state**: ADR-0014 records the exception (shell only) and the HIG Tab bars deviation;
-ADR-0015 records the History header exception.
-AGENTS.md is owner-owned and was not edited.
-
-**To resolve**: owner decides whether to amend AGENTS.md.
-
 **Question (b)**: Does the hardened bar behave on the physical device like the experiment?
 
 **Current state**: simulator only (iPhone 18 Pro). Not seen on a device: live fill under the dragged
