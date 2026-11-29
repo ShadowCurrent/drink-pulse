@@ -15,6 +15,8 @@ struct MetricTile: View {
     var detail: String? = nil
     /// One quiet bounce of the icon the first time the tile appears (alcohol-free streak only).
     var celebrates: Bool = false
+    /// Stable accessibility identifier for UI tests; none is set when nil.
+    var identifier: String? = nil
 
     var body: some View {
         GroupBox {
@@ -42,6 +44,7 @@ struct MetricTile: View {
             .font(.subheadline)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(identifier ?? "")
         // Short delay so the bounce is seen after the screen settles. `@State` survives tab
         // switches, so it plays once per launch, not on every visit.
         .task {

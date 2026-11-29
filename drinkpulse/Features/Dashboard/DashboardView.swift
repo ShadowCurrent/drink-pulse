@@ -20,11 +20,13 @@ struct DashboardView: View {
                 TilePair {
                     MetricTile(title: String(localized: "dashboard.chip.calories"),
                                systemImage: "flame.fill", tint: .orange,
-                               value: "\(vm.todayCaloriesKcal) kcal")
+                               value: "\(vm.todayCaloriesKcal) kcal",
+                               identifier: "today.tile.calories")
                 } second: {
                     MetricTile(title: String(localized: "dashboard.chip.drinks"),
                                systemImage: "wineglass.fill", tint: .pink,
-                               value: "\(vm.todayDrinkCount)")
+                               value: "\(vm.todayDrinkCount)",
+                               identifier: "today.tile.drinks")
                 }
                 .firstRunReveal(1)
                 GuidelineLimitsCard(vm: vm)
@@ -65,11 +67,13 @@ struct DashboardView: View {
                        value: "^[\(streak) day](inflect: true)",
                        detail: streak == 0
                            ? String(localized: "dashboard.streak.zeroState") : nil,
-                       celebrates: streak > 0)
+                       celebrates: streak > 0,
+                       identifier: "today.tile.streak")
         } second: {
             MetricTile(title: String(localized: "dashboard.streak.soberThisMonth"),
                        systemImage: "moon.fill", tint: .teal,
-                       value: "^[\(vm.soberDaysThisMonth) day](inflect: true)")
+                       value: "^[\(vm.soberDaysThisMonth) day](inflect: true)",
+                       identifier: "today.tile.soberThisMonth")
         }
     }
 
