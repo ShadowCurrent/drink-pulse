@@ -3,9 +3,9 @@ import SwiftUI
 import UIKit
 
 /// The tab bar shows on a tab's root screen and hides while a screen is pushed over it: Edit
-/// Drink and its type list in History, the Settings pickers at accessibility sizes (owner
-/// decision 2026-11-29, a HIG Tab bars deviation: the HIG keeps the bar visible except under a
-/// modal).
+/// Drink and its type list in History, the Settings guideline picker (it always pushes), and the
+/// Preferences pickers at accessibility sizes (owner decision 2026-11-29, a HIG Tab bars
+/// deviation: the HIG keeps the bar visible except under a modal).
 ///
 /// `hidesBottomBarWhenPushed` has no effect here: each tab's navigation controller is nested in
 /// the tab's hosting controller instead of being the tab's root. So the shell derives the state
