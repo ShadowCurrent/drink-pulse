@@ -5997,3 +5997,14 @@ The entry above says the new UI tests "use no test hook". Precise wording: they 
 **Deliberately untouched:** the percent truncation rule (backlog S11), the R13 wording decision (the todo said it depends on it; the words did not change, so the later decision is a one-key edit), the visible `valueText` and `percentText`.
 
 **Open:** none new. The R13 wording question stays open.
+
+
+## 2026-11-30 11:05 — quick 261130-e6s: dead-code todo S6 verified, AGENTS.md density text fixed
+
+**What:** re-grepped for the S6 targets (todo `2026-11-22-remove-dead-today-insights-code-and-keys`). `InsightsViewModel.comparisonLabel` and the `insights.metric.risk.*` keys were already deleted in plan-0051 (commits 835a55dc and 98e0cdbf); a fresh grep over `drinkpulse/`, `drinkpulseTests/` and `drinkpulseUITests/` finds zero references, so nothing was deleted. No `case units` or `AlcoholUnit.units` remains in Swift. `docs/domain.md` was already correct (it says the units case was removed in plan-0029). The AGENTS.md Calculations section still described a removed units case and an accessor that no longer exists (`densityGramsPerMl`); it now matches the two-case enum, `AlcoholUnit.density(for:)` and ADR-0006 / plan-0029. No number changed; every figure is copied from `docs/domain.md` and checked against `AlcoholUnit.swift`. The owner should read the new wording because it is calculation text. The todo stays in `pending/`, annotated per bullet with the resolving commits.
+
+**Rejected:** removing the `today.status` identifier (not in the S6 item, needs a Swift edit and a build; left open in the todo); editing the frozen ADR-0005 or ADR-0006 text; rewording `docs/domain.md` (already accurate).
+
+**Open:** the `today.status` bullet of the todo.
+
+**Note:** docs only, so no build or test was run.
