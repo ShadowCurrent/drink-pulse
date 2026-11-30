@@ -46,7 +46,7 @@ enum RecordDeduplicator {
 
     @MainActor
     static func ensureUniqueIdentity<T: IdentifiedRecord>(_ record: T, in context: ModelContext) {
-        let all = (try? context.fetch(FetchDescriptor<T>())) ?? []
+        let all = PersistenceFetch.all(T.self, in: context)
         while all.contains(where: { $0 !== record && $0.uuid == record.uuid }) {
             record.uuid = UUID()
         }

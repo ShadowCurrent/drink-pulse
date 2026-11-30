@@ -21,7 +21,7 @@ enum UserProfileStore {
     @MainActor
     @discardableResult
     static func deduplicated(in context: ModelContext) -> UserProfile? {
-        let profiles = (try? context.fetch(FetchDescriptor<UserProfile>())) ?? []
+        let profiles = PersistenceFetch.all(UserProfile.self, in: context)
         guard let survivor = profiles.max(by: { $0.modifiedDate < $1.modifiedDate }) else {
             return nil
         }
