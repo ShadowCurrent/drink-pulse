@@ -87,6 +87,35 @@ final class ExportUITests: XCTestCase {
                        "The save panel must not present after the failure alert is dismissed")
     }
 
+    /// Audit S2: an unreadable DrinkControl CSV must tell the user, not silently do nothing.
+    /// The hook feeds the real importer path a URL whose read fails.
+    func test_csvImport_unreadableFile_showsImportError_andNoConfirmation() throws {
+        launchApp(extraArguments: ["-dp_uitest_force_unreadable_csv", "YES"])
+        openDataSection()
+
+        let importButton = app.buttons["Import from DrinkControl"]
+        if !importButton.waitForExistence(timeout: 3) { app.swipeUp() }
+        XCTAssertTrue(importButton.waitForExistence(timeout: 5),
+                      "DrinkControl import row should be visible in the Data section")
+        importButton.tap()
+
+        let errorAlert = app.alerts["Import Failed"]
+        XCTAssertTrue(errorAlert.waitForExistence(timeout: 5),
+                      "An unreadable CSV should show the 'Import Failed' alert")
+        XCTAssertTrue(
+            errorAlert.staticTexts[
+                "The file could not be read. It may be corrupted or in an unsupported format."
+            ].exists,
+            "The alert should carry the decode-failure message"
+        )
+        XCTAssertEqual(app.alerts.count, 1, "Exactly one alert should be on screen")
+        XCTAssertFalse(app.alerts["Import from DrinkControl"].exists,
+                       "No 'Import all?' confirmation may appear for an unreadable file")
+
+        errorAlert.buttons.firstMatch.tap()
+        XCTAssertTrue(errorAlert.waitForNonExistence(timeout: 3), "OK should dismiss the alert")
+    }
+
     // MARK: - Helpers
 
     private func openDataSection() {

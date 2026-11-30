@@ -25,7 +25,16 @@ struct DataSection: View {
             Button { showDPImporter = true } label: {
                 Label(String(localized: "settings.data.importDP"), systemImage: "square.and.arrow.down")
             }
-            Button { showDCImporter = true } label: {
+            Button {
+                if UITestSeed.forceUnreadableCSVImport {
+                    // Test hook: run the real read path against a file that does not exist.
+                    let missing = FileManager.default.temporaryDirectory
+                        .appendingPathComponent("dp-uitest-missing.csv")
+                    prepareDCImport(.success(missing))
+                } else {
+                    showDCImporter = true
+                }
+            } label: {
                 Label(String(localized: "settings.data.importDC"), systemImage: "square.and.arrow.down.fill")
             }
         } header: {
@@ -197,7 +206,10 @@ struct DataSection: View {
         guard case .success(let url) = result else { return }
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        guard let csv = try? String(contentsOf: url, encoding: .utf8) else { return }
+        guard let csv = try? String(contentsOf: url, encoding: .utf8) else {
+            importError = String(localized: "import.error.decodeFailure")
+            return
+        }
         let count = DrinkControlImporter().previewCount(csv)
         pendingDC = (csv, count)
     }

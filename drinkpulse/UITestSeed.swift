@@ -68,6 +68,16 @@ enum UITestSeed {
         return args[idx + 1].uppercased() == "YES"
     }()
 
+    /// Test hook: the DrinkControl import reads a file that does not exist (audit S2).
+    static let forceUnreadableCSVImport: Bool = {
+        guard isActive else { return false }
+        let args = ProcessInfo.processInfo.arguments
+        guard let idx = args.firstIndex(of: "-dp_uitest_force_unreadable_csv"),
+              args.indices.contains(idx + 1)
+        else { return false }
+        return args[idx + 1].uppercased() == "YES"
+    }()
+
     nonisolated static func resetTransientDefaults() {
         guard isActive else { return }
         UserDefaults.standard.removeObject(forKey: AppStorageKeys.reminderEnabled)
@@ -256,6 +266,7 @@ enum UITestSeed {
     static let armWarmWeeklySummaryTap = false
     nonisolated static let forceReduceMotion = false
     static let forceExportFetchFailure = false
+    static let forceUnreadableCSVImport = false
 
     struct UITestForcedStoreFailure: Error {}
 
