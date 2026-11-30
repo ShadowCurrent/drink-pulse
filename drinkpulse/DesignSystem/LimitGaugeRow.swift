@@ -2,7 +2,8 @@ import SwiftUI
 
 /// A labelled linear capacity gauge (plan 0046, D0046-5; prototype `CardComponents`): replaces
 /// the hand-drawn capsule + `GeometryReader` bars. The tint is the risk tone of the fraction;
-/// risk is never colour alone (percent and "over the limit" text carry it too).
+/// risk is never colour alone (percent and "over the limit" text carry it too). The VoiceOver
+/// value comes from the String Catalog (`dashboard.overview.gauge.accessibilityValue`).
 struct LimitGaugeRow: View {
     @Environment(\.numbersCountDown) private var countsDown
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -20,6 +21,14 @@ struct LimitGaugeRow: View {
     /// 0 when there is no limit (a profile without a daily limit must not divide by zero).
     nonisolated static func fraction(consumed: Double, limit: Double) -> Double {
         limit > 0 ? consumed / limit : 0
+    }
+
+    /// The spoken value of the row, built from the catalog format. The percent is truncated
+    /// exactly like the visible `percentText`.
+    nonisolated static func spokenValue(consumed: String, limit: String,
+                                        unitLabel: String, fraction: Double) -> String {
+        String(format: String(localized: "dashboard.overview.gauge.accessibilityValue"),
+               consumed, limit, unitLabel, Int(fraction * 100))
     }
 
     private var fraction: Double { Self.fraction(consumed: consumedGrams, limit: limitGrams) }
@@ -83,8 +92,8 @@ struct LimitGaugeRow: View {
     }
 
     private var accessibilityValueText: String {
-        String(format: "%@ of %@ %@, %d percent",
-               format(consumedGrams), format(limitGrams), unitLabel, Int(fraction * 100))
+        Self.spokenValue(consumed: format(consumedGrams), limit: format(limitGrams),
+                         unitLabel: unitLabel, fraction: fraction)
     }
 }
 
