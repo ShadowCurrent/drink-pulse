@@ -1137,6 +1137,17 @@
         }
       }
     },
+    "insights.guideline.yours.accessibilityLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, your guideline"
+          }
+        }
+      }
+    },
     "insights.hero.total" : {
       "extractionState" : "manual",
       "localizations" : {

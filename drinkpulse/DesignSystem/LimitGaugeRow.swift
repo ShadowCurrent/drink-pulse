@@ -17,6 +17,9 @@ struct LimitGaugeRow: View {
     let unitLabel: String
     /// Reduce Motion probe site for UI tests (Today's rows keep `overviewBar`).
     var motionProbeSite: String? = nil
+    /// Spoken name of the row; defaults to `title`. Set it when the visible title carries a glyph
+    /// that VoiceOver would read literally.
+    var accessibilityTitle: String? = nil
 
     /// 0 when there is no limit (a profile without a daily limit must not divide by zero).
     nonisolated static func fraction(consumed: Double, limit: Double) -> Double {
@@ -75,7 +78,7 @@ struct LimitGaugeRow: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: title))
+        .accessibilityLabel(Text(verbatim: accessibilityTitle ?? title))
         .accessibilityValue(Text(verbatim: accessibilityValueText))
         .overlay {
             if let motionProbeSite {

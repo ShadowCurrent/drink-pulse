@@ -41,4 +41,15 @@ extension InsightsViewModel {
         default:   return g.rawValue.uppercased()
         }
     }
+
+    /// Visible row title in Guideline Comparison: the user's own guideline carries a check mark.
+    func comparisonRowTitle(for item: GuidelineComparison) -> String {
+        item.guideline == guidelineChoice ? "\(item.name) ✓" : item.name
+    }
+
+    /// Spoken row label: VoiceOver hears "<name>, your guideline" instead of "check mark".
+    func comparisonRowSpokenTitle(for item: GuidelineComparison) -> String {
+        guard item.guideline == guidelineChoice else { return item.name }
+        return String(format: String(localized: "insights.guideline.yours.accessibilityLabel"), item.name)
+    }
 }
