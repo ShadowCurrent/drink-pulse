@@ -5956,3 +5956,15 @@ The entry above says the new UI tests "use no test hook". Precise wording: they 
 **Rejected:** editing ADR-0014/0015 in place (frozen); returning to SwiftUI `TabView` (loses the icon style; swipe-back defect stays while the bar hides on pushed screens).
 
 **Open:** none new. Docs only, no code change, so no build or test run.
+
+## 2026-11-30 10:46 — quick 261130-e6p: Settings Data section audit items S1, S2, S3
+
+**What:** three fixes in `DataSection` from the 2026-11-30 audit backlog. S1: `startExport` fetched events and templates with `try?` and an empty-array fallback, so a failed fetch could write an empty backup that the user believed was real. It now uses one do/catch over both fetches; on failure `exportError` is set and the exporter is never presented. S2: `prepareDCImport` returned silently when `String(contentsOf:encoding:)` failed; it now sets `importError` to the same decode-failure message as `handleDPImport`. S3: the first Data section has a footer, `settings.data.export.privacyNote`, saying exported files contain health data.
+
+**Tests:** three UI tests in `ExportUITests` (class now has 5), each seen failing first. The S1 and S2 failure paths use two Debug-only launch-argument hooks in `UITestSeed` (`-dp_uitest_force_export_fetch_failure`, `-dp_uitest_force_unreadable_csv`), each also gated on `-dp_uitest`; Release gets stubs that are `false`. The class passes 5 of 5 on the iPhone 18 Pro simulator (iOS 27.2) via Xcode MCP; Debug build 0 warnings.
+
+**Decisions:** launch-argument hooks chosen over extracting the fetch code out of the view (owner stop rule: do not move data logic out of the view to test S1). `fileDialogMessage(_:)` rejected for S3 because it is macOS-only per Apple documentation; a Section footer is used, as in `PrivacySection` and `HealthSection`. Release configuration built once by CLI with owner approval on 2026-11-30 (Xcode MCP `BuildProject` cannot select a configuration): BUILD SUCCEEDED, 0 compiler warnings, which proves the Release stub branch compiles. One build-tool line (`appintentsmetadataprocessor` "Metadata extraction skipped, no AppIntents.framework dependency found") matched the plan's literal warning grep; it is accepted as a non-warning under D11-34, so the gate is recorded as passed. All other builds and tests stayed on Xcode MCP.
+
+**Not run:** the full suite and any other UI class (one-UI-class cap), including the Settings accessibility audit.
+
+**Open:** none new.

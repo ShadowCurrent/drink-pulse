@@ -116,6 +116,25 @@ final class ExportUITests: XCTestCase {
         XCTAssertTrue(errorAlert.waitForNonExistence(timeout: 3), "OK should dismiss the alert")
     }
 
+    /// Audit S3: the Data section tells the user, without any tap, that exported files
+    /// contain health data.
+    func test_dataSection_showsHealthDataWarning() throws {
+        launchApp()
+        let settingsTab = app.tabBars.buttons["Settings"]
+        XCTAssertTrue(settingsTab.waitForExistence(timeout: 10),
+                      "Settings tab should exist after launch")
+        settingsTab.tap()
+
+        let warning = app.staticTexts["Exported files contain your health data, so keep them somewhere private."]
+        var swipes = 0
+        while !warning.exists && swipes < 5 {
+            app.swipeUp()
+            swipes += 1
+        }
+        XCTAssertTrue(warning.waitForExistence(timeout: 3),
+                      "The Data section should show the health-data warning")
+    }
+
     // MARK: - Helpers
 
     private func openDataSection() {

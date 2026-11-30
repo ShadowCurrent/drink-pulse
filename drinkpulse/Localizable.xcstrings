@@ -1968,6 +1968,17 @@
         }
       }
     },
+    "settings.data.export.privacyNote" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exported files contain your health data, so keep them somewhere private."
+          }
+        }
+      }
+    },
     "settings.data.export.success.message" : {
       "extractionState" : "manual",
       "localizations" : {

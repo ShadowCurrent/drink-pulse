@@ -40,6 +40,9 @@ struct DataSection: View {
         } header: {
             Text(String(localized: "settings.section.data"))
                 .foregroundStyle(Color.dpSecondaryText)
+        } footer: {
+            Text(String(localized: "settings.data.export.privacyNote"))
+                .foregroundStyle(Color.dpSecondaryText)
         }
         .background {
             Color.clear.fileImporter(
