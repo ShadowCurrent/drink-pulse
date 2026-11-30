@@ -23,7 +23,7 @@ enum RecordDeduplicator {
 
     @MainActor
     static func dedupe<T: IdentifiedRecord>(_ type: T.Type, in context: ModelContext) {
-        let all = (try? context.fetch(FetchDescriptor<T>())) ?? []
+        let all = PersistenceFetch.all(T.self, in: context)
         var survivors: [UUID: T] = [:]
         var deleted = 0
         for record in all {
