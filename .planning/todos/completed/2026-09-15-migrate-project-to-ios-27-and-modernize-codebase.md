@@ -51,3 +51,20 @@ delivered its data, persistence, services and concurrency slice (no personal val
 
 Remaining: the interface slice was Phase 09 (complete). The deprecation-diagnostics closure and
 release verification belong to Phase 11 (MOD-04, VER-01 to VER-03), where this todo should be closed.
+
+## Closing note
+
+Closed 2026-11-30 as a stale pending record by quick task 261130-e6v (audit item S9). This note is not an unqualified statement that every acceptance bullet above was met.
+
+The deployment target is 27.0 on the app, unit-test and UI-test targets in every build configuration (`IPHONEOS_DEPLOYMENT_TARGET = 27.0` in `drinkpulse.xcodeproj/project.pbxproj`, checked 2026-11-30), so the "currently 26.0" premise in the Problem section no longer holds.
+
+The modernization this todo asked for was delivered by milestone v1.4 (Phases 08 to 11, shipped 2026-11-18, 56 plans). PLAT-01 to PLAT-02, MOD-01 to MOD-05, DATA-01, INT-01 to INT-02 and VER-01 to VER-03 are recorded complete in `.planning/milestones/v1.4-REQUIREMENTS.md`, several of them with named exceptions.
+
+Those exceptions are NOT closed by this note. They stay tracked in their own records (see the "Known Gaps" list in `.planning/MILESTONES.md`, `.planning/milestones/v1.4-REQUIREMENTS.md` and `11-DEBT-LEDGER.md`):
+
+- MOD-02: the cross-tab Liquid Glass flicker after Add Drink dismissal and the intermittent iOS 27 simulator `glassEffect` crash, deferred as D1 to its own pending todo.
+- VER-01: Domain coverage below the 100 percent per-layer target, and the known test failures DL-T01 to DL-T04.
+- VER-02: limitations L-01 to L-09.
+- VER-03: the open device and accessibility items.
+
+This resolves the "Phase 11 ... where this todo should be closed" carry-forward note in the Update section above. `11-DEBT-LEDGER.md` rows DL-P04 and DL-C04 flagged the same stale pending record.
