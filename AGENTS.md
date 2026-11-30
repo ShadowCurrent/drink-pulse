@@ -257,7 +257,7 @@ Files over 300 lines must be split before declaring a task done.
 This is part of the end-of-task checklist — run:
 
 ```bash
-find drinkpulse -name "*.swift" -not -path "*/Preview Content/*" \
+find drinkpulse drinkpulseTests drinkpulseUITests -name "*.swift" -not -path "*/Preview Content/*" \
   | xargs wc -l | awk '$1 > 300 {print}'
 ```
 

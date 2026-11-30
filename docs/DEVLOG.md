@@ -6008,3 +6008,18 @@ The entry above says the new UI tests "use no test hook". Precise wording: they 
 **Open:** the `today.status` bullet of the todo.
 
 **Note:** docs only, so no build or test was run.
+
+
+## 2026-11-30 11:10 — quick 261130-e6t: split three oversize test files
+
+**What:** split the three test files named in todo `2026-11-22-split-test-files-over-300-lines` into `+Name.swift` extensions of their existing suites, with test bodies moved verbatim. `InsightsViewModelTests+Aggregates.swift` 322 to 229 lines (new `+SoberDays`, 101). `DashboardViewModelTests+Metrics.swift` 293 to 206 (new `+PeriodWindows`, 95). `HealthServiceTests.swift` 302 to 228 (new `+ErrorPaths`, 46, and `+Authorization`, 42). The only edited line is the access modifier of `makeEvent` in `HealthServiceTests.swift`: `private` removed, because Swift `private` is not visible across files. The AGENTS.md "File size enforcement" find command now covers `drinkpulse`, `drinkpulseTests` and `drinkpulseUITests`. The todo moved to `todos/completed/`.
+
+**Why:** the old command covered only `drinkpulse/`, so these files were never flagged. The audit figures (335, 327) were stale. Dashboard Metrics (293) was already under the ceiling, but it was split because the item named it.
+
+**Verification:** per-suite test counts unchanged (Insights 80 after the 5 tests added by quick e6r, Dashboard 69, HealthService 23), measured with the Xcode test list. Build clean with zero warnings. Scoped run of the three suites on the iPhone 18 Pro simulator: 172 passed. The moved tests appear by name in the result. No full suite and no UI tests (nothing user-facing changed). A sorted line-multiset diff against the pre-split files was empty.
+
+**Apple source:** Xcode MCP DocumentationSearch, Swift Testing "Organizing test functions with suite types". No API change.
+
+**Rejected:** new `@Suite` structs with copied helpers. They would change test identifiers and duplicate the helpers.
+
+**Open:** the check's `awk '$1 > 300'` stage also prints wc's own `total` line. Left alone because the item limited the change to the path list. Nothing was pushed.
