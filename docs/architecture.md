@@ -3,8 +3,9 @@
 ## Overview
 
 DrinkPulse is a SwiftUI + SwiftData iOS app with an iOS 27.0 minimum deployment
-for the app and both test targets. All logic runs on-device; CloudKit sync is
-layered on top of SwiftData without any custom backend. For the selected Xcode
+for the app and both test targets. All logic runs on-device with no custom
+backend. CloudKit sync through SwiftData is planned, not enabled (see
+[Sync](#sync)). For the selected Xcode
 27/Swift 6.4 evidence environment and exact build/test commands, see
 [Phase 08 baseline evidence](../.planning/phases/08-ios-27-baseline-api-inventory/08-BASELINE.md).
 
@@ -522,6 +523,21 @@ identity and uniqueness moved into app code:
 
 ## Sync
 
-CloudKit integration is handled entirely by SwiftData's built-in
-`ModelConfiguration` with CloudKit container ID. No custom sync code.
-Conflict resolution is left to SwiftData's default last-write-wins.
+CloudKit sync is planned and not enabled. The app has no iCloud/CloudKit
+entitlement (`drinkpulse.entitlements` carries only the HealthKit keys) and no
+provisioned container, so all data stays in the on-device SwiftData store.
+
+The schema and app-level identity are already CloudKit-ready (see "Record
+identity, singleton, de-dup" above and
+[ADR-0010](decisions/0010-cloudkit-ready-identity-and-lww.md)). Enabling sync
+is Phase B: provision the container and entitlements, then select it in the
+production `ModelConfiguration`. That step is one-way and needs separate owner
+approval. When enabled it will use SwiftData's built-in CloudKit integration
+only, with no custom sync code. Conflict resolution is planned to be left to
+SwiftData's default last-write-wins.
+
+`StoreBootstrap.productionConfiguration` leaves `cloudKitDatabase` at its
+default (`.automatic`), which per the SwiftData documentation
+(`ModelConfiguration.CloudKitDatabase.automatic`) enables managed CloudKit sync
+using the primary container from the app's entitlements, so sync stays off only
+because the entitlements file has no CloudKit container.

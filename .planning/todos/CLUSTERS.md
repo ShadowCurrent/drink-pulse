@@ -12,6 +12,12 @@ the rationale; the frontmatter is the label.
 
 **Shape:** own milestone. Must not run in parallel with cluster B.
 
+**Status (2026-11-30):** all three todos in the table are in
+`.planning/todos/completed/` (the Swift 6 flip under Phase 2; the onboarding
+gate and the async container under Phase 3, App Startup Hardening, completed
+2026-07-28). The rest of this section is the 2026-07-27 planning rationale,
+kept as written.
+
 | Todo | Severity | Size |
 |------|----------|------|
 | `2026-07-26-migrate-app-target-to-swift-6-language-mode.md` | major | plan |
@@ -20,9 +26,15 @@ the rationale; the frontmatter is the label.
 
 **Why its own milestone, alone:**
 
-- The app target is on `SWIFT_VERSION = 5.0` (pbxproj:433, :468) while the
-  test targets are on 6.0. CLAUDE.md's claim that "strict concurrency checking
-  is on" is currently **false for production code**.
+- At decision time (2026-07-27) the app target was on Swift language mode 5
+  while the test targets were on 6.0, so strict concurrency checking was not
+  enforced for production code. Resolved by Phase 2, commit 70df81f8
+  `feat(02-01): flip app target to Swift 6 language mode` (Phase 2 completed
+  2026-07-27): `SWIFT_VERSION = 6.0` is now set on the app, unit-test and
+  UI-test targets in every configuration, and the app target's
+  `SWIFT_STRICT_CONCURRENCY` evaluates to `complete` (verified 2026-11-30 with
+  Xcode MCP `GetTargetBuildSettings` and `project.pbxproj`). The project
+  instructions' strict-concurrency statement is now true for production code.
 - Flipping the language mode surfaces data-race errors across SwiftData
   `@Model` isolation, `@MainActor` boundaries, and `Sendable` gaps in
   `Domain/`. The scope is not knowable until the first build after the flip.
@@ -131,3 +143,5 @@ task here.
   into three todos (branded static launch screen → B, async container +
   error state → A, no entrance animation → B); the original bundled three
   items of three different sizes and was removed.
+- 2026-11-30 — quick 261130-e6v (audit S9): cluster A corrected to the real
+  `SWIFT_VERSION` 6.0 state, status line added. No other cluster changed.
