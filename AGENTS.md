@@ -174,21 +174,29 @@ must never retroactively change past events.
   ABV is stored as a plain fraction (0.0–1.0), e.g. 0.05 for 5% beer.
   `quantity` is the number of identical single portions in one log (the
   per-portion volume lives in `volumeMl` — never fold the count into volume).
-- **Density depends on the chosen display unit** (`AlcoholUnit.densityGramsPerMl`,
-  ADR-0005 / plan-0025), keyed to make the unit math land on clean numbers:
-  - `.grams` → **0.789** (scientific ethanol at 20 °C): 500 ml × 5% = 19.725 g.
-  - `.units` (UK) → **0.8**: 500 ml × 5% = 20.0 g = exactly 2.0 units (WHO/DE) /
-    2.5 UK units. UK unit size = 8.0 g; UK weekly limit = 14 × 8.0 = 112 g.
-  - `.standardDrinks` (US) → **0.789**: 355 ml × 5% = 14.0 g = exactly 1.0 US
-    standard drink (a US standard drink is defined as 14 g).
+- **Density depends on the display mode and the selected guideline**
+  (`AlcoholUnit.density(for:)`, ADR-0006 / plan-0029, amending ADR-0005), keyed to
+  make the unit math land on clean numbers:
+  - `.grams` (any guideline) → **0.789** (scientific ethanol at 20 °C):
+    500 ml × 5% = 19.725 g.
+  - `.standardDrinks` with WHO, DE, AU, UK or custom → **0.8**: 500 ml × 5% = 20.0 g
+    = exactly 2.0 standard drinks (WHO/DE/AU, 10 g each) / 2.5 UK units. UK unit
+    size = 8.0 g; UK weekly limit = 14 × 8.0 = 112 g.
+  - `.standardDrinks` with US or CA → **0.789**: US 355 ml × 5% = 14.0 g = exactly
+    1.0 US standard drink (14 g); CA 341 ml × 5% = 13.45 g = 1.0.
+  - `AlcoholUnit` has exactly two cases, `grams` and `standardDrinks`; the UK shows
+    "units" through `unitLabel(for:)`, not through a separate case. Details in
+    `docs/domain.md`.
 - **Physical mass always uses 0.789** (`AlcoholUnit.physicalDensityGramsPerMl`),
   via `ConsumptionEvent.pureAlcoholGrams`. Calories use it unconditionally so kcal
   never shift when the user toggles units. **BAC, when added, must also use 0.789**
   — never the display-unit density.
 - Guideline limits stay in **physical grams**; consumption (mode-mass) is compared
-  directly to them. In `.units` (0.8) mode this is an intended ~1.4% convention
-  offset (one beer = 100% of the WHO daily limit). Percentages/risk are computed
-  exactly and formatted only at the leaf — there is no display-rounding layer.
+  directly to them. In `.standardDrinks` mode with the EU/UK guidelines
+  (WHO/DE/AU/UK/custom, 0.8 density) this is an intended ~1.4% convention offset
+  (one beer = 100% of the WHO daily limit); US/CA have no offset (consumption and
+  limits both at 0.789). Percentages/risk are computed exactly and formatted only
+  at the leaf — there is no display-rounding layer.
 - **BAC** uses Widmark with sex-specific r factor. ALWAYS:
   - Label BAC output as an estimate, not medical advice.
   - Show units clearly: app uses **‰ (per mille)** by default in EU
