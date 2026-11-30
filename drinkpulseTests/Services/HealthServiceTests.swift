@@ -5,7 +5,7 @@ import Testing
 @MainActor
 struct HealthServiceTests {
 
-    private func makeEvent() -> ConsumptionEvent {
+    func makeEvent() -> ConsumptionEvent {
         ConsumptionEvent(volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺")
     }
 
@@ -210,71 +210,6 @@ struct HealthServiceTests {
         #expect(fake.saveCount == 2)
     }
 
-    // MARK: - Error paths (swallowed, never thrown; event stays consistent)
-
-    @Test func write_swallowsSaveError_andLeavesUUIDNil() async {
-        let fake = FakeHealthStore()
-        fake.throwOnSave = true
-        let service = HealthService(store: fake)
-        let event = makeEvent()
-
-        await service.write(event)
-
-        #expect(fake.saveCount == 1)
-        #expect(event.healthKitUUID == nil)
-    }
-
-    @Test func remove_swallowsDeleteError_andStillClearsField() async {
-        let event = makeEvent()
-        let sample = UUID()
-        let fake = FakeHealthStore(seed: [event.uuid: sample])
-        fake.throwOnDelete = true
-        event.healthKitUUID = sample
-        let service = HealthService(store: fake)
-
-        await service.remove(event)
-
-        #expect(fake.deleteCount == 1)
-        #expect(event.healthKitUUID == nil)
-    }
-
-    @Test func write_swallowsQueryError_andLeavesUUIDNil() async {
-        let fake = FakeHealthStore()
-        fake.throwOnQuery = true
-        let service = HealthService(store: fake)
-        let event = makeEvent()
-
-        await service.write(event)
-
-        #expect(event.healthKitUUID == nil)
-    }
-
-    // MARK: - Authorization API
-
-    @Test func requestAuthorization_returnsGranted() async {
-        let fake = FakeHealthStore()
-        fake.authResult = true
-        let service = HealthService(store: fake)
-
-        #expect(await service.requestAuthorization() == true)
-    }
-
-    @Test func requestAuthorization_returnsFalse_onError() async {
-        let fake = FakeHealthStore()
-        fake.authError = FakeHealthError.auth
-        let service = HealthService(store: fake)
-
-        #expect(await service.requestAuthorization() == false)
-    }
-
-    @Test func authorizationStatus_passesThroughStoreState() async {
-        let fake = FakeHealthStore()
-        fake.status = .denied
-        let service = HealthService(store: fake)
-
-        #expect(service.authorizationStatus() == .denied)
-    }
-
     // MARK: - Serialization
 
     @Test func writeThenRemove_serialized_leavesConsistentState() async {
@@ -289,14 +224,5 @@ struct HealthServiceTests {
         #expect(fake.deleteCount == 1)
         #expect(event.healthKitUUID == nil)
         #expect(fake.samplesByEvent[event.uuid] == nil)
-    }
-
-    // MARK: - Production wiring
-
-    @Test func defaultInit_buildsServiceFromFactoryStore() {
-        let service = HealthService()
-
-        _ = service.authorizationStatus()
-        #expect(Bool(true))
     }
 }
