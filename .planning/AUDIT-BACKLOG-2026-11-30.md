@@ -1,0 +1,72 @@
+# Audit backlog (2026-11-30)
+
+Collected from `.planning/codebase/CONCERNS.md` (2026-11-27), `.claude/context/open-questions.md`
+and `.planning/todos/pending/`. Key items were checked against the code on 2026-11-30
+(`DataSection.swift`, `HealthWriteHooks.swift`, no `PrivacyInfo.xcprivacy`, personal data files in
+the repo root).
+
+Size: **S** = a few lines in 1–2 files plus a test. **M** = several files, quick task or small plan.
+**L** = its own plan or milestone. When the size was unclear, the item went to the larger group
+(marked "raised").
+
+Priority: **[I]** important, **[L]** less important.
+
+## S
+
+### S-code (can be batched, no owner decision needed)
+
+| ID | Pri | Item | Where |
+|----|-----|------|-------|
+| S1 | [I] | Export must not write an empty backup: propagate fetch errors into `exportError`, do not present the exporter unless both fetches succeed | `drinkpulse/Features/Settings/Components/DataSection.swift:152-160` |
+| S2 | [L] | CSV import: set `importError` when `String(contentsOf:)` fails (same as `handleDPImport`) | `DataSection.swift:193` |
+| S3 | [L] | Export screen: one-line warning that the file contains health data (user-facing: needs a UI test) | `DataSection.swift` |
+| S4 | [L] | Deduplication: tests for equal `modifiedDate` and cross-device clock skew; log a fetch failure instead of `try?` | `Domain/Persistence/RecordDeduplicator.swift:26,49`, `UserProfileStore.swift` |
+| S5 | [L] | Gauge: VoiceOver value through `String(localized:)`; the " ✓" guideline marker readable by VoiceOver | `LimitGaugeRow` (todo `2026-11-22-localize-gauge-voiceover-value-and-guideline-marker.md`) |
+| S6 | [L] | Remove dead code: `InsightsViewModel.comparisonLabel`, unused `insights.metric.risk.*` keys; fix the `AlcoholUnit.units` mention in `docs/domain.md` / AGENTS.md | todo `2026-11-22-remove-dead-today-insights-code-and-keys.md` |
+| S7 | [L] | Split test files over 300 lines (`InsightsViewModelTests+Aggregates.swift` 335, `DashboardViewModelTests+Metrics.swift` 327, `HealthServiceTests.swift` 302); widen the AGENTS.md `find` command to the test targets | todo `2026-11-22-split-test-files-over-300-lines.md` |
+| S8 | [L] | Fix the doc comment: the guideline picker hides the bar at every size, the Preferences pickers only at AX sizes | `Features/Shell/TabBarVisibility.swift:6` |
+| S9 | [L] | Close stale entries: todo `2026-09-15-migrate-project-to-ios-27-and-modernize-codebase.md` (target is already 27.0); cluster A in `.planning/todos/CLUSTERS.md` (claims Swift 5, project is `SWIFT_VERSION = 6.0`); check that docs describe CloudKit as planned, not enabled | `.planning/todos/`, README, `docs/architecture.md` |
+
+### S-owner (needs the owner's action or decision first)
+
+| ID | Pri | Item |
+|----|-----|------|
+| S10 | [I] | Move `drinkcontrol.csv` and `drinkpulse-backup-2026-06-12.json` (real drink history) out of the repo |
+| S11 | [L] | Unify the percent rule: hero arc rounds (114 %), gauge rows truncate (113 %); ack R13 wording |
+| S12 | [L] | ADR for hiding the tab bar on pushed screens (HIG deviation); keep or remove pop-to-root code in `TabReselect` |
+| S13 | [L] | Delete branch `trial/swiftui-tabview` |
+| S14 | [L] | File the cancelled-swipe Back button bug with Feedback Assistant |
+
+## M
+
+| ID | Pri | Item |
+|----|-----|------|
+| M1 | [I] | Delete all data: remove HealthKit samples first, `do/catch` instead of `try?`, clear `RecoveredStores` only after the delete commits; unit + UI test (`DataSection.swift:206-221`) |
+| M2 | [I] | `PrivacyInfo.xcprivacy` with UserDefaults (CA92.1) and a required-reason API audit (raised) |
+| M3 | [I] | DST-at-midnight in `Calendar.days(in:)`: proposal, owner hand-verification, midnight-skip test; Domain change, full suite (raised) |
+| M4 | [I] | Full test suite, coverage report, the unrun plan 0044 gate classes |
+| M5 | [I] | Owner device session: plans 0042–0048, History header, tab bar VoiceOver during fade-in, CHK-00/01/02/10, Settings AX5 picker exemption |
+| M6 | [I] | OBS-A: VoiceOver reads ~816 million on Insights chart points (raised) |
+| M7 | [L] | Insights trend semantics: ±1 % threshold, empty previous period, partial current period (raised) |
+| M8 | [L] | Design-system name and WCAG test for `dpSecondaryText`; Increase Contrast variants for accent and risk colours (raised) |
+| M9 | [L] | Guideline alert card tap action (owner picks an option) |
+| M10 | [L] | Parallel UI tests |
+| M11 | [L] | History list filtering |
+| M12 | [L] | Name autocomplete scoped by drink category and ABV |
+| M13 | [L] | Branch-per-milestone workflow in GSD config (raised) |
+
+## L
+
+| ID | Pri | Item |
+|----|-----|------|
+| L1 | [I] | Store recovery: allowlist of recovery errors, user notice, restore from `RecoveredStores/`, OBS-C (missing profile spinner), onboarding flag |
+| L2 | [I] | `HealthWriteHooks`: replace fire-and-forget `try? save` (`Services/HealthWriteHooks.swift:15,24`); needs an interleaved update/remove test (raised) |
+| L3 | [I] | Failing / flaky UI tests: `HistoryInteractionUITests`, `ExportUITests`, History calendar and Today dark audits; cause unknown (raised) |
+| L4 | [I] | Dashboard flash after Add Drink dismissal (device only, cause unknown) (raised) |
+| L5 | [L] | Deferred Phase 09 findings WR-01..04, IN-01..04 (raised) |
+| L6 | [L] | Performance: full-table fetches in import / sweep / view models, `seriesData` recomputed while scrubbing; measure first (raised) |
+| L7 | [L] | Multi-currency spend (spend is not displayed anywhere yet) |
+| L8 | [L] | Domain coverage to 100 % (decide on `SchemaVN` in the denominator first) (raised) |
+| L9 | [L] | BAC |
+| L10 | [L] | CloudKit sync (one-way step; `SchemaV1` has `@Attribute(.unique)`) |
+| L11 | [L] | Apple Watch (depends on CloudKit) |
