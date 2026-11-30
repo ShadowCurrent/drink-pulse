@@ -483,6 +483,11 @@ identity and uniqueness moved into app code:
 - `RecordDeduplicator` runs a launch (Phase A) / post-sync (Phase B) **sweep**:
   group by `uuid`, keep newest `modifiedDate`, delete the rest; plus an insert-time
   `ensureUniqueIdentity` guard.
+- The sweep, the insert-time guard and the profile de-dup read through `PersistenceFetch`
+  (`Domain/Persistence/`). A failed fetch is logged once at error level (model type, error
+  domain and error code only, never record values) and treated as an empty result. Equal
+  `modifiedDate` stamps keep the first record the store returns, which is not a deterministic
+  cross-device tie-break; clock skew between devices is accepted per ADR-0010.
 - Import is an identity-based **upsert** with LWW (events/templates); the profile
   is restored unconditionally on manual import. Export/import carry `uuid` +
   `modifiedDate` (optional, back-compatible) and now include `DrinkTemplate`.

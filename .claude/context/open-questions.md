@@ -608,3 +608,24 @@ accessibility size XXXL the segmented control keeps its system font. The full te
 
 **To resolve**: owner checks the thumb, the highlight, Back and swipe-back on Edit Drink, and the AX layout
 on the device; the History UI tests are updated by quick task 261129-ggs.
+
+
+## Deduplication tie-break and fetch failures (quick 261130-e6q, 2026-11-30)
+
+**Question**: How should the de-dup winner rule and the fetch-failure fallbacks behave before CloudKit sync is enabled?
+
+**Current state**: the winner rule is unchanged; quick 261130-e6q pinned it with tests and logged fetch failures.
+- (a) An equal `modifiedDate` keeps the first record the store returns. With CloudKit sync on, two devices could each
+  keep a different copy of an equal-stamp pair and both deletes could sync, removing both copies. A deterministic
+  tie-break is needed before sync is enabled (sync conflict resolution is proposed, not implemented, without the owner).
+- (b) If the profile fetch fails, `UserProfileStore.fetchOrCreate` inserts a default profile with `modifiedDate` set to
+  now. That profile would win the next de-dup and replace the user's real profile. The failure is now logged; the
+  behavior is unchanged and unfixed.
+- (c) Silent optional-try fetches remain outside this item: `DataImporter.swift` lines 30 and 122,
+  `DrinkControlImporter.swift` line 20, `HealthSection.swift` line 106, `RootShellView.swift` line 247
+  (`DataSection.swift` was audit item S1).
+- (d) The tie tests assume that two consecutive unsorted fetches of an unchanged in-memory context return one order
+  (checked in every tie test by `fetchInStoreOrder`). That says nothing about the on-disk store or a CloudKit-synced
+  store. No instability was seen in this task.
+
+**To resolve**: owner decides the tie-break (a) and whether (b) and (c) get a quick item.

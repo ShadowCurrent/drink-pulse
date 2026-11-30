@@ -22,6 +22,7 @@ simulator, 0 warnings, no production code changed. Next: the owner's decisions i
   the swipe progress (`animateAlongsideTransition(in:)`), tappable only after the pop; cancelled swipe
   hides it without a flash; Reduce Motion fades only. `HistoryPushedHostingController` was removed.
 - **Audit S1-S3 done (quick 261130-e6p, local commits):** export fetch failure shows "Export Failed" and no empty backup is written, an unreadable DrinkControl CSV shows "Import Failed", and the Data section footer warns that exports contain health data. Remaining audit batch items S4-S9 are separate quick items (see `.planning/AUDIT-S-BATCH.md`).
+- **2026-11-30, quick 261130-e6q, audit S4 done:** de-dup tie and clock-skew tests pinned for events, templates and the profile, fetch failures in the sweep, the insert-time guard and the profile de-dup are logged (`PersistenceFetch`), winner rule unchanged, nothing pushed, full suite still owed.
 - **Unknown:** the device-only cause of the bar once found hidden on a root screen after a long
   background (not reproduced); the foreground recompute repairs it; `Shell` log category records changes.
 - **Consequence:** pop-to-root on reselect is now unreachable (no bar on pushed screens); code kept.
