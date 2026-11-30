@@ -58,6 +58,16 @@ enum UITestSeed {
         return args[idx + 1].uppercased() == "YES"
     }()
 
+    /// Test hook: makes the Data section export fetch throw (audit S1).
+    static let forceExportFetchFailure: Bool = {
+        guard isActive else { return false }
+        let args = ProcessInfo.processInfo.arguments
+        guard let idx = args.firstIndex(of: "-dp_uitest_force_export_fetch_failure"),
+              args.indices.contains(idx + 1)
+        else { return false }
+        return args[idx + 1].uppercased() == "YES"
+    }()
+
     nonisolated static func resetTransientDefaults() {
         guard isActive else { return }
         UserDefaults.standard.removeObject(forKey: AppStorageKeys.reminderEnabled)
@@ -245,6 +255,7 @@ enum UITestSeed {
     static let seedPendingOpenInsights = false
     static let armWarmWeeklySummaryTap = false
     nonisolated static let forceReduceMotion = false
+    static let forceExportFetchFailure = false
 
     struct UITestForcedStoreFailure: Error {}
 

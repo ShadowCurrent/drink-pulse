@@ -150,13 +150,20 @@ struct DataSection: View {
     // MARK: - Export
 
     private func startExport() {
-        let descriptor = FetchDescriptor<ConsumptionEvent>(
-            sortBy: [SortDescriptor(\.consumptionDate)]
-        )
-        let events = (try? modelContext.fetch(descriptor)) ?? []
-        let templates = (try? modelContext.fetch(FetchDescriptor<DrinkTemplate>())) ?? []
-        pendingExport = BackupExport(events: events, templates: templates, profile: profiles.first)
-        showExporter = true
+        // A failed fetch must never produce an empty backup: present the exporter only
+        // when both fetches succeeded (audit S1).
+        do {
+            if UITestSeed.forceExportFetchFailure { throw CocoaError(.fileReadUnknown) }
+            let descriptor = FetchDescriptor<ConsumptionEvent>(
+                sortBy: [SortDescriptor(\.consumptionDate)]
+            )
+            let events = try modelContext.fetch(descriptor)
+            let templates = try modelContext.fetch(FetchDescriptor<DrinkTemplate>())
+            pendingExport = BackupExport(events: events, templates: templates, profile: profiles.first)
+            showExporter = true
+        } catch {
+            exportError = String(localized: "settings.data.export.error.message")
+        }
     }
 
     private func handleExportResult(_ result: Result<URL, Error>) {
