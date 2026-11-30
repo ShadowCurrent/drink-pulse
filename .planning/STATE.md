@@ -153,7 +153,6 @@ Recent decisions affecting future work:
 - [2026-07-31] [tooling] Add branch-per-milestone workflow to GSD config — [todo file](.planning/todos/pending/2026-07-31-add-branch-per-milestone-workflow-to-gsd-config.md) — Needs TBD. Likely touches:.
 - [2026-08-27] [general] Add practical History list filtering — [todo file](.planning/todos/pending/2026-08-27-add-practical-history-list-filtering.md) — Needs Prefer native SwiftUI controls: `.searchable` for case- and.
 - [2026-08-27] [general] Scope name autocomplete by drink category and ABV — [todo file](.planning/todos/pending/2026-08-27-scope-name-autocomplete-by-drink-category-and-abv.md)
-- [2026-09-15] [general] Migrate project to iOS 27 and modernize codebase — [todo file](.planning/todos/pending/2026-09-15-migrate-project-to-ios-27-and-modernize-codebase.md) — Needs Plan and implement a full migration:.
 - [2026-09-18] [general] Diagnose Dashboard flash after sheet dismissal — [todo file](.planning/todos/pending/2026-09-18-diagnose-dashboard-flash-after-sheet-dismissal.md)
 - [2026-11-13] [testing] Stabilize flaky Export dismiss UI test (save panel did not present) — [todo file](.planning/todos/pending/2026-11-13-export-dismiss-uitest-flaky.md)
 - [2026-11-13] [testing] Diagnose failing History edit UI tests (name/notes and category change) — [todo file](.planning/todos/pending/2026-11-13-history-edit-uitests-failing.md)
@@ -163,13 +162,11 @@ Recent decisions affecting future work:
 - [2026-11-22] [testing] Decide Settings AX5 picker audit exemption — [todo file](.planning/todos/pending/2026-11-22-decide-settings-ax5-picker-audit-exemption.md)
 - [2026-11-22] [testing] Finish plan 0044 scoped gate run — [todo file](.planning/todos/pending/2026-11-22-finish-plan-0044-scoped-gate-run.md)
 - [2026-11-22] [testing] Localize element-less contrast and History audit findings — [todo file](.planning/todos/pending/2026-11-22-localize-element-less-contrast-and-history-audit-findings.md)
-- [2026-11-22] [ui] Localize gauge VoiceOver value and guideline marker — [todo file](.planning/todos/pending/2026-11-22-localize-gauge-voiceover-value-and-guideline-marker.md)
 - [2026-11-22] [ui] Name secondary ink and add Increase Contrast variants — [todo file](.planning/todos/pending/2026-11-22-name-secondary-ink-and-add-increase-contrast-variants.md)
 - [2026-11-22] [testing] Pin missing Today / Insights review tests — [todo file](.planning/todos/pending/2026-11-22-pin-missing-today-insights-review-tests.md)
 - [2026-11-22] [general] Remove dead Today / Insights code and keys — [todo file](.planning/todos/pending/2026-11-22-remove-dead-today-insights-code-and-keys.md)
 - [2026-11-22] [testing] Run owner device checks for port plans 0042–0046 — [todo file](.planning/todos/pending/2026-11-22-run-owner-device-checks-for-port-plans-0042-0046.md)
 - [2026-11-22] [ui] Settle Insights trend semantics — [todo file](.planning/todos/pending/2026-11-22-settle-insights-trend-semantics.md) — Needs Base glyph and text on the same rounded value; decide the empty-previous copy and the partial-.
-- [2026-11-22] [testing] Split test files over 300 lines — [todo file](.planning/todos/pending/2026-11-22-split-test-files-over-300-lines.md)
 - [2026-11-22] [ui] Tidy Insights chart scrub cost and AX weekday initials — [todo file](.planning/todos/pending/2026-11-22-tidy-insights-chart-performance-and-ax-initials.md)
 
 ### Blockers/Concerns
@@ -195,6 +192,10 @@ Recent decisions affecting future work:
 | 261129-ggr | Productionize the UIKit-owned History header (ADR-0015, no segment-swap delay) | 2026-11-29 | 407d5f1 | .planning/quick/261129-ggr-productionize-the-uikit-owned-history-header-from-prototype |
 | 261129-ggs | Update History UI tests for the UIKit header (stable ids, immediate-swap test) | 2026-11-29 | 2379571 | .planning/quick/261129-ggs-update-the-history-ui-tests-drinkpulseuitests-features-histo |
 | 261129-thz | Formalize tab reselect and tab bar visibility (review, test gaps, docs; no behavior change) | 2026-11-29 | 92d1f1c7 | [261129-thz-formalize-tab-reselect-and-tab-bar-visib](./quick/261129-thz-formalize-tab-reselect-and-tab-bar-visib/) |
+| 261130-e6s | S6: remove dead code per todo .planning/todos/pending/2026-11-22-remove-dead-today-insights-code-and-keys.md — InsightsViewModel.comparisonLabel, unused insights.metric.risk.* string catalog keys, and fix the AlcoholUnit.units mention in docs/domain.md and AGENTS.md to match the real enum; verify no remaining callers before deleting. | 2026-11-30 | e2598e54 | .planning/quick/261130-e6s-s6-remove-dead-code-per-todo-planning-todos-pending-2026-11 |
+| 261130-e6t | S7: split the three test files over 300 lines (InsightsViewModelTests+Aggregates.swift, DashboardViewModelTests+Metrics.swift, HealthServiceTests.swift) into +Name.swift extensions by responsibility, no test logic changes, and widen the AGENTS.md file-size find command to also cover drinkpulseTests and drinkpulseUITests. | 2026-11-30 | 7d71b32b | .planning/quick/261130-e6t-s7-split-the-three-test-files-over-300-lines-insightsviewmod |
+| 261130-e6u | S8: fix the doc comment at drinkpulse/Features/Shell/TabBarVisibility.swift line 6 — the guideline picker hides the tab bar at every size, only the Preferences pickers push at accessibility sizes; comment only, no behaviour change. | 2026-11-30 | 382d8531 | .planning/quick/261130-e6u-s8-fix-the-doc-comment-at-drinkpulse-features-shell-tabbarvi |
+| 261130-e6v | S9: close stale planning entries — move todo 2026-09-15-migrate-project-to-ios-27-and-modernize-codebase.md to completed with a note (deployment target is already 27.0), correct cluster A in .planning/todos/CLUSTERS.md (project is SWIFT_VERSION 6.0, not 5.0), and make README.md and docs/architecture.md state CloudKit sync as planned, not enabled, if they say otherwise; docs only. | 2026-11-30 | b11f6551 | .planning/quick/261130-e6v-s9-close-stale-planning-entries-move-todo-2026-09-15-migrate |
 
 ### Roadmap Evolution
 
