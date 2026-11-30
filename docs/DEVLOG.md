@@ -6023,3 +6023,13 @@ The entry above says the new UI tests "use no test hook". Precise wording: they 
 **Rejected:** new `@Suite` structs with copied helpers. They would change test identifiers and duplicate the helpers.
 
 **Open:** the check's `awk '$1 > 300'` stage also prints wc's own `total` line. Left alone because the item limited the change to the path list. Nothing was pushed.
+
+## 2026-11-30 10:59 — quick 261130-e6u: tab bar visibility doc comment corrected
+
+**What:** the doc comment on `TabBarVisibility` (`drinkpulse/Features/Shell/TabBarVisibility.swift`, lines 5 to 8) said the Settings pickers hide the bar at accessibility sizes. It now says the guideline picker always pushes (`.pickerStyle(.navigationLink)` in `GuidelineSection`) and only the Preferences pickers push at accessibility sizes (`SettingsPickerStyle` in `PreferencesSection`). The Sex picker in `ProfileSection` keeps the Form default and never pushes. Basis: reading those three files plus the existing UI test `test_pushedSettingsPicker_hidesTabBar_untilBack`. Comment text only: the diff against HEAD has no non-comment line. No Apple API was added or changed. Xcode MCP build: 0 warnings; no tests run (no behavior change).
+
+**Resolved:** open question (a) of "Tab reselect and tab bar visibility" is removed from `.claude/context/open-questions.md`; this closes the note in the 2026-11-29 21:30 entry that the comment was left unchanged.
+
+**Open:** `docs/architecture.md` and `.claude/context/current-focus.md` still say the other Settings pickers hide the bar at AX sizes, which is slightly wider than the code (only the Preferences pickers push; the Sex picker does not). Not changed here, comment-only scope; owner to decide if wanted.
+
+**Note:** nothing was pushed.

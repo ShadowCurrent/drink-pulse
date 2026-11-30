@@ -8,14 +8,6 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 Review of d940ba83..a7fc341f. Production code was not changed; these items need an owner decision.
 
-**(a) Doc comment says Settings pickers hide the bar only at accessibility sizes (comment only).**
-`drinkpulse/Features/Shell/TabBarVisibility.swift` line 6 says "the Settings pickers at accessibility
-sizes". The guideline picker is `.pickerStyle(.navigationLink)` at every size
-(`Features/Settings/Components/GuidelineSection.swift` line 35) and the UI test
-`test_pushedSettingsPicker_hidesTabBar_untilBack` taps it at the default size, so it hides the bar
-always; only the Preferences pickers (`PreferencesSection.swift`) push at accessibility sizes. Living
-docs were corrected in this task. **Suggested fix:** reword the comment (no behavior change).
-
 **(b) `TabReselect.pushedNavigationController` "innermost" holds only along one chain.**
 Lines 28 to 44 of `TabReselect.swift` walk breadth first and keep the last pushed navigation
 controller found, so with two sibling pushed navigation controllers the later sibling wins, and a
