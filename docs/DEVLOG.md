@@ -5983,3 +5983,17 @@ The entry above says the new UI tests "use no test hook". Precise wording: they 
 
 **Open:** see open-questions.md, "Deduplication tie-break and fetch failures".
 
+
+## 2026-11-30 10:55 — quick 261130-e6r: gauge VoiceOver value in the catalog, "your guideline" marker (audit item S5)
+
+**What:** plan 0046 final review M3 and M4. M3: `LimitGaugeRow` built its VoiceOver value from a raw format literal. A new `nonisolated static spokenValue(consumed:limit:unitLabel:fraction:)` now builds it with `String(format:)` over the catalog key `dashboard.overview.gauge.accessibilityValue` (`%1$@ of %2$@ %3$@, %4$lld percent`, the same pattern as `onboarding.progress.value`). The spoken words and the percent number (`Int(fraction * 100)`, truncation) are exactly as before. M4: Guideline Comparison keeps the visible check mark in the user's guideline row, but the row's accessibility label is now `insights.guideline.yours.accessibilityLabel` (`%@, your guideline`), so VoiceOver no longer says "check mark". `LimitGaugeRow` gained `accessibilityTitle` (defaults to `title`); the two title strings come from `InsightsViewModel.comparisonRowTitle(for:)` and `comparisonRowSpokenTitle(for:)`. Today's rows are unchanged.
+
+**Tests:** 3 new tests in `LimitGaugeRowTests` (value composition, over limit, no limit), 5 in `InsightsViewModelTests+GuidelineRowLabels.swift` (WHO, UK follows the profile, US is not compared so nothing is marked, nil profile defaults to WHO), and one UI test, `InsightsUITests/test_guidelineComparison_usersGuidelineRow_isSpokenAsYourGuideline`, which proves the real screen exposes the row labelled "WHO, your guideline" with a percent value and plain "NHS (UK)" / "DHS (DE)" rows. The plan said no element label may contain the check mark; XCUITest still lists the visible "WHO ✓" child static text (the row hides its children from VoiceOver with `children: .ignore`), so the assertion covers the row elements (`otherElements`) instead. Scoped runs on the iPhone 18 Pro simulator (iOS 27.2) via Xcode MCP: `LimitGaugeRowTests` and the five new view-model tests green, `InsightsUITests` guideline-comparison tests (2) green; Debug build 0 warnings.
+
+**Apple documentation (Xcode MCP DocumentationSearch):** `String(localized:)` / `String.LocalizationValue` (a literal key resolves in the String Catalog); `View.accessibilityLabel(_:)` and `View.accessibilityValue(_:)` (label names the element, value is the current value); HIG, VoiceOver, Descriptions (provide alternative labels that audibly describe the interface; basis for keeping the visible glyph and speaking a separate label); HIG, Writing (possessive pronouns used consistently; "your guideline" matches the existing "Your Guideline" copy). No new API is introduced; every symbol compiles against the iOS 27 SDK (deployment target iOS 27.0). No skill or plugin decided an API choice.
+
+**Rejected:** `String(localized:defaultValue:)` with an interpolated English default (duplicates the English text in code; the project keeps text in the catalog); hiding the check mark and writing the text visibly (the owner asked to keep the visual check); putting "your guideline" in the accessibility value instead of the label (the todo specifies the label).
+
+**Deliberately untouched:** the percent truncation rule (backlog S11), the R13 wording decision (the todo said it depends on it; the words did not change, so the later decision is a one-key edit), the visible `valueText` and `percentText`.
+
+**Open:** none new. The R13 wording question stays open.

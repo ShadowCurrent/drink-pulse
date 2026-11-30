@@ -135,12 +135,7 @@ final class InsightsUITests: XCTestCase {
         launchApp()
         openInsights()
 
-        let header = app.staticTexts["Guideline Comparison"]
-        for _ in 0..<3 where !header.exists {
-            app.swipeUp()
-        }
-        XCTAssertTrue(header.waitForExistence(timeout: 10),
-                      "Guideline Comparison card header should be present on Insights")
+        revealGuidelineComparison()
 
         // Rows are shared `LimitGaugeRow`s (plan 0046, D0046-12): label = guideline name,
         // value = "x of y unit, n percent", the same wording as Today's Guideline Limits.
@@ -154,7 +149,42 @@ final class InsightsUITests: XCTestCase {
                       "The WHO comparison row should be present")
     }
 
+    /// The seeded profile guideline is WHO, so the WHO row is the user's own: it keeps the visible
+    /// check mark but is spoken "WHO, your guideline" (backlog S5); VoiceOver never reads
+    /// "check mark".
+    func test_guidelineComparison_usersGuidelineRow_isSpokenAsYourGuideline() throws {
+        launchApp()
+        openInsights()
+        revealGuidelineComparison()
+
+        let mine = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label == %@ AND value CONTAINS %@", "WHO, your guideline", "percent")
+        )
+        XCTAssertTrue(mine.firstMatch.waitForExistence(timeout: 5),
+                      "The user's guideline row should be labelled 'WHO, your guideline'")
+        for name in ["NHS (UK)", "DHS (DE)"] {
+            XCTAssertTrue(app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label == %@", name)).firstMatch.exists,
+                          "The unmarked \(name) row should keep its plain name")
+        }
+        // The visible "WHO ✓" text stays as a child of the row element, which hides its children
+        // from VoiceOver (`children: .ignore`); XCUITest still lists it as a static text. The
+        // row elements themselves are what VoiceOver reads, so none of them may carry the glyph.
+        XCTAssertFalse(app.otherElements
+            .matching(NSPredicate(format: "label CONTAINS %@", "\u{2713}")).firstMatch.exists,
+                       "No row accessibility element should be labelled with the check mark glyph")
+    }
+
     // MARK: - Helpers
+
+    private func revealGuidelineComparison() {
+        let header = app.staticTexts["Guideline Comparison"]
+        for _ in 0..<3 where !header.exists {
+            app.swipeUp()
+        }
+        XCTAssertTrue(header.waitForExistence(timeout: 10),
+                      "Guideline Comparison card header should be present on Insights")
+    }
 
     private func openInsights() {
         let insightsTab = app.tabBars.buttons["Insights"]

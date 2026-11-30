@@ -20,3 +20,7 @@ Plan 0046 final review M3, M4.
 
 Catalog key for the gauge value; spoken label such as "WHO, your guideline" with the visual
 check kept. Fits port step 9 (copy). Depends on the R13 wording decision.
+
+## Resolved
+
+2026-11-30 (quick 261130-e6r, audit item S5): the gauge value is built from the catalog key `dashboard.overview.gauge.accessibilityValue`, and the user's guideline row is spoken "<name>, your guideline" while the check mark stays visible. See the DEVLOG entry "quick 261130-e6r". The wording is unchanged, so the R13 decision stays open.

@@ -76,7 +76,10 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   stacked at accessibility sizes); `LimitGaugeRow` (`.linearCapacity` `Gauge` tinted by
   `RiskLevel.from(pct:).tone`, title / value text above the gauge, "x over the limit" line,
   `fraction` = 0 when the limit is 0, one accessibility element "title" + "x of y unit, n
-  percent"); `NoDrinksYetView` (`ContentUnavailableView` + bordered Log a Drink, identifier
+  percent", the value built from the catalog key `dashboard.overview.gauge.accessibilityValue`;
+  a row passes `accessibilityTitle` when its visible title carries a glyph, as Guideline
+  Comparison does for the user's guideline: visible check mark, spoken "<name>, your
+  guideline"); `NoDrinksYetView` (`ContentUnavailableView` + bordered Log a Drink, identifier
   `empty.logADrink`; History and Insights); `RiskLevel+Status` (`statusTitle`, `statusSymbol`);
   `numbersCountDown` environment value (direction of `numericText`).
 - **No `ViewThatFits` or lazy adaptive grids around text** (plan 0046 Task 7): the audit
