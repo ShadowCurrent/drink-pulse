@@ -6055,3 +6055,19 @@ The entry above says the new UI tests "use no test hook". Precise wording: they 
 **AGENTS.md change (owner request):** the full suite is now "always propose, never decide". An agent never starts `RunAllTests` or a full `xcodebuild test` on its own. At the end of every non-trivial task, the agent proposes a full run and says whether it is recommended and why: 3+ test classes, shared or Domain code, or a natural checkpoint. The owner always chooses between the full suite, unit-only `drinkpulseTests`, or skip. Changed: the Quality gates bullet, the comment on the full-suite command under Build & verify, and checklist item 1. This replaces the old rule that a full run is required when those criteria are met.
 
 **Open:** e6q stays `human_needed`. It is waiting for the owner's full-suite choice and for the API availability record (AGENTS.md source-policy rule 5). Nothing was pushed.
+
+## 2026-12-03 20:00 — quick 261130-e6q closed: unit suite and API availability
+
+**Owner choice (new "always propose, never decide" rule):** option 2, unit tests only. All 95 `drinkpulseTests` classes were run through Xcode MCP `RunSomeTests` on the iPhone 18 Pro simulator (iOS 27.2). Result: 973 passed, 0 failed, 0 not run (xcresult `result: Passed`). UI tests were not run, by the owner's choice.
+
+**Incident:** Xcode's active run destination was the owner's physical iPhone. The first run tried to use it and failed with "Failed to establish communication with the test runner", so no test ran on it. The MCP summary still reported "908 passed", but the xcresult showed 0 passed and 1 runner failure, so that number was false. The destination was switched to iPhone 18 Pro and the suite was run again. Lesson: before any test run, check the active destination with `XcodeListRunDestinations`, and confirm the result from the xcresult `deviceName`.
+
+**Apple API availability (AGENTS.md source-policy rule 5):** Xcode MCP `DocumentationSearch` returns signatures but not platform availability, so it was read from developer.apple.com documentation JSON (`metadata.platforms`):
+- SwiftData `ModelContext.fetch(_:)`: iOS 17.0+, not deprecated.
+- SwiftData `FetchDescriptor`: iOS 17.0+, not deprecated.
+- SwiftData `PersistentModel.persistentModelID`: iOS 17.0+, not deprecated.
+- os `Logger`: iOS 14.0+, not deprecated.
+
+All four are available at the iOS 27.0 minimum deployment target, and none needs an `#available` check.
+
+**Result:** e6q is marked complete. All 7 items of batch 261130-e6o are now complete. Nothing was pushed.
