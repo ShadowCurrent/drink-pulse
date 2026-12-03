@@ -6045,3 +6045,13 @@ The entry above says the new UI tests "use no test hook". Precise wording: they 
 **Decisions:** closed the todo on the v1.4 evidence and named the exceptions it does not close (D1, the VER-01 to VER-03 limits), instead of claiming full acceptance. Leaving it pending was rejected: `11-DEBT-LEDGER.md` rows DL-P04 and DL-C04 already flagged it as a stale record. In CLUSTERS.md only the false present-tense claim was corrected; rewriting the file was rejected (cluster B and the unclustered section also hold closed todos but are out of scope). AGENTS.md was left unchanged (its Stack line names the chosen technology, not a live state), as was `.planning/PROJECT.md` (already says OFF).
 
 **Open, for the owner:** `StoreBootstrap.productionConfiguration` leaves `cloudKitDatabase` at the default `.automatic`, so adding an iCloud entitlement alone would switch sync on without the explicit Phase B step ADR-0010 describes. Consider an explicit `cloudKitDatabase: .none` until Phase B is approved. Not done here: it is a code change touching sync and needs approval. The `.planning/STATE.md` Pending Todos bullet for the moved todo still links to the old pending path; the batch orchestrator owns that file. Nothing was pushed.
+
+## 2026-12-03 19:50 — quick-batch 261130-e6o resumed: owner checks, full-suite rule
+
+**What:** the batch was resumed. Commit 1ba8b41f (the owner's manual commit of this batch's own artifacts) was recorded as the batch head so the resume could go on. The owner did the manual checks for two items, which are now marked complete in the batch and STATE.md:
+- e6p: the export footer passes the owner's AX5 and footer-style check.
+- e6r: the owner checked it with VoiceOver. The WHO row is spoken as "WHO, your guideline", then "0.0 of 14.0 std, 0 percent". "check mark" is not spoken. This matches the catalog format `%1$@ of %2$@ %3$@, %4$lld percent`.
+
+**AGENTS.md change (owner request):** the full suite is now "always propose, never decide". An agent never starts `RunAllTests` or a full `xcodebuild test` on its own. At the end of every non-trivial task, the agent proposes a full run and says whether it is recommended and why: 3+ test classes, shared or Domain code, or a natural checkpoint. The owner always chooses between the full suite, unit-only `drinkpulseTests`, or skip. Changed: the Quality gates bullet, the comment on the full-suite command under Build & verify, and checklist item 1. This replaces the old rule that a full run is required when those criteria are met.
+
+**Open:** e6q stays `human_needed`. It is waiting for the owner's full-suite choice and for the API availability record (AGENTS.md source-policy rule 5). Nothing was pushed.

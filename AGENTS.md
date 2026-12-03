@@ -316,12 +316,18 @@ non-trivial change and are part of the end-of-task review.
   section. Below threshold blocks completion. During phase/task work, a
   **scoped** `xcodebuild test -only-testing:` run covering the changed
   area's test class(es) satisfies this gate — the full suite (~25 min) is
-  not required after every phase. Escalate to a full `xcodebuild test` run
-  when: 3+ test classes are affected, OR the change touches shared/Domain-
-  layer code (calculations, guideline engine, unit conversions — anything
-  many features depend on). A full-suite pass is always required at natural
-  checkpoints regardless of scope: milestone close, before a real-device or
-  release build.
+  not required after every phase.
+- **Full suite (`RunAllTests` / full `xcodebuild test`): always propose,
+  never decide.** An agent never starts a full-suite run on its own — not
+  even when a plan, a gate, or the criteria below call for it. At the end of
+  every non-trivial task, the agent proposes a full-suite run to the owner
+  and states whether it is recommended and why. Recommended when: 3+ test
+  classes are affected, OR the change touches shared/Domain-layer code
+  (calculations, guideline engine, unit conversions — anything many features
+  depend on), OR at a natural checkpoint (milestone close, before a
+  real-device or release build). The owner always makes the choice (full
+  suite, unit-only `drinkpulseTests`, or skip); record the decision in the
+  task's `execution.md` / SUMMARY or the DEVLOG entry.
 - No file over the 300-line ceiling (run the find command).
 - No force-unwraps / `try!` in production code (previews/tests excepted).
 - These checks are the definition of done; treat them as if a CI pipeline
@@ -577,8 +583,8 @@ end. This is part of the definition of done, not a follow-up.
 xcodebuild -project drinkpulse.xcodeproj -scheme drinkpulse -configuration Debug \
   -destination "platform=iOS Simulator,id=$LOCAL_IOS_27_UDID" build
 
-# Full suite — required at milestone close, before a real-device/release
-# build, or whenever the scoped-run escalation criteria below are met.
+# Full suite — never started by an agent on its own. Always propose it to
+# the owner, who decides (see "Full suite" under Quality gates).
 xcodebuild test -project drinkpulse.xcodeproj -scheme drinkpulse -configuration Debug \
   -destination "platform=iOS Simulator,id=$LOCAL_IOS_27_UDID"
 
@@ -601,9 +607,9 @@ data model change, or multi-file refactor. Skip for typo fixes and
 single-line tweaks.
 
 1. **Build, tests & coverage** — `xcodebuild build` clean (zero warnings),
-   tests green (scoped run to the changed area's test class(es) is enough
-   unless the escalation criteria in "Quality gates" apply — see there for
-   when a full-suite run is required), coverage ≥90% overall and meeting
+   tests green (scoped run to the changed area's test class(es)), then
+   propose a full-suite run to the owner and let them decide — never start
+   it yourself (see "Full suite" under Quality gates), coverage ≥90% overall and meeting
    per-layer targets. Run the coverage report command from the
    "Testing" section. If anything dropped below threshold, add
    tests in this task — do not defer. **If the change is user-facing
