@@ -22,7 +22,7 @@ simulator, 0 warnings, no production code changed. Next: the owner's decisions i
   the swipe progress (`animateAlongsideTransition(in:)`), tappable only after the pop; cancelled swipe
   hides it without a flash; Reduce Motion fades only. `HistoryPushedHostingController` was removed.
 - **Next (owner-agreed 2026-12-05): audit execution grouping** in `.planning/AUDIT-BACKLOG-2026-11-30.md`, section "Execution grouping". Groups 1 (M13, M2) and the runnable part of group 2 (M1 done, M10 tried and reverted) are complete and pushed. Remaining, in suggested order (full list in the backlog subsection "Remaining after 2026-12-05"):
-  1. Group 2 rest: M7 done 2026-12-05 (quick 261205-twe: band "0%", "No drinks in previous <period>", same elapsed days; local commits, nothing pushed); M9 is handled by its own batch item.
+  1. Group 2 rest: M7 done 2026-12-05 (quick 261205-twe: band "0%", "No drinks in previous <period>", same elapsed days; local commits, nothing pushed); M9 closed 2026-12-05 (quick 261205-twf, owner option C: the guideline alert card stays non-tappable, docs only). Group 2 is complete; open: the trend wording question in open-questions.
   2. Group 3: one phase "Search and suggestions" (M11 + M12).
   3. Outside groups: M3 (Domain, proposal first), M6 (`gsd-debug` first), M8 (own accessibility phase).
   4. Owner actions: M4 full suite + coverage (once, after the batch and the phase), M5 device session.

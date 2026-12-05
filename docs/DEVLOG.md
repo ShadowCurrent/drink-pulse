@@ -6248,3 +6248,15 @@ All four are available at the iOS 27.0 minimum deployment target, and none needs
 **Full suite:** proposal only. Recommendation: not now. The change is Insights-only (about three test classes, no shared Domain code); the natural checkpoint is the owner's M4 run after the batch. The owner decides; the agent started no full run.
 
 **Open:** the owner's copy "No drinks in previous week" can read as false while the period is running (only the compared first days are empty), and "vs previous week (<total>)" shows the compared window total. Proposal in open-questions: "No drinks in the same days of the previous week" while running. Not implemented.
+
+## 2026-12-05 22:00 — audit M9 closed, quick batch 261205-twd complete
+
+**What changed:** audit M9 (Guideline alert card tap action) is closed by owner decision in chat on 2026-12-05: option C, no action. The Dashboard `GuidelineAlertCard` stays informational and non-tappable, which is already the shipped behaviour, so there is no code change and no test run (quick 261205-twf, commit d6f7f702). The question was removed from `.claude/context/open-questions.md`, and M9 is marked done in `.planning/AUDIT-BACKLOG-2026-11-30.md`.
+
+**Batch:** quick batch 261205-twd ran M7 (261205-twe) and M9 (261205-twf). The owner asked for parallel execution, but `workflow.use_worktrees=false` resolves dispatch isolation to `none`, so the two items ran sequentially on `main` (planning ran in parallel). Group 2 of the audit execution grouping is now complete. Nothing pushed.
+
+**Rejected alternatives for M9:** switching to the Settings tab and pushing the guideline picker (needs tab selection control in the UIKit shell, ADR-0014); a guideline picker sheet over the Dashboard (a second entry point to the same setting); opening Insights on the current week.
+
+**Full suite:** not started; proposed to the owner together with M4 after group 3.
+
+**Open:** the trend wording for a running period (see the M7 entry above and open-questions).
