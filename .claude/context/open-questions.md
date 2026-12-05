@@ -622,8 +622,10 @@ on the device; the History UI tests are updated by quick task 261129-ggs.
 
 The full UI run for audit M10 (parallel, then each failing test re-run alone) left failures outside the batch's scope:
 
-- Fail only in parallel (passed alone): `DeleteAllDataUITests` ("Lost connection to the application"), `ReminderSettingsUITests.test_reminderToggle_revealsAndHidesTimeRow`. These caused the M10 revert.
+- Fail only in parallel (passed alone): `DeleteAllDataUITests` ("Lost connection to the application"), `ReminderSettingsUITests.test_reminderToggle_revealsAndHidesTimeRow`. These caused the M10 revert. Likely cause of the first one, found 2026-12-05 (not re-verified in parallel): an intermittent app crash on detached events in History after Delete All Data, fixed with `ConsumptionEvent.isDetached` (DEVLOG 2026-12-05 13:58).
 - Fail alone too, already known (audit item L3 or the plan 0049 entry above): `ExportUITests` (save panel, intermittent), `HistoryInteractionUITests.test_editCategoryChange_persists` (app crash), `HistoryAccessibilityAuditUITests.test_historyCalendar_standard_hasNoAuditIssues` (dynamicType).
 - Fail alone too, NOT pinned by an earlier record: `SettingsAccessibilityAuditUITests` (all 3 variants, `contrast` on `none#type=nil`; also fails on dbec0ecd, before the batch, so not caused by M1), `AddDrinkTypeListUITests.test_step1_showsSections_andNoRecent_whenNoHistory` ("Recent must be hidden when there is no history"), `EditDrinkAccessibilityAuditUITests` dark (`contrast` on Price) and ax5 (`dynamicType`/`textClipped` on Volume). The last two were not checked on a pre-batch commit; the batch did not touch Add Drink or Edit Drink.
 
-**To resolve**: owner decides whether these join audit item L3 (or a new item) and whether parallel UI tests are retried after the parallel-only failures are understood.
+Owner decision 2026-12-05: the serial failures above join audit item L3 (`.planning/AUDIT-BACKLOG-2026-11-30.md`).
+
+**To resolve**: whether parallel UI tests are retried after the parallel-only failures are understood.

@@ -41,7 +41,7 @@ Priority: **[I]** important, **[L]** less important.
 
 | ID | Pri | Item |
 |----|-----|------|
-| M1 | [I] | **Done 2026-12-05 (quick 261205-fjy).** `DeleteAllData` helper: Health samples first (`HealthService.removeAllSamples`), one do/catch with per-object deletes and a single `save()`, rollback on failure, `RecoveredStores` cleared only after the save; error alert and Health-failure warning; unit tests plus `DeleteAllDataUITests`. Was: Delete all data: remove HealthKit samples first, `do/catch` instead of `try?`, clear `RecoveredStores` only after the delete commits; unit + UI test (`DataSection.swift:206-221`) |
+| M1 | [I] | **Done 2026-12-05 (quick 261205-fjy).** `DeleteAllData` helper: Health samples first (`HealthService.removeAllSamples`), one do/catch with per-object deletes and a single `save()`, rollback on failure, `RecoveredStores` cleared only after the save; error alert and Health-failure warning; unit tests plus `DeleteAllDataUITests` (3 tests, both alerts driven by `-dp_uitest_deleteall_failure`, added 2026-12-05 together with a fix for a History crash on detached events, see DEVLOG). Unit run 1176/1176 green (owner choice instead of the full suite). Was: Delete all data: remove HealthKit samples first, `do/catch` instead of `try?`, clear `RecoveredStores` only after the delete commits; unit + UI test (`DataSection.swift:206-221`) |
 | M2 | [I] | **Done 2026-12-05 (gsd-fast).** `drinkpulse/PrivacyInfo.xcprivacy`: UserDefaults CA92.1 plus File Timestamp DDA9.1 (audit found `StoreBootstrap.trimRecoveredStores` reads `contentModificationDate` in Release); no tracking, no collected data; clean build, manifest in the simulator app bundle. Was: `PrivacyInfo.xcprivacy` with UserDefaults (CA92.1) and a required-reason API audit (raised) |
 | M3 | [I] | DST-at-midnight in `Calendar.days(in:)`: proposal, owner hand-verification, midnight-skip test; Domain change, full suite (raised) |
 | M4 | [I] | Full test suite, coverage report, the unrun plan 0044 gate classes |
@@ -61,7 +61,7 @@ Priority: **[I]** important, **[L]** less important.
 |----|-----|------|
 | L1 | [I] | Store recovery: allowlist of recovery errors, user notice, restore from `RecoveredStores/`, OBS-C (missing profile spinner), onboarding flag |
 | L2 | [I] | `HealthWriteHooks`: replace fire-and-forget `try? save` (`Services/HealthWriteHooks.swift:15,24`); needs an interleaved update/remove test (raised) |
-| L3 | [I] | Failing / flaky UI tests: `HistoryInteractionUITests`, `ExportUITests`, History calendar and Today dark audits; cause unknown (raised) |
+| L3 | [I] | Failing / flaky UI tests: `HistoryInteractionUITests`, `ExportUITests`, History calendar and Today dark audits; cause unknown (raised). Added 2026-12-05 by owner decision (from the M10 full UI run, failing when run alone): `SettingsAccessibilityAuditUITests` (3 variants, contrast on `none#type=nil`, also fails before M1 at dbec0ecd), `AddDrinkTypeListUITests.test_step1_showsSections_andNoRecent_whenNoHistory`, `EditDrinkAccessibilityAuditUITests` dark (contrast on Price) and ax5 (Volume clipped) |
 | L4 | [I] | Dashboard flash after Add Drink dismissal (device only, cause unknown) (raised) |
 | L5 | [L] | Deferred Phase 09 findings WR-01..04, IN-01..04 (raised) |
 | L6 | [L] | Performance: full-table fetches in import / sweep / view models, `seriesData` recomputed while scrubbing; measure first (raised) |

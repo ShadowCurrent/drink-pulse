@@ -6217,3 +6217,18 @@ All four are available at the iOS 27.0 minimum deployment target, and none needs
 **Rejected alternatives:** keeping parallel and treating the two as flaky (owner rule says revert; one parallel-only crash of the test runner connection is the kind of load issue the todo warned about); `git revert 9b7a8e28` (would also remove its DEVLOG entry).
 
 **Open:** whether to retry parallel UI tests after the two parallel-only failures are understood; triage of the serial failures above (open-questions).
+
+## 2026-12-05 13:58 — audit M1 follow-up: alert UI tests, History crash after Delete All Data, unit run
+
+**What changed (owner decisions in chat 2026-12-05):**
+- Unit tests (`drinkpulseTests`, every class, Xcode MCP, iPhone 18 Pro iOS 27.2): **1176/1176 passed** (997 test functions; the rest are parameterized cases). Owner chose the unit-only run in place of the full suite for M1; recorded as done. No full UI run.
+- New UI tests for the two Delete All Data alerts (`DeleteAllDataUITests`, now 3 tests): `-dp_uitest_deleteall_failure store` makes the injected save throw (error alert, History keeps the seeded event); `-dp_uitest_deleteall_failure health` makes every UI-test Health sample lookup throw (Health warning, History still empties). Hook in `UITestSeed+DeleteAll.swift`, honored only with `-dp_uitest` in Debug; the Release stub is `nil`.
+- The serial UI failures from the M10 full run joined audit item L3 (`.planning/AUDIT-BACKLOG-2026-11-30.md`).
+
+**Bug found by the new Health test:** the app crashed (`EXC_BREAKPOINT` in SwiftData, `ConsumptionEvent.category.getter` from `HistoryEventRow` → `EventRow`) right after confirming Delete All Data, intermittently (1 of 4 runs). Cause, verified with a temporary unit probe on iOS 27.2: after `context.delete(event)` plus `save()`, the event has `modelContext == nil` but `isDeleted == false`; reading an attribute SwiftData had already loaded still works, reading one it had not loaded traps. History is a lazy List, so off-screen rows had unloaded attributes; a re-render from the stale `@Query` array before the query refreshed read one. This is a regression of M1's per-object delete (the earlier `delete(model:)` did not detach the in-memory objects). It likely also explains the parallel-only "Lost connection to the application" of `DeleteAllDataUITests` in the M10 run (not re-verified in parallel).
+
+**Fix:** `ConsumptionEvent.isDetached` (`modelContext == nil`, `Domain/ConsumptionEvent+Detached.swift`); `HistoryEventRow` renders nothing for a detached event, since the next query update removes the row anyway. Regression tests in `ConsumptionEventDetachedTests` (fetched, unsaved delete, saved delete, after `DeleteAllData.run`). After the fix `DeleteAllDataUITests` passed 3/3 twice and `HistorySwipeActionsUITests` 5/5. Apple documentation (Xcode MCP `DocumentationSearch`, `ModelContext.delete(_:)`, `PersistentModel.isDeleted`) does not describe reading a deleted model after save; the behaviour above is the measured one.
+
+**Rejected alternatives:** pre-loading every attribute before deleting (relies on the same undocumented cache, and on every future attribute); going back to `delete(model:)` (cannot be rolled back, which M1 needs); `isDeleted` as the guard (reads `false` after the save).
+
+**Open:** other views that read events lazily after a delete-all were not audited for the same pattern (Dashboard and Insights read all events eagerly, so their attributes are loaded); whether to retry parallel UI tests now that one parallel-only failure has a likely cause.
