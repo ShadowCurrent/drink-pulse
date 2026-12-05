@@ -10,12 +10,14 @@ final class FakeHealthStore: HealthWriting, @unchecked Sendable {
     var throwOnSave = false
     var throwOnDelete = false
     var throwOnQuery = false
+    var failingDeleteUUIDs: Set<UUID> = []
 
     private(set) var samplesByEvent: [UUID: UUID] = [:]
 
     private(set) var saveCount = 0
     private(set) var deleteCount = 0
     private(set) var queryCount = 0
+    private(set) var authRequestCount = 0
     private(set) var savedGrams: [Double] = []
     private(set) var deletedUUIDs: [UUID] = []
 
@@ -24,6 +26,7 @@ final class FakeHealthStore: HealthWriting, @unchecked Sendable {
     var isHealthDataAvailable: Bool { available }
 
     func requestAuthorization() async throws -> Bool {
+        authRequestCount += 1
         if let authError { throw authError }
         if authorizesOnRequest { status = .authorized }
         return authResult
@@ -48,7 +51,7 @@ final class FakeHealthStore: HealthWriting, @unchecked Sendable {
 
     func delete(uuid: UUID) async throws {
         deleteCount += 1
-        if throwOnDelete { throw FakeHealthError.delete }
+        if throwOnDelete || failingDeleteUUIDs.contains(uuid) { throw FakeHealthError.delete }
         deletedUUIDs.append(uuid)
         samplesByEvent = samplesByEvent.filter { $0.value != uuid }
     }

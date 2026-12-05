@@ -41,8 +41,11 @@ enum DeleteAllData {
         let healthIncomplete = await healthService?.removeAllSamples(of: events).needsUserWarning ?? false
 
         do {
-            try context.delete(model: ConsumptionEvent.self)
-            try context.delete(model: DrinkTemplate.self)
+            // Per-object deletes stay pending until `save`, so `rollback()` can undo them.
+            // `delete(model:where:)` runs against the store at once (verified on iOS 27.2: another
+            // context sees the rows gone with `hasChanges` false), which a rollback cannot revert.
+            for event in try context.fetch(FetchDescriptor<ConsumptionEvent>()) { context.delete(event) }
+            for template in try context.fetch(FetchDescriptor<DrinkTemplate>()) { context.delete(template) }
             if let profile {
                 profile.bodyWeightKg = 70.0
                 profile.biologicalSex = .male
