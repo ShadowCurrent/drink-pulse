@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "batch_id": "261205-twd",
+  "created_at": "2026-12-05T20:31:39.134Z",
+  "options": {},
+  "base_revision": "2301c5f977e8450470c485da362363c81cacd24b",
+  "head_revision": "568bf5391c9c688b76a75610fc517f1bd3831a72",
+  "items": [
+    {
+      "quick_id": "261205-twe",
+      "client_id": null,
+      "description": "[audit M7] Insights trend semantics: (a) keep the ±1% unchanged band, inside it show \"0%\" with the equal icon; (b) previous period 0 g shows \"No drinks in previous <period>\" without percent or arrow; (c) current partial period compares against the same elapsed days of the previous period; unit + one UI test",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "drinkpulse/Features/Insights/InsightsTrend.swift",
+        "drinkpulse/Features/Insights/InsightsViewModel+TrendWindows.swift",
+        "drinkpulse/Features/Insights/InsightsViewModel.swift",
+        "drinkpulse/Features/Insights/Components/InsightsHeroCard.swift",
+        "drinkpulse/Localizable.xcstrings",
+        "drinkpulseTests/Features/Insights/InsightsTrendTests.swift",
+        "drinkpulseTests/Features/Insights/InsightsViewModelTests+Trend.swift",
+        "drinkpulseUITests/Features/Insights/InsightsTrendUITests.swift",
+        "docs/domain.md",
+        "docs/architecture.md",
+        "README.md",
+        "docs/DEVLOG.md",
+        ".claude/context/current-focus.md",
+        ".claude/context/open-questions.md",
+        ".planning/AUDIT-BACKLOG-2026-11-30.md",
+        ".planning/todos/completed/2026-11-22-settle-insights-trend-semantics.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "568bf539",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261205-twf",
+      "client_id": null,
+      "description": "[audit M9] Guideline alert card tap action: owner chose option C (no action, card stays non-tappable); docs-only closure in open-questions and the audit backlog",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        ".claude/context/open-questions.md",
+        ".planning/AUDIT-BACKLOG-2026-11-30.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 1,
+      "commit": "d6f7f702",
+      "failure_reason": null
+    }
+  ]
+}

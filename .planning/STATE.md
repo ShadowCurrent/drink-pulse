@@ -203,6 +203,8 @@ Recent decisions affecting future work:
 | 20 | Audit M2: PrivacyInfo.xcprivacy (UserDefaults CA92.1, file timestamp DDA9.1) | 2026-12-05 | 7e614666 | — |
 | 261205-fjy | M1: Delete all data — HealthKit samples first (continue+warn on failure), per-object delete + save in do/catch with rollback, RecoveredStores cleared only after save; unit + UI test | 2026-12-05 | d6b4fc29 | .planning/quick/261205-fjy-m1-audit-backlog-planning-audit-backlog-2026-11-30-md-priori |
 | 261205-fjz | M10: parallel UI tests tried (Xcode default clones) and reverted: DeleteAllDataUITests and ReminderSettings toggle fail only in parallel | 2026-12-05 | 6b371c63 | .planning/quick/261205-fjz-m10-audit-backlog-priority-l-todo-planning-todos-pending-202 |
+| 261205-twe | [audit M7] Insights trend semantics: band 0%, no-previous-drinks line, same elapsed days | 2026-12-05 | 568bf539 | .planning/quick/261205-twe-audit-m7-insights-trend-semantics-a-keep-the-1-unchanged-ba |
+| 261205-twf | [audit M9] Guideline alert card stays non-tappable (owner option C), docs-only | 2026-12-05 | d6f7f702 | .planning/quick/261205-twf-audit-m9-guideline-alert-card-tap-action-owner-chose-option |
 
 ### Roadmap Evolution
 
