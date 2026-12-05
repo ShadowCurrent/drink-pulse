@@ -123,7 +123,12 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   presentation modifiers) inside. Writes to `UserProfile` go through
   `UserProfile.touchingBinding(_:)`, which bumps `modifiedDate` only on a
   real change (LWW). Pickers use the Form default (menu) and switch to `.navigationLink` at
-  accessibility sizes.
+  accessibility sizes. The Delete All Data row is `DeleteAllDataSection`; its logic lives in the
+  feature-local `DeleteAllData` helper, called by the view with the view's context like
+  `EventActions`: Health samples first, then one do/catch that deletes per object, resets and
+  touches the profile and saves once (rollback on failure), and the recovery snapshots are cleared
+  only after that save. It takes a `save` closure so tests can fail the save (audit M1, quick
+  261205-fjy).
 - **Developer section** (plan 0052, Debug builds only): `DeveloperSection` is the last Settings
   section, compiled under `#if DEBUG` with verbatim (uncatalogued) copy. "Replay Onboarding" calls
   `\.replayOnboarding` (an `Equatable` `OnboardingReplayAction` in
@@ -159,7 +164,11 @@ See [ADR-0008](decisions/0008-services-layer.md). Members: `ReminderService`
 `HKHealthStore` adapter, `UITestHealthStore` stub) for Apple Health write-back —
 one shared instance is provided via `@Environment(\.healthService)` at the app
 root; the gated write/update/remove hooks live in `HealthWriteHooks` (Add Drink, Edit,
-Delete, and Log Again through `EventActions`, plan 0047)
+Delete, and Log Again through `EventActions`, plan 0047). `removeAllSamples(of:)` is the bulk
+removal used only by Delete All Data: it returns the typed `HealthBulkRemoval`, ignores the Write to
+Apple Health toggle, never requests authorization, and skips silently when Health is unavailable or
+not determined (warns only when write is denied while events carry a Health link, or when a delete
+fails; quick 261205-fjy)
 ([plan-0036](plans/0036-apple-health-write-back/), [ADR-0011](decisions/0011-health-write-back-and-device-local-sample-identity.md)).
 
 - **Route seam**: `NotificationActionHandler` (the `UNUserNotificationCenterDelegate`,
@@ -471,8 +480,8 @@ the test targets carried it).
   production and test paths share one open, recover and reopen body. Migration
   tests open legacy V1, V2 and V3 stores through it and assert no recovery
   happened, which proves a migration was not silently masked by a move-aside.
-- `clearRecoveredStores()` is called by "Delete all data" so the destructive
-  action is complete and predictable.
+- `clearRecoveredStores(root:)` is called by "Delete all data" only after the delete was saved,
+  so a failed delete never discards the recovery snapshots.
 - `drinkpulseApp.swift` delegates to `StoreBootstrap.makeContainer` (`@MainActor`),
   invoked from inside `loadContainerIfNeeded()`'s `.task` after the first frame
   renders — not eagerly at `App.init` (STARTUP-02).

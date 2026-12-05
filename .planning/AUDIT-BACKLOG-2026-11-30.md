@@ -41,7 +41,7 @@ Priority: **[I]** important, **[L]** less important.
 
 | ID | Pri | Item |
 |----|-----|------|
-| M1 | [I] | Delete all data: remove HealthKit samples first, `do/catch` instead of `try?`, clear `RecoveredStores` only after the delete commits; unit + UI test (`DataSection.swift:206-221`) |
+| M1 | [I] | **Done 2026-12-05 (quick 261205-fjy).** `DeleteAllData` helper: Health samples first (`HealthService.removeAllSamples`), one do/catch with per-object deletes and a single `save()`, rollback on failure, `RecoveredStores` cleared only after the save; error alert and Health-failure warning; unit tests plus `DeleteAllDataUITests`. Was: Delete all data: remove HealthKit samples first, `do/catch` instead of `try?`, clear `RecoveredStores` only after the delete commits; unit + UI test (`DataSection.swift:206-221`) |
 | M2 | [I] | **Done 2026-12-05 (gsd-fast).** `drinkpulse/PrivacyInfo.xcprivacy`: UserDefaults CA92.1 plus File Timestamp DDA9.1 (audit found `StoreBootstrap.trimRecoveredStores` reads `contentModificationDate` in Release); no tracking, no collected data; clean build, manifest in the simulator app bundle. Was: `PrivacyInfo.xcprivacy` with UserDefaults (CA92.1) and a required-reason API audit (raised) |
 | M3 | [I] | DST-at-midnight in `Calendar.days(in:)`: proposal, owner hand-verification, midnight-skip test; Domain change, full suite (raised) |
 | M4 | [I] | Full test suite, coverage report, the unrun plan 0044 gate classes |
@@ -89,8 +89,8 @@ context (one research and one planner for several items).
 
 ### Group 2: `gsd-quick-batch`
 
-- **M1**: delete all data (HealthKit samples first, `do/catch`, clear `RecoveredStores` after the
-  commit); unit + UI test. Ready now.
+- **M1**: **Done 2026-12-05 (quick 261205-fjy).** Delete all data (HealthKit samples first, `do/catch`,
+  clear `RecoveredStores` after the commit); unit + UI test.
 - **M10**: parallel UI tests. Ready now.
 - **M7**: Insights trend semantics. Blocked on owner decisions (±1 % threshold, empty previous
   period, partial current period).
