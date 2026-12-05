@@ -6155,3 +6155,17 @@ All four are available at the iOS 27.0 minimum deployment target, and none needs
 **Housekeeping:** todo `2026-07-31-add-branch-per-milestone-workflow-to-gsd-config` moved to `.planning/todos/completed/` with a resolution note; its STATE.md Pending Todos bullet removed; M13 marked done in `.planning/AUDIT-BACKLOG-2026-11-30.md`.
 
 **Open:** none. Next: M2 (`PrivacyInfo.xcprivacy`).
+
+## 2026-12-05 11:20 — audit M2 done: privacy manifest
+
+**What:** new `drinkpulse/PrivacyInfo.xcprivacy` (app target, picked up by the synchronized root group as a resource, no `project.pbxproj` edit). `NSPrivacyTracking` false, no tracking domains, no collected data types (all data stays on device). Required-reason APIs: `NSPrivacyAccessedAPICategoryUserDefaults` with `CA92.1` (UserDefaults and `@AppStorage` in Settings, Onboarding, Shell and the reminder / weekly-summary / Health services, standard domain only, no `suiteName`) and `NSPrivacyAccessedAPICategoryFileTimestamp` with `DDA9.1`.
+
+**Audit finding:** the backlog item named only UserDefaults. The audit also found file timestamp reads: `StoreBootstrap.trimRecoveredStores` reads `contentModificationDate` of files in `RecoveredStores/` (app container) in Release, and `AppVersionInfo.readExecutableDate` reads the executable's `modificationDate` (Debug only). No disk space, system boot time or active keyboard APIs found.
+
+**Verification:** `plutil -lint` OK; Xcode MCP `BuildProject` on the iPhone 18 Pro simulator destination (the active destination was the physical iPhone and was switched first): build succeeded, `GetBuildLog` reports zero warnings; the build log shows `CpResource ... drinkpulse.app/PrivacyInfo.xcprivacy` and the bundled copy is byte-identical to the source. No Swift change, no tests affected.
+
+**Apple sources (AGENTS.md source-policy rule 5):** Xcode MCP `DocumentationSearch` 2026-12-05: "Describing use of required reason API" (BundleResources) and TN3183 (category values). The reason-code definitions were not in the MCP results, so the developer.apple.com documentation JSON for `NSPrivacyAccessedAPIType` was read: CA92.1 = user defaults readable only by the app (and its App Group); DDA9.1 = timestamps, size or other metadata of files inside the app container, app group container or CloudKit container. C617.1 (user-granted files) does not fit; 3B52.1 / 1C8F.1 are SDK-only. Rationale: App Store Connect rejects uploads that use required-reason APIs without declared reasons (since 2024-05-01, same article).
+
+**Rejected alternatives:** declaring only CA92.1 as the backlog item said (would miss the Release file timestamp use); removing the timestamp sort from the recovery trim (behaviour change for a doc-only item).
+
+**Open:** the open question "Production build date and privacy manifest" now keeps only the build-date half. Audit group 1 is complete; next is group 2 (quick batch M1 + M10).

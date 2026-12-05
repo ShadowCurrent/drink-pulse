@@ -125,15 +125,16 @@ row-build cost on iOS 27 on a device during step 5.
 app need a privacy manifest before App Store submission?
 
 **Current state**: Release builds show only "Version X (Y)". The Debug-only build time reads a file
-timestamp (a required-reason API) and is compiled out of Release. The repo has no
-`PrivacyInfo.xcprivacy` (confirmed with `find . -name PrivacyInfo.xcprivacy -not -path './build/*'`),
-although the app uses UserDefaults and `@AppStorage`, which Apple lists under
-`NSPrivacyAccessedAPICategoryUserDefaults` (reason code CA92.1 among the documented reasons).
-Relevant to Phase 11 release verification.
+timestamp (a required-reason API) and is compiled out of Release. The privacy-manifest half is
+resolved (2026-12-05, audit M2): `drinkpulse/PrivacyInfo.xcprivacy` declares
+`NSPrivacyAccessedAPICategoryUserDefaults` (CA92.1) and `NSPrivacyAccessedAPICategoryFileTimestamp`
+(DDA9.1, the `RecoveredStores/` trim in `StoreBootstrap` reads modification dates of files in the app
+container), no tracking and no collected data types. Relevant to Phase 11 release verification.
 
 **To resolve**: Decide whether production users should see a build date. If yes, add a build-time
-source (script phase or Info.plist preprocessing, both edit `project.pbxproj`) and a privacy
-manifest. Independently audit required-reason API declarations before App Store submission.
+source (script phase or Info.plist preprocessing, both edit `project.pbxproj`). A build date read
+from a file timestamp in Release is already covered by DDA9.1 only if the file is inside the app
+container; recheck the manifest if that source changes.
 
 Phase 11 (2026-11-16): Listed in the Phase 11 debt ledger as DL-M01; not resolved in Phase 11.
 

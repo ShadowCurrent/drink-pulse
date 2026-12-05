@@ -42,7 +42,7 @@ Priority: **[I]** important, **[L]** less important.
 | ID | Pri | Item |
 |----|-----|------|
 | M1 | [I] | Delete all data: remove HealthKit samples first, `do/catch` instead of `try?`, clear `RecoveredStores` only after the delete commits; unit + UI test (`DataSection.swift:206-221`) |
-| M2 | [I] | `PrivacyInfo.xcprivacy` with UserDefaults (CA92.1) and a required-reason API audit (raised) |
+| M2 | [I] | **Done 2026-12-05 (gsd-fast).** `drinkpulse/PrivacyInfo.xcprivacy`: UserDefaults CA92.1 plus File Timestamp DDA9.1 (audit found `StoreBootstrap.trimRecoveredStores` reads `contentModificationDate` in Release); no tracking, no collected data; clean build, manifest in the simulator app bundle. Was: `PrivacyInfo.xcprivacy` with UserDefaults (CA92.1) and a required-reason API audit (raised) |
 | M3 | [I] | DST-at-midnight in `Calendar.days(in:)`: proposal, owner hand-verification, midnight-skip test; Domain change, full suite (raised) |
 | M4 | [I] | Full test suite, coverage report, the unrun plan 0044 gate classes |
 | M5 | [I] | Owner device session: plans 0042–0048, History header, tab bar VoiceOver during fade-in, CHK-00/01/02/10, Settings AX5 picker exemption |
