@@ -75,3 +75,7 @@ Sources: Apple DocumentationSearch has no page for XCTest simulator clones or th
 Worker cap: not expressible in the scheme or a test plan. Owner decision 2026-12-05: Xcode default clone count; keep parallel if the owner-approved full UI run passes, revert otherwise. No Xcode user default written.
 
 Not done here (steps 1, 3 and 4 of the original list): baseline and full runs. Measurement pending: the orchestrator runs one full parallel UI run with the owner's approval. Revert rule: any test that passes serially but fails in parallel, or clones that fail to boot, means reverting the scheme line; no speed threshold. See DEVLOG "2026-12-05 11:34 — audit M10: parallel UI tests config".
+
+## Outcome (2026-12-05, full parallel UI run, reverted)
+
+The owner-approved full parallel UI run (Xcode MCP `RunSomeTests`, all 72 `drinkpulseUITests` classes, iPhone 18 Pro clones, Xcode default clone count): 250 tests, 220 passed, 12 failed, 18 skipped. Each failing test was re-run alone. Two passed alone but failed in parallel: `DeleteAllDataUITests` (lost connection to the app) and `ReminderSettingsUITests.test_reminderToggle_revealsAndHidesTimeRow`. By the owner rule ("nothing breaks") the `parallelizable = "YES"` scheme line was removed again; `drinkpulseUITests` is serial as before. The other failures also occur serially (see `.claude/context/open-questions.md`, "UI test failures seen in the M10 full UI run"). Retrying parallel needs those two parallel-only failures understood first.

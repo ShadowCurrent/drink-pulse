@@ -6205,3 +6205,15 @@ All four are available at the iOS 27.0 minimum deployment target, and none needs
 **Rejected alternatives:** a test plan (no worker cap either, an extra file); a command-line flag only (invisible to Xcode MCP runs); a worker cap through the undocumented user defaults (owner chose Xcode's default); parallelizing the unit target (small gain, explicit NO may be intentional); lowering timeouts (adds flakiness).
 
 **Open:** the owner-approved full parallel UI run decides keep or revert. No full suite and no baseline was started by the agent.
+
+## 2026-12-05 12:25 — audit M10: full parallel UI run, parallel reverted (quick 261205-fjz)
+
+**What:** removed `parallelizable = "YES"` from the `drinkpulseUITests` testable in `drinkpulse.xcscheme` again (reverse-applied only the scheme hunk of 9b7a8e28; the DEVLOG entry of that commit stays, this log is append-only). Both test targets run serially, as before M10.
+
+**Why (owner rule 2026-12-05: keep parallel only if nothing breaks):** owner-approved full UI run through Xcode MCP `RunSomeTests` (all 72 `drinkpulseUITests` classes, iPhone 18 Pro clones, Xcode default clone count, iOS 27.2): 250 tests, 220 passed, 12 failed, 18 skipped. Every failing test was then re-run alone (one class per run). Passed alone, failed in parallel: `DeleteAllDataUITests` ("Lost connection to the application ... Failed to check-in, peer may have been unloaded") and `ReminderSettingsUITests.test_reminderToggle_revealsAndHidesTimeRow` (time row did not appear). Those two decide the revert.
+
+**Failures that also occur alone (not caused by parallel):** `SettingsAccessibilityAuditUITests` x3 (`contrast` on `none#type=nil`; checked on dbec0ecd, before M1, with `xcodebuild` in a temporary worktree: same 3 failures, so not an M1 regression), `ExportUITests.test_export_dismissWithoutSaving_showsNoFailureAlert` (known intermittent), `HistoryInteractionUITests.test_editCategoryChange_persists` (app crash, audit L3), `HistoryAccessibilityAuditUITests.test_historyCalendar_standard_hasNoAuditIssues` (audit L3), `AddDrinkTypeListUITests.test_step1_showsSections_andNoRecent_whenNoHistory`, `EditDrinkAccessibilityAuditUITests` dark and ax5. The last two have no earlier record; not checked on a pre-batch commit. Logged as an open question.
+
+**Rejected alternatives:** keeping parallel and treating the two as flaky (owner rule says revert; one parallel-only crash of the test runner connection is the kind of load issue the todo warned about); `git revert 9b7a8e28` (would also remove its DEVLOG entry).
+
+**Open:** whether to retry parallel UI tests after the two parallel-only failures are understood; triage of the serial failures above (open-questions).

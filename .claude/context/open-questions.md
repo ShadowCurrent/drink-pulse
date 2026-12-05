@@ -618,8 +618,12 @@ on the device; the History UI tests are updated by quick task 261129-ggs.
 
 **To resolve**: owner decides the tie-break (a) and whether (b) and (c) get a quick item.
 
-## Parallel UI tests: full run decides keep or revert (quick 261205-fjz, 2026-12-05)
+## UI test failures seen in the M10 full UI run (2026-12-05)
 
-`parallelizable = "YES"` is set for `drinkpulseUITests` in the shared scheme (the unit target stays serial). Owner decision 2026-12-05: Xcode default clone count (no worker cap; neither the scheme nor a test plan can hold one, and no Xcode user default is written); keep parallel if the owner-approved full UI run passes, revert otherwise. The criterion is only that nothing breaks: every test that passes serially also passes in parallel and the clones boot (audit item L3 known flaky classes do not count as new). Revert by reverting the one-line scheme commit. See the DEVLOG entry "audit M10: parallel UI tests config" for the exact command and sources.
+The full UI run for audit M10 (parallel, then each failing test re-run alone) left failures outside the batch's scope:
 
-**To resolve**: the full parallel UI run passes (then close audit item M10 and this question) or the scheme line is reverted.
+- Fail only in parallel (passed alone): `DeleteAllDataUITests` ("Lost connection to the application"), `ReminderSettingsUITests.test_reminderToggle_revealsAndHidesTimeRow`. These caused the M10 revert.
+- Fail alone too, already known (audit item L3 or the plan 0049 entry above): `ExportUITests` (save panel, intermittent), `HistoryInteractionUITests.test_editCategoryChange_persists` (app crash), `HistoryAccessibilityAuditUITests.test_historyCalendar_standard_hasNoAuditIssues` (dynamicType).
+- Fail alone too, NOT pinned by an earlier record: `SettingsAccessibilityAuditUITests` (all 3 variants, `contrast` on `none#type=nil`; also fails on dbec0ecd, before the batch, so not caused by M1), `AddDrinkTypeListUITests.test_step1_showsSections_andNoRecent_whenNoHistory` ("Recent must be hidden when there is no history"), `EditDrinkAccessibilityAuditUITests` dark (`contrast` on Price) and ax5 (`dynamicType`/`textClipped` on Volume). The last two were not checked on a pre-batch commit; the batch did not touch Add Drink or Edit Drink.
+
+**To resolve**: owner decides whether these join audit item L3 (or a new item) and whether parallel UI tests are retried after the parallel-only failures are understood.
