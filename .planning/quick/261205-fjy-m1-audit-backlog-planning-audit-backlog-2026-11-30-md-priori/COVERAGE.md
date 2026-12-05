@@ -1,0 +1,1 @@
+No external API integration: reuses the existing HealthWriting protocol and HealthKitAdapter unchanged; adds a service-level loop over the existing delete call and local SwiftData/StoreBootstrap work.

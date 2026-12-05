@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "batch_id": "261205-fjx",
+  "created_at": "2026-12-05T10:11:55.438Z",
+  "options": {},
+  "base_revision": "dbec0ecd0a748a8c2b8d590cc42840df44823a8e",
+  "head_revision": "6b371c6364a55202b7b85e896b6f24abc80b2696",
+  "items": [
+    {
+      "quick_id": "261205-fjy",
+      "client_id": null,
+      "description": "M1 (audit backlog .planning/AUDIT-BACKLOG-2026-11-30.md, priority [I]): fix \"Delete all data\" in drinkpulse/Features/Settings/Components/DataSection.swift deleteAllData() (lines ~226-242). Today it does try? modelContext.delete(model:) for ConsumptionEvent and DrinkTemplate, never calls save(), and calls StoreBootstrap.clearRecoveredStores() unconditionally. New order: (1) remove the app's HealthKit dietaryAlcohol samples first, for every ConsumptionEvent, through the existing HealthService abstraction (Services/HealthService.swift removeSample/remove, HealthWriting protocol; add a typed-result/throwing batch remove there if needed, via the injected protocol, no new framework calls in the view). Owner decision 2026-12-05: if HealthKit removal fails (write not authorized, or errors on some samples), CONTINUE deleting app data, then show the user a warning that some Health samples could not be removed and must be deleted in the Health app (String(localized:), English). (2) delete events and templates with do/catch (no try?), reset the profile as today (profile.touch()), then call modelContext.save() in the same do/catch; on failure surface an error alert and do NOT clear RecoveredStores. (3) only after save succeeds, call StoreBootstrap.clearRecoveredStores(). Log with os.Logger (subsystem com.drinkpulse.app), no PII, counts/error categories only. Consider extracting the delete logic out of the view into a small testable helper so DataSection.swift stays under 300 lines and logic reaches the coverage target. Tests: Swift Testing unit tests with a fake HealthWriting (HK success, HK denied, HK partial failure gives warning, save failure leaves RecoveredStores, success clears it; use clearRecoveredStores(root:) with a temp dir) placed mirroring the source tree; plus one XCUITest in drinkpulseUITests/Features/Settings/ driving the real Delete all data flow under -dp_uitest seeding and asserting the user-visible outcome (data gone). CloudKit/HealthKit forward-compat rules from AGENTS.md hold; no schema change. Mark M1 done in .planning/AUDIT-BACKLOG-2026-11-30.md, DEVLOG entry, living docs audit (docs/architecture.md if a new helper/service is introduced). Verify with Xcode MCP on the main checkout: clean build zero warnings, scoped tests (unit classes + exactly one UI class), iPhone 18 Pro simulator only.",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "drinkpulse/Services/HealthBulkRemoval.swift",
+        "drinkpulse/Services/HealthService.swift",
+        "drinkpulse/Features/Settings/DeleteAllData.swift",
+        "drinkpulse/Features/Settings/Components/DeleteAllDataSection.swift",
+        "drinkpulse/Features/Settings/Components/DataSection.swift",
+        "drinkpulse/Localizable.xcstrings",
+        "drinkpulseTests/Services/FakeHealthStore.swift",
+        "drinkpulseTests/Services/HealthServiceBulkRemoveTests.swift",
+        "drinkpulseTests/Features/Settings/DeleteAllDataTests.swift",
+        "drinkpulseTests/Features/Settings/DeleteAllDataTests+Failures.swift",
+        "drinkpulseUITests/Features/Settings/DeleteAllDataUITests.swift",
+        "docs/architecture.md",
+        "docs/DEVLOG.md",
+        ".planning/AUDIT-BACKLOG-2026-11-30.md",
+        ".claude/context/current-focus.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "d6b4fc29",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261205-fjz",
+      "client_id": null,
+      "description": "M10 (audit backlog, priority [L]; todo .planning/todos/pending/2026-11-19-enable-parallel-testing-for-ui-tests.md): enable XCTest parallel testing (simulator clones) for drinkpulseUITests ONLY; unit tests stay parallelizable NO. Owner decision 2026-12-05 \"config only, owner measures\": first verify the exact settings in official Apple docs (Xcode MCP DocumentationSearch; developer.apple.com fallback) and local man xcodebuild (parallel-testing-enabled, parallel-testing-worker-count, maximum-parallel-testing-workers, scheme TestableReference parallelizable, any test-plan equivalent) and record sources. Put the config in the project (shared scheme drinkpulse.xcodeproj/xcshareddata/xcschemes/drinkpulse.xcscheme, or a test plan if the scheme cannot cap workers) so Xcode MCP RunAllTests/RunSomeTests pick it up; cap at 2-3 workers on this 8-core/16 GB Mac; clones must be of the iPhone 18 Pro simulator. Verify: clean build, then ONE UI test class run to confirm the wiring still works (xcresult). Do NOT run baseline or full-suite measurements: agents never start the full suite; propose to the owner a baseline plus 2-3 full runs (can coincide with audit item M4) and state the revert rule (revert if flaky). Update the todo (move to completed only if config is committed; note the pending owner measurement), mark M10 in .planning/AUDIT-BACKLOG-2026-11-30.md as config done, measurement pending; DEVLOG entry; README build/test notes if they describe test parallelism. No Swift code changes expected. Must not run its UI test at the same time as M1's UI test (one UI class per run on the simulator; items run sequentially).",
+      "status": "complete",
+      "depends_on": [
+        "261205-fjy"
+      ],
+      "planned_files": [
+        "drinkpulse.xcodeproj/xcshareddata/xcschemes/drinkpulse.xcscheme",
+        "docs/DEVLOG.md",
+        ".planning/todos/completed/2026-11-19-enable-parallel-testing-for-ui-tests.md",
+        ".planning/STATE.md",
+        ".planning/AUDIT-BACKLOG-2026-11-30.md",
+        ".claude/context/current-focus.md",
+        ".claude/context/open-questions.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 1,
+      "commit": "6b371c63",
+      "failure_reason": null
+    }
+  ]
+}

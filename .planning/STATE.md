@@ -156,7 +156,6 @@ Recent decisions affecting future work:
 - [2026-11-13] [testing] Stabilize flaky Export dismiss UI test (save panel did not present) — [todo file](.planning/todos/pending/2026-11-13-export-dismiss-uitest-flaky.md)
 - [2026-11-13] [testing] Diagnose failing History edit UI tests (name/notes and category change) — [todo file](.planning/todos/pending/2026-11-13-history-edit-uitests-failing.md)
 - [2026-11-13] [general] Triage deferred Phase 09 code-review findings (WR-01 to WR-04, IN-01 to IN-04) — [todo file](.planning/todos/pending/2026-11-13-triage-deferred-phase-09-review-findings.md)
-- [2026-11-19] [testing] Enable parallel testing for UI tests — [todo file](.planning/todos/pending/2026-11-19-enable-parallel-testing-for-ui-tests.md) — Needs Enable XCTest parallel testing (simulator clones) for `drinkpulseUITests` only.
 - [2026-11-22] [testing] Decide Settings AX5 picker audit exemption — [todo file](.planning/todos/pending/2026-11-22-decide-settings-ax5-picker-audit-exemption.md)
 - [2026-11-22] [testing] Finish plan 0044 scoped gate run — [todo file](.planning/todos/pending/2026-11-22-finish-plan-0044-scoped-gate-run.md)
 - [2026-11-22] [testing] Localize element-less contrast and History audit findings — [todo file](.planning/todos/pending/2026-11-22-localize-element-less-contrast-and-history-audit-findings.md)
@@ -202,6 +201,8 @@ Recent decisions affecting future work:
 | 261205-9xc | S11 variant B: one percent display rule (DPPercent) with threshold guard; R13 acked | 2026-12-05 | 814d697d | .planning/quick/261205-9xc-s11-owner-decision-2026-12-04-05-variant-b-one-shared-percen |
 | 19 | Audit M13: branch-per-milestone in GSD config (milestone strategy, base branch main) | 2026-12-05 | fe33b1fd | — |
 | 20 | Audit M2: PrivacyInfo.xcprivacy (UserDefaults CA92.1, file timestamp DDA9.1) | 2026-12-05 | 7e614666 | — |
+| 261205-fjy | M1: Delete all data — HealthKit samples first (continue+warn on failure), per-object delete + save in do/catch with rollback, RecoveredStores cleared only after save; unit + UI test | 2026-12-05 | d6b4fc29 | .planning/quick/261205-fjy-m1-audit-backlog-planning-audit-backlog-2026-11-30-md-priori |
+| 261205-fjz | M10: parallel UI tests tried (Xcode default clones) and reverted: DeleteAllDataUITests and ReminderSettings toggle fail only in parallel | 2026-12-05 | 6b371c63 | .planning/quick/261205-fjz-m10-audit-backlog-priority-l-todo-planning-todos-pending-202 |
 
 ### Roadmap Evolution
 
