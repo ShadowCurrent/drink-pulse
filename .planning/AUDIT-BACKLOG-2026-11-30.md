@@ -31,11 +31,11 @@ Priority: **[I]** important, **[L]** less important.
 
 | ID | Pri | Item |
 |----|-----|------|
-| S10 | [I] | Move `drinkcontrol.csv` and `drinkpulse-backup-2026-06-12.json` (real drink history) out of the repo |
+| S10 | [I] | **Skipped 2026-12-05 (owner decision, not to be done).** Was: Move `drinkcontrol.csv` and `drinkpulse-backup-2026-06-12.json` (real drink history) out of the repo |
 | S11 | [L] | **Done 2026-12-05 (quick 261205-9xc).** Owner decision variant B: one shared percent helper (DesignSystem/DPPercent.swift), round to nearest-even plus a guard on the shared limit rule; R13 wording acked unchanged. Was: Unify the percent rule: hero arc rounds (114 %), gauge rows truncate (113 %); ack R13 wording |
 | S12 | [L] | **Done 2026-12-04 (quick 261205-9xd).** Owner decision: no ADR, DEVLOG 2026-11-29 16:55 is the record; pop-to-root code in TabReselect stays as is. Was: ADR for hiding the tab bar on pushed screens (HIG deviation); keep or remove pop-to-root code in `TabReselect` |
 | S13 | [L] | **Done 2026-12-04 (quick 261205-9xd).** Local branch deleted with git branch -D (was 03fc1fb6, owner decision, nothing pushed). Was: Delete branch `trial/swiftui-tabview` |
-| S14 | [L] | File the cancelled-swipe Back button bug with Feedback Assistant |
+| S14 | [L] | **Skipped 2026-12-05 (owner decision, not to be done).** Was: File the cancelled-swipe Back button bug with Feedback Assistant |
 
 ## M
 
@@ -70,3 +70,49 @@ Priority: **[I]** important, **[L]** less important.
 | L9 | [L] | BAC |
 | L10 | [L] | CloudKit sync (one-way step; `SchemaV1` has `@Attribute(.unique)`) |
 | L11 | [L] | Apple Watch (depends on CloudKit) |
+
+## Execution grouping (owner-agreed 2026-12-05)
+
+How the remaining open S and M items are to be run. S10 and S14 are skipped (owner decision
+2026-12-05) and are not part of any group. L items still need their own plans or milestones.
+
+Rationale: token cost is driven mostly by the number of cold-started agents (each one reads
+AGENTS.md, STATE, ROADMAP and the task files). `gsd-fast` runs inline with no agents, a quick batch
+costs a planner plus an executor (plus a verifier) per item, and a phase only pays off when items share
+context (one research and one planner for several items).
+
+### Group 1: `gsd-fast`, one session, one after another
+
+1. **M13**: branch-per-milestone workflow in the GSD config (config only, no build).
+2. **M2**: `PrivacyInfo.xcprivacy` with UserDefaults (CA92.1) plus the required-reason API audit
+   (one new file, Apple documentation check, clean build with zero warnings).
+
+### Group 2: `gsd-quick-batch`
+
+- **M1**: delete all data (HealthKit samples first, `do/catch`, clear `RecoveredStores` after the
+  commit); unit + UI test. Ready now.
+- **M10**: parallel UI tests. Ready now.
+- **M7**: Insights trend semantics. Blocked on owner decisions (±1 % threshold, empty previous
+  period, partial current period).
+- **M9**: guideline alert card tap action. Blocked on the owner picking an option.
+
+Run M1 + M10 first; add M7 and M9 to the same or a second batch once decided. Batch items must not
+run UI tests on the simulator at the same time: one UI class per run, as in batch 261205-9xa.
+
+### Group 3: one phase, "Search and suggestions"
+
+- **M11**: History list filtering.
+- **M12**: name autocomplete scoped by drink category and ABV.
+
+Both query drink history by name, category and ABV: one research, one planner, one shared UI-SPEC.
+
+### Outside the groups
+
+- **M3** (DST at midnight in `Calendar.days(in:)`): a separate quick task. Domain change: proposal
+  first, owner hand-verification, full suite.
+- **M6** (VoiceOver reads ~816 million on Insights chart points): `gsd-debug` first; the fix then
+  joins a quick batch.
+- **M8** (`dpSecondaryText` naming, WCAG test, Increase Contrast variants): its own accessibility
+  phase; cross-cutting, unrelated to M11/M12.
+- **M4** (full suite + coverage) and **M5** (owner device session): owner actions. Run M4 once,
+  after the batch and the phase.
