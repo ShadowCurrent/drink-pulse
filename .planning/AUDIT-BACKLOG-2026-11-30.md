@@ -33,8 +33,8 @@ Priority: **[I]** important, **[L]** less important.
 |----|-----|------|
 | S10 | [I] | Move `drinkcontrol.csv` and `drinkpulse-backup-2026-06-12.json` (real drink history) out of the repo |
 | S11 | [L] | Unify the percent rule: hero arc rounds (114 %), gauge rows truncate (113 %); ack R13 wording |
-| S12 | [L] | ADR for hiding the tab bar on pushed screens (HIG deviation); keep or remove pop-to-root code in `TabReselect` |
-| S13 | [L] | Delete branch `trial/swiftui-tabview` |
+| S12 | [L] | **Done 2026-12-04 (quick 261205-9xd).** Owner decision: no ADR, DEVLOG 2026-11-29 16:55 is the record; pop-to-root code in TabReselect stays as is. Was: ADR for hiding the tab bar on pushed screens (HIG deviation); keep or remove pop-to-root code in `TabReselect` |
+| S13 | [L] | **Done 2026-12-04 (quick 261205-9xd).** Local branch deleted with git branch -D (was 03fc1fb6, owner decision, nothing pushed). Was: Delete branch `trial/swiftui-tabview` |
 | S14 | [L] | File the cancelled-swipe Back button bug with Feedback Assistant |
 
 ## M

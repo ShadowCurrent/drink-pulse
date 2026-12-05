@@ -6091,3 +6091,15 @@ All four are available at the iOS 27.0 minimum deployment target, and none needs
 **Alternatives not taken:** changing the density or the limits (the limits are the published guideline values and 0.789 is the physical density); rounding grams (changes the calculation, not the classification); epsilon 0.001 (more compromises). No ADR: recorded in `docs/domain.md` and here as an owner decision.
 
 **Open for the owner:** the Risk level section of `docs/domain.md` still names colours and `DesignSystem/RiskLevel+Color.swift` while the code uses `RiskLevel+Tone.swift` and the `tone` property. That mismatch was there before this change and was left alone. Nothing was pushed.
+
+## 2026-12-05 07:38 — quick 261205-9xd: S12 and S13 owner decisions (no ADR for the hidden tab bar, trial branch deleted)
+
+**What:** two owner decisions of 2026-12-04 on audit items S12 and S13 (`.planning/AUDIT-BACKLOG-2026-11-30.md`), both marked done there. Docs and one local git action. No Swift file changed, so no build and no test run; a full-suite run is not recommended for this item (no code touched).
+
+**S12, no ADR:** the tab bar stays hidden on pushed screens as decided on 2026-11-29. The record is the DEVLOG entry "2026-11-29 16:55 tab bar visibility derived from the navigation stack; Settings pickers hide it" (owner decision, HIG Tab bars deviation, checked then through Xcode MCP). The technical reason for the swipe-back reveal is already in ADR-0016. `docs/decisions/README.md` lists deviating from a framework convention as a reason to write an ADR; the owner decided that no ADR is wanted for this deviation. The pop-to-root path in `TabReselect` stays as is (unit-tested, unreachable while the bar is hidden on pushed screens, see the 16:55 entry); no code change. Not done: a new ADR, and removing the pop-to-root code.
+
+**S13, branch deleted:** local branch `trial/swiftui-tabview` deleted with `git branch -D`. It pointed at 03fc1fb64d7d7b30e36f161c815e9373458e38bb ("trial: native SwiftUI TabView shell for an owner device check", 2026-11-29), one commit not in main, never merged, no upstream, not checked out in any worktree. Restore with `git branch trial/swiftui-tabview 03fc1fb6` while the commit object exists; it is unreachable after the delete, so a later `git gc` may prune it. Local branch count went from 35 to 34. ADR-0016 and the 2026-11-29 21:03 entry still cite the branch and the commit; they are frozen or append-only history and were not edited. No remote was touched, nothing was pushed.
+
+**Resolved:** open questions (d) and (f) of "Tab reselect and tab bar visibility" are removed from `.claude/context/open-questions.md`; `.claude/context/current-focus.md` updated. The separate older "Question (d)" in the "UIKit tab bar (quick 261129-0u3)" block (re-tap scroll to top on a long list, device check) is a different item and stays open. Living docs audit: README, PROJECT, ROADMAP, `docs/architecture.md` and `docs/domain.md` do not mention the trial branch and say nothing that these decisions change; nothing to update there.
+
+**Open:** none new from this item.
