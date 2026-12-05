@@ -15,7 +15,7 @@ struct HeroGauge: View {
     var body: some View {
         ZStack {
             DPArcProgress(pct: fraction, color: tone, size: diameter, strokeWidth: stroke)
-            Text(verbatim: DPArcProgress.percentText(fraction))
+            Text(verbatim: DPPercent.limitText(fraction))
                 .contentTransition(.numericText(value: fraction))
                 .font(.headline)
                 .fontDesign(.rounded)

@@ -38,7 +38,7 @@ struct DPArcProgress: View {
         .frame(width: size, height: size)
         .accessibilityElement()
         .accessibilityLabel(Text(String(localized: "dashboard.hero.gaugeLabel")))
-        .accessibilityValue(Text(verbatim: Self.percentText(pct)))
+        .accessibilityValue(Text(verbatim: DPPercent.limitText(pct)))
         // Settled after the first frame, so the initial value draws without a sweep but the
         // first change after appear (often the first log of the day) animates.
         .task { hasSettledOnce = true }
@@ -53,12 +53,6 @@ struct DPArcProgress: View {
     private var arcAnimation: Animation? {
         guard hasSettledOnce else { return nil }
         return DPMotion.animation(.easeOut(duration: 0.4), reduceMotion: reduceMotion)
-    }
-
-    /// The percent shown inside the hero arc and spoken as its value: rounded, not capped, so
-    /// 150 % reads as 150 % (plan 0046, D0046-3).
-    nonisolated static func percentText(_ pct: Double) -> String {
-        "\(Int((max(pct, 0) * 100).rounded()))%"
     }
 }
 

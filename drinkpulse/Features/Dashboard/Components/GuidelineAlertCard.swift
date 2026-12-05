@@ -6,7 +6,7 @@ struct GuidelineAlertCard: View {
     let weeklyPct: Double
     let guidelineName: String
 
-    private var percentText: String { "\(Int((weeklyPct * 100).rounded()))%" }
+    private var percentText: String { DPPercent.limitText(weeklyPct) }
 
     var body: some View {
         GroupBox {

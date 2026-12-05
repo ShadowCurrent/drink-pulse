@@ -70,11 +70,12 @@ struct HealthMetricsCard: View {
     /// alcohol): both alcohol-free values show "–", no percent (plan 0050, D0050-4).
     private var hasCountedDays: Bool { vm.drinkFreeDays.total > 0 }
 
-    /// Truncated percent; nothing when the period has no counted day.
+    /// Share of alcohol-free days, rounded by `DPPercent` (no limit guard: it is not a percentage
+    /// of a limit); nothing when the period has no counted day.
     private var drinkFreePercent: String? {
         let total = vm.drinkFreeDays.total
         guard total > 0 else { return nil }
-        return "\(Int(Double(vm.drinkFreeDays.count) / Double(total) * 100))%"
+        return DPPercent.shareText(Double(vm.drinkFreeDays.count) / Double(total))
     }
 
     private var heaviestDayCell: some View {

@@ -77,7 +77,7 @@ struct ThisWeekCard: View {
 
     private func pctLabel(for entry: WeekBarEntry) -> String? {
         guard entry.grams > 0, !entry.isFuture, limit > 0 else { return nil }
-        return "\(Int(vm.fraction(consumedGrams: entry.grams, limitGrams: limit) * 100))%"
+        return DPPercent.limitText(vm.fraction(consumedGrams: entry.grams, limitGrams: limit))
     }
 }
 
