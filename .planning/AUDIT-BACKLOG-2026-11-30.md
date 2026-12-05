@@ -49,7 +49,7 @@ Priority: **[I]** important, **[L]** less important.
 | M6 | [I] | OBS-A: VoiceOver reads ~816 million on Insights chart points (raised) |
 | M7 | [L] | **Done 2026-12-05 (quick 261205-twe).** Owner decisions: keep the ±1 % band, inclusive, reading "0%" with the equal symbol (a); an empty compared previous total reads "No drinks in previous <period>" with no percent and no symbol (b); the running period compares the same number of elapsed days with the previous one (c). Was: Insights trend semantics: ±1 % threshold, empty previous period, partial current period (raised) |
 | M8 | [L] | Design-system name and WCAG test for `dpSecondaryText`; Increase Contrast variants for accent and risk colours (raised) |
-| M9 | [L] | Guideline alert card tap action (owner picks an option) |
+| M9 | [L] | **Done 2026-12-05 (quick 261205-twf).** Owner decision, option C: tapping the Dashboard guideline alert card does nothing; the card stays informational and non-tappable, as it already was. No code change, docs-only closure. Was: Guideline alert card tap action |
 | M10 | [L] | **Tried and reverted 2026-12-05 (quick 261205-fjz).** `parallelizable = "YES"` for `drinkpulseUITests` (Xcode default clone count) was committed, then the full parallel UI run (250 tests: 220 passed, 12 failed, 18 skipped) had two tests that fail only in parallel (`DeleteAllDataUITests`: lost connection to the app; `ReminderSettingsUITests.test_reminderToggle_revealsAndHidesTimeRow`), so by the owner rule "nothing breaks" the scheme line was removed again. Reopen only after those parallel-only failures are understood. Was: Parallel UI tests |
 | M11 | [L] | History list filtering |
 | M12 | [L] | Name autocomplete scoped by drink category and ABV |
@@ -93,9 +93,9 @@ context (one research and one planner for several items).
   clear `RecoveredStores` after the commit); unit + UI test.
 - **M10**: parallel UI tests. Tried and reverted 2026-12-05 (quick 261205-fjz): two tests fail only in parallel.
 - **M7**: **Done 2026-12-05 (quick 261205-twe).** Insights trend semantics: band kept and shown as "0%", empty previous reads "No drinks in previous <period>", running period compares the same elapsed days.
-- **M9**: guideline alert card tap action. Blocked on the owner picking an option.
+- **M9**: guideline alert card tap action. **Done 2026-12-05 (quick 261205-twf).** Owner chose option C (no action), docs-only closure.
 
-Run M1 + M10 first; add M7 and M9 to the same or a second batch once decided. Batch items must not
+Run M1 + M10 first; add M7 to the same or a second batch once decided (M9 is closed). Batch items must not
 run UI tests on the simulator at the same time: one UI class per run, as in batch 261205-9xa.
 
 ### Group 3: one phase, "Search and suggestions"
@@ -118,12 +118,11 @@ Both query drink history by name, category and ABV: one research, one planner, o
 
 ### Remaining after 2026-12-05
 
-Done and pushed (`origin/main` d1df8393): group 1 (M13, M2) and M1. M10 was tried and reverted.
+Done and pushed (`origin/main` d1df8393): group 1 (M13, M2) and M1. M10 was tried and reverted. M9 closed 2026-12-05 (quick 261205-twf): owner chose option C, no action.
 
 | Order | Item | How | Blocked on |
 |-------|------|-----|------------|
 | 1 | M7 Insights trend semantics | **Done 2026-12-05 (quick 261205-twe)** | n/a |
-| 1 | M9 Guideline alert card tap action | quick batch (group 2), with M7 | owner: pick an option |
 | 2 | M11 History list filtering + M12 name autocomplete | one phase "Search and suggestions" (group 3) | nothing |
 | 3 | M3 DST at midnight in `Calendar.days(in:)` | quick task, proposal first | owner hand-verification, full suite |
 | 3 | M6 VoiceOver reads ~816 million on Insights chart points | `gsd-debug`, then a quick batch | nothing |

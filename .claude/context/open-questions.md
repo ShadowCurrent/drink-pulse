@@ -275,21 +275,6 @@ all calculation changes.
 
 ---
 
-## Guideline alert card tap action
-
-**Question**: What happens when the user taps the red `GuidelineAlertCard` on the Dashboard?
-
-**Options**:
-- A) Switch to Settings tab
-- B) Open guideline picker sheet directly
-- C) No action (non-tappable)
-
-**Current state**: Card is rendered non-tappable (option C by default per plan-0001 execution).
-
-**To resolve**: Owner picks option before implementing tap action.
-
----
-
 ## DST-at-midnight days in `Calendar.days(in:)` (plan 0051, D0051-5)
 
 **Question**: Should `Calendar.days(in:)` normalise each step to the start of day?
