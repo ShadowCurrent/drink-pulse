@@ -116,3 +116,21 @@ Both query drink history by name, category and ABV: one research, one planner, o
   phase; cross-cutting, unrelated to M11/M12.
 - **M4** (full suite + coverage) and **M5** (owner device session): owner actions. Run M4 once,
   after the batch and the phase.
+
+### Remaining after 2026-12-05
+
+Done and pushed (`origin/main` d1df8393): group 1 (M13, M2) and M1. M10 was tried and reverted.
+
+| Order | Item | How | Blocked on |
+|-------|------|-----|------------|
+| 1 | M7 Insights trend semantics | quick batch (group 2) | owner: ±1 % threshold, empty previous period, partial current period |
+| 1 | M9 Guideline alert card tap action | quick batch (group 2), with M7 | owner: pick an option |
+| 2 | M11 History list filtering + M12 name autocomplete | one phase "Search and suggestions" (group 3) | nothing |
+| 3 | M3 DST at midnight in `Calendar.days(in:)` | quick task, proposal first | owner hand-verification, full suite |
+| 3 | M6 VoiceOver reads ~816 million on Insights chart points | `gsd-debug`, then a quick batch | nothing |
+| 3 | M8 `dpSecondaryText` naming, WCAG test, Increase Contrast | own accessibility phase | nothing |
+| 4 | M4 full suite + coverage, plan 0044 gate classes | owner action, once, after the batch and the phase | owner |
+| 4 | M5 device session | owner action | owner |
+| opt. | M10 parallel UI tests, retry | re-enable `parallelizable`, one full parallel UI run | `ReminderSettingsUITests` toggle failure still unexplained; the `DeleteAllDataUITests` one likely fixed by `ConsumptionEvent.isDetached` |
+
+Known failing UI tests are tracked in L3 (serial failures from the M10 run added 2026-12-05).
