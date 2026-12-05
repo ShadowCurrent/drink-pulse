@@ -33,17 +33,18 @@ struct LimitGaugeRow: View {
         RiskLevel.isOverLimit(pct: fraction(consumed: consumed, limit: limit))
     }
 
-    /// The spoken value of the row, built from the catalog format. The percent is truncated
-    /// exactly like the visible `percentText`.
+    /// The spoken value of the row, built from the catalog format. The percent comes from
+    /// `DPPercent`, the same helper as the Today hero arc, so the visible and the spoken number
+    /// agree.
     nonisolated static func spokenValue(consumed: String, limit: String,
                                         unitLabel: String, fraction: Double) -> String {
         String(format: String(localized: "dashboard.overview.gauge.accessibilityValue"),
-               consumed, limit, unitLabel, Int(fraction * 100))
+               consumed, limit, unitLabel, DPPercent.limitPercent(fraction))
     }
 
     private var fraction: Double { Self.fraction(consumed: consumedGrams, limit: limitGrams) }
     private var tone: Color { RiskLevel.from(pct: fraction).tone }
-    private var percentText: String { "\(Int(fraction * 100))%" }
+    private var percentText: String { DPPercent.limitText(fraction) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
