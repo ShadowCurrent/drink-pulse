@@ -175,17 +175,6 @@ import Foundation
         activeDays.reduce(0) { $0 + gramsForNormalizedDay($1) }
     }
 
-    var prevPeriodTotalGrams: Double {
-        guard !isAllTime else { return 0 }
-        let prevRange = period.dateRange(offset: activeOffset - 1, now: now, calendar: cal)
-        return cal.days(in: prevRange).reduce(0) { $0 + gramsForNormalizedDay($1) }
-    }
-
-    var trendFraction: Double {
-        guard prevPeriodTotalGrams > 0 else { return 0 }
-        return (periodTotalGrams - prevPeriodTotalGrams) / prevPeriodTotalGrams
-    }
-
     // MARK: - Risk level
 
     func riskLevel(for grams: Double) -> RiskLevel {

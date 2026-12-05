@@ -9,23 +9,37 @@ nonisolated enum InsightsTrend: Equatable {
     /// `fraction` is (current - previous) / previous, `previousGrams` the compared previous total.
     case change(fraction: Double, previousGrams: Double)
 
-    var symbolName: String? {
+    /// |change| <= 1% (inclusive) reads as unchanged: "0%" next to the `equal` symbol, so the
+    /// icon and the number cannot disagree (D-01). Outside it the symbol is an arrow and the
+    /// text is the nearest whole percent with its sign.
+    static let unchangedBand = 0.01
+
+    private enum Direction { case unchanged, up, down }
+
+    private var direction: Direction? {
         switch self {
         case .noPreviousDrinks:
             return nil
         case .change(let fraction, _):
-            return abs(fraction) <= 0.01 ? "equal" : (fraction > 0 ? "arrow.up.right" : "arrow.down.right")
+            if abs(fraction) <= Self.unchangedBand { return .unchanged }
+            return fraction > 0 ? .up : .down
+        }
+    }
+
+    var symbolName: String? {
+        switch direction {
+        case nil:        return nil
+        case .unchanged: return "equal"
+        case .up:        return "arrow.up.right"
+        case .down:      return "arrow.down.right"
         }
     }
 
     var percentText: String? {
-        switch self {
-        case .noPreviousDrinks:
-            return nil
-        case .change(let fraction, _):
-            let rounded = (fraction * 100).rounded()
-            return "\(Int(exactly: rounded) ?? Int.max)%"
-        }
+        guard case .change(let fraction, _) = self, let direction else { return nil }
+        if direction == .unchanged { return "0%" }
+        let rounded = (fraction * 100).rounded()
+        return "\(Int(exactly: rounded) ?? Int.max)%"
     }
 }
 
