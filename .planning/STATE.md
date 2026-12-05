@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v1.4
 status: Awaiting next milestone
 stopped_at: Milestone v1.4 complete and archived
-last_updated: "2026-12-05T09:53:38.348Z"
+last_updated: "2026-12-05T09:55:24.207Z"
 last_activity: 2026-11-29
 last_activity_desc: Milestone v1.4 completed and archived
-state_head: fe33b1fdb3027fc92b70963abe37a876ddde200d
+state_head: 7e614666c4962ad7863d8e9eeb87546dc3584cef
 progress:
   total_phases: 4
   completed_phases: 4
@@ -201,6 +201,7 @@ Recent decisions affecting future work:
 | 261205-9xd | S12 no ADR for tab bar hiding; S13 trial/swiftui-tabview deleted locally | 2026-12-05 | 3828f1e3 | .planning/quick/261205-9xd-s12-s13-owner-decisions-2026-12-04-s12-no-adr-for-hiding-the |
 | 261205-9xc | S11 variant B: one percent display rule (DPPercent) with threshold guard; R13 acked | 2026-12-05 | 814d697d | .planning/quick/261205-9xc-s11-owner-decision-2026-12-04-05-variant-b-one-shared-percen |
 | 19 | Audit M13: branch-per-milestone in GSD config (milestone strategy, base branch main) | 2026-12-05 | fe33b1fd | — |
+| 20 | Audit M2: PrivacyInfo.xcprivacy (UserDefaults CA92.1, file timestamp DDA9.1) | 2026-12-05 | 7e614666 | — |
 
 ### Roadmap Evolution
 
