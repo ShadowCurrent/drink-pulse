@@ -57,4 +57,24 @@ import Testing
         let value = LimitGaugeRow.spokenValue(consumed: "2.0", limit: "0.0", unitLabel: "std", fraction: fraction)
         #expect(value.hasSuffix("0 percent"))
     }
+
+    @Test func test_spokenValue_roundsPercentUp_whenFractionIsAboveTheHalf() {
+        let value = LimitGaugeRow.spokenValue(consumed: "2.3", limit: "2.0", unitLabel: "std", fraction: 1.136)
+        #expect(value == "2.3 of 2.0 std, 114 percent")
+    }
+
+    @Test func test_spokenValue_staysBelowHundred_justUnderTheLimit() {
+        let value = LimitGaugeRow.spokenValue(consumed: "2.0", limit: "2.0", unitLabel: "std", fraction: 0.996)
+        #expect(value.hasSuffix("99 percent"))
+    }
+
+    @Test func test_spokenValue_readsHundred_atTheLimitWithinTolerance() {
+        let value = LimitGaugeRow.spokenValue(consumed: "1.0", limit: "1.0", unitLabel: "std", fraction: 1.00034)
+        #expect(value.hasSuffix("100 percent"))
+    }
+
+    @Test func test_spokenValue_readsAboveHundred_justOverTheLimit() {
+        let value = LimitGaugeRow.spokenValue(consumed: "1.0", limit: "1.0", unitLabel: "std", fraction: 1.0006)
+        #expect(value.hasSuffix("101 percent"))
+    }
 }
