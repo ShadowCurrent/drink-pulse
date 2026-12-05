@@ -9,13 +9,7 @@ final class DeleteAllDataUITests: XCTestCase {
     }
 
     func test_deleteAll_confirm_emptiesHistory_andLeavesNoAlert() throws {
-        app = XCUIApplication()
-        app.launchArguments += [
-            "-dp_onboarding_done", "YES",
-            "-dp_uitest", "YES",
-            "-dp_uitest_unit", "metric",
-        ]
-        app.launch()
+        launch()
 
         openTab("History")
         XCTAssertTrue(eventRow(containing: "500 ml").waitForExistence(timeout: 10),
@@ -56,6 +50,79 @@ final class DeleteAllDataUITests: XCTestCase {
                       "History should show the empty state after delete-all")
         XCTAssertFalse(eventRow(containing: "500 ml").exists,
                        "The seeded '500 ml' event must be gone after delete-all")
+    }
+
+    func test_deleteAll_storeFailure_showsErrorAlert_andKeepsHistory() throws {
+        launch(failure: "store")
+        assertSeededEventExists()
+        let delete = scrollToDeleteAll()
+        confirmDeleteAll(delete)
+
+        let error = app.alerts["Couldn't Delete All Data"]
+        XCTAssertTrue(error.waitForExistence(timeout: 5),
+                      "A failed save must show the delete error alert")
+        error.buttons["OK"].tap()
+        XCTAssertTrue(error.waitForNonExistence(timeout: 5), "OK should dismiss the error alert")
+
+        openTab("History")
+        XCTAssertTrue(eventRow(containing: "500 ml").waitForExistence(timeout: 10),
+                      "A failed delete-all must leave the seeded event in place")
+    }
+
+    func test_deleteAll_healthFailure_showsHealthWarning_andStillEmptiesHistory() throws {
+        launch(failure: "health")
+        assertSeededEventExists()
+        let delete = scrollToDeleteAll()
+        confirmDeleteAll(delete)
+
+        let warning = app.alerts["Some Health Data Remains"]
+        XCTAssertTrue(warning.waitForExistence(timeout: 5),
+                      "A failed Health removal must show the Health warning")
+        warning.buttons["OK"].tap()
+        XCTAssertTrue(warning.waitForNonExistence(timeout: 5), "OK should dismiss the Health warning")
+
+        openTab("History")
+        XCTAssertTrue(app.staticTexts["No Drinks Yet"].waitForExistence(timeout: 10),
+                      "App data must still be deleted when Health removal fails")
+    }
+
+    private func launch(failure: String? = nil) {
+        app = XCUIApplication()
+        app.launchArguments += [
+            "-dp_onboarding_done", "YES",
+            "-dp_uitest", "YES",
+            "-dp_uitest_unit", "metric",
+        ]
+        if let failure { app.launchArguments += ["-dp_uitest_deleteall_failure", failure] }
+        app.launch()
+    }
+
+    private func assertSeededEventExists() {
+        openTab("History")
+        XCTAssertTrue(eventRow(containing: "500 ml").waitForExistence(timeout: 10),
+                      "The seeded '500 ml' event must exist before deleting")
+    }
+
+    private func scrollToDeleteAll() -> XCUIElement {
+        openTab("Settings")
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5),
+                      "Settings navigation bar should appear")
+        let delete = app.buttons["Delete All Data"]
+        var swipes = 0
+        while !(delete.exists && delete.isHittable) && swipes < 8 {
+            app.collectionViews.firstMatch.swipeUp()
+            swipes += 1
+        }
+        XCTAssertTrue(delete.isHittable, "Delete All Data row should be reachable by scrolling")
+        return delete
+    }
+
+    private func confirmDeleteAll(_ delete: XCUIElement) {
+        delete.tap()
+        let confirm = app.alerts["Delete All Data?"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Delete-all confirmation should appear")
+        confirm.buttons["Delete All"].tap()
+        XCTAssertTrue(confirm.waitForNonExistence(timeout: 5), "Confirming should dismiss the confirmation")
     }
 
     private func openTab(_ name: String) {

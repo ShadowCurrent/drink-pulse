@@ -67,7 +67,12 @@ struct DeleteAllDataSection: View {
             let outcome = await DeleteAllData.run(
                 in: modelContext,
                 profile: profiles.first,
-                healthService: healthService
+                healthService: healthService,
+                save: { context in
+                    // Debug-only UI-test hook (`-dp_uitest_deleteall_failure store`); nil in production.
+                    if UITestSeed.deleteAllFailure == .store { throw UITestForcedDeleteAllFailure() }
+                    try context.save()
+                }
             )
             switch outcome {
             case .storeFailed:

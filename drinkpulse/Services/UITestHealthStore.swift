@@ -20,7 +20,8 @@ final class UITestHealthStore: HealthWriting, @unchecked Sendable {
     }
 
     func sampleUUID(forEventUUID eventUUID: UUID) async throws -> UUID? {
-        samplesByEvent[eventUUID]
+        if UITestSeed.deleteAllFailure == .health { throw UITestForcedDeleteAllFailure() }
+        return samplesByEvent[eventUUID]
     }
 
     func delete(uuid: UUID) async throws {
