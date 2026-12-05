@@ -6129,3 +6129,11 @@ All four are available at the iOS 27.0 minimum deployment target, and none needs
 **Full-suite proposal (owner decides):** recommended, unit-only `drinkpulseTests`: `DPPercent` is shared DesignSystem code used by five screens and the same batch changed the Domain rule in 261205-9xb (`RiskLevel`), which many features depend on. Choices: full suite, unit-only, or skip. Owner decision pending. UI classes whose asserted percent or logic this item touches: `DashboardPercentRuleUITests` (new, passed); `DashboardUITests` and `InsightsUITests` read only the word "percent" from the gauge rows and are not expected to change.
 
 **Open:** none new from this item.
+
+## 2026-12-05 07:50 — quick batch 261205-9xa closed: unit suite and changed UI classes green
+
+**What:** batch 261205-9xa (9xb limit tolerance, 9xd S12/S13, 9xc S11 percent rule) is complete on `main`. Owner decision for the final gate: run the whole `drinkpulseTests` unit target plus only the UI classes whose logic changed. Ran via Xcode MCP `RunSomeTests` on the iPhone 18 Pro simulator (iOS 27.2, confirmed from the xcresult): all 97 unit classes plus `TodayLimitToleranceUITests`, `DashboardPercentRuleUITests` and `TodayStatusUITests` — 1149 test cases passed, 0 failed, 0 skipped. No Swift file over 300 lines.
+
+**Housekeeping:** the stale `.planning/STATE.md` Pending Todos link to the moved percent-rounding todo was removed.
+
+**Not run (owner decision):** the other `drinkpulseUITests` classes and the full suite.

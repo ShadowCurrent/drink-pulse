@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "batch_id": "261205-9xa",
+  "created_at": "2026-12-05T06:08:44.404Z",
+  "options": {},
+  "base_revision": "37c038e61d22ebee5500d2ce42c7011e6a4818ce",
+  "head_revision": "814d697d6989b5b2fd27ffdc78c554d8ed97dad2",
+  "items": [
+    {
+      "quick_id": "261205-9xb",
+      "client_id": null,
+      "description": "Limit tolerance (owner decision 2026-12-05, Domain change, owner hand-verifies): add a relative tolerance epsilon = 0.0005 to the upper limit threshold only. RiskLevel.from(pct:) treats pct <= 1.0 + 0.0005 as caution (at the limit), above it as exceeded; the 0.5 safe/caution threshold is unchanged. Add one shared rule (e.g. RiskLevel.isOverLimit(pct:)) and route the two sites that bypass RiskLevel through it: DesignSystem/LimitGaugeRow.swift:71 (fraction > 1, the \"over the limit\" text) and Features/Shell/LogFeedback.swift (todayPct > 1). Reason: US/CA standard drinks at density 0.789 are not exact (355 ml x 5% = 14.00475 g = 100.034% of 14 g; CA 341 ml = 100.018% of 13.45 g), so one US drink at a 1-drink limit reads \"over the limit\". Tests (Swift Testing, Domain 100% coverage): the 34-case edge table from /private/tmp/claude-501/s/374375534554/scratchpad/eps.swift — every US/CA at-limit case is caution (1 beer US F, 12 fl oz, 5 fl oz wine 12%, 1.5 fl oz spirit 40%, 2 beers US M as 2 events and as quantity 2, weekly 7/14 beers US and a mixed week, CA 2/3/10/15 beers); WHO/DE/AU/UK std-drinks exactly 100% stay caution; WHO grams 98.6% caution; real overages stay exceeded (356 ml US F, 355 ml 5.1%, 251 ml WHO F, US M weekly +1 ml = 100.054%, UK 14 units +1 ml); 50% boundary unchanged. Two accepted compromises pinned as caution with a comment: WHO M weekly 5 beers + 1 ml (100.04%) and CA M weekly 15 beers + 1 ml (100.038%). Known exception pinned as exceeded: CA 2 x 43 ml spirit 40% = 100.9% (owner keeps the official 43 ml serving; documented, not fixed). docs/domain.md: fix the false \"US 355 ml x 5% = exactly 14.0 g / CA = 1.0\" claims (real values 14.00475 g, 13.45245 g), document the tolerance and both compromises and the CA 43 ml exception; same correction in AGENTS.md Calculations section if it repeats the claim. DEVLOG entry. Present the case table in the plan for owner hand verification before implementing.",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        "drinkpulse/Domain/RiskLevel.swift",
+        "drinkpulse/DesignSystem/LimitGaugeRow.swift",
+        "drinkpulse/Features/Shell/LogFeedback.swift",
+        "drinkpulse/UITestSeed.swift",
+        "drinkpulse/UITestSeed+Fixtures.swift",
+        "drinkpulseTests/Domain/RiskLevelTests.swift",
+        "drinkpulseTests/Domain/RiskLevelLimitToleranceTests.swift",
+        "drinkpulseTests/Features/Dashboard/DashboardViewModelTests+PctAndRisk.swift",
+        "drinkpulseTests/DesignSystem/LimitGaugeRowTests.swift",
+        "drinkpulseTests/Features/Shell/LogFeedbackTests.swift",
+        "drinkpulseUITests/Features/Dashboard/TodayLimitToleranceUITests.swift",
+        "docs/domain.md",
+        "AGENTS.md",
+        "docs/DEVLOG.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 0,
+      "commit": "88b2dd53",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261205-9xc",
+      "client_id": null,
+      "description": "S11 (owner decision 2026-12-04/05, variant B): one shared percent display helper (DesignSystem/DPPercent.swift) used by every percent display site (hero arc DPArcProgress/HeroGauge, LimitGaugeRow visible and spoken value, ThisWeekCard bar labels, HealthMetricsCard alcohol-free share, GuidelineAlertCard), delete DPArcProgress.percentText. Rule: round to nearest whole percent using Apple's FormatStyle default rule (.toNearestOrEven, verified in Foundation docs FloatingPointFormatStyle.Percent.rounded(rule:increment:)), PLUS a threshold guard so the number always agrees with the risk state: a value that is not over the limit (per the shared RiskLevel rule with the 0.0005 tolerance from the limit-tolerance item) never displays >= 100 % unless it is at the limit (within tolerance, displays exactly 100 %); a value over the limit never displays <= 100 % (100.3 % -> 101 %). Examples: 99.6 % -> 99 %, exactly 100 % -> 100 %, US one beer 100.034 % -> 100 %, 100.3 % -> 101 %, 113.6 % -> 114 %, 0.29 -> 29 % (truncation bug Int(0.29*100)=28). Guard applies only to limit percentages, not to the alcohol-free-days share. Insights hero trend percent unchanged. Unit tests for the helper and a UI test that the visible gauge percent equals the hero arc (existing 568 ml pint fixture, 113.6 % -> 114). Owner ACKs R13: keep the shared gauge VoiceOver wording \"x of y unit, n percent\"; close R13 and the percent-rule question in .claude/context/open-questions.md, move todo 2026-11-22-decide-limit-percent-rounding-and-r13-wording.md to completed, mark S11 done in .planning/AUDIT-BACKLOG-2026-11-30.md, docs/domain.md display rule, DEVLOG entry. Depends on the limit-tolerance item.",
+      "status": "complete",
+      "depends_on": [
+        "261205-9xb"
+      ],
+      "planned_files": [
+        "drinkpulse/DesignSystem/DPPercent.swift",
+        "drinkpulse/DesignSystem/LimitGaugeRow.swift",
+        "drinkpulse/DesignSystem/DPArcProgress.swift",
+        "drinkpulse/Features/Dashboard/Components/HeroGauge.swift",
+        "drinkpulse/Features/Dashboard/Components/ThisWeekCard.swift",
+        "drinkpulse/Features/Dashboard/Components/GuidelineAlertCard.swift",
+        "drinkpulse/Features/Insights/Components/HealthMetricsCard.swift",
+        "drinkpulseTests/DesignSystem/DPPercentTests.swift",
+        "drinkpulseTests/DesignSystem/LimitGaugeRowTests.swift",
+        "drinkpulseUITests/Features/Dashboard/DashboardPercentRuleUITests.swift",
+        "docs/domain.md",
+        "docs/architecture.md",
+        "docs/DEVLOG.md",
+        ".claude/context/open-questions.md",
+        ".claude/context/current-focus.md",
+        ".planning/AUDIT-BACKLOG-2026-11-30.md",
+        ".planning/todos/completed/2026-11-22-decide-limit-percent-rounding-and-r13-wording.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 2,
+      "commit": "814d697d",
+      "failure_reason": null
+    },
+    {
+      "quick_id": "261205-9xd",
+      "client_id": null,
+      "description": "S12 + S13 (owner decisions 2026-12-04): S12 — NO ADR for hiding the tab bar on pushed screens; the DEVLOG 2026-11-29 entry is the record; pop-to-root code in TabReselect stays as is (no code change); close open-question (d) about the ADR / pop-to-root in .claude/context/open-questions.md with the decision. S13 — delete the local git branch trial/swiftui-tabview (03fc1fb6, unmerged; owner approved deletion, local only, no push) with git branch -D, and close open-question (f). Mark S12 and S13 done in .planning/AUDIT-BACKLOG-2026-11-30.md, DEVLOG entry. Docs-only otherwise, no Swift changes.",
+      "status": "complete",
+      "depends_on": [],
+      "planned_files": [
+        ".claude/context/open-questions.md",
+        ".claude/context/current-focus.md",
+        ".planning/AUDIT-BACKLOG-2026-11-30.md",
+        "docs/DEVLOG.md"
+      ],
+      "directory": null,
+      "worktree": null,
+      "dispatched_worktree": null,
+      "dispatched_branch": null,
+      "dispatched_base": null,
+      "wave": 1,
+      "commit": "3828f1e3",
+      "failure_reason": null
+    }
+  ]
+}
