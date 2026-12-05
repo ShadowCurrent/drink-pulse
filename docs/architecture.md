@@ -116,7 +116,10 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   Insights: `InsightsPeriodPicker` (menu at accessibility sizes), `InsightsPeriodNavigator`
   (bordered circle buttons, hidden in All), toolbar "Today" off the current period, hero +
   `AlcoholAreaChart`, `HealthMetricsCard`, `WeekdayBarChart`, `GuidelineComparisonCard`, and
-  `NoDrinksYetView` when there are no events at all.
+  `NoDrinksYetView` when there are no events at all. The hero trend line is `InsightsTrend`
+  (one band decision gives the symbol and the text; "No drinks in previous <period>" when the
+  compared total is 0 g); `InsightsViewModel+TrendWindows` decides which days are compared
+  (same elapsed days for the running period, full against full for past ones; see domain.md).
 - **Settings** (plan 0043) is the reference `Form` screen: `SettingsView` owns the `@Query`;
   each section is a small view in `Features/Settings/Components/` returning
   `Section { } header: { } footer: { }`, with its feature state (`@AppStorage`, services,

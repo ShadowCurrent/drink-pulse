@@ -47,7 +47,7 @@ Priority: **[I]** important, **[L]** less important.
 | M4 | [I] | Full test suite, coverage report, the unrun plan 0044 gate classes |
 | M5 | [I] | Owner device session: plans 0042–0048, History header, tab bar VoiceOver during fade-in, CHK-00/01/02/10, Settings AX5 picker exemption |
 | M6 | [I] | OBS-A: VoiceOver reads ~816 million on Insights chart points (raised) |
-| M7 | [L] | Insights trend semantics: ±1 % threshold, empty previous period, partial current period (raised) |
+| M7 | [L] | **Done 2026-12-05 (quick 261205-twe).** Owner decisions: keep the ±1 % band, inclusive, reading "0%" with the equal symbol (a); an empty compared previous total reads "No drinks in previous <period>" with no percent and no symbol (b); the running period compares the same number of elapsed days with the previous one (c). Was: Insights trend semantics: ±1 % threshold, empty previous period, partial current period (raised) |
 | M8 | [L] | Design-system name and WCAG test for `dpSecondaryText`; Increase Contrast variants for accent and risk colours (raised) |
 | M9 | [L] | Guideline alert card tap action (owner picks an option) |
 | M10 | [L] | **Tried and reverted 2026-12-05 (quick 261205-fjz).** `parallelizable = "YES"` for `drinkpulseUITests` (Xcode default clone count) was committed, then the full parallel UI run (250 tests: 220 passed, 12 failed, 18 skipped) had two tests that fail only in parallel (`DeleteAllDataUITests`: lost connection to the app; `ReminderSettingsUITests.test_reminderToggle_revealsAndHidesTimeRow`), so by the owner rule "nothing breaks" the scheme line was removed again. Reopen only after those parallel-only failures are understood. Was: Parallel UI tests |
@@ -92,8 +92,7 @@ context (one research and one planner for several items).
 - **M1**: **Done 2026-12-05 (quick 261205-fjy).** Delete all data (HealthKit samples first, `do/catch`,
   clear `RecoveredStores` after the commit); unit + UI test.
 - **M10**: parallel UI tests. Tried and reverted 2026-12-05 (quick 261205-fjz): two tests fail only in parallel.
-- **M7**: Insights trend semantics. Blocked on owner decisions (±1 % threshold, empty previous
-  period, partial current period).
+- **M7**: **Done 2026-12-05 (quick 261205-twe).** Insights trend semantics: band kept and shown as "0%", empty previous reads "No drinks in previous <period>", running period compares the same elapsed days.
 - **M9**: guideline alert card tap action. Blocked on the owner picking an option.
 
 Run M1 + M10 first; add M7 and M9 to the same or a second batch once decided. Batch items must not
@@ -123,7 +122,7 @@ Done and pushed (`origin/main` d1df8393): group 1 (M13, M2) and M1. M10 was trie
 
 | Order | Item | How | Blocked on |
 |-------|------|-----|------------|
-| 1 | M7 Insights trend semantics | quick batch (group 2) | owner: ±1 % threshold, empty previous period, partial current period |
+| 1 | M7 Insights trend semantics | **Done 2026-12-05 (quick 261205-twe)** | n/a |
 | 1 | M9 Guideline alert card tap action | quick batch (group 2), with M7 | owner: pick an option |
 | 2 | M11 History list filtering + M12 name autocomplete | one phase "Search and suggestions" (group 3) | nothing |
 | 3 | M3 DST at midnight in `Calendar.days(in:)` | quick task, proposal first | owner hand-verification, full suite |

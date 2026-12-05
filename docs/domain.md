@@ -85,11 +85,34 @@ fraction.
   (US one beer) reads 100, 100.3 reads 101, 113.6 reads 114, 0.29 reads 29.
 - The Alcohol-Free Days share rounds the same way **without** the guard (it is not a
   percentage of a limit): 0.996 reads 100. The Insights hero trend percent (a signed change)
-  is a different quantity and is unchanged.
+  is a different quantity (see "Insights period trend").
 - Known limit: the 50% safe/caution boundary has no such guard, so 49.6% reads 50% while
   its tier is safe.
 - Used by the Today hero arc, the gauge rows on Today and Insights (visible and spoken),
   the This Week bar labels, the weekly alert card and the Alcohol-Free Days share.
+
+### Insights period trend (owner decisions 2026-12-05, audit M7)
+
+The hero trend line (`InsightsTrend`, `InsightsViewModel+TrendWindows`) compares the shown
+period with the previous one. It is derived at read time from the same per-day grams; the hero
+total, chart and guideline comparisons are unchanged.
+
+- **Compared windows (D-03).** The running period (offset 0) of Week, Month and Year compares
+  the period start through today (n elapsed days) with the **first n days** of the previous
+  period, clamped to its length (Mar 31 against Feb compares all 28 days of Feb). Days are
+  counted, never matched by calendar date, so a leap Feb 29 is one of the first n days of a
+  leap previous year. The previous total in the parentheses is that same compared window. A
+  completed past period (offset below 0) compares full against full. All Time has no trend line.
+- **Unchanged band (D-01).** `|change| <= 0.01`, inclusive: the text reads "0%" next to the
+  `equal` symbol, so icon and number cannot disagree. Outside the band the symbol is
+  `arrow.up.right` / `arrow.down.right` and the text is the nearest whole percent with its sign
+  (`.rounded()`, ties away from zero). The trend stays neutral (no colour judgement).
+- **No previous drinks (D-02).** When the compared previous total is 0 g, whatever the current
+  total, the line reads "No drinks in previous <week|month|year>" with no percent and no symbol:
+  neither `equal` nor an arrow is true when there is nothing to compare.
+- The trend percent is **not** routed through `DPPercent`: that helper returns 0 for any
+  non-positive fraction (a decrease would read "0%" with a down arrow) and carries a limit guard
+  that is meaningless for a signed change. It is a different quantity from the limit percent.
 
 ### BAC — Widmark (not yet implemented)
 

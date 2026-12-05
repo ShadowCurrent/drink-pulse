@@ -21,3 +21,7 @@ files:
 Base glyph and text on the same rounded value; decide the empty-previous copy and the partial-
 period comparison with the owner. The last two are calculation semantics: propose first, do not
 implement unasked (AGENTS.md). Fits port step 10 (streak / calculations) or after the revamp.
+
+## Resolution (2026-12-05, quick 261205-twe)
+
+Owner decisions D-01 to D-03: (a) the unchanged band stays at 1 %, inclusive, and reads "0%" with the equal symbol; (b) an empty compared previous total reads "No drinks in previous <period>" with no percent and no symbol; (c) the running period compares the same number of elapsed days with the previous period. Commits c2941b21 (tracer), 073641e2 (band and windows), then the docs commit. Open: the copy can read as false while the period is running (open-questions.md, "Insights trend copy while the period is running").
