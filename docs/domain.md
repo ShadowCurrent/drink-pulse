@@ -28,7 +28,7 @@ unit math lands on clean numbers for every country:
 | mode | guideline | density (g/ml) | example |
 |---|---|---|---|
 | `.grams` | any | 0.789 (scientific ethanol, 20 °C) | 500 ml × 5% = 19.725 g |
-| `.standardDrinks` | US, CA | 0.789 | US 355 ml × 5% = 14.0 g = 1.0; CA 341 ml × 5% = 13.45 g = 1.0 |
+| `.standardDrinks` | US, CA | 0.789 | US 355 ml × 5% = 14.00475 g = 100.034% of the 14 g drink; CA 341 ml × 5% = 13.45245 g = 100.018% of 13.45 g (not exact; see "Limit tolerance" in the Risk level section) |
 | `.standardDrinks` | WHO, DE, AU, UK, custom | 0.8 | EU 500 ml × 5% = 20.0 g = 2.0 (WHO/DE/AU) / 2.5 UK |
 
 `AlcoholUnit` has exactly two cases: `grams` and `standardDrinks` (the old `.units`
@@ -62,9 +62,11 @@ Consumption (mode-mass, summed with the active mode/guideline density) is compar
 the **EU/UK guidelines (WHO/DE/AU/UK/custom, 0.8 density)** this is an intended
 ~1.4% convention offset that makes one 500 ml 5% beer read exactly 100% of the WHO
 daily limit. **US/CA have no offset** (consumption and limits both at 0.789).
-Because the math is clean, percentages and risk are computed **exactly** and
-formatted only at the leaf — there is no display-rounding layer (the old
-`displayValue`/`displayPct`/`todayDisplayPct` machinery was removed in plan-0025).
+Percentages are computed **exactly** and formatted only at the leaf — there is no
+display-rounding layer (the old `displayValue`/`displayPct`/`todayDisplayPct`
+machinery was removed in plan-0025). The upper-threshold *classification* (not the
+displayed figure) applies the limit tolerance described in the Risk level section,
+because the US/CA drink at density 0.789 is not exactly 100% of its limit.
 
 ### BAC — Widmark (not yet implemented)
 
@@ -260,18 +262,44 @@ not the preset name.
 ## Risk level
 
 `RiskLevel` (`Domain/RiskLevel.swift`) is the single source of truth for
-categorising any percentage-of-limit value. Use `RiskLevel.from(pct:)` everywhere
+categorising any percentage-of-limit value. Use `RiskLevel.from(pct:)` (or
+`RiskLevel.isOverLimit(pct:)` for a yes/no "over the limit" decision) everywhere
 — never write inline threshold comparisons.
 
 | Case | Condition | Color (badge/text) | Color (arc/chart) |
 |------|-----------|--------------------|-------------------|
 | `.safe` | pct < 0.5 | `dpGreen` | `dpRiskLow` |
-| `.caution` | 0.5 ≤ pct ≤ 1.0 | `dpAmber` | `dpRiskModerate` |
-| `.exceeded` | pct > 1.0 | `dpRed` | `dpRiskHigh` |
+| `.caution` | 0.5 ≤ pct ≤ 1.0 + tolerance (1.0005) | `dpAmber` | `dpRiskModerate` |
+| `.exceeded` | pct > 1.0 + tolerance (1.0005) | `dpRed` | `dpRiskHigh` |
 
 The boundary rule: **100% is `.caution`, not `.exceeded`** — the user is at the
-limit, not over it. Color extensions live in `DesignSystem/RiskLevel+Color.swift`:
+limit, not over it — and so is anything up to 0.05% above it (the limit tolerance
+below). Color extensions live in `DesignSystem/RiskLevel+Color.swift`:
 `.color` for badges and text, `.chartColor` for arcs and bar charts.
+
+### Limit tolerance (owner decision 2026-12-05)
+
+`RiskLevel.limitTolerance = 0.0005` is a **relative** tolerance on the **upper**
+threshold only: `RiskLevel.isOverLimit(pct:)` is true when `pct > 1.0 + 0.0005`. The
+0.5 safe/caution threshold has no tolerance. In grams the tolerance is limit × 0.0005:
+0.007 g at the US female daily 14 g, 0.014 g at 28 g, 0.05 g at a 100 g weekly limit,
+0.098 g at the US male weekly 196 g.
+
+Why: US and CA standard drinks run at density 0.789, so one nominal drink is not
+exactly its limit — US 355 ml × 5% = 14.00475 g = 100.034% of 14 g; CA 341 ml × 5% =
+13.45245 g = 100.018% of 13.45 g. Without a tolerance, one US drink at a one-drink limit
+read "over the limit". The tolerance changes **classification only**; displayed grams and
+percent figures are never adjusted.
+
+One shared rule, three consumers: `RiskLevel.from(pct:)` (and everything classified through
+it), the `LimitGaugeRow` "over the limit" line, and the `LogFeedback` warning haptic.
+
+Accepted compromises (a real extra millilitre on a large weekly total hides inside the
+tolerance and reads as at the limit): WHO male weekly 5 beers plus 1 ml (100.04%) and CA
+male weekly 15 beers plus 1 ml (100.038%). Known exception: CA 2 × 43 ml spirit at 40%
+is 100.898% and reads exceeded; the owner keeps the official 43 ml serving — documented,
+not fixed. The hand-verified 34-case table is executable in
+`drinkpulseTests/Domain/RiskLevelLimitToleranceTests.swift`.
 
 ## Alcohol-free and heavy days (domain rule, plan 0050)
 
@@ -340,7 +368,7 @@ not derivable from daily × n — this is why all guidelines store daily+weekly 
 independent constants rather than using a formula).
 
 CA: Health Canada LRDG-2011 (page updated 2025-03-25; still LRDG-2011, not the
-stricter CCSA-2023 guidance). 1 CA std drink = 13.45 g (341 ml × 5% × 0.789).
+stricter CCSA-2023 guidance). 1 CA std drink = 13.45 g nominal (341 ml × 5% × 0.789 = 13.45245 g).
 Men 3/day × 13.45 = 40.35 g/day; 15/week × 13.45 = 201.75 g/week.
 Women 2/day × 13.45 = 26.9 g/day; 10/week × 13.45 = 134.5 g/week.
 

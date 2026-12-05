@@ -111,6 +111,35 @@ extension DashboardViewModelTests {
         #expect(vm.riskLevel(consumedGrams: 9, limitGrams: 20) == .safe)
     }
 
+    // MARK: - Limit tolerance, end to end (US male, standard drinks, daily 28 g at density 0.789)
+
+    @Test func todayRiskLevel_caution_forTwoNominalUSBeers() throws {
+        let c = try makeContainer()
+        let profile = UserProfile(biologicalSex: .male, guidelineChoice: .us, alcoholUnit: .standardDrinks)
+        c.mainContext.insert(profile)
+        let vm = DashboardViewModel()
+        vm.profile = profile
+        vm.events = (0..<2).map { _ in
+            ConsumptionEvent(volumeMl: 355, abv: 0.05, category: .beer, icon: "🍺")
+        }
+        vm.now = .now
+        #expect(abs(vm.todayPct - 1.00033929) < 0.000001)
+        #expect(vm.todayRiskLevel == .caution)
+    }
+
+    @Test func todayRiskLevel_exceeded_forTwoRealOverUSBeers() throws {
+        let c = try makeContainer()
+        let profile = UserProfile(biologicalSex: .male, guidelineChoice: .us, alcoholUnit: .standardDrinks)
+        c.mainContext.insert(profile)
+        let vm = DashboardViewModel()
+        vm.profile = profile
+        vm.events = (0..<2).map { _ in
+            ConsumptionEvent(volumeMl: 356, abv: 0.05, category: .beer, icon: "🍺")
+        }
+        vm.now = .now
+        #expect(vm.todayRiskLevel == .exceeded)
+    }
+
     @Test func fraction_isZero_whenLimitIsZero() throws {
         let c = try makeContainer()
         let profile = UserProfile(biologicalSex: .male, guidelineChoice: .who, alcoholUnit: .standardDrinks)

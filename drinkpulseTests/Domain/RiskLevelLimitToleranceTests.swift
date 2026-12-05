@@ -152,6 +152,12 @@ import Testing
         #expect(abs(Self.percent(of: testCase) * 100 - testCase.expectedPercent) < 0.000001)
     }
 
+    @Test(arguments: cases)
+    func isOverLimit_agreesWithExceeded(_ testCase: Case) {
+        let pct = Self.percent(of: testCase)
+        #expect(RiskLevel.isOverLimit(pct: pct) == (RiskLevel.from(pct: pct) == .exceeded))
+    }
+
     @Test func table_hasThirtyFourDistinctCases() {
         #expect(Self.cases.count == 34)
         #expect(Set(Self.cases.map(\.name)).count == 34)
