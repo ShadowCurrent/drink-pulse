@@ -25,3 +25,10 @@ Owner picks rounding or truncation; then one shared percent formatter for the ar
 This Week captions and the alert (display only, not a calculation change). Owner acks or rejects
 R13. Decide before port step 9 (copy), so strings are written once. Source: plan 0046
 execution.md "Final code review"; open-questions "Plan 0046 open items".
+
+## Resolved
+
+2026-12-05, quick 261205-9xc. Owner decision variant B: one percent rule everywhere, nearest whole
+percent with ties to even, guarded against the shared over-limit rule so the number never contradicts
+the risk state. R13 wording kept ("x of y unit, n percent"). Implemented as `DPPercent`
+(`drinkpulse/DesignSystem/DPPercent.swift`). See the DEVLOG entry "quick 261205-9xc".

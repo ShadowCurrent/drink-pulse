@@ -82,7 +82,11 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   Comparison does for the user's guideline: visible check mark, spoken "<name>, your
   guideline"); `NoDrinksYetView` (`ContentUnavailableView` + bordered Log a Drink, identifier
   `empty.logADrink`; History and Insights); `RiskLevel+Status` (`statusTitle`, `statusSymbol`);
-  `numbersCountDown` environment value (direction of `numericText`).
+  `numbersCountDown` environment value (direction of `numericText`). `DPPercent`
+  (`DesignSystem/DPPercent.swift`) is the one percent formatter (round to nearest-even,
+  guarded by the shared `RiskLevel` over-limit rule for limit percentages, display only);
+  `DPArcProgress`, `LimitGaugeRow`, `ThisWeekCard`, `GuidelineAlertCard` and
+  `HealthMetricsCard` call it.
 - **No `ViewThatFits` or lazy adaptive grids around text** (plan 0046 Task 7): the audit
   reported `dynamicType` on every text inside them (it measures the alternative that is not
   shown). Adaptive layouts branch on `dynamicTypeSize.isAccessibilitySize` instead (HStack /

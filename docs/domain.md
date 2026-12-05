@@ -63,10 +63,33 @@ the **EU/UK guidelines (WHO/DE/AU/UK/custom, 0.8 density)** this is an intended
 ~1.4% convention offset that makes one 500 ml 5% beer read exactly 100% of the WHO
 daily limit. **US/CA have no offset** (consumption and limits both at 0.789).
 Percentages are computed **exactly** and formatted only at the leaf — there is no
-display-rounding layer (the old `displayValue`/`displayPct`/`todayDisplayPct`
+display-rounding layer apart from the one leaf formatter below, which nothing feeds back
+into a calculation (the old `displayValue`/`displayPct`/`todayDisplayPct`
 machinery was removed in plan-0025). The upper-threshold *classification* (not the
 displayed figure) applies the limit tolerance described in the Risk level section,
 because the US/CA drink at density 0.789 is not exactly 100% of its limit.
+
+### Displayed percent of limit (owner decision 2026-12-05, audit S11, variant B)
+
+Every percent-of-limit text goes through `DPPercent` (`DesignSystem/DPPercent.swift`).
+The rule is display only; risk tier, gauge fill and every calculation keep the exact
+fraction.
+
+- Round to the nearest whole percent, **ties to even** (the default of Apple's percent
+  `FormatStyle`; 12.5 reads 12, 13.5 reads 14). No cap at 100 (150% reads 150%). A
+  negative, NaN or infinite fraction reads 0.
+- **Guard against the shared over-limit rule** (`RiskLevel.isOverLimit(pct:)`, see Risk
+  level): over the limit reads at least 101, within the limit never reads above 100, and at
+  the limit (within the tolerance, on either side of 100%) reads exactly 100. The number
+  therefore never contradicts the tier. Examples: 99.6 reads 99, 100 reads 100, 100.034
+  (US one beer) reads 100, 100.3 reads 101, 113.6 reads 114, 0.29 reads 29.
+- The Alcohol-Free Days share rounds the same way **without** the guard (it is not a
+  percentage of a limit): 0.996 reads 100. The Insights hero trend percent (a signed change)
+  is a different quantity and is unchanged.
+- Known limit: the 50% safe/caution boundary has no such guard, so 49.6% reads 50% while
+  its tier is safe.
+- Used by the Today hero arc, the gauge rows on Today and Insights (visible and spoken),
+  the This Week bar labels, the weekly alert card and the Alcohol-Free Days share.
 
 ### BAC — Widmark (not yet implemented)
 
@@ -274,7 +297,8 @@ categorising any percentage-of-limit value. Use `RiskLevel.from(pct:)` (or
 
 The boundary rule: **100% is `.caution`, not `.exceeded`** — the user is at the
 limit, not over it — and so is anything up to 0.05% above it (the limit tolerance
-below). Color extensions live in `DesignSystem/RiskLevel+Color.swift`:
+below); the shown percent is rounded and guarded so it never contradicts the tier (see
+"Displayed percent of limit"; the 50% boundary has no such guard). Color extensions live in `DesignSystem/RiskLevel+Color.swift`:
 `.color` for badges and text, `.chartColor` for arcs and bar charts.
 
 ### Limit tolerance (owner decision 2026-12-05)

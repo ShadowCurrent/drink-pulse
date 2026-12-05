@@ -386,8 +386,9 @@ checkpoint (moved from step 11 by plan 0051, D0051-4).
   per launch; rounded large titles "Today" / "Insights" collapse and subtitle; Insights ← / → /
   "Today" number roll and chart morph, VoiceOver hears the period announcement once per change;
   Light / Dark / Increase Contrast of hero mesh, glyph cut-out and tint.
-- The hero arc shows a rounded percent, the gauge rows a truncated one (114 % vs 113 % for the
-  same day). Both are the old rules; unify (owner call, display only)?
+- Resolved 2026-12-05 (owner, quick 261205-9xc): one percent rule everywhere
+  (`DesignSystem/DPPercent.swift`): nearest whole percent, ties to even, guarded so the number
+  agrees with the risk state; display only, no calculation change.
 - Element-less `contrast` findings on Insights (standard 4, dark 1) and Today dark over limit (1)
   are ignored under D11-31; bisection did not localize them (not the chart axes, the navigator
   centre or its buttons). Check with Accessibility Inspector on a device.
@@ -395,12 +396,13 @@ checkpoint (moved from step 11 by plan 0051, D0051-4).
   `effectiveRiskLevel`) as "Passed" from a stale index (tooling, not app code).
 
 - Final review (2026-11-21): guideline comparison rows use the shared gauge wording ("x of y
-  unit, n percent") instead of D0046-12's "n% of limit" — needs an owner ack (R13). D11-31's
+  unit, n percent") instead of D0046-12's "n% of limit" (R13); acked by the owner on 2026-12-05,
+  the wording stays. D11-31's
   element-less contrast exemption now also covers Insights standard / dark and Today dark over
   limit, cause not localized (R17). Nine minor review findings are listed in plan 0046
   `execution.md` ("Final code review").
 
-**To resolve**: owner device pass (larger test pass), then a decision on the percent rule; ack R13.
+**To resolve**: owner device pass (larger test pass).
 
 ## History audit findings after the port (plan 0045)
 
