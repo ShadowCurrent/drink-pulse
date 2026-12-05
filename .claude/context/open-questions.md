@@ -24,25 +24,18 @@ transition long), so this is unverified. **Suggested check:** one VoiceOver pass
 from Edit Drink); if the items are focusable, set `accessibilityElementsHidden` on the bar for the
 reveal and restore it in `settle`.
 
-**(d) Edit Drink and Settings pickers hide the tab bar: write an ADR?** It is a HIG Tab bars
-deviation ("make sure the tab bar is visible when people navigate", exception: modals). ADR-0014
-(frozen) records only the earlier tab bar deviation, and DEVLOG 2026-11-29 holds this decision.
-Decide whether it needs its own ADR. Related: pop-to-root on reselect is unreachable while the bar
-is hidden on every pushed screen; decide whether that code in `TabReselect` stays.
-
 **(e) Device-only cause of a stale hidden bar.** The bar was once found hidden on a root screen
 after minutes in the background on the iPhone. Not reproduced on the simulator; the foreground
 recompute repairs it (now unit-tested through a posted `UIScene.willEnterForegroundNotification`).
 If it shows again, the `Shell` log category records each visibility change (a Bool only).
-
-**(f) Trial branch `trial/swiftui-tabview` (03fc1fb).** Not merged, kept until the owner says to
-delete it.
 
 **(g) Test gaps recorded as excluded UIKit glue.** The Reduce Motion branch of the reveal (system
 setting, no injection point), the progress-driven fade during a real swipe (XCUITest cannot query
 mid-gesture; hand check on device), and `UIKitTabShell.Coordinator.tabBarController(_:shouldSelectTab:)`
 (covered by `test_reselectingSelectedTab_scrollsPageBackToTop`). Minor, test only: `waitUntil` is
 duplicated in `UIKitTabShellUITests` and `EditDrinkPushUITests`.
+
+Resolved 2026-12-04 by the owner and removed from this list: item d (no ADR for hiding the tab bar on pushed screens, the DEVLOG entry of 2026-11-29 16:55 is the record, and the pop-to-root code in `TabReselect` stays as is) and item f (the local branch `trial/swiftui-tabview` was deleted, it pointed at 03fc1fb6). Details: `docs/DEVLOG.md`, entry of 2026-12-04.
 
 ---
 

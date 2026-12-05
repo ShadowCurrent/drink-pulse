@@ -25,9 +25,10 @@ simulator, 0 warnings, no production code changed. Next: the owner's decisions i
 - **2026-11-30, quick 261130-e6q, audit S4 done:** de-dup tie and clock-skew tests pinned for events, templates and the profile, fetch failures in the sweep, the insert-time guard and the profile de-dup are logged (`PersistenceFetch`), winner rule unchanged, nothing pushed, full suite still owed.
 - **Unknown:** the device-only cause of the bar once found hidden on a root screen after a long
   background (not reproduced); the foreground recompute repairs it; `Shell` log category records changes.
-- **Consequence:** pop-to-root on reselect is now unreachable (no bar on pushed screens); code kept.
-- **Trial branch** `trial/swiftui-tabview` (03fc1fb, native SwiftUI TabView): owner found it the same,
-  not merged; kept until the owner says to delete it.
+- **Consequence:** pop-to-root on reselect is now unreachable (no bar on pushed screens); the code stays as is by
+  owner decision 2026-12-04 (S12). No ADR is written for hiding the bar: the DEVLOG entry of 2026-11-29 16:55 is the record.
+- **Trial branch** `trial/swiftui-tabview` (03fc1fb, native SwiftUI TabView): owner found it the same, never merged,
+  deleted locally on 2026-12-04 (owner decision, S13). Restore: `git branch trial/swiftui-tabview 03fc1fb6` (works while the commit object exists).
 - **Scoped tests (all green on iPhone 18 Pro sim, quick 261129-thz):** unit `TabBarVisibilityTests`,
   `TabReselectTests`, `TabReselectScrollerTests` (28 tests); UI `UIKitTabShellUITests` (7),
   `EditDrinkPushUITests` (6), one UI class per run.
