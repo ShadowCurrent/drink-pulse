@@ -6137,3 +6137,7 @@ All four are available at the iOS 27.0 minimum deployment target, and none needs
 **Housekeeping:** the stale `.planning/STATE.md` Pending Todos link to the moved percent-rounding todo was removed.
 
 **Not run (owner decision):** the other `drinkpulseUITests` classes and the full suite.
+
+## 2026-12-05 08:05 — domain.md risk level section matched to the code
+
+**What:** the "Risk level" section of `docs/domain.md` still described the pre-plan-0042 colour API (`DesignSystem/RiskLevel+Color.swift` with `.color` / `.chartColor` and `dpGreen` / `dpAmber` / `dpRed` / `dpRisk*` hues). None of those names exist in the code any more. The table now lists the real presentation API: `tone` (asset colours `RiskLow` / `RiskModerate` / `RiskHigh`, `RiskLevel+Tone.swift`) and `statusSymbol` (`RiskLevel+Status.swift`, with `statusTitle`). Docs only, no Swift change. Closes the open item recorded in the 261205-9xb entry. Frozen plan 0042 files keep their historical references.

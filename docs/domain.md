@@ -289,17 +289,20 @@ categorising any percentage-of-limit value. Use `RiskLevel.from(pct:)` (or
 `RiskLevel.isOverLimit(pct:)` for a yes/no "over the limit" decision) everywhere
 — never write inline threshold comparisons.
 
-| Case | Condition | Color (badge/text) | Color (arc/chart) |
-|------|-----------|--------------------|-------------------|
-| `.safe` | pct < 0.5 | `dpGreen` | `dpRiskLow` |
-| `.caution` | 0.5 ≤ pct ≤ 1.0 + tolerance (1.0005) | `dpAmber` | `dpRiskModerate` |
-| `.exceeded` | pct > 1.0 + tolerance (1.0005) | `dpRed` | `dpRiskHigh` |
+| Case | Condition | `tone` (asset colour) | `statusSymbol` |
+|------|-----------|-----------------------|----------------|
+| `.safe` | pct < 0.5 | `RiskLow` | `checkmark.circle.fill` |
+| `.caution` | 0.5 ≤ pct ≤ 1.0 + tolerance (1.0005) | `RiskModerate` | `exclamationmark.circle.fill` |
+| `.exceeded` | pct > 1.0 + tolerance (1.0005) | `RiskHigh` | `exclamationmark.triangle.fill` |
 
 The boundary rule: **100% is `.caution`, not `.exceeded`** — the user is at the
 limit, not over it — and so is anything up to 0.05% above it (the limit tolerance
 below); the shown percent is rounded and guarded so it never contradicts the tier (see
-"Displayed percent of limit"; the 50% boundary has no such guard). Color extensions live in `DesignSystem/RiskLevel+Color.swift`:
-`.color` for badges and text, `.chartColor` for arcs and bar charts.
+"Displayed percent of limit"; the 50% boundary has no such guard). Presentation extensions live in `DesignSystem/`:
+`RiskLevel+Tone.swift` holds `tone`, the one risk colour for every risk mark and risk
+text (arcs, gauges, chart bars, status text; plan 0042, D0042-1), and
+`RiskLevel+Status.swift` holds `statusTitle` and `statusSymbol` (plan 0046). Risk is
+never colour alone: the status title, symbol and percent carry it too.
 
 ### Limit tolerance (owner decision 2026-12-05)
 
