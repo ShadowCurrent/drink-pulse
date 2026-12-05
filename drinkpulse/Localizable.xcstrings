@@ -1148,6 +1148,17 @@
         }
       }
     },
+    "insights.hero.noPrevDrinks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No drinks in previous %@"
+          }
+        }
+      }
+    },
     "insights.hero.total" : {
       "extractionState" : "manual",
       "localizations" : {

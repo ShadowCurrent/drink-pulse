@@ -58,17 +58,20 @@ struct InsightsHeroCard: View {
         .onChange(of: vm.activeOffset) { selectedDate = nil }
     }
 
+    @ViewBuilder
     private var trend: some View {
-        let change = vm.trendFraction
-        let symbol = abs(change) <= 0.01 ? "equal" : (change > 0 ? "arrow.up.right" : "arrow.down.right")
-        let percent = "\(Int((change * 100).rounded()))%"
-        let text = String(format: String(localized: "insights.hero.vsPrev"),
-                          percent,
-                          vm.period.localizedLabel.lowercased(),
-                          vm.formattedValue(vm.prevPeriodTotalGrams))
-        return Label(text, systemImage: symbol)
+        if let display = vm.trendDisplay {
+            Group {
+                if let symbol = display.symbolName {
+                    Label(display.text, systemImage: symbol)
+                } else {
+                    Text(display.text)
+                }
+            }
             .font(.subheadline)
             .foregroundStyle(Color.dpSecondaryText)
+            .accessibilityIdentifier("insights.hero.trend")
+        }
     }
 }
 
