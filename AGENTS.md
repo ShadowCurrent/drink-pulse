@@ -182,8 +182,9 @@ must never retroactively change past events.
   - `.standardDrinks` with WHO, DE, AU, UK or custom → **0.8**: 500 ml × 5% = 20.0 g
     = exactly 2.0 standard drinks (WHO/DE/AU, 10 g each) / 2.5 UK units. UK unit
     size = 8.0 g; UK weekly limit = 14 × 8.0 = 112 g.
-  - `.standardDrinks` with US or CA → **0.789**: US 355 ml × 5% = 14.0 g = exactly
-    1.0 US standard drink (14 g); CA 341 ml × 5% = 13.45 g = 1.0.
+  - `.standardDrinks` with US or CA → **0.789**: US 355 ml × 5% = 14.00475 g =
+    100.034% of the 14 g US standard drink; CA 341 ml × 5% = 13.45245 g = 100.018%
+    of 13.45 g. These are not exact (see the tolerance bullet below).
   - `AlcoholUnit` has exactly two cases, `grams` and `standardDrinks`; the UK shows
     "units" through `unitLabel(for:)`, not through a separate case. Details in
     `docs/domain.md`.
@@ -196,7 +197,11 @@ must never retroactively change past events.
   (WHO/DE/AU/UK/custom, 0.8 density) this is an intended ~1.4% convention offset
   (one beer = 100% of the WHO daily limit); US/CA have no offset (consumption and
   limits both at 0.789). Percentages/risk are computed exactly and formatted only
-  at the leaf — there is no display-rounding layer.
+  at the leaf — there is no display-rounding layer. The upper limit threshold
+  carries a relative tolerance of 0.0005 through `RiskLevel.isOverLimit(pct:)`
+  (owner decision 2026-12-05), so one nominal US/CA drink at a one-drink limit
+  reads "at the limit", not "over"; details, the two accepted compromises and
+  the CA 43 ml exception are in `docs/domain.md`.
 - **BAC** uses Widmark with sex-specific r factor. ALWAYS:
   - Label BAC output as an estimate, not medical advice.
   - Show units clearly: app uses **‰ (per mille)** by default in EU

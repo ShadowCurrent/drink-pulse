@@ -152,6 +152,16 @@ enum UITestSeed {
             return
         }
 
+        if datasetArgument == "usatlimit" {
+            seedUSLimitEvents(into: context, volumeMl: 355)
+            return
+        }
+
+        if datasetArgument == "usoverlimit" {
+            seedUSLimitEvents(into: context, volumeMl: 356)
+            return
+        }
+
         if seedProvenanceFixture {
             let pint = ConsumptionEvent(
                 consumptionDate: .now, volumeMl: 568, abv: 0.05, quantity: 1,

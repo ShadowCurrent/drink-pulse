@@ -80,6 +80,20 @@ extension UITestSeed {
         ))
     }
 
+    /// Datasets `usatlimit` (355 ml) and `usoverlimit` (356 ml): two 5 % beers logged now, meant
+    /// for the US guideline with the seeded male profile (daily limit 28 g, standard drinks at
+    /// density 0.789). 2 x 355 ml is 100.034 % of the limit (at it, not over); 2 x 356 ml is
+    /// 100.316 % (over it). Limit tolerance, plan 261205-9xb.
+    @MainActor
+    static func seedUSLimitEvents(into context: ModelContext, volumeMl: Double) {
+        for _ in 0..<2 {
+            context.insert(ConsumptionEvent(
+                consumptionDate: .now, volumeMl: volumeMl, abv: 0.05, quantity: 1,
+                category: .beer, icon: "🍺"
+            ))
+        }
+    }
+
     /// Dataset `paginationstress`: 3 events a day for 20 days (60, more than one 50-event
     /// page) plus a 999 ml marker 40 days ago that only a second page loads.
     private static let paginationStressCountsPerDay = Array(repeating: 3, count: 20)
