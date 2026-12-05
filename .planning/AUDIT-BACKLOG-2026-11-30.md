@@ -50,7 +50,7 @@ Priority: **[I]** important, **[L]** less important.
 | M7 | [L] | Insights trend semantics: ±1 % threshold, empty previous period, partial current period (raised) |
 | M8 | [L] | Design-system name and WCAG test for `dpSecondaryText`; Increase Contrast variants for accent and risk colours (raised) |
 | M9 | [L] | Guideline alert card tap action (owner picks an option) |
-| M10 | [L] | Parallel UI tests |
+| M10 | [L] | **Config done 2026-12-05 (quick 261205-fjz), owner-approved full parallel UI run pending.** `parallelizable = "YES"` for `drinkpulseUITests` in the shared scheme; the unit target stays serial; no test plan. No worker cap (owner decision: Xcode default clone count; a cap cannot live in the scheme or a test plan). Keep if the full UI run passes with nothing broken (all serially passing tests also pass, clones boot), revert the one scheme line otherwise. Was: Parallel UI tests |
 | M11 | [L] | History list filtering |
 | M12 | [L] | Name autocomplete scoped by drink category and ABV |
 | M13 | [L] | **Done 2026-12-05 (gsd-fast, owner variant A).** `git.branching_strategy: milestone`, `git.base_branch: main` in the local gitignored `.planning/config.json`; push `main` before a new milestone (branch forks off `origin/main`). Was: Branch-per-milestone workflow in GSD config (raised) |
@@ -91,7 +91,7 @@ context (one research and one planner for several items).
 
 - **M1**: **Done 2026-12-05 (quick 261205-fjy).** Delete all data (HealthKit samples first, `do/catch`,
   clear `RecoveredStores` after the commit); unit + UI test.
-- **M10**: parallel UI tests. Ready now.
+- **M10**: parallel UI tests. Config done 2026-12-05 (quick 261205-fjz), full parallel UI run pending.
 - **M7**: Insights trend semantics. Blocked on owner decisions (±1 % threshold, empty previous
   period, partial current period).
 - **M9**: guideline alert card tap action. Blocked on the owner picking an option.

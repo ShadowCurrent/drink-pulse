@@ -617,3 +617,9 @@ on the device; the History UI tests are updated by quick task 261129-ggs.
   store. No instability was seen in this task.
 
 **To resolve**: owner decides the tie-break (a) and whether (b) and (c) get a quick item.
+
+## Parallel UI tests: full run decides keep or revert (quick 261205-fjz, 2026-12-05)
+
+`parallelizable = "YES"` is set for `drinkpulseUITests` in the shared scheme (the unit target stays serial). Owner decision 2026-12-05: Xcode default clone count (no worker cap; neither the scheme nor a test plan can hold one, and no Xcode user default is written); keep parallel if the owner-approved full UI run passes, revert otherwise. The criterion is only that nothing breaks: every test that passes serially also passes in parallel and the clones boot (audit item L3 known flaky classes do not count as new). Revert by reverting the one-line scheme commit. See the DEVLOG entry "audit M10: parallel UI tests config" for the exact command and sources.
+
+**To resolve**: the full parallel UI run passes (then close audit item M10 and this question) or the scheme line is reverted.

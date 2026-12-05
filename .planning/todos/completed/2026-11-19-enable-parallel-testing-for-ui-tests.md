@@ -65,3 +65,13 @@ and 5 negative asserts always wait the full timeout on the passing path
 `GuidelinePickerUITests.swift:89`, `ReminderSettingsUITests.swift:39`,
 `EditDeleteConfirmationUITests.swift:139` and `EditVolumeIntegrityUITests.swift:42`.
 Shortening a negative assert weakens the regression check, so do it carefully.
+
+## Resolution (2026-12-05, audit M10, quick 261205-fjz, owner decision "config only, owner measures")
+
+Done: `parallelizable = "YES"` for the `drinkpulseUITests` testable in the shared scheme; `drinkpulseTests` stays `NO`; no test plan. One class (`TodayLimitToleranceUITests`) ran on the iPhone 18 Pro simulator through Xcode MCP: 2 passed, and the run used "Clone 1 of iPhone 18 Pro", so `RunSomeTests` honours the scheme setting.
+
+Sources: Apple DocumentationSearch has no page for XCTest simulator clones or the scheme `parallelizable` attribute (only Swift Testing in-process parallelism and the test plan option list, which has no parallel flag or worker count); the setting rests on `man xcodebuild` (Xcode 27.2, 27B52).
+
+Worker cap: not expressible in the scheme or a test plan. Owner decision 2026-12-05: Xcode default clone count; keep parallel if the owner-approved full UI run passes, revert otherwise. No Xcode user default written.
+
+Not done here (steps 1, 3 and 4 of the original list): baseline and full runs. Measurement pending: the orchestrator runs one full parallel UI run with the owner's approval. Revert rule: any test that passes serially but fails in parallel, or clones that fail to boot, means reverting the scheme line; no speed threshold. See DEVLOG "2026-12-05 11:34 — audit M10: parallel UI tests config".
