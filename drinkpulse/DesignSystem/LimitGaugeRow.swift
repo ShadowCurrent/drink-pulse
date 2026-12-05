@@ -4,6 +4,8 @@ import SwiftUI
 /// the hand-drawn capsule + `GeometryReader` bars. The tint is the risk tone of the fraction;
 /// risk is never colour alone (percent and "over the limit" text carry it too). The VoiceOver
 /// value comes from the String Catalog (`dashboard.overview.gauge.accessibilityValue`).
+/// The "over the limit" line appears when `RiskLevel.isOverLimit(pct:)` says so, the same rule as
+/// the tone and the hero status.
 struct LimitGaugeRow: View {
     @Environment(\.numbersCountDown) private var countsDown
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -24,6 +26,11 @@ struct LimitGaugeRow: View {
     /// 0 when there is no limit (a profile without a daily limit must not divide by zero).
     nonisolated static func fraction(consumed: Double, limit: Double) -> Double {
         limit > 0 ? consumed / limit : 0
+    }
+
+    /// True when the row's consumption is over its limit by `RiskLevel.isOverLimit(pct:)`.
+    nonisolated static func isOverLimit(consumed: Double, limit: Double) -> Bool {
+        RiskLevel.isOverLimit(pct: fraction(consumed: consumed, limit: limit))
     }
 
     /// The spoken value of the row, built from the catalog format. The percent is truncated
@@ -68,7 +75,7 @@ struct LimitGaugeRow: View {
             .gaugeStyle(.linearCapacity)
             .tint(tone)
 
-            if fraction > 1 {
+            if Self.isOverLimit(consumed: consumedGrams, limit: limitGrams) {
                 Text(String(
                     format: String(localized: "dashboard.overview.overLimit"),
                     format(consumedGrams - limitGrams) + " " + unitLabel

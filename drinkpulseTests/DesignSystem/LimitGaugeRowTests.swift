@@ -17,6 +17,29 @@ import Testing
         #expect(LimitGaugeRow.fraction(consumed: 10, limit: 20) == 0.5)
     }
 
+    // MARK: - Over-limit line (RiskLevel.isOverLimit, limit tolerance)
+
+    /// One US drink (355 ml at 5 %, 14.00475 g) at a 14 g limit shows no over-limit line.
+    @Test func test_isOverLimit_isFalse_forOneNominalUSDrink() {
+        #expect(!LimitGaugeRow.isOverLimit(consumed: 14.00475, limit: 14))
+    }
+
+    /// 356 ml (14.0442 g, 100.316 %) is a real overage.
+    @Test func test_isOverLimit_isTrue_forOneMillilitreOver() {
+        #expect(LimitGaugeRow.isOverLimit(consumed: 14.0442, limit: 14))
+    }
+
+    @Test func test_isOverLimit_isFalse_whenThereIsNoLimit() {
+        #expect(!LimitGaugeRow.isOverLimit(consumed: 20, limit: 0))
+    }
+
+    @Test(arguments: [(10.0, 20.0), (20.0, 20.0), (14.00475, 14.0), (14.0442, 14.0), (30.0, 20.0)])
+    func test_isOverLimit_agreesWithRiskLevel(_ pair: (Double, Double)) {
+        let fraction = LimitGaugeRow.fraction(consumed: pair.0, limit: pair.1)
+        #expect(LimitGaugeRow.isOverLimit(consumed: pair.0, limit: pair.1)
+                == (RiskLevel.from(pct: fraction) == .exceeded))
+    }
+
     // MARK: - VoiceOver value (catalog-backed, wording unchanged)
 
     @Test func test_spokenValue_composesConsumedLimitUnitAndPercent() {

@@ -4,8 +4,9 @@ import SwiftUI
 /// Chooses the haptic for one logged drink: `.warning` when that drink takes today over the
 /// daily limit, `.success` otherwise (plan 0044 D0044-3).
 ///
-/// "Over the limit" is `DashboardViewModel.todayPct > 1`, the same value the Today hero shows,
-/// so no limit formula is duplicated here.
+/// "Over the limit" is `RiskLevel.isOverLimit(pct:)` applied to `DashboardViewModel.todayPct`, the
+/// value the Today hero shows, so the haptic agrees with the hero status and no limit formula or
+/// threshold is duplicated here.
 @MainActor
 enum LogFeedback {
 
@@ -21,7 +22,7 @@ enum LogFeedback {
         let before = todayPct(
             todayEvents.filter { $0 !== logged }, profile: profile, now: now, calendar: calendar
         )
-        return before <= 1 && after > 1 ? .warning : .success
+        return !RiskLevel.isOverLimit(pct: before) && RiskLevel.isOverLimit(pct: after) ? .warning : .success
     }
 
     private static func todayPct(

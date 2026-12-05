@@ -67,4 +67,36 @@ import Testing
         let logged = beer(ml: 250, abv: 0.05)
         #expect(feedback(today: [logged], logged: logged, profile: profile) == .success)
     }
+
+    // MARK: - US, standard drinks (density 0.789): 355 ml at 5 % = 14.00475 g, 100.034 % of 14 g
+
+    private func usProfile(_ sex: BiologicalSex) -> UserProfile {
+        UserProfile(biologicalSex: sex, guidelineChoice: .us, alcoholUnit: .standardDrinks)
+    }
+
+    /// One nominal US drink at a one-drink limit is at the limit, not over it.
+    @Test func test_feedback_usFemale_oneNominalDrink_isSuccess() {
+        let logged = beer(ml: 355, abv: 0.05)
+        #expect(feedback(today: [logged], logged: logged, profile: usProfile(.female)) == .success)
+    }
+
+    /// 356 ml is 100.316 % of 14 g: a real overage.
+    @Test func test_feedback_usFemale_oneMillilitreOver_isWarning() {
+        let logged = beer(ml: 356, abv: 0.05)
+        #expect(feedback(today: [logged], logged: logged, profile: usProfile(.female)) == .warning)
+    }
+
+    /// Male daily limit 28 g: two nominal drinks are 100.034 %, still at the limit.
+    @Test func test_feedback_usMale_secondNominalDrink_isSuccess() {
+        let first = beer(ml: 355, abv: 0.05, hoursAgo: 1)
+        let second = beer(ml: 355, abv: 0.05)
+        #expect(feedback(today: [first, second], logged: second, profile: usProfile(.male)) == .success)
+    }
+
+    /// The third drink crosses from 100.034 % to 150 %.
+    @Test func test_feedback_usMale_thirdNominalDrink_isWarning() {
+        let earlier = [beer(ml: 355, abv: 0.05, hoursAgo: 2), beer(ml: 355, abv: 0.05, hoursAgo: 1)]
+        let third = beer(ml: 355, abv: 0.05)
+        #expect(feedback(today: earlier + [third], logged: third, profile: usProfile(.male)) == .warning)
+    }
 }
