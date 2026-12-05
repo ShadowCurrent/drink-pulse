@@ -134,23 +134,69 @@ final class HealthService {
     private func performRemoveSample(healthKitUUID: UUID?, eventUUID: UUID) async {
         guard await isAuthorizedForWrite() else { return }
         do {
-            // The captured UUID can be stale: a queued update replaces the sample before this
-            // serialized remove runs (F2, 10-DECISION-F2.md). Resolve the current sample by
-            // dp_event_uuid first; the captured UUID is only a fallback.
-            var target = healthKitUUID
-            do {
-                if let current = try await store.sampleUUID(forEventUUID: eventUUID) {
-                    target = current
-                }
-            } catch {
-                logger.error("Health remove lookup failed: \(error.localizedDescription)")
-            }
-            if let target {
-                try await store.delete(uuid: target)
-            }
+            try await deleteSample(healthKitUUID: healthKitUUID, eventUUID: eventUUID)
         } catch {
             logger.error("Health remove failed: \(error.localizedDescription)")
         }
+    }
+
+    /// Resolve-then-delete shared by the best-effort remove and the bulk removal. The captured
+    /// UUID can be stale: a queued update replaces the sample before this serialized remove runs
+    /// (F2, 10-DECISION-F2.md), so the current sample is resolved by dp_event_uuid first and the
+    /// captured UUID is only a fallback. A lookup failure with no fallback is rethrown so a bulk
+    /// caller can count it; with a fallback it is logged and the fallback is deleted.
+    private func deleteSample(healthKitUUID: UUID?, eventUUID: UUID) async throws {
+        var target = healthKitUUID
+        do {
+            if let current = try await store.sampleUUID(forEventUUID: eventUUID) {
+                target = current
+            }
+        } catch {
+            logger.error("Health remove lookup failed: \(error.localizedDescription)")
+            if target == nil { throw error }
+        }
+        if let target {
+            try await store.delete(uuid: target)
+        }
+    }
+
+    // MARK: - Bulk removal (Delete All Data)
+
+    /// Removes the app's Health samples for every event. Never requests authorization and ignores
+    /// the Write to Apple Health toggle: samples written while it was on are removed even if it is
+    /// off now. Health unavailable or not determined means the app cannot have written anything,
+    /// so nothing is attempted and no warning is due. Never mutates the events.
+    func removeAllSamples(of events: [ConsumptionEvent]) async -> HealthBulkRemoval {
+        guard store.isHealthDataAvailable else { return .nothingToRemove }
+        switch authorizationStatus() {
+        case .notDetermined:
+            return .nothingToRemove
+        case .denied:
+            let linked = events.filter { $0.healthKitUUID != nil }.count
+            guard linked > 0 else { return .nothingToRemove }
+            logger.notice("Bulk Health removal skipped: write denied, \(linked) linked events")
+            return HealthBulkRemoval(attempted: 0, failed: 0, samplesMayRemain: true)
+        case .authorized:
+            break
+        }
+        var failed = 0
+        for event in events {
+            let eventUUID = event.uuid
+            let cached = event.healthKitUUID
+            var didFail = false
+            await runSerial(eventUUID) { [weak self] in
+                guard let self else { return }
+                do {
+                    try await self.deleteSample(healthKitUUID: cached, eventUUID: eventUUID)
+                } catch {
+                    self.logger.error("Bulk Health removal: delete failed: \(String(describing: type(of: error)))")
+                    didFail = true
+                }
+            }
+            if didFail { failed += 1 }
+        }
+        logger.notice("Bulk Health removal finished: \(events.count) attempted, \(failed) failed")
+        return HealthBulkRemoval(attempted: events.count, failed: failed, samplesMayRemain: false)
     }
 
     // MARK: - Per-event serialization

@@ -11,7 +11,6 @@ struct DataSection: View {
     @State private var pendingDC: (csv: String, count: Int)?
     @State private var importResult: ImportResult?
     @State private var importError: String?
-    @State private var showDeleteConfirm = false
     @State private var pendingExport: BackupExport?
     @State private var showExporter = false
     @State private var exportError: String?
@@ -132,31 +131,7 @@ struct DataSection: View {
             }
         }
 
-        deleteSection
-    }
-
-    // MARK: - Delete section
-
-    /// Text-only destructive button in its own section (FINDINGS trade-off 6); the version
-    /// footer closes the screen (D0043-5).
-    private var deleteSection: some View {
-        Section {
-            Button(String(localized: "settings.data.deleteAll"), role: .destructive) {
-                showDeleteConfirm = true
-            }
-            .alert(
-                String(localized: "settings.data.deleteAll.title"),
-                isPresented: $showDeleteConfirm
-            ) {
-                Button(String(localized: "action.deleteAll"), role: .destructive) { deleteAllData() }
-                Button(String(localized: "action.cancel"), role: .cancel) { }
-            } message: {
-                Text(String(localized: "settings.data.deleteAll.message"))
-            }
-        } footer: {
-            AppVersionFooter()
-                .padding(.top, 16)
-        }
+        DeleteAllDataSection()
     }
 
     // MARK: - Export
@@ -221,24 +196,6 @@ struct DataSection: View {
         guard let p = pendingDC else { return }
         pendingDC = nil
         importResult = DrinkControlImporter().importCSV(p.csv, into: modelContext)
-    }
-
-    // MARK: - Delete all data
-
-    private func deleteAllData() {
-        try? modelContext.delete(model: ConsumptionEvent.self)
-        try? modelContext.delete(model: DrinkTemplate.self)
-        StoreBootstrap.clearRecoveredStores()
-        guard let profile = profiles.first else { return }
-        profile.bodyWeightKg = 70.0
-        profile.biologicalSex = .male
-        profile.guidelineChoice = .who
-        profile.weeklyGoalGrams = 100.0
-        profile.unitSystem = .metric
-        profile.currency = "USD"
-        profile.abvPrecisionPermille = 5
-        profile.alcoholUnit = .standardDrinks
-        profile.touch()
     }
 
     // MARK: - Result message

@@ -1,0 +1,92 @@
+import SwiftUI
+import SwiftData
+
+/// Text-only destructive button in its own section (FINDINGS trade-off 6); the version
+/// footer closes the screen (D0043-5). The delete logic lives in `DeleteAllData`.
+struct DeleteAllDataSection: View {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.healthService) private var healthService
+    @Query private var profiles: [UserProfile]
+
+    @State private var showConfirm = false
+    @State private var isDeleting = false
+    @State private var notice: Notice?
+
+    private enum Notice {
+        case storeFailure
+        case healthWarning
+    }
+
+    var body: some View {
+        Section {
+            Button(String(localized: "settings.data.deleteAll"), role: .destructive) {
+                showConfirm = true
+            }
+            .disabled(isDeleting)
+            .alert(
+                String(localized: "settings.data.deleteAll.title"),
+                isPresented: $showConfirm
+            ) {
+                Button(String(localized: "action.deleteAll"), role: .destructive) { confirmDelete() }
+                Button(String(localized: "action.cancel"), role: .cancel) { }
+            } message: {
+                Text(String(localized: "settings.data.deleteAll.message"))
+            }
+            .alert(
+                String(localized: "settings.data.deleteAll.error.title"),
+                isPresented: Binding(
+                    get: { notice == .storeFailure },
+                    set: { if !$0 { notice = nil } }
+                )
+            ) {
+                Button(String(localized: "action.ok"), role: .cancel) { notice = nil }
+            } message: {
+                Text(String(localized: "settings.data.deleteAll.error.message"))
+            }
+            .alert(
+                String(localized: "settings.data.deleteAll.healthWarning.title"),
+                isPresented: Binding(
+                    get: { notice == .healthWarning },
+                    set: { if !$0 { notice = nil } }
+                )
+            ) {
+                Button(String(localized: "action.ok"), role: .cancel) { notice = nil }
+            } message: {
+                Text(String(localized: "settings.data.deleteAll.healthWarning.message"))
+            }
+        } footer: {
+            AppVersionFooter()
+                .padding(.top, 16)
+        }
+    }
+
+    private func confirmDelete() {
+        guard !isDeleting else { return }
+        isDeleting = true
+        Task {
+            let outcome = await DeleteAllData.run(
+                in: modelContext,
+                profile: profiles.first,
+                healthService: healthService
+            )
+            switch outcome {
+            case .storeFailed:
+                notice = .storeFailure
+            case .deleted(let healthRemovalIncomplete):
+                notice = healthRemovalIncomplete ? .healthWarning : nil
+            }
+            isDeleting = false
+        }
+    }
+}
+
+#Preview {
+    let config = ModelConfiguration(isStoredInMemoryOnly: true)
+    let container = try! ModelContainer(
+        for: DrinkTemplate.self, ConsumptionEvent.self, UserProfile.self,
+        configurations: config
+    )
+    container.mainContext.insert(UserProfile.preview)
+    return Form { DeleteAllDataSection() }
+        .modelContainer(container)
+}

@@ -1935,6 +1935,50 @@
         }
       }
     },
+    "settings.data.deleteAll.error.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your drink logs and templates were not deleted. Please try again."
+          }
+        }
+      }
+    },
+    "settings.data.deleteAll.error.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Delete All Data"
+          }
+        }
+      }
+    },
+    "settings.data.deleteAll.healthWarning.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data in this app was deleted, but some drinks could not be removed from Apple Health. Open the Health app to delete them there."
+          }
+        }
+      }
+    },
+    "settings.data.deleteAll.healthWarning.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some Health Data Remains"
+          }
+        }
+      }
+    },
     "settings.data.deleteAll.message" : {
       "extractionState" : "manual",
       "localizations" : {
