@@ -15,6 +15,15 @@ struct HistoryEventRow: View {
     let unitContext: RowUnitContext
 
     var body: some View {
+        // A row can still be built from a stale `@Query` array after its event was deleted and
+        // saved (Delete All Data). Its unloaded attributes would trap, and the next query update
+        // removes the row anyway, so it renders nothing in between.
+        if !event.isDetached {
+            content
+        }
+    }
+
+    private var content: some View {
         // The default button style keeps the List's row tap highlight.
         Button {
             navigation.push(.editEvent(EditEventRoute(uuid: event.uuid)))
