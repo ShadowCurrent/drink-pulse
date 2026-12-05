@@ -37,3 +37,16 @@ TBD. Likely touches:
   and what happens to `.planning/` commits already interleaved with app code
   (see existing `gsd-pr-branch` skill, which already filters `.planning/`
   commits out for PR review branches — related but separate concern).
+
+## Resolution (2026-12-05, audit M13, owner chose variant A)
+
+Done with GSD's built-in branching, no custom workflow:
+- `.planning/config.json` (local, gitignored): `git.branching_strategy` `none` -> `milestone`;
+  `git.base_branch` set to `main`. Before this, `gsd-tools query git.base-branch` returned
+  `master` because the local `origin/HEAD` still points at the deleted `origin/master`.
+- `execute-phase` creates the milestone branch (`gsd/{milestone}-{slug}`) off `origin/main`, not
+  local `main` (GSD issue #2916). Owner rule: push `main` before starting a new milestone, or the
+  branch misses unpushed local commits.
+- Merge strategy is chosen at `complete-milestone` (squash / merge with history / delete / keep);
+  it is not a config value.
+- Per-quick-task branches (`git.quick_branch_template`) stay off (variant B rejected).

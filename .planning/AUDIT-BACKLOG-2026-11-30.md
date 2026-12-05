@@ -53,7 +53,7 @@ Priority: **[I]** important, **[L]** less important.
 | M10 | [L] | Parallel UI tests |
 | M11 | [L] | History list filtering |
 | M12 | [L] | Name autocomplete scoped by drink category and ABV |
-| M13 | [L] | Branch-per-milestone workflow in GSD config (raised) |
+| M13 | [L] | **Done 2026-12-05 (gsd-fast, owner variant A).** `git.branching_strategy: milestone`, `git.base_branch: main` in the local gitignored `.planning/config.json`; push `main` before a new milestone (branch forks off `origin/main`). Was: Branch-per-milestone workflow in GSD config (raised) |
 
 ## L
 

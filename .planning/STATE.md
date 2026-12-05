@@ -150,7 +150,6 @@ Recent decisions affecting future work:
 
 ### Pending Todos
 
-- [2026-07-31] [tooling] Add branch-per-milestone workflow to GSD config — [todo file](.planning/todos/pending/2026-07-31-add-branch-per-milestone-workflow-to-gsd-config.md) — Needs TBD. Likely touches:.
 - [2026-08-27] [general] Add practical History list filtering — [todo file](.planning/todos/pending/2026-08-27-add-practical-history-list-filtering.md) — Needs Prefer native SwiftUI controls: `.searchable` for case- and.
 - [2026-08-27] [general] Scope name autocomplete by drink category and ABV — [todo file](.planning/todos/pending/2026-08-27-scope-name-autocomplete-by-drink-category-and-abv.md)
 - [2026-09-18] [general] Diagnose Dashboard flash after sheet dismissal — [todo file](.planning/todos/pending/2026-09-18-diagnose-dashboard-flash-after-sheet-dismissal.md)

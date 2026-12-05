@@ -6141,3 +6141,17 @@ All four are available at the iOS 27.0 minimum deployment target, and none needs
 ## 2026-12-05 08:05 — domain.md risk level section matched to the code
 
 **What:** the "Risk level" section of `docs/domain.md` still described the pre-plan-0042 colour API (`DesignSystem/RiskLevel+Color.swift` with `.color` / `.chartColor` and `dpGreen` / `dpAmber` / `dpRed` / `dpRisk*` hues). None of those names exist in the code any more. The table now lists the real presentation API: `tone` (asset colours `RiskLow` / `RiskModerate` / `RiskHigh`, `RiskLevel+Tone.swift`) and `statusSymbol` (`RiskLevel+Status.swift`, with `statusTitle`). Docs only, no Swift change. Closes the open item recorded in the 261205-9xb entry. Frozen plan 0042 files keep their historical references.
+
+## 2026-12-05 11:10 — audit M13 done: branch-per-milestone in the GSD config
+
+**What:** first item of audit execution group 1 (`gsd-fast`). Owner chose variant A. The local, gitignored `.planning/config.json` now has `git.branching_strategy: "milestone"` (was `"none"`) and `git.base_branch: "main"`. No Swift change, no build.
+
+**Why the base branch:** `gsd-tools query git.base-branch` returned `master`, because the local `origin/HEAD` still points at `origin/master`, which no longer exists. With `base_branch` set it returns `main`.
+
+**Owner rule:** `execute-phase` forks the milestone branch off `origin/main`, not local `main` (GSD issue #2916). Push `main` before starting a new milestone, or the branch misses unpushed local commits. The merge strategy (squash, merge with history, delete, keep) is asked at `complete-milestone`.
+
+**Rejected alternatives:** variant B, an extra branch per quick task (`git.quick_branch_template`); variant C, closing M13 without a change.
+
+**Housekeeping:** todo `2026-07-31-add-branch-per-milestone-workflow-to-gsd-config` moved to `.planning/todos/completed/` with a resolution note; its STATE.md Pending Todos bullet removed; M13 marked done in `.planning/AUDIT-BACKLOG-2026-11-30.md`.
+
+**Open:** none. Next: M2 (`PrivacyInfo.xcprivacy`).
