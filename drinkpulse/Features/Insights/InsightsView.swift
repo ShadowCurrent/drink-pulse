@@ -53,7 +53,8 @@ struct InsightsView: View {
                 HealthMetricsCard(vm: vm)
                 WeekdayBarChart(bars: vm.weekdayAverages,
                                 unitDivisor: vm.displayUnitDivisor,
-                                unitLabel: vm.displayUnitLabel)
+                                formattedValue: vm.formattedValue,
+                                valueAxisTitle: vm.chartValueAxisTitle)
                 GuidelineComparisonCard(vm: vm)
             }
             .padding()

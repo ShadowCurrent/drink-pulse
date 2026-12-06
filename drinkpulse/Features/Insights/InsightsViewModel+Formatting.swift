@@ -20,6 +20,18 @@ extension InsightsViewModel {
         return unit.unitLabel(for: guidelineChoice)
     }
 
+    /// Y-axis title of the Insights charts: names the display unit the plotted values are in (B3,
+    /// quick-261206-k7q). Grams without a profile, matching divisor 1 and the grams formatter.
+    /// The UK split mirrors `AlcoholUnit.unitLabel(for:)`.
+    var chartValueAxisTitle: String {
+        guard let p = profile, p.alcoholUnit == .standardDrinks else {
+            return String(localized: "insights.chart.axis.grams")
+        }
+        return p.guidelineChoice == .uk
+            ? String(localized: "insights.chart.axis.units")
+            : String(localized: "insights.chart.axis.standardDrinks")
+    }
+
     /// A number in the user's unit without its label (the comparison gauges add the label).
     func formattedNumber(_ grams: Double) -> String {
         (profile?.alcoholUnit ?? .standardDrinks).formattedValue(grams, guideline: guidelineChoice)

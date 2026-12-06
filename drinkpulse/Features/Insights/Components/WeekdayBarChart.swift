@@ -7,7 +7,10 @@ import Charts
 struct WeekdayBarChart: View {
     let bars: [WeekdayBar]
     var unitDivisor: Double = 1.0
-    var unitLabel: String = "g"
+    /// Formats grams in the user's unit: the same text the area-chart marks speak (B3).
+    let formattedValue: (Double) -> String
+    /// Y-axis title naming the display unit (B3).
+    var valueAxisTitle: String = String(localized: "insights.chart.axis.grams")
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -21,12 +24,12 @@ struct WeekdayBarChart: View {
             Chart(bars) { bar in
                 BarMark(
                     x: .value(String(localized: "insights.chart.axis.weekday"), bar.label),
-                    y: .value(String(localized: "insights.chart.axis.grams"), displayValue(bar))
+                    y: .value(valueAxisTitle, displayValue(bar))
                 )
                 .foregroundStyle(.tint)
                 .cornerRadius(4)
                 .accessibilityLabel(bar.label)
-                .accessibilityValue("\(String(format: "%.1f", displayValue(bar))) \(unitLabel)")
+                .accessibilityValue(formattedValue(bar.averageGrams))
             }
             .chartXAxis {
                 AxisMarks(preset: .aligned) { value in
@@ -46,7 +49,8 @@ struct WeekdayBarChart: View {
             .frame(minHeight: 160)
             .padding(.top, 8)
             .accessibilityChartDescriptor(
-                WeekdayBarChartAXDescriptor(bars: bars, unitDivisor: unitDivisor, unitLabel: unitLabel)
+                WeekdayBarChartAXDescriptor(bars: bars, unitDivisor: unitDivisor, valueAxisTitle: valueAxisTitle,
+                                            formattedValue: formattedValue)
             )
         } label: {
             CardTitle("insights.section.weekdayPatterns")
@@ -65,12 +69,16 @@ struct WeekdayBarChart: View {
     }
 }
 
+private func previewGrams(_ grams: Double) -> String {
+    grams.formatted(.number.precision(.fractionLength(1))) + " g"
+}
+
 #Preview("Weekday") {
     let bars = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].enumerated().map { i, label in
         WeekdayBar(weekdayIndex: i, label: label, averageGrams: Double([12, 0, 20, 8, 35, 40, 10][i]),
                    riskLevel: .safe)
     }
-    return WeekdayBarChart(bars: bars).padding().brandBackground()
+    return WeekdayBarChart(bars: bars, formattedValue: previewGrams).padding().brandBackground()
 }
 
 #Preview("Weekday · AX5") {
@@ -78,5 +86,6 @@ struct WeekdayBarChart: View {
         WeekdayBar(weekdayIndex: i, label: label, averageGrams: Double([12, 0, 20, 8, 35, 40, 10][i]),
                    riskLevel: .safe)
     }
-    return WeekdayBarChart(bars: bars).padding().brandBackground().dynamicTypeSize(.accessibility5)
+    return WeekdayBarChart(bars: bars, formattedValue: previewGrams)
+        .padding().brandBackground().dynamicTypeSize(.accessibility5)
 }

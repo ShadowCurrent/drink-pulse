@@ -17,7 +17,10 @@ struct AlcoholAreaChart: View {
     var dailyLimitGrams: Double = 0
     /// Rule caption: "Daily limit", or "Daily average" when the guideline has no daily limit.
     var limitCaption: String = String(localized: "dashboard.limit.caption")
+    /// Formats grams in the user's unit (marks, rule and Audio Graph speak the same text).
     var formattedValue: (Double) -> String
+    /// Y-axis title naming the display unit (B3).
+    var valueAxisTitle: String = String(localized: "insights.chart.axis.grams")
     /// Reference time for hiding future slots from VoiceOver (B1); the view model refreshes it
     /// when the scene becomes active.
     var now: Date = .now
@@ -39,7 +42,6 @@ struct AlcoholAreaChart: View {
     private var divisor: Double { unitDivisor > 0 ? unitDivisor : 1 }
     private var showsLimit: Bool { unit == .day && dailyLimitGrams > 0 }
     private var axisLabel: String { String(localized: "insights.chart.axis.date") }
-    private var valueLabel: String { String(localized: "insights.chart.axis.grams") }
 
     private var plottedData: [ChartPoint] {
         ChartPoint.paddedForMorph(data, to: ChartPoint.morphSlotCount(for: period), unit: unit, calendar: .current)
@@ -60,11 +62,11 @@ struct AlcoholAreaChart: View {
             ForEach(plottedData, id: \.slot) { point in
                 Plot {
                     AreaMark(x: .value(axisLabel, point.date, unit: unit),
-                             y: .value(valueLabel, point.grams / divisor))
+                             y: .value(valueAxisTitle, point.grams / divisor))
                         .foregroundStyle(.tint.opacity(0.25))
                         .interpolationMethod(.monotone)
                     LineMark(x: .value(axisLabel, point.date, unit: unit),
-                             y: .value(valueLabel, point.grams / divisor))
+                             y: .value(valueAxisTitle, point.grams / divisor))
                         .interpolationMethod(.monotone)
                 }
                 .accessibilityLabel(Self.dateText(point.date, period: period))
@@ -107,6 +109,8 @@ struct AlcoholAreaChart: View {
         .accessibilityLabel(String(localized: "insights.section.areaChart"))
         .accessibilityChartDescriptor(AlcoholAreaChartAXDescriptor(
             data: ChartPoint.spokenPoints(data, now: now, unit: unit, calendar: .current),
+            unitDivisor: divisor,
+            valueAxisTitle: valueAxisTitle,
             formattedValue: formattedValue
         ))
     }

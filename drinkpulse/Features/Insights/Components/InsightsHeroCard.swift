@@ -47,6 +47,7 @@ struct InsightsHeroCard: View {
                     dailyLimitGrams: vm.effectiveDailyLimitGrams,
                     limitCaption: vm.limitRuleCaption,
                     formattedValue: vm.formattedValue,
+                    valueAxisTitle: vm.chartValueAxisTitle,
                     now: vm.now
                 )
             }

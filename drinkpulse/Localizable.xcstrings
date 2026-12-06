@@ -1071,6 +1071,28 @@
         }
       }
     },
+    "insights.chart.axis.standardDrinks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard drinks"
+          }
+        }
+      }
+    },
+    "insights.chart.axis.units" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units"
+          }
+        }
+      }
+    },
     "insights.chart.axis.weekday" : {
       "extractionState" : "manual",
       "localizations" : {
