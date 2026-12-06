@@ -18,6 +18,9 @@ struct AlcoholAreaChart: View {
     /// Rule caption: "Daily limit", or "Daily average" when the guideline has no daily limit.
     var limitCaption: String = String(localized: "dashboard.limit.caption")
     var formattedValue: (Double) -> String
+    /// Reference time for hiding future slots from VoiceOver (B1); the view model refreshes it
+    /// when the scene becomes active.
+    var now: Date = .now
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -51,7 +54,9 @@ struct AlcoholAreaChart: View {
         Chart {
             // Constant mark count per period, so Swift Charts morphs between months of different
             // lengths (`ChartPoint.paddedForMorph`). Padding lies past the visible X domain (the
-            // plot is clipped) and is hidden from VoiceOver.
+            // plot is clipped) and is hidden from VoiceOver. Future slots of the current period
+            // (after today, or after the current month) stay drawn but are hidden from VoiceOver
+            // too, so they are not read as alcohol-free days (owner decision B1).
             ForEach(plottedData, id: \.slot) { point in
                 Plot {
                     AreaMark(x: .value(axisLabel, point.date, unit: unit),
@@ -64,7 +69,8 @@ struct AlcoholAreaChart: View {
                 }
                 .accessibilityLabel(Self.dateText(point.date, period: period))
                 .accessibilityValue(formattedValue(point.grams))
-                .accessibilityHidden(point.slot >= data.count)
+                .accessibilityHidden(point.slot >= data.count
+                                     || point.isFuture(relativeTo: now, unit: unit, calendar: .current))
 
                 if let selectedPoint, selectedPoint.slot == point.slot {
                     RuleMark(x: .value(axisLabel, point.date, unit: unit))
@@ -99,7 +105,10 @@ struct AlcoholAreaChart: View {
         }
         .frame(minHeight: 180)
         .accessibilityLabel(String(localized: "insights.section.areaChart"))
-        .accessibilityChartDescriptor(AlcoholAreaChartAXDescriptor(data: data, formattedValue: formattedValue))
+        .accessibilityChartDescriptor(AlcoholAreaChartAXDescriptor(
+            data: ChartPoint.spokenPoints(data, now: now, unit: unit, calendar: .current),
+            formattedValue: formattedValue
+        ))
     }
 
     @ChartContentBuilder

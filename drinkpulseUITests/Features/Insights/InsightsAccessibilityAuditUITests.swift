@@ -88,10 +88,16 @@ final class InsightsAccessibilityAuditUITests: XCTestCase {
         ).firstMatch
         XCTAssertTrue(chart.waitForExistence(timeout: 10), "Area chart should be present on Insights")
 
-        // One element per day; the daily-limit rule is its own element (plan 0046, D0046-9).
+        // One element per elapsed day; the daily-limit rule is its own element (plan 0046,
+        // D0046-9). Future days of the current week are hidden from VoiceOver (B1,
+        // quick-261206-k7q). The expected count is taken before and after reading the marks, so a
+        // midnight crossing between the two cannot flake the test.
+        let before = Self.elapsedDaysInCurrentWeek()
         let marks = chart.children(matching: .any).allElementsBoundByIndex
             .filter { $0.label != "Daily limit" }
-        XCTAssertEqual(marks.count, 7, "The Week chart should expose one element per day")
+        let after = Self.elapsedDaysInCurrentWeek()
+        XCTAssertTrue(marks.count == before || marks.count == after,
+                      "The Week chart should expose one element per elapsed day (\(before)), got \(marks.count)")
         for mark in marks {
             XCTAssertNil(Double(mark.label), "A mark label must not be a number, got '\(mark.label)'")
             XCTAssertFalse(mark.label.isEmpty, "A mark must have a label")
@@ -102,8 +108,12 @@ final class InsightsAccessibilityAuditUITests: XCTestCase {
         let timer = Timer(timeInterval: 1.0, target: self, selector: #selector(sampleHeroValue),
                           userInfo: nil, repeats: false)
         RunLoop.main.add(timer, forMode: .common)
-        let start = chart.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.5))
-        let end = chart.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.5))
+        // Scrub on the first day of the week: it is always elapsed, so it is among the labelled
+        // marks. The press starts on that mark's own frame (the chart's leading edge lies outside
+        // the plot) and moves a few points along it.
+        let firstMark = try XCTUnwrap(marks.first, "The Week chart should expose at least one mark")
+        let start = firstMark.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let end = start.withOffset(CGVector(dx: 4, dy: 0))
         start.press(forDuration: 0.3, thenDragTo: end, withVelocity: .default, thenHoldForDuration: 2.0)
 
         XCTAssertFalse(heroValueDuringHold.isEmpty, "The hero total should show the scrubbed day's value")
@@ -120,6 +130,13 @@ final class InsightsAccessibilityAuditUITests: XCTestCase {
             NSPredicate(format: "identifier MATCHES %@ OR label MATCHES %@", rawKey, rawKey)
         )
         XCTAssertEqual(rawKeyed.count, 0, "No element may expose a raw timestamp as identifier or label")
+    }
+
+    /// Elapsed days of the current week, today inclusive (the Insights week starts at
+    /// `firstWeekday`).
+    private static func elapsedDaysInCurrentWeek() -> Int {
+        let cal = Calendar.current
+        return (cal.component(.weekday, from: .now) - cal.firstWeekday + 7) % 7 + 1
     }
 
     @objc private func sampleHeroValue(_ timer: Timer) {

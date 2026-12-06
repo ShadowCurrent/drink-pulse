@@ -46,7 +46,8 @@ struct InsightsHeroCard: View {
                     unitDivisor: vm.displayUnitDivisor,
                     dailyLimitGrams: vm.effectiveDailyLimitGrams,
                     limitCaption: vm.limitRuleCaption,
-                    formattedValue: vm.formattedValue
+                    formattedValue: vm.formattedValue,
+                    now: vm.now
                 )
             }
         } label: {
