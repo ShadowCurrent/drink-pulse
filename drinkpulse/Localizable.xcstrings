@@ -1104,6 +1104,17 @@
         }
       }
     },
+    "insights.chart.weekday.accessibilityLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average per weekday"
+          }
+        }
+      }
+    },
     "insights.empty.description" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -1,8 +1,8 @@
 ---
-status: diagnosed
+status: resolved
 trigger: "M6 / OBS-A (DL-O12): with VoiceOver on, focusing an Insights chart point reads about 816 million instead of the date and value (owner, iOS 27.2 simulator, plan 11-07, 2026-11-16)."
 created: 2026-12-06T13:30:00Z
-updated: 2026-12-06T13:45:00Z
+updated: 2026-12-06T13:55:00Z
 ---
 
 ## Current Focus
@@ -85,3 +85,22 @@ M6 itself needs no code fix. Proposal:
 - Audio Graph descriptor as the source: x categories are formatted strings, y uses the value
   formatter.
 - Weekday chart as the source: labels are weekday names.
+
+## Resolution
+
+Resolved 2026-12-06 by quick task 261206-k7q (owner chose A plus B1 to B3). Commits:
+
+- `b1f0b7da` (B1): future slots of the current period (after today, or after the current month)
+  stay drawn but are hidden from VoiceOver and dropped from the Audio Graph descriptor
+  (`ChartPoint.isFuture` / `spokenPoints`, owner decision).
+- `101eee05` (B3): both charts and both Audio Graph descriptors speak values through
+  `vm.formattedValue`; descriptor data and range are in display units; the y-axis title names the
+  unit (Grams / Standard drinks / Units). `AlcoholUnit.formattedValue` is unchanged (owner option 1);
+  locale-aware formatting is a separate TODO
+  (`.planning/todos/pending/2026-12-06-app-wide-locale-aware-number-formatting.md`).
+- The task 3 commit (A, B2): `InsightsChartAccessibilityUITests` checks label, identifier and value
+  of both charts on Week, Month, Year and All for raw keys; the weekday `Chart` is labelled
+  "Average per weekday", so the card has no nameless level (the test failed before the label).
+
+Spoken-output proof stays with the M5 device session (CHK-01/02).
+

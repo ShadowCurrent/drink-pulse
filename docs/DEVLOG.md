@@ -6322,3 +6322,49 @@ axis "grams" in standard-drink mode; the raw-key regression covers Week only.
 M6/OBS-A/DL-O12 (spoken proof stays with M5); B, the side findings, best placed with M8.
 
 No production code changed, no tests added; nothing pushed.
+
+## 2026-12-06 14:55 — Quick 261206-k7q: M6 closed, Insights chart accessibility fixes (A, B1–B3)
+
+Follow-up to the M6 diagnosis above. Owner chose A plus all side findings, with two locked
+decisions: B1 hide future slots, and option 1 for the formatter (do not touch Domain).
+
+**Changes:**
+- **B1** (`b1f0b7da`): `ChartPoint.isFuture(relativeTo:unit:calendar:)` / `spokenPoints` (pure,
+  `Calendar.compare(_:to:toGranularity:)`). The area chart keeps drawing future days of the current
+  Week / Month (and future months of the Year) but hides them from VoiceOver and drops them from the
+  Audio Graph descriptor. `vm.now` is passed in. The visible chart is unchanged.
+- **B3** (`101eee05`): weekday bars and both Audio Graph descriptors speak values through
+  `vm.formattedValue`, the same text as the area-chart marks. Descriptor y data and range are in
+  display units (grams / divisor, exact). New `vm.chartValueAxisTitle` (Grams / Standard drinks /
+  Units, UK split as `AlcoholUnit.unitLabel(for:)`) titles the y axis.
+- **A + B2** (this commit): `InsightsChartAccessibilityUITests` checks label, identifier and value
+  of both charts on Week, Month, Year and All for raw numeric keys. The weekday `Chart` gets the
+  label "Average per weekday"; the nameless level was the `Chart` itself (RED before, GREEN after).
+- `InsightsAccessibilityAuditUITests.test_insights_standard_markLabelMatchesSelectedDate`: expects
+  one mark per elapsed day of the week and scrubs on the first mark's own frame (a press at the
+  chart's leading edge, dx 0.03, selected nothing).
+- Docs: M6 closed in the audit backlog, the debug note resolved, OBS-A removed from open-questions,
+  architecture Charts bullet updated, current-focus updated.
+
+**Decisions:** B1 hides future slots (owner). Rejected: a "no data yet" value for future days (they
+would still be focus stops). B2 labels the `Chart` (mirrors the area chart) instead of dropping the
+card container. Domain `AlcoholUnit.formattedValue` unchanged (owner option 1); locale-aware number
+formatting is a new TODO
+(`.planning/todos/pending/2026-12-06-app-wide-locale-aware-number-formatting.md`) and a new
+open question.
+
+**Apple sources (Xcode MCP DocumentationSearch):** Charts `ChartContent.accessibilityHidden(_:)`;
+Foundation `Calendar.compare(_:to:toGranularity:)`; Accessibility
+`AXNumericDataAxisDescriptor.init(title:range:gridlinePositions:valueDescriptionProvider:)` and its
+`valueDescriptionProvider` ("format data values into string representations that include units");
+SwiftUI `View.accessibilityElement(children:)` / `AccessibilityChildBehavior.contain` and
+`View.accessibilityLabel(_:)`. All long-standing APIs, available on iOS 27.
+
+**Tests (Xcode MCP, iPhone 18 Pro simulator iOS 27.2, active destination checked):** 0 warnings.
+Unit: `ChartPointFutureTests`, `AlcoholAreaChartAXDescriptorTests`, `WeekdayBarChartAXDescriptorTests`,
+`InsightsViewModelTests` 132/132. UI, one class per run: `InsightsChartAccessibilityUITests` 3/3,
+`InsightsAccessibilityAuditUITests` 4/4. Full suite not started (proposed, owner decides).
+
+**Open:** spoken-output proof on a device (M5, CHK-01/02); locale-aware formatting (owner).
+
+Nothing pushed.

@@ -48,6 +48,9 @@ struct WeekdayBarChart: View {
             .chartYScale(domain: 0...yDomainUpperBound)
             .frame(minHeight: 160)
             .padding(.top, 8)
+            // The chart is its own accessibility container: name it, as the area chart does, so
+            // VoiceOver never meets a nameless level between the card and the bars (B2).
+            .accessibilityLabel(String(localized: "insights.chart.weekday.accessibilityLabel"))
             .accessibilityChartDescriptor(
                 WeekdayBarChartAXDescriptor(bars: bars, unitDivisor: unitDivisor, valueAxisTitle: valueAxisTitle,
                                             formattedValue: formattedValue)

@@ -4,10 +4,15 @@ import XCTest
 ///
 /// - B1 (owner decision 2026-12-06): future slots of the current period are drawn but hidden from
 ///   VoiceOver, so VoiceOver reaches one mark per elapsed day (or month), today inclusive.
+/// - A (M6 regression): no element of either chart exposes a raw numeric timestamp (the Swift
+///   Charts category key) as label, identifier or value, in any period.
+/// - B2: the Weekday Patterns card has no nameless accessibility container.
 @MainActor
 final class InsightsChartAccessibilityUITests: XCTestCase {
     private static let areaChartLabel = "Alcohol Over Time"
+    private static let weekdayCardLabel = "Weekday Patterns"
     private static let ruleLabels: Set<String> = ["Daily limit", "Daily average"]
+    private static let rawKey = "^[0-9]{6,}(\\.[0-9]+)?$"
     private var app: XCUIApplication!
 
     override func setUpWithError() throws {
@@ -82,5 +87,68 @@ final class InsightsChartAccessibilityUITests: XCTestCase {
                                "\(period): mark '\(mark.label)' must have a value")
             }
         }
+    }
+
+    // MARK: - A: raw-key regression (M6 / OBS-A)
+
+    /// The Weekday Patterns card container (not its CardTitle static text).
+    private var weekdayCard: XCUIElement {
+        let card = app.otherElements.matching(NSPredicate(format: "label == %@", Self.weekdayCardLabel)).firstMatch
+        if card.exists { return card }
+        return app.descendants(matching: .any).matching(NSPredicate(
+            format: "label == %@ AND elementType != %d", Self.weekdayCardLabel, XCUIElement.ElementType.staticText.rawValue
+        )).firstMatch
+    }
+
+    private func isRawKey(_ text: String) -> Bool {
+        text.range(of: Self.rawKey, options: .regularExpression) != nil
+    }
+
+    private func stringValue(_ value: Any?) -> String? {
+        switch value {
+        case let string as String: string
+        case let number as NSNumber: number.stringValue
+        default: nil
+        }
+    }
+
+    private func assertNoRawKey(in container: XCUIElement, named name: String, period: String) {
+        let elements = container.descendants(matching: .any).allElementsBoundByIndex
+        XCTAssertGreaterThan(elements.count, 0, "\(period): \(name) should have descendants")
+        for element in elements {
+            XCTAssertFalse(isRawKey(element.label), "\(period): \(name) label is a raw key '\(element.label)'")
+            XCTAssertFalse(isRawKey(element.identifier),
+                           "\(period): \(name) identifier is a raw key '\(element.identifier)'")
+            if let value = stringValue(element.value) {
+                XCTAssertFalse(isRawKey(value), "\(period): \(name) value is a raw key '\(value)'")
+            }
+        }
+    }
+
+    func test_allPeriods_chartsExposeNoRawTimestamp() throws {
+        launchAndOpenInsights()
+        continueAfterFailure = true
+        for period in ["Week", "Month", "Year", "All"] {
+            let chart = select(period)
+            assertNoRawKey(in: chart, named: "area chart", period: period)
+            let card = weekdayCard
+            XCTAssertTrue(card.waitForExistence(timeout: 5), "\(period): Weekday Patterns card should exist")
+            assertNoRawKey(in: card, named: "weekday card", period: period)
+            let rawKeyed = app.descendants(matching: .any).matching(
+                NSPredicate(format: "identifier MATCHES %@ OR label MATCHES %@", Self.rawKey, Self.rawKey)
+            )
+            XCTAssertEqual(rawKeyed.count, 0, "\(period): no element may expose a raw key as identifier or label")
+        }
+    }
+
+    // MARK: - B2: weekday card container
+
+    func test_weekdayCard_hasNoUnlabelledContainer() throws {
+        launchAndOpenInsights()
+        let card = weekdayCard
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "Weekday Patterns card should exist")
+        let nameless = card.descendants(matching: .any).allElementsBoundByIndex.filter { $0.label.isEmpty }
+        let types = nameless.map { "\($0.elementType.rawValue)" }
+        XCTAssertTrue(nameless.isEmpty, "Weekday card has unlabelled descendants of element types \(types)")
     }
 }

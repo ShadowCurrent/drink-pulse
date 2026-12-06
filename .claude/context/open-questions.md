@@ -513,16 +513,27 @@ a CHK-03 device recheck.
 
 ---
 
-## VoiceOver reads a huge number on Insights chart points (OBS-A)
+## Locale-aware number formatting (raised 2026-12-06, quick 261206-k7q)
 
-**Question**: Why does VoiceOver read a very large number (about 816 million) instead of date and value when an
-Insights chart point is focused?
+**Question**: Should the app format every displayed number with the user's locale ("2,5" in Polish
+and German instead of "2.5")?
 
-**Current state**: Owner observation during the Phase 11 session (ledger DL-O12), brief
-`.planning/phases/11-ios-27-release-verification/11-DECISION-OBS-A.md`, decision pending. The cause is an unverified
-hypothesis (a raw date spoken as the value); related in kind to audit group A11Y-AUDIT-G05. CHK-01 stays open, not fail. Still pending on 2026-11-18 (plan 11-24, D11-27: no fix planned in the gap closure).
+**Current state**: `AlcoholUnit.formattedValue` (Domain) and about 33 other `String(format:)` call
+sites in 18 production files use printf-style formatting that ignores the locale. Quick task
+261206-k7q made both Insights charts and their Audio Graph descriptors share
+`AlcoholUnit.formattedValue` (owner decision 2026-12-06, option 1) and left the formatter itself
+unchanged. Details, file list and test impact:
+`.planning/todos/pending/2026-12-06-app-wide-locale-aware-number-formatting.md`.
 
-**To resolve**: Owner decision on the brief; then verify in code and on a device.
+**To resolve**: Owner decision whether and when to do it. It is a flagged Domain formatting change:
+propose first, 100 % Domain coverage, UI test updates (the simulator locale is Polish).
+
+Resolved 2026-12-06 and removed from this list: "VoiceOver reads a huge number on Insights chart
+points (OBS-A)". The cause (the raw x key of merged Area and Line marks) was fixed by `3a885bae`
+(plan 11-19, G05) on 2026-11-17. Quick task 261206-k7q widened the raw-key regression to all
+periods and to `value` and fixed the side findings (future slots hidden from VoiceOver, weekday
+chart labelled, one value formatter). Spoken-output proof stays with the M5 device session
+(CHK-01/02). Diagnosis: `.planning/debug/m6-insights-chart-voiceover-large-number.md`.
 
 ---
 

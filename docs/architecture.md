@@ -105,6 +105,12 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   "Daily average" when the guideline has no daily limit, e.g. UK, where the rule sits at
   weekly / 7; caption dropped at accessibility sizes; no rule when the limit is 0); axis labels in `dpSecondaryText`; `AxisMarks(values: .automatic(desiredCount:))` 3 (y) /
   2 (x) at accessibility sizes; one accessibility element per mark, Audio Graph descriptors kept.
+  Future slots of the current period (after today, or after the current month) stay drawn but are
+  hidden from VoiceOver and dropped from the area chart's Audio Graph descriptor
+  (`ChartPoint.isFuture` / `spokenPoints`, quick 261206-k7q). Both Insights charts and both
+  descriptors speak values through `vm.formattedValue`; descriptor y data and range are in display
+  units (grams / divisor, exact) with a unit-aware axis title (`vm.chartValueAxisTitle`); the
+  weekday `Chart` is labelled "Average per weekday".
   Insights scrubs with `chartXSelection(value:)` (selected value and date in the hero, no
   callout); the weekday chart does not scrub. A period change on Insights posts
   `AccessibilityNotification.Announcement(vm.periodAnnouncement)` (HIG Charts: changes are not
