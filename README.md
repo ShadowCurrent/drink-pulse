@@ -32,7 +32,7 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 
 ### Insights
 - Period picker (week / month / year / all) with previous / next and a Today button
-- Total with a neutral trend vs the previous period (over the same elapsed days while the period is running); alcohol-over-time area chart (scrub to see a day)
+- Total with a neutral trend vs the previous period (the running period so far against the whole previous period); alcohol-over-time area chart (scrub to see a day)
 - Health Impact (heavy days, calories, alcohol-free days, longest streak, highest day, spend),
   weekday patterns, guideline comparison gauges
 - Empty state with Log a Drink before the first drink; VoiceOver announces each period change

@@ -6260,3 +6260,15 @@ All four are available at the iOS 27.0 minimum deployment target, and none needs
 **Full suite:** not started; proposed to the owner together with M4 after group 3.
 
 **Open:** the trend wording for a running period (see the M7 entry above and open-questions).
+
+## 2026-12-06 11:20 — Insights trend: the running period compares with the whole previous period (owner decision)
+
+**What changed:** the owner reversed decision D-03 of audit M7 (2026-12-05) in chat: the Insights hero trend compares the shown period so far with the **whole** previous period, not with the same number of elapsed days. `InsightsViewModel+TrendWindows.trendWindows` now always uses every day of the previous period; the current side is still the period start through today. The total in "vs previous <period> (<total>)" is therefore the whole previous period, and "No drinks in previous <period>" means the whole previous period had none, so the wording question logged in open-questions on 2026-12-05 is resolved and removed. D-01 (the ±1% band reads "0%" with `equal`) and D-02 (the no-previous-drinks line) stay.
+
+**Accepted trade-off:** early in a running period the trend usually reads as a decrease (for example "-57%" on a Wednesday at a steady pace), because a few days are compared with a full previous period. The owner accepted this; the weekly summary notification is unaffected (it always compares two complete weeks).
+
+**Tests:** the same-elapsed-days window tests were replaced (partial week against the whole previous week, running month against the whole previous month including Mar 31 against Feb, running year against a whole leap year, drinks only late in the previous week still count). Scoped run via Xcode MCP on the iPhone 18 Pro simulator (iOS 27.2): `InsightsViewModelTests`, `InsightsTrendTests` and the UI class `InsightsTrendUITests` all passed, 0 failures, 0 build warnings. The MCP summary also listed six removed test names as passed; the console log shows they were not executed (a stale Xcode test index), so they are not counted. No Swift file is over 300 lines.
+
+**Docs:** `docs/domain.md`, `docs/architecture.md`, `README.md` updated; the open question removed.
+
+**Full suite:** not started; Insights-only change, proposed for the owner's M4 run.

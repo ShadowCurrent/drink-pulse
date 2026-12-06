@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 @testable import drinkpulse
 
-/// Hero trend windows and display (audit M7, D-01 to D-03). Totals are compared with a tolerance
+/// Hero trend windows and display (audit M7: D-01, D-02, and the whole previous period per the owner decision of 2026-12-06). Totals are compared with a tolerance
 /// because the VM works in grams mode at density 0.789 and `event(...)` derives the ABV from it.
 @MainActor
 extension InsightsViewModelTests {
@@ -44,9 +44,9 @@ extension InsightsViewModelTests {
         return (fraction, previous)
     }
 
-    // MARK: - Partial week
+    // MARK: - Running period: so far against the whole previous period
 
-    @Test func trendWindows_partialWeek_compareSameElapsedDays() throws {
+    @Test func trendWindows_partialWeek_comparesSoFarWithWholePreviousWeek() throws {
         let c = try makeContainer()
         let ctx = c.mainContext
         let now = trendDay(2026, 6, 17)
@@ -56,74 +56,53 @@ extension InsightsViewModelTests {
         let events = [
             logged(now, grams: 30, in: ctx),                                   // today: current side
             logged(plusDays(1, to: now), grams: 50, in: ctx),                  // after today: excluded
-            logged(plusDays(n - 1, to: prevStart), grams: 10, in: ctx),        // last compared day
-            logged(plusDays(n, to: prevStart), grams: 100, in: ctx),           // first day outside
-            logged(plusDays(6, to: prevStart), grams: 200, in: ctx),           // previous week's last day
+            logged(prevStart, grams: 10, in: ctx),                             // previous week's first day
+            logged(plusDays(6, to: prevStart), grams: 50, in: ctx),            // previous week's last day
         ]
         let vm = trendVM(.week, now: now, events: events)
         let windows = vm.trendWindows
         #expect(windows.current.count == n)
-        #expect(windows.previous.count == n)
+        #expect(windows.previous.count == 7)
         #expect(windows.previous.first == trendCal.startOfDay(for: prevStart))
-        #expect(abs(vm.prevPeriodTotalGrams - 10) < 1e-6)
+        #expect(abs(vm.prevPeriodTotalGrams - 60) < 1e-6)
         #expect(abs(vm.periodTotalGrams - 80) < 1e-6, "the hero total keeps the whole period")
         let values = try #require(changeValues(vm.trend))
-        #expect(abs(values.fraction - 2.0) < 1e-6)
-        #expect(abs(values.previous - 10) < 1e-6)
+        #expect(abs(values.fraction - (-0.5)) < 1e-6)
+        #expect(abs(values.previous - 60) < 1e-6)
     }
 
-    // MARK: - Month
-
-    @Test func trendWindows_month_longerCurrentThanPrevious_clampsToPreviousLength() throws {
-        let c = try makeContainer()
-        let ctx = c.mainContext
-        let events = [
-            logged(trendDay(2026, 3, 31), grams: 40, in: ctx),
-            logged(trendDay(2026, 2, 1), grams: 10, in: ctx),
-            logged(trendDay(2026, 2, 28), grams: 10, in: ctx),
-            logged(trendDay(2026, 1, 31), grams: 500, in: ctx),
-        ]
-        let vm = trendVM(.month, now: trendDay(2026, 3, 31), events: events)
-        #expect(vm.trendWindows.current.count == 31)
-        #expect(vm.trendWindows.previous.count == 28)
-        #expect(abs(vm.prevPeriodTotalGrams - 20) < 1e-6)
-    }
-
-    @Test func trendWindows_month_shorterCurrentThanPrevious_usesFirstDaysOnly() throws {
+    @Test func trendWindows_runningMonth_comparesWithWholePreviousMonth() throws {
         let c = try makeContainer()
         let ctx = c.mainContext
         let events = [
             logged(trendDay(2026, 2, 15), grams: 5, in: ctx),
             logged(trendDay(2026, 1, 15), grams: 10, in: ctx),
-            logged(trendDay(2026, 1, 16), grams: 500, in: ctx),
+            logged(trendDay(2026, 1, 31), grams: 30, in: ctx),
         ]
         let vm = trendVM(.month, now: trendDay(2026, 2, 15), events: events)
         #expect(vm.trendWindows.current.count == 15)
-        #expect(vm.trendWindows.previous.count == 15)
-        #expect(abs(vm.prevPeriodTotalGrams - 10) < 1e-6)
+        #expect(vm.trendWindows.previous.count == 31)
+        #expect(abs(vm.prevPeriodTotalGrams - 40) < 1e-6)
     }
 
-    // MARK: - Year and leap days
+    @Test func trendWindows_runningMonth_lastDayOfMarch_comparesWithWholeFebruary() throws {
+        let vm = trendVM(.month, now: trendDay(2026, 3, 31), events: [])
+        #expect(vm.trendWindows.current.count == 31)
+        #expect(vm.trendWindows.previous.count == 28)
+    }
 
-    @Test func trendWindows_year_leapPreviousYear_countsDaysNotCalendarDates() throws {
+    @Test func trendWindows_runningYear_comparesWithWholeLeapPreviousYear() throws {
         let c = try makeContainer()
         let ctx = c.mainContext
         let events = [
             logged(trendDay(2025, 3, 1), grams: 10, in: ctx),
             logged(trendDay(2024, 2, 29), grams: 10, in: ctx),
-            logged(trendDay(2024, 3, 1), grams: 500, in: ctx),
+            logged(trendDay(2024, 12, 31), grams: 20, in: ctx),
         ]
         let vm = trendVM(.year, now: trendDay(2025, 3, 1), events: events)
         #expect(vm.trendWindows.current.count == 60)
-        #expect(vm.trendWindows.previous.count == 60)
-        #expect(abs(vm.prevPeriodTotalGrams - 10) < 1e-6, "Feb 29 is in, Mar 1 is out")
-    }
-
-    @Test func trendWindows_year_leapCurrentYear_previousRunsToMarchSecond() throws {
-        let vm = trendVM(.year, now: trendDay(2028, 3, 1), events: [])
-        #expect(vm.trendWindows.current.count == 61)
-        #expect(vm.trendWindows.previous.count == 61)
-        #expect(vm.trendWindows.previous.last == trendCal.startOfDay(for: trendDay(2027, 3, 2)))
+        #expect(vm.trendWindows.previous.count == 366)
+        #expect(abs(vm.prevPeriodTotalGrams - 30) < 1e-6)
     }
 
     // MARK: - Empty previous side
@@ -140,7 +119,7 @@ extension InsightsViewModelTests {
         #expect(vm.trend == .noPreviousDrinks)
     }
 
-    @Test func trend_emptyComparedWindowWhileRestOfPreviousPeriodHasDrinks_isNoPreviousDrinks() throws {
+    @Test func trend_drinksOnlyLateInPreviousWeek_stillCountAsPrevious() throws {
         let c = try makeContainer()
         let now = trendDay(2026, 6, 17)
         let weekStart = try #require(trendCal.dateInterval(of: .weekOfYear, for: now)?.start)
@@ -149,8 +128,9 @@ extension InsightsViewModelTests {
             logged(now, grams: 20, in: c.mainContext),
             logged(prevLastDay, grams: 20, in: c.mainContext),
         ])
-        #expect(vm.prevPeriodTotalGrams == 0)
-        #expect(vm.trend == .noPreviousDrinks)
+        #expect(abs(vm.prevPeriodTotalGrams - 20) < 1e-6)
+        let values = try #require(changeValues(vm.trend))
+        #expect(abs(values.fraction) < 1e-6)
     }
 
     // MARK: - Completed past periods compare full against full

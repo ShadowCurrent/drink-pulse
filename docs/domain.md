@@ -97,12 +97,13 @@ The hero trend line (`InsightsTrend`, `InsightsViewModel+TrendWindows`) compares
 period with the previous one. It is derived at read time from the same per-day grams; the hero
 total, chart and guideline comparisons are unchanged.
 
-- **Compared windows (D-03).** The running period (offset 0) of Week, Month and Year compares
-  the period start through today (n elapsed days) with the **first n days** of the previous
-  period, clamped to its length (Mar 31 against Feb compares all 28 days of Feb). Days are
-  counted, never matched by calendar date, so a leap Feb 29 is one of the first n days of a
-  leap previous year. The previous total in the parentheses is that same compared window. A
-  completed past period (offset below 0) compares full against full. All Time has no trend line.
+- **Compared windows (owner decision 2026-12-06, replaces D-03).** The current side is the
+  shown period up to today: the running period (offset 0) of Week, Month and Year counts its
+  grams so far, a completed past period (offset below 0) counts all of its days. The previous
+  side is always the **whole** previous period, and the total in the parentheses is that whole
+  period. Early in a running period the trend therefore usually reads as a decrease; this is
+  accepted. The same-elapsed-days window of D-03 (2026-12-05) was dropped. All Time has no
+  trend line.
 - **Unchanged band (D-01).** `|change| <= 0.01`, inclusive: the text reads "0%" next to the
   `equal` symbol, so icon and number cannot disagree. Outside the band the symbol is
   `arrow.up.right` / `arrow.down.right` and the text is the nearest whole percent with its sign

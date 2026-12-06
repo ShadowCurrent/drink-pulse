@@ -614,11 +614,3 @@ The full UI run for audit M10 (parallel, then each failing test re-run alone) le
 Owner decision 2026-12-05: the serial failures above join audit item L3 (`.planning/AUDIT-BACKLOG-2026-11-30.md`).
 
 **To resolve**: whether parallel UI tests are retried after the parallel-only failures are understood.
-
-## Insights trend copy while the period is running (audit M7, quick 261205-twe, 2026-12-05)
-
-The owner's wording "No drinks in previous week" is kept verbatim. In a running period the compared previous window is only the first n days of the previous period, so the line can read as false when those days are empty but the rest of the previous period has drinks. The same imprecision applies to "vs previous week (<total>)", whose total is the compared window, not the whole previous week.
-
-**Proposal for the owner:** while the period is running, say "No drinks in the same days of the previous week" (and "... of the previous month / year"), and keep the current text for completed periods. Not implemented.
-
-**To resolve**: owner picks keep, or the alternative.

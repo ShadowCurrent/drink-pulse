@@ -1,7 +1,6 @@
 import Foundation
 
-/// The two day lists the hero trend compares (audit M7, D-03). Both always have the same
-/// length while the period is running; empty for All Time.
+/// The two day lists the hero trend compares (audit M7). Empty for All Time.
 struct InsightsTrendWindows {
     /// Normalised days of the current side.
     let current: [Date]
@@ -10,22 +9,19 @@ struct InsightsTrendWindows {
 }
 
 extension InsightsViewModel {
-    /// Running period (offset 0): the period start through today (n elapsed days) against the
-    /// first n days of the previous period, clamped to its length by the prefix (Mar 31 vs Feb
-    /// compares all 28 days of Feb). Counted by elapsed days, never by calendar date, so a leap
-    /// Feb 29 is just one of the first n days. A completed past period compares full against full.
+    /// The current side is the period start through today (the running period "so far"; a
+    /// completed period is whole). The previous side is always the whole previous period
+    /// (owner decision 2026-12-06, which replaced the same-elapsed-days window of D-03).
     /// All Time has no trend, so both sides are empty.
     var trendWindows: InsightsTrendWindows {
         guard !isAllTime else { return InsightsTrendWindows(current: [], previous: []) }
         let today = cal.startOfDay(for: now)
         let current = activeDays.filter { $0 <= today }
         let previousRange = period.dateRange(offset: activeOffset - 1, now: now, calendar: cal)
-        let previousDays = cal.days(in: previousRange)
-        let previous = isCurrentPeriod ? Array(previousDays.prefix(current.count)) : previousDays
-        return InsightsTrendWindows(current: current, previous: previous)
+        return InsightsTrendWindows(current: current, previous: cal.days(in: previousRange))
     }
 
-    /// Grams of the compared previous window: not necessarily the whole previous period.
+    /// Grams of the whole previous period.
     var prevPeriodTotalGrams: Double {
         trendWindows.previous.reduce(0) { $0 + gramsForNormalizedDay($1) }
     }
