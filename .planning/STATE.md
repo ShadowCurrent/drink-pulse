@@ -5,11 +5,11 @@ milestone_name: Reliability Hardening
 current_phase: 12
 current_phase_name: v1.5 spans Phases 12-18
 status: planning
-stopped_at: Phase 14 context gathered
-last_updated: "2026-12-06T20:16:49.574Z"
+stopped_at: Phase 12 context gathered
+last_updated: "2026-12-06T20:31:20.891Z"
 last_activity: 2026-12-06
 last_activity_desc: v1.5 roadmap created (7 phases, 30/30 requirements mapped)
-state_head: e668bf69349acbe67c86fb875d7095e0e9641f4a
+state_head: 66ed0571802777526887c0e073fc114cc552dfa0
 progress:
   total_phases: 7
   completed_phases: 0
@@ -268,9 +268,9 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-06T20:16:49.546Z
-Stopped at: Phase 14 context gathered
-Resume file: .planning/phases/14-store-recovery-hardening-safety-net/14-CONTEXT.md
+Last session: 2026-12-06T20:31:20.866Z
+Stopped at: Phase 12 context gathered
+Resume file: .planning/phases/12-test-foundation-and-error-characterization/12-CONTEXT.md
 
 ## Operator Next Steps
 
