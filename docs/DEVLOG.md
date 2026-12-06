@@ -6292,3 +6292,9 @@ All four are available at the iOS 27.0 minimum deployment target, and none needs
 **Full suite:** not started. A full-suite run is recommended because the change is in shared Domain code (`Calendar.days(in:)`) used by Insights and Today. The choice (full suite, unit only, or skip) is the owner's; it can join the M4 run.
 
 Nothing pushed.
+
+## 2026-12-06 14:25 — Unit-only run after quick 261206-jaa (M3)
+
+Owner decision: unit target only, not the full suite (the full suite stays with M4). `drinkpulseTests`
+(all 101 classes) through Xcode MCP `RunSomeTests` on the iPhone 18 Pro simulator (iOS 27.2):
+1223 of 1223 passed, 0 failed, 0 skipped. No UI test class was run.
