@@ -6298,3 +6298,27 @@ Nothing pushed.
 Owner decision: unit target only, not the full suite (the full suite stays with M4). `drinkpulseTests`
 (all 101 classes) through Xcode MCP `RunSomeTests` on the iPhone 18 Pro simulator (iOS 27.2):
 1223 of 1223 passed, 0 failed, 0 skipped. No UI test class was run.
+
+## 2026-12-06 14:45 — M6 (OBS-A) diagnosed, no code change
+
+Quick inline debugging, not `gsd-debug` (owner request). Result in
+`.planning/debug/m6-insights-chart-voiceover-large-number.md`.
+
+**Cause:** the spoken ~816 million was the raw x key of the area chart (816476400 s after
+2001-01-01 = 2026-11-16 00:00 local). Swift Charts merged the Area and Line mark of each day and used
+that key as the label. Commit `3a885bae` (plan 11-19, G05, 2026-11-17) wrapped both marks in a
+`Plot` with a date label and a formatted value. The OBS-A brief predates that fix by one day, and plan 11-19
+left OBS-A open on purpose (D11-27).
+
+**Evidence:** a temporary UI test (deleted, never committed) dumped both charts for Week, Month,
+Year and All on the iPhone 18 Pro simulator through Xcode MCP: every point has a date label and a
+formatted value, no numeric label, value or identifier.
+
+**Side findings:** future days of the current month are focusable as "0.0 std"; the weekday chart
+has an unlabelled group; weekday values use non-localised `%.1f` and both descriptors title the y
+axis "grams" in standard-drink mode; the raw-key regression covers Week only.
+
+**Proposal (owner decides):** A, widen the regression test to all periods and `value`, then close
+M6/OBS-A/DL-O12 (spoken proof stays with M5); B, the side findings, best placed with M8.
+
+No production code changed, no tests added; nothing pushed.

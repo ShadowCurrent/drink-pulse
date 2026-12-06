@@ -46,7 +46,7 @@ Priority: **[I]** important, **[L]** less important.
 | M3 | [I] | **Done 2026-12-06 (quick 261206-jaa).** Owner approved Fix A after a Foundation run on macOS 27.2: `Calendar.days(in:)` normalises each step to the start of day, so zones where DST skips midnight (America/Santiago, America/Havana) keep one start of day per calendar day and the last day of a range is no longer dropped; Insights `monthlyBuckets` iterates `days(in:)` (Fix B, one day-iteration rule). Santiago and Havana `CalendarDaysTests` (red before the fix), Insights Year/All Time bucket guards and a Dashboard Santiago guard; scoped run on the iPhone 18 Pro simulator, full suite not run (proposed with M4). Was: DST-at-midnight in `Calendar.days(in:)`: proposal, owner hand-verification, midnight-skip test; Domain change, full suite (raised) |
 | M4 | [I] | Full test suite, coverage report, the unrun plan 0044 gate classes |
 | M5 | [I] | Owner device session: plans 0042–0048, History header, tab bar VoiceOver during fade-in, CHK-00/01/02/10, Settings AX5 picker exemption |
-| M6 | [I] | OBS-A: VoiceOver reads ~816 million on Insights chart points (raised) |
+| M6 | [I] | **Diagnosed 2026-12-06** (`.planning/debug/m6-insights-chart-voiceover-large-number.md`): the number was the raw x key (816476400 s = 2026-11-16 00:00 local) of merged Area+Line marks; already fixed by `3a885bae` (plan 11-19, G05) one day after the observation. Current tree exposes dates and formatted values on every period. Remaining: widen the raw-key regression test (option A), optional side findings (option B, fits M8), spoken proof in M5. Was: OBS-A: VoiceOver reads ~816 million on Insights chart points (raised) |
 | M7 | [L] | **Done 2026-12-05 (quick 261205-twe).** Owner decisions: keep the ±1 % band, inclusive, reading "0%" with the equal symbol (a); an empty compared previous total reads "No drinks in previous <period>" with no percent and no symbol (b); the running period compares the same number of elapsed days with the previous one (c). Was: Insights trend semantics: ±1 % threshold, empty previous period, partial current period (raised) |
 | M8 | [L] | Design-system name and WCAG test for `dpSecondaryText`; Increase Contrast variants for accent and risk colours (raised) |
 | M9 | [L] | **Done 2026-12-05 (quick 261205-twf).** Owner decision, option C: tapping the Dashboard guideline alert card does nothing; the card stays informational and non-tappable, as it already was. No code change, docs-only closure. Was: Guideline alert card tap action |
@@ -109,8 +109,9 @@ Both query drink history by name, category and ABV: one research, one planner, o
 
 - **M3**: **Done 2026-12-06 (quick 261206-jaa).** DST at midnight in `Calendar.days(in:)`: each step
   normalised to the start of day (owner-approved), Insights `monthlyBuckets` uses `days(in:)`; full suite proposed with M4.
-- **M6** (VoiceOver reads ~816 million on Insights chart points): `gsd-debug` first; the fix then
-  joins a quick batch.
+- **M6** (VoiceOver reads ~816 million on Insights chart points): **diagnosed 2026-12-06** without
+  `gsd-debug` (owner request): cause already fixed by `3a885bae`. Option A (regression test on all
+  periods plus closure) joins a quick task or a batch with M8/M11/M12; option B side findings fit M8.
 - **M8** (`dpSecondaryText` naming, WCAG test, Increase Contrast variants): its own accessibility
   phase; cross-cutting, unrelated to M11/M12.
 - **M4** (full suite + coverage) and **M5** (owner device session): owner actions. Run M4 once,
@@ -125,7 +126,7 @@ Done and pushed (`origin/main` d1df8393): group 1 (M13, M2) and M1. M10 was trie
 | 1 | M7 Insights trend semantics | **Done 2026-12-05 (quick 261205-twe)** | n/a |
 | 2 | M11 History list filtering + M12 name autocomplete | one phase "Search and suggestions" (group 3) | nothing |
 | 3 | M3 DST at midnight in `Calendar.days(in:)` | **Done 2026-12-06 (quick 261206-jaa)** | n/a |
-| 3 | M6 VoiceOver reads ~816 million on Insights chart points | `gsd-debug`, then a quick batch | nothing |
+| 3 | M6 VoiceOver reads ~816 million on Insights chart points | **Diagnosed 2026-12-06**, cause fixed by `3a885bae`; option A (test + closure) in a quick task or batch | owner choice A/B |
 | 3 | M8 `dpSecondaryText` naming, WCAG test, Increase Contrast | own accessibility phase | nothing |
 | 4 | M4 full suite + coverage, plan 0044 gate classes | owner action, once, after the batch and the phase | owner |
 | 4 | M5 device session | owner action | owner |
