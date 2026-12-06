@@ -101,8 +101,10 @@ total, chart and guideline comparisons are unchanged.
   shown period up to today: the running period (offset 0) of Week, Month and Year counts its
   grams so far, a completed past period (offset below 0) counts all of its days. The previous
   side is always the **whole** previous period, and the total in the parentheses is that whole
-  period. Early in a running period the trend therefore usually reads as a decrease; this is
-  accepted. The same-elapsed-days window of D-03 (2026-12-05) was dropped. All Time has no
+  period. This is the intended definition, not a compromise: the trend reports actual intake so
+  far against the whole previous period and never projects how the running period will end (it
+  cannot assume the user keeps drinking, or stops). Early in a running period it therefore
+  usually reads as a decrease, which is correct. The same-elapsed-days window of D-03 (2026-12-05) was dropped. All Time has no
   trend line.
 - **Unchanged band (D-01).** `|change| <= 0.01`, inclusive: the text reads "0%" next to the
   `equal` symbol, so icon and number cannot disagree. Outside the band the symbol is
