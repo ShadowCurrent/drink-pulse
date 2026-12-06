@@ -205,10 +205,29 @@ still open and now run on `main`. The onboarding audit class fails 3 of 4
   stale on this one point. Not corrected in place per the append-only
   SUMMARY convention.
 
-## Next Milestone Goals
+## Current Milestone: v1.5 Reliability Hardening
 
-Not yet defined — start with `/gsd-new-milestone`. Candidates: the
-Future Milestone Ideas below, the v1.4 tech debt above, and A3-1.
+**Goal:** No store-open or migration failure and no Health write ends in
+silent data loss or divergence; the known failing and flaky UI tests and
+the Dashboard flash are diagnosed and fixed.
+
+**Target features:**
+- Store recovery hardening (audit L1): only an allowlist of open errors may
+  move the store aside, the user is told when recovery happened, data can be
+  restored from `RecoveredStores/`, Settings no longer spins forever without
+  a profile (OBS-C), and the onboarding flag is consistent after recovery
+- `HealthWriteHooks` (audit L2): no fire-and-forget `try? save`; interleaved
+  update/remove covered by a test
+- Failing and flaky UI tests (audit L3) diagnosed and fixed
+- Dashboard flash after Add Drink dismissal (audit L4, D1) diagnosed on a
+  device and fixed
+- A3-1: `#Index` on `ConsumptionEvent.consumptionDate` as a new `SchemaV6`
+  plus `MigrationStage`, after the recovery hardening
+
+**Key context:** the owner's device store was already lost once ("Cannot use
+staged migration with an unknown model version" after an amended
+`VersionedSchema`). Schema changes only as a new version plus a
+`MigrationStage`; the model stays CloudKit- and HealthKit-safe.
 
 ## Standing Rules and v1.4 Reference
 
@@ -336,13 +355,16 @@ suppress entrance animation on first render of progress indicators (see
 
 <!-- Current scope. Building toward these. -->
 
-No milestone is active. Define new requirements with `/gsd-new-milestone`.
+Milestone v1.5 Reliability Hardening (scoped requirements in
+`.planning/REQUIREMENTS.md`):
 
-The following remains deferred until a future milestone schedules it:
-
-- [ ] A3-1 — `#Index` on `ConsumptionEvent.consumptionDate`, needing a new
-      `SchemaV5` + `MigrationStage`. Deferred out of Phase 07 by owner
-      decision D-04; scheduled as its own future phase, not yet planned.
+- [ ] Store recovery hardening (audit L1)
+- [ ] `HealthWriteHooks` save error handling (audit L2)
+- [ ] Failing and flaky UI tests (audit L3)
+- [ ] Dashboard flash after Add Drink dismissal (audit L4, D1)
+- [ ] A3-1 — `#Index` on `ConsumptionEvent.consumptionDate` as a new
+      `SchemaV6` + `MigrationStage` (`SchemaV5` is already used by quick
+      261127-l7y). Deferred out of Phase 07 by owner decision D-04.
 
 ### Out of Scope
 
@@ -490,4 +512,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-18 after v1.4 milestone*
+*Last updated: 2026-12-06 after starting milestone v1.5*
