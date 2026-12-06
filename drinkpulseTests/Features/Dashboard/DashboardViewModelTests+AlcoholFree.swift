@@ -38,4 +38,25 @@ extension DashboardViewModelTests {
         ]
         #expect(vm.soberDaysThisMonth == 3)
     }
+
+    /// Santiago skips midnight on 2026-09-06 (the day starts at 01:00). `alcoholFreeDates`
+    /// normalises each day itself, so this count was right before and after the M3 fix.
+    @Test func soberDaysThisMonth_santiagoDSTAtMidnight_countsEveryDay() throws {
+        let c = try makeContainer()
+        var santiago = Calendar(identifier: .gregorian)
+        santiago.timeZone = TimeZone(identifier: "America/Santiago")!
+        func noon(_ day: Int) -> Date {
+            santiago.date(from: DateComponents(year: 2026, month: 9, day: day, hour: 12))!
+        }
+        let vm = DashboardViewModel()
+        vm.calendar = santiago
+        vm.now = noon(9)
+        vm.events = [noon(4), noon(7)].map { date in
+            let e = ConsumptionEvent(consumptionDate: date, volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺")
+            c.mainContext.insert(e)
+            return e
+        }
+        #expect(vm.soberDaysThisMonthDates == [5, 6, 8].map { santiago.startOfDay(for: noon($0)) })
+        #expect(vm.soberDaysThisMonth == 3)
+    }
 }

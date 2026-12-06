@@ -15,13 +15,10 @@ extension InsightsViewModel {
 
     private func monthlyBuckets(in range: ClosedRange<Date>) -> [ChartPoint] {
         var buckets: [Date: Double] = [:]
-        var current = cal.startOfDay(for: range.lowerBound)
-        while current <= range.upperBound {
-            if let ms = cal.dateInterval(of: .month, for: current)?.start {
-                buckets[ms, default: 0] += gramsForDay(current)
+        for day in cal.days(in: range) {
+            if let ms = cal.dateInterval(of: .month, for: day)?.start {
+                buckets[ms, default: 0] += gramsForDay(day)
             }
-            guard let next = cal.date(byAdding: .day, value: 1, to: current) else { break }
-            current = next
         }
         return buckets.sorted { $0.key < $1.key }.enumerated().map {
             ChartPoint(slot: $0.offset, date: $0.element.key, grams: $0.element.value)
