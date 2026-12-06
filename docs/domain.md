@@ -363,7 +363,10 @@ screen keeps its own copy. Owner decisions 2026-11-26 (spec
 `docs/superpowers/specs/2026-11-26-alcohol-free-day-rule-design.md`).
 
 A day is a calendar day (`Calendar.startOfDay`); there is no session-across-midnight
-handling. Each day has one `AlcoholFreeDayStatus`:
+handling. Day lists come from `Calendar.days(in:)` (`Domain/Calendar+Days.swift`), which
+returns one start of day per calendar day, both ends inclusive. Where DST skips midnight
+(for example America/Santiago on 2026-09-06) that day starts at 01:00, and that first moment
+is the element, never a later time. Each day has one `AlcoholFreeDayStatus`:
 
 | Day | Status |
 |-----|--------|

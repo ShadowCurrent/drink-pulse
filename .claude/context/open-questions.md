@@ -273,22 +273,6 @@ all calculation changes.
 
 **To resolve before implementation**: Decide on an option. The per-event `priceCurrency` field is already in place; this is now purely a display/aggregation decision.
 
----
-
-## DST-at-midnight days in `Calendar.days(in:)` (plan 0051, D0051-5)
-
-**Question**: Should `Calendar.days(in:)` normalise each step to the start of day?
-
-**Current state** (2026-11-26): it steps with `date(byAdding: .day)`. In a time zone where DST
-skips midnight (for example `America/Santiago`), every day after the change lands at 01:00, and
-per-day grams lookups keyed by `startOfDay` miss those days. Affected numbers: Insights totals,
-charts and Heavy Days, and Today "Alcohol-Free This Month" (`soberDaysThisMonthDates`), where
-missed days count as alcohol-free. Pre-existing, not a regression. `CalendarDaysTests` covers
-only a 02:00 transition (Europe/Warsaw).
-
-**To resolve**: a calculation change — propose a fix, the owner verifies by hand (AGENTS
-"Calculations"). Add a midnight-skip test case with the fix.
-
 ## Plan 0050 follow-ups for the owner (2026-11-26)
 
 - **Hand-verify the seven spec examples** (spec

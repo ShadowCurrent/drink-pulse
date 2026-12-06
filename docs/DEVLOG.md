@@ -6272,3 +6272,23 @@ All four are available at the iOS 27.0 minimum deployment target, and none needs
 **Docs:** `docs/domain.md`, `docs/architecture.md`, `README.md` updated; the open question removed.
 
 **Full suite:** not started; Insights-only change, proposed for the owner's M4 run.
+
+## 2026-12-06 14:02 — audit M3: DST at midnight in `Calendar.days(in:)` (quick 261206-jaa)
+
+**What changed and why:** in time zones where DST skips midnight (America/Santiago, America/Havana), `Calendar.days(in:)` stepped with `date(byAdding: .day)` only, so every day after the change landed on 01:00, which is not a start of day, and the last day of a range was dropped. Per-day lookups keyed by start of day (Insights `gramsForNormalizedDay` in `periodTotalGrams`, sober and heavy day counts) missed those days. Fix A: each loop step is now `startOfDay(for: next)` (`Domain/Calendar+Days.swift`). Fix B: Insights `monthlyBuckets(in:)` (Year and All Time chart) iterates `cal.days(in: range)` instead of its own day loop, so one rule governs day iteration; in zones without DST at midnight the set of days is identical. The owner approved this exact change on 2026-12-06 after a proposal and a Foundation run on macOS 27.2. The `heavyDayCount` doc comment in `AlcoholFreeDayRule.swift` now states the new guarantee instead of pointing at the open question.
+
+**Verified outcomes (new `CalendarDaysTests`):** Santiago 2026-09-04 00:00 to 2026-09-08 12:00 returns 5 days, Sep 6 at 01:00 (the first moment of that day) and Sep 7 and Sep 8 at 00:00; before the fix it returned 4 days with Sep 7 at 01:00 and no Sep 8 (red run recorded: 4 of 8 tests failed, the fall-back guard and the three Warsaw tests passed). Santiago fall back (2026-04-03 to 04-07): 5 starts of day, unchanged. Havana 2026-03-06 to 03-10: 5 days with Mar 8 at 01:00. Europe/Warsaw tests unchanged and green.
+
+**Correction to the original M3 note:** the Today "Alcohol-Free This Month" number was not affected. `AlcoholFreeDayRule.alcoholFreeDates` normalises each element with `startOfDay` itself, and the only element dropped before the fix was the last one, today, which is never counted as alcohol-free. The impact was Insights only. The Dashboard path got a Santiago guard test (`soberDaysThisMonth_santiagoDSTAtMidnight_countsEveryDay`), confirmed green both with Fix A temporarily reverted and with it in place.
+
+**Limit:** `InsightsViewModel.cal` is `Calendar.current` (computed, not injectable), so there is no Santiago test at the Insights view model level. The DST proof lives in `CalendarDaysTests`; the new Insights guards (`seriesData_year_bucketsCountFirstAndLastDayOfRange`, `seriesData_allTime_includesUpperBoundDay`) run in the simulator time zone and pin `monthlyBuckets` across the refactor (green before and after Fix B).
+
+**Apple source (AGENTS.md rule 5):** Foundation `Calendar.startOfDay(for:)`, "Returns the first moment of a given Date" (Xcode MCP `DocumentationSearch`, "Scanning Dates", consulted at planning). No Apple API added or replaced; long-standing API, available on iOS 27.
+
+**Rejected alternatives:** making `InsightsViewModel.cal` injectable to test Santiago at the view model level (scope growth beyond the approved fix); normalising inside `AlcoholFreeDayRule.heavyDayCount` instead of `days(in:)` (leaves two day-iteration rules and the dropped last day).
+
+**Tests and runs (Xcode MCP, iPhone 18 Pro simulator iOS 27.2, active destination checked):** `BuildProject` succeeded, `GetBuildLog` at warning severity empty (0 warnings). Scoped run of `CalendarDaysTests`, `InsightsPeriodTests`, `InsightsViewModelTests`, `InsightsTrendTests`, `DashboardViewModelTests`, `AlcoholFreeDayRuleTests`: 246/246 passed; the new test names appear in the executed list. No UI test class run (nothing user-facing changed). No Swift file over 300 lines. No `print` or `Logger` call added.
+
+**Full suite:** not started. A full-suite run is recommended because the change is in shared Domain code (`Calendar.days(in:)`) used by Insights and Today. The choice (full suite, unit only, or skip) is the owner's; it can join the M4 run.
+
+Nothing pushed.

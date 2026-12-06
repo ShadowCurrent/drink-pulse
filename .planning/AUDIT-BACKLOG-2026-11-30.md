@@ -43,7 +43,7 @@ Priority: **[I]** important, **[L]** less important.
 |----|-----|------|
 | M1 | [I] | **Done 2026-12-05 (quick 261205-fjy).** `DeleteAllData` helper: Health samples first (`HealthService.removeAllSamples`), one do/catch with per-object deletes and a single `save()`, rollback on failure, `RecoveredStores` cleared only after the save; error alert and Health-failure warning; unit tests plus `DeleteAllDataUITests` (3 tests, both alerts driven by `-dp_uitest_deleteall_failure`, added 2026-12-05 together with a fix for a History crash on detached events, see DEVLOG). Unit run 1176/1176 green (owner choice instead of the full suite). Was: Delete all data: remove HealthKit samples first, `do/catch` instead of `try?`, clear `RecoveredStores` only after the delete commits; unit + UI test (`DataSection.swift:206-221`) |
 | M2 | [I] | **Done 2026-12-05 (gsd-fast).** `drinkpulse/PrivacyInfo.xcprivacy`: UserDefaults CA92.1 plus File Timestamp DDA9.1 (audit found `StoreBootstrap.trimRecoveredStores` reads `contentModificationDate` in Release); no tracking, no collected data; clean build, manifest in the simulator app bundle. Was: `PrivacyInfo.xcprivacy` with UserDefaults (CA92.1) and a required-reason API audit (raised) |
-| M3 | [I] | DST-at-midnight in `Calendar.days(in:)`: proposal, owner hand-verification, midnight-skip test; Domain change, full suite (raised) |
+| M3 | [I] | **Done 2026-12-06 (quick 261206-jaa).** Owner approved Fix A after a Foundation run on macOS 27.2: `Calendar.days(in:)` normalises each step to the start of day, so zones where DST skips midnight (America/Santiago, America/Havana) keep one start of day per calendar day and the last day of a range is no longer dropped; Insights `monthlyBuckets` iterates `days(in:)` (Fix B, one day-iteration rule). Santiago and Havana `CalendarDaysTests` (red before the fix), Insights Year/All Time bucket guards and a Dashboard Santiago guard; scoped run on the iPhone 18 Pro simulator, full suite not run (proposed with M4). Was: DST-at-midnight in `Calendar.days(in:)`: proposal, owner hand-verification, midnight-skip test; Domain change, full suite (raised) |
 | M4 | [I] | Full test suite, coverage report, the unrun plan 0044 gate classes |
 | M5 | [I] | Owner device session: plans 0042–0048, History header, tab bar VoiceOver during fade-in, CHK-00/01/02/10, Settings AX5 picker exemption |
 | M6 | [I] | OBS-A: VoiceOver reads ~816 million on Insights chart points (raised) |
@@ -107,8 +107,8 @@ Both query drink history by name, category and ABV: one research, one planner, o
 
 ### Outside the groups
 
-- **M3** (DST at midnight in `Calendar.days(in:)`): a separate quick task. Domain change: proposal
-  first, owner hand-verification, full suite.
+- **M3**: **Done 2026-12-06 (quick 261206-jaa).** DST at midnight in `Calendar.days(in:)`: each step
+  normalised to the start of day (owner-approved), Insights `monthlyBuckets` uses `days(in:)`; full suite proposed with M4.
 - **M6** (VoiceOver reads ~816 million on Insights chart points): `gsd-debug` first; the fix then
   joins a quick batch.
 - **M8** (`dpSecondaryText` naming, WCAG test, Increase Contrast variants): its own accessibility
@@ -124,7 +124,7 @@ Done and pushed (`origin/main` d1df8393): group 1 (M13, M2) and M1. M10 was trie
 |-------|------|-----|------------|
 | 1 | M7 Insights trend semantics | **Done 2026-12-05 (quick 261205-twe)** | n/a |
 | 2 | M11 History list filtering + M12 name autocomplete | one phase "Search and suggestions" (group 3) | nothing |
-| 3 | M3 DST at midnight in `Calendar.days(in:)` | quick task, proposal first | owner hand-verification, full suite |
+| 3 | M3 DST at midnight in `Calendar.days(in:)` | **Done 2026-12-06 (quick 261206-jaa)** | n/a |
 | 3 | M6 VoiceOver reads ~816 million on Insights chart points | `gsd-debug`, then a quick batch | nothing |
 | 3 | M8 `dpSecondaryText` naming, WCAG test, Increase Contrast | own accessibility phase | nothing |
 | 4 | M4 full suite + coverage, plan 0044 gate classes | owner action, once, after the batch and the phase | owner |
