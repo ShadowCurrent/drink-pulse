@@ -6,6 +6,7 @@
 - ✅ **v1.2 Swift 6 + App-Target Hardening** — Phases 2-3 (shipped 2026-07-28)
 - ✅ **v1.3 Native Feel** — Phases 4-6 (shipped 2026-07-31), followed by Phase 7 (completed 2026-08-04)
 - ✅ **v1.4 iOS 27 Migration & Modernization** — Phases 8-11 (shipped 2026-11-18)
+- 🚧 **v1.5 Reliability Hardening** — Phases 12-18 (in progress)
 
 ## Phases
 
@@ -13,7 +14,7 @@
 
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
-- Phase numbers continue across milestones — v1.1 used 1 and 01.1; v1.2 used 2-3; v1.3 used 4-6 (plus Phase 7); v1.4 used 8-11. The next milestone starts at Phase 12 (never restart at 01)
+- Phase numbers continue across milestones — v1.1 used 1 and 01.1; v1.2 used 2-3; v1.3 used 4-6 (plus Phase 7); v1.4 used 8-11; v1.5 uses 12-18 (never restart at 01)
 
 <details>
 <summary>✅ v1.1 Weekly Summary Notification (Phases 1-1.1) — SHIPPED 2026-07-21</summary>
@@ -61,6 +62,124 @@ Full detail: `.planning/milestones/v1.4-ROADMAP.md`
 
 </details>
 
-## Next Milestone
+### 🚧 v1.5 Reliability Hardening (In Progress)
 
-Not yet defined. Start with `/gsd-new-milestone`. Deferred candidate: A3-1 (`#Index` on `ConsumptionEvent.consumptionDate`, needs `SchemaV5` + `MigrationStage`).
+**Milestone Goal:** No store-open or migration failure and no Health write ends in silent data loss or divergence; the known failing and flaky UI tests and the Dashboard flash are diagnosed and fixed.
+
+**Order (owner-approved 2026-12-06):** test foundation first; UI-test stabilization before any recovery UI work; store recovery in two phases (safety net, then restore and surfacing); Apple Health can run in parallel with the recovery phases; SchemaV6 strictly after both recovery phases (hard dependency); Dashboard flash last (device-bound).
+
+**Research:** `.planning/research/SUMMARY.md`. Owner decisions D1–D15 and contradictions C1–C15 are resolved in each phase's discuss-phase, not in this roadmap. Each phase below lists the decisions it must settle before planning.
+
+- [ ] **Phase 12: Test foundation and error characterization** - Store-failure fixtures, measured iOS 27.2 error shapes, golden schema hashes and migration-plan tests
+- [ ] **Phase 13: UI-test stabilization** - Every failing or flaky L3 UI test classified and fixed or exempted with a stated reason; system UI matched by identifier
+- [ ] **Phase 14: Store recovery hardening: safety net** - No automatic move-aside; classifier, pre-migration backup with rollback, persistent recovery state, retry and disk policy, blocking screen
+- [ ] **Phase 15: Store recovery: restore and surfacing** - Recovery notice, snapshot preview, merge restore, export, OBS-C empty state, profile consistency, Delete All Data cleanup
+- [ ] **Phase 16: Apple Health write reliability** - Save failures caught and logged by category, interleaved update/remove proven safe, explicit removal of all DrinkPulse samples
+- [ ] **Phase 17: SchemaV6 consumption-date index** - `SchemaV6` with a `MigrationStage` adds the `consumptionDate` index; fresh and upgraded installs match
+- [ ] **Phase 18: Dashboard flash after Add Drink** - Flash cause measured on a device (or filed with Apple) and no visible flash on the owner's device
+
+## Phase Details
+
+### Phase 12: Test foundation and error characterization
+**Goal**: Every later recovery and schema decision rests on measured iOS 27.2 simulator error shapes and on tests that catch an in-place schema amendment, so the owner's earlier data loss cannot recur unnoticed. Runs first because the classifier (Phase 14) and the SchemaV6 work (Phase 17) both depend on its fixtures and hash guards.
+**Depends on**: Nothing
+**Requirements**: FOUND-01, FOUND-02, FOUND-03, FOUND-04
+**Success Criteria** (what must be TRUE):
+  1. A test helper produces a store fixture for each failure category (garbage, empty, truncated, unreadable file, read-only directory, unknown model version, store newer than the app, main file without `-wal`), and each fixture is used by at least one test.
+  2. Characterization tests run on the iOS 27.2 simulator and record the exact error thrown when each fixture is opened; the recorded shapes are the reference for the Phase 14 classifier.
+  3. Amending any frozen `SchemaVn` in place makes the golden-hash test fail, and its failure message tells an OS-caused hash change apart from an amendment.
+  4. Migration-plan tests fail if version identifiers repeat or do not increase, and a fixture from every shipped schema version migrates to the latest version with every stored property intact.
+**Owner decisions (discuss-phase)**: D1 (read-only Core Data metadata calls and `import SQLite3` probes, given AGENTS.md "no CoreData"); C3 (re-pin host-only evidence on the simulator).
+**Plans**: TBD
+
+### Phase 13: UI-test stabilization
+**Goal**: The UI-test gate is trustworthy before the recovery screens get their own UI tests: every L3 failing or flaky test is classified, deterministic defects are fixed in the product or exempted narrowly with owner approval, and no test depends on the simulator's Polish system locale.
+**Depends on**: Nothing
+**Requirements**: UIT-01, UIT-02, UIT-03
+**Success Criteria** (what must be TRUE):
+  1. Each L3-listed UI test has been run three times in isolation, and its classification (deterministic defect, order-dependent, locale-dependent or timing) is recorded.
+  2. Every listed test passes when run in isolation, or is covered by a narrowed exemption whose reason the owner approved; no test is blanket-skipped.
+  3. Audit findings classified as deterministic defects are fixed in the product UI (for example contrast or AX5 clipping), not muted in the test.
+  4. No UI test matches system UI (save panels, share sheets, system alerts) by a localized label; all match by identifier or position.
+**Owner decisions (discuss-phase)**: approval of each narrowed exemption (UIT-02); C9 confirmed by owner order (L3 before recovery UI).
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 14: Store recovery hardening: safety net
+**Goal**: Opening or migrating the store can never silently lose data: nothing moves the store aside without a positive diagnosis and the user's confirmation, every migration has a restorable backup, every recovery event survives a killed process, and the user sees a blocking screen with a clear next step. Depends on the Phase 12 error shapes and on the Phase 13 UI-test gate for the blocking-screen tests.
+**Depends on**: Phase 12, Phase 13
+**Requirements**: REC-01, REC-02, REC-03, REC-04, REC-05, REC-06, REC-11, REC-15, REC-16
+**Success Criteria** (what must be TRUE):
+  1. When the store fails to open, the app never moves it aside on its own: a proven-corrupt store shows the blocking screen, which sets the store aside only after the user confirms; a store from a newer app version shows "update the app"; a locked-device or low-space failure leaves every store file untouched.
+  2. Before any schema migration the `.sqlite`, `-wal` and `-shm` files are copied to a pre-migration backup, and no migration starts if that copy fails; when a migration fails, the backup is put back, the failed files are kept as evidence, the same build does not retry and a new build retries on its first launch.
+  3. A recovery event recorded on disk survives a killed process and a failed second open, and a snapshot that contains data is never deleted automatically before the user has handled it (retention rule documented).
+  4. The blocking screen offers "Check for update" (App Store page through `openURL`), "Email the developer" (`mailto:` with diagnostics that contain no personal or health data) and "Share Diagnostic Details"; the app itself makes no network request.
+  5. Each failure class has its documented retry policy, and a test proves peak disk usage during migration and repeated retries stays within the agreed bound (one backup per source version, only the latest failed copy).
+**Owner decisions (discuss-phase)**: D1 (probes; the newer-store guard is weaker without them, C4/C14), D2 (settled by REC-01: always ask first), D3 (recovery folders in device backups), D6 (retention rule), D8 (settled by REC-04: no migration without a backup), D9 (set-aside action for `unknown` failures), REC-16 retry policy per class and the 2–3× free-space factor; C13 (locked-device and disk-full shapes unverified, default "do not move").
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 15: Store recovery: restore and surfacing
+**Goal**: A user whose data was set aside learns about it without a modal interruption, can see what a recovered snapshot holds, and can bring it back by merging it into current data or export it; Settings and onboarding stay consistent after recovery or restore. Builds on the Phase 14 snapshot catalog and classifier.
+**Depends on**: Phase 13, Phase 14
+**Requirements**: REC-07, REC-08, REC-09, REC-10, REC-12, REC-13, REC-14
+**Success Criteria** (what must be TRUE):
+  1. While unhandled recovered data exists, the Dashboard shows a non-modal recovery card and Settings shows a recovered-data section; neither appears once the data is handled.
+  2. User can open a recovered snapshot and see the number of drinks, the date range, and how many are new versus already present, before restoring.
+  3. User can restore a snapshot by merging it (deduplicated by `uuid`, nothing overwritten) and then sees a summary of what was restored and skipped; user can also export the snapshot as a backup file.
+  4. Settings without a user profile shows an explicit state instead of an endless spinner (OBS-C), and after a recovery or restore the onboarding flag and profile agree, with no guideline numbers computed from a profile the user did not set or restore.
+  5. Delete All Data also removes recovery snapshots and pre-migration backups.
+**Owner decisions (discuss-phase)**: D4 (profile after recovery: placeholder vs explicit repair; C5), D9 (if not settled in Phase 14), D10 (navigation context for the card and the section), D11 (ADR-0012 vs Delete All Data onboarding flag), D12 (accept loss of the event-to-template link on restore), D15 (owner's real `RecoveredStores/` snapshot as the device acceptance fixture).
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 16: Apple Health write reliability
+**Goal**: No Health write ends in a silent failure, an orphaned sample or a duplicate, and the user can clean DrinkPulse data out of Apple Health on request. Services-only and independent of the schema and recovery code, so it can run in parallel with Phases 14 and 15.
+**Depends on**: Nothing
+**Requirements**: HLTH-01, HLTH-02, HLTH-03
+**Success Criteria** (what must be TRUE):
+  1. A failed save of the Health link is caught and logged by category only; no `try?` remains on that path and no personal or health data appears in the log.
+  2. Tests of each interleaving (update-then-remove, remove-then-update, write-then-remove, double update) show that no orphaned or duplicated Health sample remains.
+  3. User can remove all DrinkPulse samples from Apple Health, including orphaned ones, through an explicit action with a confirmation step.
+**Owner decisions (discuss-phase)**: D7 (whether and where the hook saves the link cache; C7), D14 (settled by HLTH-03: cleanup action is in v1.5); C8 (verify `predicateForObjects(withMetadataKey:)` against the Apple symbol page before use).
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 17: SchemaV6 consumption-date index
+**Goal**: History and Insights date queries are backed by an index on `ConsumptionEvent.consumptionDate`, delivered as a new `SchemaV6` and `MigrationStage` with all data preserved. Runs strictly after both recovery phases because the pre-migration backup, rollback and restore must ship before any device runs a new schema; uses the Phase 12 hash and migration guards.
+**Depends on**: Phase 12, Phase 14, Phase 15
+**Requirements**: IDX-01, IDX-02
+**Success Criteria** (what must be TRUE):
+  1. A store from the previous schema version opens through the V6 plan without recovery, and the SQLite schema shows an index on the `consumptionDate` column with every row and sampled value unchanged.
+  2. A fresh install and an upgraded install end up with the same schema and indexes.
+  3. The previous live shape is frozen as its own `SchemaV5` snapshot and the Phase 12 golden-hash and migration-plan tests pass with V6 added (no shipped version amended).
+**Owner decisions (discuss-phase)**: D13 (explicit approval before SchemaV6 reaches any device); C1 spike first (does `#Index` change the entity hash on the iOS 27.2 simulator; `hashModifier` needed); C10 (assert the indexed column, not the index name).
+**Plans**: TBD
+
+### Phase 18: Dashboard flash after Add Drink
+**Goal**: The flash after Add Drink dismissal, open since 2026-09, is either measured to a cause and fixed or reproduced minimally and filed with Apple. Last because it is device-bound and the index change in Phase 17 could move the symptom.
+**Depends on**: Phase 17
+**Requirements**: FLASH-01, FLASH-02
+**Success Criteria** (what must be TRUE):
+  1. The cause of the flash is measured on a device with Instruments (Animation Hitches, SwiftUI) and screen recording, or a minimal reproduction is filed with Apple Feedback.
+  2. The owner confirms that dismissing Add Drink shows no visible flash on their device.
+**Owner decisions (discuss-phase)**: D5 (approve a physical-device Instruments session; project memory says simulator only); any UIKit change in the shell needs owner approval first (AGENTS.md, ADR-0014).
+**Plans**: TBD
+**UI hint**: yes
+
+## Progress
+
+**Execution Order:**
+12 → 13 → 14 → 15 → 17 → 18, with 16 able to run in parallel with 14 and 15.
+
+| Phase | Milestone | Plans Complete | Status | Completed |
+|-------|-----------|----------------|--------|-----------|
+| 12. Test foundation and error characterization | v1.5 | 0/TBD | Not started | - |
+| 13. UI-test stabilization | v1.5 | 0/TBD | Not started | - |
+| 14. Store recovery hardening: safety net | v1.5 | 0/TBD | Not started | - |
+| 15. Store recovery: restore and surfacing | v1.5 | 0/TBD | Not started | - |
+| 16. Apple Health write reliability | v1.5 | 0/TBD | Not started | - |
+| 17. SchemaV6 consumption-date index | v1.5 | 0/TBD | Not started | - |
+| 18. Dashboard flash after Add Drink | v1.5 | 0/TBD | Not started | - |
+
+**Full-suite runs:** propose (never start) at the end of Phases 14, 15 and 17, which touch shared Domain code (AGENTS.md); the owner decides.

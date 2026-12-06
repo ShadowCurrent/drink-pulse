@@ -84,12 +84,42 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| FOUND-01 | Phase 12 | Pending |
+| FOUND-02 | Phase 12 | Pending |
+| FOUND-03 | Phase 12 | Pending |
+| FOUND-04 | Phase 12 | Pending |
+| UIT-01 | Phase 13 | Pending |
+| UIT-02 | Phase 13 | Pending |
+| UIT-03 | Phase 13 | Pending |
+| REC-01 | Phase 14 | Pending |
+| REC-02 | Phase 14 | Pending |
+| REC-03 | Phase 14 | Pending |
+| REC-04 | Phase 14 | Pending |
+| REC-05 | Phase 14 | Pending |
+| REC-06 | Phase 14 | Pending |
+| REC-11 | Phase 14 | Pending |
+| REC-15 | Phase 14 | Pending |
+| REC-16 | Phase 14 | Pending |
+| REC-07 | Phase 15 | Pending |
+| REC-08 | Phase 15 | Pending |
+| REC-09 | Phase 15 | Pending |
+| REC-10 | Phase 15 | Pending |
+| REC-12 | Phase 15 | Pending |
+| REC-13 | Phase 15 | Pending |
+| REC-14 | Phase 15 | Pending |
+| HLTH-01 | Phase 16 | Pending |
+| HLTH-02 | Phase 16 | Pending |
+| HLTH-03 | Phase 16 | Pending |
+| IDX-01 | Phase 17 | Pending |
+| IDX-02 | Phase 17 | Pending |
+| FLASH-01 | Phase 18 | Pending |
+| FLASH-02 | Phase 18 | Pending |
 
 **Coverage:**
 - v1 requirements: 30 total
-- Mapped to phases: 0
-- Unmapped: 30
+- Mapped to phases: 30
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-06*
-*Last updated: 2026-12-06 after initial definition*
+*Last updated: 2026-12-06 after v1.5 roadmap creation (traceability mapped)*

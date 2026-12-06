@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v1.5
 milestone_name: Reliability Hardening
 status: planning
-last_updated: "2026-12-06T16:37:43.447Z"
+last_updated: "2026-12-06T18:00:00.000Z"
 last_activity: 2026-12-06
 progress:
-  total_phases: 0
+  total_phases: 7
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,17 +17,19 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-18)
+See: .planning/PROJECT.md (updated 2026-12-06)
 
 **Core value:** Every logged drink and every guideline comparison stays accurate and private — on-device by default, with no account ever required.
-**Current focus:** Planning next milestone (v1.4 shipped 2026-11-18)
+**Current focus:** v1.5 Reliability Hardening — Phase 12 (Test foundation and error characterization) is next
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 12 of 18 (Test foundation and error characterization) — v1.5 spans Phases 12-18
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-06 — Milestone v1.5 started
+Status: Ready to discuss/plan Phase 12
+Last activity: 2026-12-06 — v1.5 roadmap created (7 phases, 30/30 requirements mapped)
+
+Progress: [░░░░░░░░░░] 0%
 
 
 ## Performance Metrics
@@ -101,6 +103,9 @@ Decisions are logged in PROJECT.md Key Decisions table (12 ADRs; 10
 locked, 2 superseded/historical — ADR-0003, ADR-0005).
 
 Recent decisions affecting future work:
+
+- v1.5 phase order (owner, 2026-12-06): 12 test foundation → 13 UI-test stabilization (before any recovery UI) → 14 store recovery safety net → 15 restore and surfacing → 17 SchemaV6 index (hard dependency on 14 and 15) → 18 Dashboard flash (device-bound, last); 16 Apple Health can run in parallel with 14 and 15
+- v1.5 owner decisions D1–D15 (research SUMMARY.md) are resolved per phase in discuss-phase; REC-01 settles D2 (always ask first), REC-04 settles D8 (no migration without a backup), HLTH-03 settles D14 (Health cleanup in v1.5)
 
 - v1.3 phase order follows research's risk-discovery-cost sequencing:
   Phase 4 (launch screen, smallest/lowest-risk) → Phase 5 (chart
@@ -219,6 +224,7 @@ Recent decisions affecting future work:
 - 2026-08-04 — Phase 7 complete: 5/5 plans executed across 3 waves (2 blockers, 14 worth-fixing, 11 nit findings from 07-RESEARCH.md closed in code). UAT 5/5 passed (VoiceOver Actions rotor, contrast audit, WR-01 section-cache fix confirmation, B9-3 Liquid Glass guideline cards, B10-1 loading-state first frame — B10-1 needed a second UAT pass after an initial "cannot test it now" skip). `07-SECURITY.md` closed 26/26 threats (0 open) — register built from all 5 plans' `<threat_model>` blocks, ASVS L1 grep-depth sufficient, no auditor sub-agent needed. A3-1 (`#Index` on `consumptionDate`) stays deferred per D-04, now tracked as an unplanned Active item in PROJECT.md.
 - 2026-11-16 — Phase 11 (iOS 27 Release Verification) evidence closed by plan 11-08: MOD-04 complete, VER-01 complete with named exceptions, VER-02 complete with named limitations, VER-03 still Pending (checklist fails CHK-05, CHK-06, CHK-07; audit red under D11-22 with 385 reports, 311 byte-wise distinct keys (exploratory record, corrected); five owner briefs pending). Phase 11 status stays In progress until plan 11-09 and the owner decisions.
 - 2026-11-18 — v1.4 iOS 27 Migration & Modernization milestone archived as an override close (no milestone audit; 10 open artifacts acknowledged): `.planning/milestones/v1.4-ROADMAP.md`, `v1.4-REQUIREMENTS.md`, `v1.4-phases/`. ROADMAP.md collapsed; REQUIREMENTS.md removed. Phase numbering continues at 12.
+- 2026-12-06 — v1.5 Reliability Hardening roadmap created: Phases 12-18, continuing from v1.4's Phase 11. 30/30 requirements mapped (FOUND-01..04 → 12; UIT-01..03 → 13; REC-01..06, REC-11, REC-15, REC-16 → 14; REC-07..10, REC-12..14 → 15; HLTH-01..03 → 16; IDX-01..02 → 17; FLASH-01..02 → 18).
 - 2026-11-18 — Phase 11 gap closure complete (plans 11-12 to 11-24 executed): MOD-04 complete on the Release build of the final tree (build hash 3f70ff6, D11-32), VER-01 complete with named exceptions (coverage carried from the historical 94.65 percent, owner accept-debt D11-33), VER-02 complete with named limitations, VER-03 complete with open items (owner confirmation; CHK-07 settled as open, DL-O19 only). Next: re-run the phase verifier, then milestone closure.
 
 ## Deferred Items
@@ -257,11 +263,11 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-11-18
-Stopped at: Milestone v1.4 completed and archived
+Last session: 2026-12-06
+Stopped at: v1.5 roadmap created (Phases 12-18)
 Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
-- A3-1 (`#Index` on `consumptionDate`) needs its own future phase — `SchemaV5` + `MigrationStage`, deferred by D-04
+- Discuss Phase 12 with /gsd-discuss-phase 12 (owner decision D1 on read-only probes first), then /gsd-plan-phase 12
+- A3-1 (`#Index` on `consumptionDate`) is now Phase 17 as `SchemaV6` + `MigrationStage`, strictly after Phases 14 and 15
