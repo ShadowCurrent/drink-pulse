@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v1.4
 status: Awaiting next milestone
 stopped_at: Milestone v1.4 complete and archived
-last_updated: "2026-12-06T13:03:41.188Z"
-last_activity: 2026-11-29
+last_updated: "2026-12-06T13:55:05.530Z"
+last_activity: 2026-12-06
 last_activity_desc: Milestone v1.4 completed and archived
-state_head: 9966cab120ce0b1adf32f818dd76a72bc4f119e7
+state_head: 9c174edb24567e40d7f1da7ba90a61b8cc058745
 progress:
   total_phases: 4
   completed_phases: 4
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-18)
 Phase: Milestone v1.4 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-12-06 - Completed quick task 261206-jaa: M3 DST-at-midnight: Calendar.days(in:) normalizes each step to start of day; monthlyBuckets uses days(in:)
+Last activity: 2026-12-06 - Completed quick task 261206-k7q: M6 follow-up chart accessibility fixes (future slots hidden, shared formatter, labelled weekday chart, raw-key regression); M6 closed
 
 ## Performance Metrics
 
@@ -206,6 +206,7 @@ Recent decisions affecting future work:
 | 261205-twe | [audit M7] Insights trend semantics: band 0%, no-previous-drinks line, same elapsed days | 2026-12-05 | 568bf539 | .planning/quick/261205-twe-audit-m7-insights-trend-semantics-a-keep-the-1-unchanged-ba |
 | 261205-twf | [audit M9] Guideline alert card stays non-tappable (owner option C), docs-only | 2026-12-05 | d6f7f702 | .planning/quick/261205-twf-audit-m9-guideline-alert-card-tap-action-owner-chose-option |
 | 261206-jaa | M3 DST-at-midnight: Calendar.days(in:) normalizes each step to start of day; monthlyBuckets uses days(in:) | 2026-12-06 | 9966cab1 | [261206-jaa-m3-dst-at-midnight-normalize-calendar-da](./quick/261206-jaa-m3-dst-at-midnight-normalize-calendar-da/) |
+| 261206-k7q | M6 follow-up: hide future chart slots from VoiceOver, shared chart formatter + unit-aware Audio Graph axis, labelled weekday chart, raw-key regression on all periods; M6/OBS-A closed | 2026-12-06 | 9c174edb | [261206-k7q-m6-follow-up-chart-accessibility-fixes-a](./quick/261206-k7q-m6-follow-up-chart-accessibility-fixes-a/) |
 
 ### Roadmap Evolution
 
