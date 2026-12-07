@@ -1,0 +1,110 @@
+import Foundation
+import SQLite3
+
+/// Read-only `SQLite3` access to a SwiftData store (Phase 12 CONTEXT D-01, Phase 14 D-01): no
+/// Core Data type is used, also not as a test oracle.
+///
+/// Every connection is opened with `SQLITE_OPEN_READONLY` only and closed in `defer`. The SQLite
+/// `immutable` URI parameter is never used, because it ignores the `-wal` (14-CONTEXT D-02).
+/// Measured on the iOS 27.2 simulator: these reads leave the main, `-wal` and `-shm` sizes
+/// unchanged. Thrown values carry only SQLite result codes, never `sqlite3_errmsg` text or a
+/// path.
+///
+/// Lives in the test target for now as one self-contained file, so Phase 14 can move it into
+/// `drinkpulse/Domain/Persistence/` by a file move (RESEARCH Open Question 3).
+nonisolated enum StoreMetadataReader {
+
+    /// Result codes of one read-only open, prepare and single step, plus column 0 of the first
+    /// row as text when the step returned a row.
+    struct ProbeResult: Equatable, Sendable {
+        let openRC: Int32
+        let prepareRC: Int32?
+        let stepRC: Int32?
+        let firstText: String?
+    }
+
+    /// The `Z_METADATA` plist fields the store fingerprint and the Phase 14 classifier read.
+    struct Metadata: Equatable, Sendable {
+        /// `NSStoreModelVersionIdentifiers`.
+        let identifiers: [String]
+        /// `NSStoreModelVersionHashes`: entity name to lowercase hex of the 32-byte hash.
+        let entityHashes: [String: String]
+        /// `NSStoreModelVersionHashesDigest`.
+        let digest: String
+        /// `NSStoreModelVersionHashesVersion`.
+        let hashesVersion: Int
+        /// `NSPersistenceFrameworkVersion`.
+        let frameworkVersion: Int
+    }
+
+    enum ReadError: Error, Equatable {
+        case open(Int32)
+        case prepare(Int32)
+        case noRow
+        case badPlist
+    }
+
+    /// Opens `url` read-only, prepares `sql` and steps once. Never throws: every outcome is a
+    /// result code, so callers can pin the exact code per fixture.
+    static func probe(at url: URL, sql: String) -> ProbeResult {
+        var db: OpaquePointer?
+        let openRC = sqlite3_open_v2(url.path, &db, SQLITE_OPEN_READONLY, nil)
+        defer { sqlite3_close(db) }
+        guard openRC == SQLITE_OK else {
+            return ProbeResult(openRC: openRC, prepareRC: nil, stepRC: nil, firstText: nil)
+        }
+        var statement: OpaquePointer?
+        let prepareRC = sqlite3_prepare_v2(db, sql, -1, &statement, nil)
+        defer { sqlite3_finalize(statement) }
+        guard prepareRC == SQLITE_OK else {
+            return ProbeResult(openRC: openRC, prepareRC: prepareRC, stepRC: nil, firstText: nil)
+        }
+        let stepRC = sqlite3_step(statement)
+        var firstText: String?
+        if stepRC == SQLITE_ROW, let text = sqlite3_column_text(statement, 0) {
+            firstText = String(cString: text)
+        }
+        return ProbeResult(openRC: openRC, prepareRC: prepareRC, stepRC: stepRC, firstText: firstText)
+    }
+
+    /// Reads and decodes the `Z_METADATA` plist of the store at `url`.
+    static func read(at url: URL) throws -> Metadata {
+        var db: OpaquePointer?
+        let openRC = sqlite3_open_v2(url.path, &db, SQLITE_OPEN_READONLY, nil)
+        defer { sqlite3_close(db) }
+        guard openRC == SQLITE_OK else { throw ReadError.open(openRC) }
+
+        var statement: OpaquePointer?
+        let prepareRC = sqlite3_prepare_v2(db, "SELECT Z_PLIST FROM Z_METADATA", -1, &statement, nil)
+        defer { sqlite3_finalize(statement) }
+        guard prepareRC == SQLITE_OK else { throw ReadError.prepare(prepareRC) }
+
+        guard sqlite3_step(statement) == SQLITE_ROW else { throw ReadError.noRow }
+        let byteCount = Int(sqlite3_column_bytes(statement, 0))
+        guard byteCount > 0, let blob = sqlite3_column_blob(statement, 0) else { throw ReadError.badPlist }
+        return try decode(Data(bytes: blob, count: byteCount))
+    }
+
+    private static func decode(_ data: Data) throws -> Metadata {
+        let object: Any
+        do {
+            object = try PropertyListSerialization.propertyList(from: data, options: [], format: nil)
+        } catch {
+            throw ReadError.badPlist
+        }
+        guard let plist = object as? [String: Any],
+              let identifiers = plist["NSStoreModelVersionIdentifiers"] as? [String],
+              let hashes = plist["NSStoreModelVersionHashes"] as? [String: Data],
+              let digest = plist["NSStoreModelVersionHashesDigest"] as? String,
+              let hashesVersion = plist["NSStoreModelVersionHashesVersion"] as? Int,
+              let frameworkVersion = plist["NSPersistenceFrameworkVersion"] as? Int
+        else { throw ReadError.badPlist }
+        return Metadata(
+            identifiers: identifiers,
+            entityHashes: hashes.mapValues { hash in hash.map { String(format: "%02x", $0) }.joined() },
+            digest: digest,
+            hashesVersion: hashesVersion,
+            frameworkVersion: frameworkVersion
+        )
+    }
+}
