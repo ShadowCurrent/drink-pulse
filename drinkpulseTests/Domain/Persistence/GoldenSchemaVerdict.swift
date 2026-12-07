@@ -147,12 +147,27 @@ nonisolated enum GoldenSchemaCheck {
     }
 
     /// Symmetric line difference: golden-only lines as `- `, then fresh-only lines as `+ `.
+    /// Property lines carry no entity name and identical lines occur in several entities (`uuid`,
+    /// `icon`, `abv`), so each is qualified with its entity first. Without that, removing a
+    /// property that another entity also has would give an empty diff.
     private static func changedLines(golden: String, fresh: String) -> [String] {
-        let goldenLines = golden.components(separatedBy: "\n")
-        let freshLines = fresh.components(separatedBy: "\n")
+        let goldenLines = entityQualifiedLines(golden)
+        let freshLines = entityQualifiedLines(fresh)
         let goldenSet = Set(goldenLines)
         let freshSet = Set(freshLines)
         return goldenLines.filter { !freshSet.contains($0) }.map { "- \($0)" }
             + freshLines.filter { !goldenSet.contains($0) }.map { "+ \($0)" }
+    }
+
+    /// Entity lines unchanged; every property line becomes `Entity: <line without indent>`.
+    private static func entityQualifiedLines(_ structural: String) -> [String] {
+        var entity = ""
+        return structural.components(separatedBy: "\n").map { line in
+            if line.hasPrefix("entity ") {
+                entity = line.split(separator: " ").dropFirst().first.map(String.init) ?? ""
+                return line
+            }
+            return entity.isEmpty ? line : "\(entity): \(line.trimmingCharacters(in: .whitespaces))"
+        }
     }
 }

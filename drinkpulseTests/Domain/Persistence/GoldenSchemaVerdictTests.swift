@@ -63,8 +63,8 @@ struct GoldenSchemaVerdictTests {
     @Test func structuralLineChanged_isAmended_showsChangedLines_andNeverSaysRegenerate() {
         let fresh = Self.fresh(structural: Self.flippedOptional)
         let expectedLines = [
-            "- " + "  A amount type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0",
-            "+ " + "  A amount type=Double opt=true orig= hm=- unique=false transf=false codable=false opts=0",
+            "- " + "Sample: A amount type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0",
+            "+ " + "Sample: A amount type=Double opt=true orig= hm=- unique=false transf=false codable=false opts=0",
         ]
         #expect(GoldenSchemaCheck.evaluate(golden: Self.golden(), fresh: fresh) == .amended(changedLines: expectedLines))
 
@@ -76,6 +76,28 @@ struct GoldenSchemaVerdictTests {
         #expect(!message.lowercased().contains("regenerate"))
     }
 
+    @Test func removedLineThatAnotherEntityAlsoHas_stillShowsInChangedLines() {
+        let twoEntities = """
+            entity Other unique=[] index=[]
+              A uuid type=UUID opt=false orig= hm=- unique=false transf=false codable=false opts=0
+            entity Sample unique=[] index=[]
+              A uuid type=UUID opt=false orig= hm=- unique=false transf=false codable=false opts=0
+            """
+        let goldenRow = GoldenSchemaRow(
+            name: "SchemaV1", identifier: "1.0.0", structural: twoEntities,
+            entityHashes: ["Other": Self.hashA, "Sample": Self.hashB], digest: "digest-golden",
+            hashesVersion: 3, frameworkVersion: 1634
+        )
+        let withoutSampleUUID = twoEntities.replacingOccurrences(
+            of: "entity Sample unique=[] index=[]\n  A uuid type=UUID opt=false orig= hm=- unique=false transf=false codable=false opts=0",
+            with: "entity Sample unique=[] index=[]"
+        )
+        let fresh = Self.fresh(structural: withoutSampleUUID)
+        #expect(GoldenSchemaCheck.evaluate(golden: goldenRow, fresh: fresh) == .amended(changedLines: [
+            "- " + "Sample: A uuid type=UUID opt=false orig= hm=- unique=false transf=false codable=false opts=0",
+        ]))
+    }
+
     @Test func structuralAndStoreHashesChanged_isAmended_notStoreHashChanged() {
         let fresh = Self.fresh(
             structural: Self.flippedOptional,
@@ -85,8 +107,8 @@ struct GoldenSchemaVerdictTests {
         let verdict = GoldenSchemaCheck.evaluate(golden: Self.golden(), fresh: fresh)
         #expect(verdict != .storeHashChanged)
         #expect(verdict == .amended(changedLines: [
-            "- " + "  A amount type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0",
-            "+ " + "  A amount type=Double opt=true orig= hm=- unique=false transf=false codable=false opts=0",
+            "- " + "Sample: A amount type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0",
+            "+ " + "Sample: A amount type=Double opt=true orig= hm=- unique=false transf=false codable=false opts=0",
         ]))
         #expect(!Self.message(fresh, golden: Self.golden()).lowercased().contains("regenerate"))
     }
