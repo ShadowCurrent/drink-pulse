@@ -10,9 +10,42 @@ import SwiftData
 
 extension VersionCoverage {
     static let v3 = VersionCoverage(
-        name: "SchemaV3", identifier: "3.0.0",
+        name: "SchemaV3",
+        identifier: "3.0.0",
         makeSchema: { Schema(versionedSchema: SchemaV3.self) },
-        dispositions: [:], nonDefaultExemptions: [], seededDescriptions: [:]
+        dispositions: [
+            "ConsumptionEvent": preserved([
+                "uuid", "consumptionDate", "creationDate", "volumeMl", "abv", "quantity",
+                "enteredUnit", "category", "icon", "template", "customName", "notes", "price",
+                "priceCurrency", "modifiedDate",
+            ]),
+            "DrinkTemplate": preserved([
+                "uuid", "name", "category", "defaultVolumeMl", "abv", "icon", "colorHex",
+                "isFavorite", "isArchived", "modifiedDate", "events",
+            ]),
+            "UserProfile": preserved([
+                "id", "bodyWeightKg", "biologicalSex", "guidelineChoice", "weeklyGoalGrams",
+                "unitSystem", "currency", "abvPrecisionPermille", "alcoholUnit", "modifiedDate",
+            ], plus: ["dateOfBirth": .dropped]),
+        ],
+        nonDefaultExemptions: [
+            NonDefaultExemption(
+                property: "UserProfile.id",
+                because: "fixed singleton id; equals its default by design"
+            ),
+            NonDefaultExemption(
+                property: "ConsumptionEvent.uuid",
+                because: "default is a fresh random UUID per process"
+            ),
+            NonDefaultExemption(
+                property: "DrinkTemplate.uuid",
+                because: "default is a fresh random UUID per process"
+            ),
+        ],
+        seededDescriptions: legacySeededDescriptions(
+            MigrationFixtures.v3Seed, dateOfBirth: MigrationFixtures.legacyDateOfBirth,
+            hasCreationDate: true, healthKitUUID: nil
+        )
     )
 
     static let v4 = VersionCoverage(

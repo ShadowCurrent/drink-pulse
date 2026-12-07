@@ -56,7 +56,7 @@ struct PropertyAssertionLedger {
 enum MigrationPropertyCoverage {
 
     /// Every shipped schema version with a registry, in MigrationPlan order.
-    static let all: [VersionCoverage] = [.v4, .v5]
+    static let all: [VersionCoverage] = [.v1, .v2, .v3, .v4, .v5]
 
     /// Both directions: a stored property of `schema` without a registry entry is
     /// "unregistered"; a registry entry naming a property `schema` does not have is

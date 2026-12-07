@@ -44,32 +44,37 @@ enum MigrationFixtures {
 
     // MARK: - V1
 
-    static let v1ProfileValues = ProfileValues(
+    // The V1 seed constants are nonisolated so the coverage registry can describe them.
+
+    nonisolated static let v1ProfileValues = ProfileValues(
         bodyWeightKg: 77.5, biologicalSex: .female, guidelineChoice: .uk,
         weeklyGoalGrams: 112, unitSystem: .imperial, currency: "GBP",
         abvPrecisionPermille: 1, alcoholUnit: .grams
     )
 
     /// The frozen V1 shape still stores a date of birth; V5 drops it (quick 261127-l7y).
-    static let v1DateOfBirth = Date(timeIntervalSince1970: 500_000)
+    nonisolated static let v1DateOfBirth = Date(timeIntervalSince1970: 500_000)
 
-    static let v1TemplateValues = TemplateValues(
+    nonisolated static let v1TemplateValues = TemplateValues(
         name: "Lager", category: .beer, defaultVolumeMl: 500, abv: 0.05,
         icon: "mug.fill", colorHex: "#F5A623", isFavorite: true, isArchived: true
     )
 
-    static let v1TimestampA = Date(timeIntervalSince1970: 1_234_567)
-    static let v1TimestampB = Date(timeIntervalSince1970: 1_234_627)
+    nonisolated static let v1TimestampA = Date(timeIntervalSince1970: 1_234_567)
+    nonisolated static let v1TimestampB = Date(timeIntervalSince1970: 1_234_627)
 
-    static let v1EventAValues = EventValues(
+    nonisolated static let v1EventAValues = EventValues(
         volumeMl: 568, abv: 0.05, quantity: 3, enteredUnit: .imperial, category: .beer,
         icon: "🍺", customName: "Pint", notes: "Pub", price: 5.40, priceCurrency: "GBP"
     )
 
-    static let v1EventBValues = EventValues(
+    nonisolated static let v1EventBValues = EventValues(
         volumeMl: 330, abv: 0.045, quantity: 1, enteredUnit: nil, category: .cider,
         icon: "🍎", customName: nil, notes: nil, price: nil, priceCurrency: nil
     )
+
+    /// The V1 event `name`, which v1ToV2 drops by design (ADR-0010).
+    nonisolated static let v1EventName = "Beer"
 
     static func seedV1Store(at url: URL) throws -> V1Expectation {
         let schema = Schema(versionedSchema: SchemaV1.self)
@@ -130,7 +135,7 @@ enum MigrationFixtures {
     ) -> SchemaV1.ConsumptionEvent {
         SchemaV1.ConsumptionEvent(
             timestamp: stamp, volumeMl: v.volumeMl, abv: v.abv, quantity: v.quantity,
-            enteredUnit: v.enteredUnit, name: "Beer", category: v.category, icon: v.icon,
+            enteredUnit: v.enteredUnit, name: v1EventName, category: v.category, icon: v.icon,
             template: template, customName: v.customName, notes: v.notes, price: v.price,
             priceCurrency: v.priceCurrency
         )

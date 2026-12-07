@@ -58,7 +58,16 @@ extension MigrationFixtures {
         icon: "🍷", customName: nil, notes: nil, price: nil, priceCurrency: nil
     )
 
-    private static func expectation(
+    /// The V2 and V3 seed values. Nonisolated so the coverage registries can describe
+    /// them; the uuids are fixed for the process, like V5Seed.
+    nonisolated static let v2Seed = expectation(
+        consumptionBase: 1_700_000, creationOffset: nil, modifiedBase: 1_700_500
+    )
+    nonisolated static let v3Seed = expectation(
+        consumptionBase: 1_800_000, creationOffset: -3_600, modifiedBase: 1_800_500
+    )
+
+    nonisolated private static func expectation(
         consumptionBase: TimeInterval, creationOffset: TimeInterval?, modifiedBase: TimeInterval
     ) -> LegacyExpectation {
         func event(_ index: TimeInterval, _ values: EventValues) -> LegacyEventExpectation {
@@ -81,7 +90,7 @@ extension MigrationFixtures {
     // MARK: - V2
 
     static func seedV2Store(at url: URL) throws -> V2Expectation {
-        let exp = expectation(consumptionBase: 1_700_000, creationOffset: nil, modifiedBase: 1_700_500)
+        let exp = v2Seed
         let schema = Schema(versionedSchema: SchemaV2.self)
         let container = try ModelContainer(
             for: schema, configurations: [ModelConfiguration(schema: schema, url: url)]
@@ -144,7 +153,7 @@ extension MigrationFixtures {
     // MARK: - V3
 
     static func seedV3Store(at url: URL) throws -> V3Expectation {
-        let exp = expectation(consumptionBase: 1_800_000, creationOffset: -3_600, modifiedBase: 1_800_500)
+        let exp = v3Seed
         let schema = Schema(versionedSchema: SchemaV3.self)
         let container = try ModelContainer(
             for: schema, configurations: [ModelConfiguration(schema: schema, url: url)]
