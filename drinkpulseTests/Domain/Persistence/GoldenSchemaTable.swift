@@ -60,6 +60,4 @@ nonisolated enum GoldenSchemaTable {
             frameworkVersion: 1634
         ),
     ]
-
-    static let v4toV5: [GoldenSchemaRow] = []
 }

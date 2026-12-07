@@ -9,8 +9,26 @@ import SwiftData
 @MainActor
 struct SchemaGoldenHashTests {
 
-    @Test func schemaV1_matchesGoldenRow() throws {
-        try check(SchemaV1.self, isLatest: false)
+    @Test func everyShippedSchema_matchesGoldenRow() throws {
+        let schemas = MigrationPlan.schemas
+        for (index, versioned) in schemas.enumerated() {
+            try check(versioned, isLatest: index == schemas.count - 1)
+        }
+    }
+
+    /// Two shipped versions with one store digest would make SwiftData reject the plan
+    /// (duplicate version checksums), for example a future SchemaV6 without a shape change.
+    @Test func shippedSchemas_haveDistinctStoreDigests() throws {
+        let digests = try MigrationPlan.schemas.map { try SchemaFingerprint.store(for: $0).digest }
+        #expect(digests.count == MigrationPlan.schemas.count)
+        #expect(Set(digests).count == digests.count)
+    }
+
+    @Test func goldenTable_hasExactlyOneRowPerShippedSchema() {
+        let shipped = MigrationPlan.schemas.map { String(describing: $0) }
+        let rowNames = GoldenSchemaTable.rows.map(\.name)
+        #expect(Set(rowNames).count == rowNames.count, "duplicate golden rows")
+        #expect(rowNames == shipped)
     }
 
     // MARK: - Helpers
