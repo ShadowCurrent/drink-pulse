@@ -6427,3 +6427,28 @@ were assessed by hand from the xcresult (recorded in each plan summary).
 acceptance; sidecar-dependent probe results and the permission rows are unverified on a device.
 
 Nothing pushed.
+
+## 2026-12-07 13:40 — Phase 12 code review fixes (WR-01..WR-05)
+
+**What changed and why:** `/gsd-code-review 12 --fix` applied the five warnings from
+`12-REVIEW.md`, one commit each (1be77cb0, 2c8d1427, 4d4b5ebc, fb2beab6, 05aba3df). All changes
+are in `drinkpulseTests/Domain/Persistence/`; no production file changed. WR-01 makes
+`seedNewerThanAppStore` release and checkpoint its store. WR-02 adds the entity name to each golden
+diff line. WR-03 keeps temp paths out of `#expect` output. WR-04 makes `StoreMetadataReader.read`
+throw `.step(rc)` for any non-row result and adds `StoreMetadataReaderTests`. WR-05 records attribute
+option names (`opts=[...]`) instead of a count.
+
+**Decisions and rejected alternatives:**
+- WR-02: entity-prefixed lines. Rejected: `CollectionDifference` (more code for the same result).
+- WR-04: there is no test for the `.step` error because no deterministic trigger exists.
+- WR-05: the golden tables were changed mechanically. Checked by hand: only `opts=` tokens changed
+  (169 `0` to `[]`, 1 `1` to `[unique]`), and the digests are unchanged.
+- The fix report titles were aligned with `12-REVIEW.md`, so the disposition ledger records
+  WR-01..05 as `fixed`.
+- IN-01..IN-04 (info) are still open. They are out of `--fix` scope without `--all`.
+
+**Tests (Xcode MCP, iPhone 18 Pro simulator iOS 27.2, active destination checked):** Full-suite
+decision: the owner chose the unit target only (2026-12-07). `drinkpulseTests` 1313/1313 passed,
+0 failed. UI tests were not run because no UI changed.
+
+Nothing pushed.
