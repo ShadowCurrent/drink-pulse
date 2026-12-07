@@ -33,7 +33,8 @@ struct StoreFailureFixtureTests {
             }
         }
         let removed = try #require(directory)
-        #expect(!FileManager.default.fileExists(atPath: removed.path))
+        let stillExists = exists(removed)
+        #expect(!stillExists)
     }
 
     // MARK: - Postconditions (D-09)
@@ -58,8 +59,8 @@ struct StoreFailureFixtureTests {
             try expectPostcondition(of: fixture)
         }
         let removed = try #require(directory)
-        #expect(!FileManager.default.fileExists(atPath: removed.path),
-                "fixture directory for \(category) must be removed, permissions included")
+        let stillExists = exists(removed)
+        #expect(!stillExists, "fixture directory for \(category) must be removed, permissions included")
     }
 
     // MARK: - Cleanup and idempotency
@@ -76,15 +77,19 @@ struct StoreFailureFixtureTests {
             // Expected: the body's own error comes back unchanged.
         }
         let removed = try #require(directory)
-        #expect(!FileManager.default.fileExists(atPath: removed.path))
+        let stillExists = exists(removed)
+        #expect(!stillExists)
     }
 
     @Test func twoFixturesOfOneCategory_useDistinctDirectories() throws {
         let first = try StoreFailureFixture.with(.empty) { $0.directory }
         let second = try StoreFailureFixture.with(.empty) { $0.directory }
-        #expect(first != second)
-        #expect(!FileManager.default.fileExists(atPath: first.path))
-        #expect(!FileManager.default.fileExists(atPath: second.path))
+        let sameDirectory = first == second
+        let firstExists = exists(first)
+        let secondExists = exists(second)
+        #expect(!sameDirectory)
+        #expect(!firstExists)
+        #expect(!secondExists)
     }
 
     @Test func restorePermissionsThenRemove_isIdempotent() throws {
@@ -93,7 +98,8 @@ struct StoreFailureFixtureTests {
         let locked = root.appendingPathComponent("locked", isDirectory: true)
         try fm.createDirectory(at: locked, withIntermediateDirectories: true)
         let file = root.appendingPathComponent("unreadable.bin")
-        #expect(fm.createFile(atPath: file.path, contents: Data([1, 2, 3])))
+        let created = fm.createFile(atPath: file.path, contents: Data([1, 2, 3]))
+        #expect(created)
         try fm.setAttributes([.posixPermissions: 0o000], ofItemAtPath: file.path)
         try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: locked.path)
         try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: root.path)
@@ -101,34 +107,49 @@ struct StoreFailureFixtureTests {
         StoreFailureFixture.restorePermissionsThenRemove(root)
         StoreFailureFixture.restorePermissionsThenRemove(root)
 
-        #expect(!fm.fileExists(atPath: root.path))
+        let rootExists = fm.fileExists(atPath: root.path)
+        #expect(!rootExists)
     }
 
     // MARK: - Helpers
 
+    // Every `#expect` below receives a scalar computed beforehand: the macro prints its operands
+    // (and call arguments) on failure, and a URL operand would put the temp path, with the macOS
+    // user name, into the issue and the `.xcresult`.
     private func expectPostcondition(of fixture: StoreFailureFixture.Fixture) throws {
         let store = fixture.storeURL
         switch fixture.category {
         case .garbage:
-            #expect(size(store) == 4096)
+            let storeBytes = size(store)
+            #expect(storeBytes == 4096)
             expectNoSidecars(of: store)
         case .empty:
-            #expect(size(store) == 0)
+            let storeBytes = size(store)
+            #expect(storeBytes == 0)
             expectNoSidecars(of: store)
         case .truncated:
-            #expect(size(store) == 100)
-            #expect(size(sidecar(store, "-shm")) != nil, "-shm must stay so the read-only probe reaches rc 11")
-            #expect(size(sidecar(store, "-wal")) == 0)
+            let storeBytes = size(store)
+            let shmBytes = size(sidecar(store, "-shm"))
+            let walBytes = size(sidecar(store, "-wal"))
+            #expect(storeBytes == 100)
+            #expect(shmBytes != nil, "-shm must stay so the read-only probe reaches rc 11")
+            #expect(walBytes == 0)
         case .unreadable:
-            #expect(permissions(store) == 0o000)
-            #expect(!FileManager.default.isReadableFile(atPath: store.path))
+            let mode = permissions(store)
+            let readable = FileManager.default.isReadableFile(atPath: store.path)
+            #expect(mode == 0o000)
+            #expect(!readable)
         case .readOnlyDirectory:
-            #expect(permissions(fixture.directory) == 0o555)
-            #expect(size(store) != nil)
+            let directoryMode = permissions(fixture.directory)
+            let storeBytes = size(store)
+            let writable = FileManager.default.isWritableFile(atPath: fixture.directory.path)
+            #expect(directoryMode == 0o555)
+            #expect(storeBytes != nil)
             expectNoSidecars(of: store)
-            #expect(!FileManager.default.isWritableFile(atPath: fixture.directory.path))
+            #expect(!writable)
         case .unknownModelVersion:
-            #expect(try StoreMetadataReader.read(at: store).identifiers == ["5.0.0"])
+            let identifiers = try StoreMetadataReader.read(at: store).identifiers
+            #expect(identifiers == ["5.0.0"])
         case .storeNewerThanApp:
             let newer = try StoreMetadataReader.read(at: store).digest
             let current = try StoreFailureFixture.withTemporaryDirectory { directory in
@@ -138,15 +159,22 @@ struct StoreFailureFixtureTests {
             }
             #expect(newer != current, "a SchemaV99 store must not carry the V5 digest")
         case .mainWithoutWal:
+            let storeBytes = size(store)
             #expect((fixture.sourceWalBytes ?? 0) > 0, "the source -wal must hold data at copy time")
-            #expect(size(store) != nil)
+            #expect(storeBytes != nil)
             expectNoSidecars(of: store)
         }
     }
 
     private func expectNoSidecars(of store: URL, sourceLocation: SourceLocation = #_sourceLocation) {
-        #expect(size(sidecar(store, "-wal")) == nil, "no -wal expected", sourceLocation: sourceLocation)
-        #expect(size(sidecar(store, "-shm")) == nil, "no -shm expected", sourceLocation: sourceLocation)
+        let walBytes = size(sidecar(store, "-wal"))
+        let shmBytes = size(sidecar(store, "-shm"))
+        #expect(walBytes == nil, "no -wal expected", sourceLocation: sourceLocation)
+        #expect(shmBytes == nil, "no -shm expected", sourceLocation: sourceLocation)
+    }
+
+    private func exists(_ url: URL) -> Bool {
+        FileManager.default.fileExists(atPath: url.path)
     }
 
     private func sidecar(_ store: URL, _ suffix: String) -> URL {

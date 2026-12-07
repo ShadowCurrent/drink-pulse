@@ -34,8 +34,11 @@ extension StoreErrorShapeTests {
         try StoreFailureFixture.withTemporaryDirectory { directory in
             let url = directory.appendingPathComponent(StoreFailureFixture.storeFileName)
             try StoreFailureFixture.seedValidStore(at: url, events: StoreFailureFixture.smallEventCount)
-            #expect(StoreFailureFixture.fileSize(StoreFailureFixture.sidecarURL(url, suffix: "-wal")) == 0)
-            #expect(StoreFailureFixture.fileSize(StoreFailureFixture.sidecarURL(url, suffix: "-shm")) != nil)
+            // Scalars first: `#expect` prints its operands, and a URL would put the temp path in the issue.
+            let walBytes = StoreFailureFixture.fileSize(StoreFailureFixture.sidecarURL(url, suffix: "-wal"))
+            let shmBytes = StoreFailureFixture.fileSize(StoreFailureFixture.sidecarURL(url, suffix: "-shm"))
+            #expect(walBytes == 0)
+            #expect(shmBytes != nil)
             try StoreFailureFixture.setReadOnly(directory)
             let outcome = StoreFailureFixture.open(Self.fixture(url, in: directory, as: .readOnlyDirectory))
             StoreErrorShape.expect(
@@ -81,12 +84,14 @@ extension StoreErrorShapeTests {
             // Keeps the WAL un-checkpointed during the copy (RESEARCH Pitfall 1).
             try withExtendedLifetime(container) {
                 let sourceWal = StoreFailureFixture.sidecarURL(source, suffix: "-wal")
-                let walBytes = try #require(StoreFailureFixture.fileSize(sourceWal))
+                let sourceWalSize = StoreFailureFixture.fileSize(sourceWal)
+                let walBytes = try #require(sourceWalSize)
                 try #require(walBytes > 0, "the source -wal was checkpointed before the copy")
                 try FileManager.default.copyItem(at: source, to: url)
                 try FileManager.default.copyItem(at: sourceWal, to: StoreFailureFixture.sidecarURL(url, suffix: "-wal"))
             }
-            #expect(StoreFailureFixture.fileSize(StoreFailureFixture.sidecarURL(url, suffix: "-shm")) == nil)
+            let shmBytes = StoreFailureFixture.fileSize(StoreFailureFixture.sidecarURL(url, suffix: "-shm"))
+            #expect(shmBytes == nil)
             let outcome = StoreFailureFixture.open(Self.fixture(url, in: directory, as: .mainWithoutWal))
             StoreErrorShape.expect(
                 outcome, is: .opens(eventCount: StoreFailureFixture.largeEventCount), for: "mainWithoutWal 8c"
