@@ -521,6 +521,49 @@ identity and uniqueness moved into app code:
   `cloudKitDatabase: .private(…)` — one-way, separately approved). See
   [ADR-0010](decisions/0010-cloudkit-ready-identity-and-lww.md).
 
+### Persistence test foundation (Phase 12)
+
+`drinkpulseTests/Domain/Persistence/` holds the test foundation that the store
+recovery (Phase 14) and SchemaV6 (Phase 17) work rely on. All of it lives in the
+test target; no production file changed in Phase 12.
+
+- **Store-failure fixtures**: `StoreFailureFixture.with(_:_:)` builds a store for each
+  of eight `StoreFailureCategory` cases (garbage, empty, truncated, unreadable,
+  readOnlyDirectory, unknownModelVersion, storeNewerThanApp, mainWithoutWal) in its own
+  temporary directory and removes it afterwards, also when the test body throws (file
+  permissions are restored first). Phase 14 classifier tests reuse it.
+  `StoreMetadataReader` is a read-only `SQLite3` probe (`SQLITE_OPEN_READONLY`, return
+  codes only) and a `Z_METADATA` reader. It stays in the test target for now; Phase 14
+  plans to move it into `Domain/Persistence/` by a file move.
+- **Error-shape tripwires**: `StoreErrorShapeTests` hard-pins the open outcome of every
+  fixture category (the `SwiftDataError` case, domain, code, empty `userInfo`, no
+  underlying error, or the opened event count), and `StoreProbeCharacterizationTests`
+  pins the read-only probe return codes. A changed shape after an iOS update fails with
+  a message that points at the Phase 14 classifier. The measured values are mirrored
+  for planners in
+  [12-ERROR-SHAPES.md](../.planning/phases/12-test-foundation-and-error-characterization/12-ERROR-SHAPES.md).
+  The tests are the source of truth; update the table together with them. The table is
+  deliberately not copied here, so it cannot drift.
+- **Golden schema table**: `GoldenSchemaTable` holds two fingerprints for every shipped
+  schema in `MigrationPlan.schemas`: a canonical structural text built from the public
+  SwiftData `Schema` API, and the `Z_METADATA` entity hashes plus digest of a fresh
+  store. A structural difference fails as "you AMENDED a shipped schema"; a hash-only
+  difference with an unchanged structure fails as an OS/SwiftData hash change. Rows are
+  Swift constants pasted by hand from a failure message. Never regenerate a row because
+  the structure changed: a structural change needs a new schema version. `SchemaV5` is
+  pinned against the live model classes until Phase 17 freezes it as a nested snapshot
+  and adds `SchemaV6`.
+- **Per-property migration coverage**: `MigrationPropertyCoverage` registers a
+  disposition (preserved, renamed or dropped) for every stored property of every
+  shipped version. A seeded store from each of SchemaV1 to SchemaV5 migrates under the
+  production `MigrationPlan`, and every live stored property is asserted. The guard
+  fails on an unregistered property, a registry entry the schema lacks, a disposition
+  the live schema contradicts, a seed equal to its default, or a property no test
+  checked. A new `SchemaV6` must add its own registry entry.
+- **No Core Data (D-01)**: tests use only `SQLite3` and the public SwiftData `Schema`
+  API, the same tools the Phase 14 classifier will use. No Core Data type is used in
+  production or in tests.
+
 ## Data transfer (backup / restore)
 
 `Domain/DataTransfer/` contains the manual JSON backup/restore layer:
