@@ -44,3 +44,28 @@ Every throwing row also asserts that none of the other known cases (`loadIssueMo
 - **C4 (storeNewerThanApp):** measured on iOS 27.2 as `unknownDataStoreSchema`, exclusively (no other known case matches). This confirms RESEARCH assumption A1. The Phase 14 classifier therefore sees the same case for "plan does not know this store version" whether the store is older-unknown (6a) or newer than the app (SchemaV99); `backwardMigration` (6b) appears only when the plan knows the store's version.
 - **Release timing (found while pinning 8a):** releasing a seeding container does not checkpoint the `-wal` synchronously. In parallel scoped runs a 200-event seed still had a 94-99 KB `-wal` right after release, and the close emptied it shortly after. `StoreFailureFixture.seedValidStore` now releases inside an autorelease pool and waits (bounded, 10 s) until the `-wal` is empty. Phase 14 must not assume that a closed container has already checkpointed.
 - **`unknownDataStoreSchema` availability:** the case is thrown only by processes linked on or after iOS 27; earlier links get `loadIssueModelContainer` (Apple documentation, `SwiftDataError.unknownDataStoreSchema`).
+
+## Read-only probe (D-14)
+
+Suite StoreProbeCharacterizationTests. Every row uses the open path "SQLite3 read-only (SQLITE_OPEN_READONLY)" through `StoreMetadataReader.probe` (no `immutable=1`, no Core Data). Drift message: `probe result changed for <case>: review Phase 14 D-02 corruption evidence`.
+
+| Situation | Open path | open rc | prepare rc | step / value | Meaning |
+|-----------|-----------|---------|------------|--------------|---------|
+| Live container (kept alive), 200 events, non-empty `-wal`: `SELECT count(*) FROM ZCONSUMPTIONEVENT` | SQLite3 read-only (SQLITE_OPEN_READONLY) | 0 | 0 | row, `200` (the read-only open sees WAL content) | healthy |
+| Same live store: `PRAGMA quick_check` | SQLite3 read-only (SQLITE_OPEN_READONLY) | 0 | 0 | row, `ok`; main, `-wal` and `-shm` sizes identical before and after both probes | healthy; the probe writes nothing |
+| Main-only copy (fixture `mainWithoutWal`, no `-wal`, no `-shm`) | SQLite3 read-only (SQLITE_OPEN_READONLY) | 0 | 14 | — | unknown |
+| Truncated to 100 B with `-shm` and an empty `-wal` kept (fixture `truncated`) | SQLite3 read-only (SQLITE_OPEN_READONLY) | 0 | 11 | — | corrupt evidence |
+| Truncated to 100 B, sidecars removed | SQLite3 read-only (SQLITE_OPEN_READONLY) | 0 | 14 | — | unknown |
+| Garbage, 4096 bytes (fixture `garbage`) | SQLite3 read-only (SQLITE_OPEN_READONLY) | 0 | 26 | — | corrupt evidence |
+| Main file `chmod 000` (fixture `unreadable`) | SQLite3 read-only (SQLITE_OPEN_READONLY) | 14 | — | — | unknown |
+| Empty 0-byte file (fixture `empty`): `PRAGMA quick_check` | SQLite3 read-only (SQLITE_OPEN_READONLY) | 0 | 0 | row, `ok` | not evidence: `quick_check` cannot see an empty file; Phase 14 needs a size or table check |
+| Empty 0-byte file: `SELECT Z_PLIST FROM Z_METADATA` | SQLite3 read-only (SQLITE_OPEN_READONLY) | 0 | 1 | — | no metadata table (not a SwiftData store) |
+| Extra finding, not a ninth category: released 200-event store, last full page overwritten with 0xFF, sidecars kept: `PRAGMA quick_check` | SQLite3 read-only (SQLITE_OPEN_READONLY) | 0 | 0 | row, not `ok` (a multi-line damage report) | corrupt evidence; yet the production open (unversioned live Schema + MigrationPlan) still opens and fetches all 200 events, so a successful open is no health proof |
+
+Only rc 11, rc 26 and a non-`ok` `quick_check` count as corrupt evidence. rc 14 is always "unknown" (it also appears for a healthy main file without its sidecars).
+
+Device status: sidecar behaviour (the need for `-wal`/`-shm` beside the main file for a read-only open, and checkpoint on close) is UNVERIFIED on device (RESEARCH A3): the device file system may behave differently from the simulator.
+
+### Open Question 1 (golden V5 digest)
+
+The golden V5 store digest pinned in plan 12-04 has not been compared with the owner's real device store (simulator-only rule). Offer the owner a one-time read-only `Z_METADATA` comparison during Phase 15 device acceptance.
