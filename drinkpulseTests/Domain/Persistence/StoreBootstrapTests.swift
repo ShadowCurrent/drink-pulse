@@ -32,28 +32,24 @@ struct StoreBootstrapTests {
 
     // MARK: - Recovery path
 
+    /// G3. The unreadable store comes from `StoreFailureFixture.with(.unreadable)`, which also
+    /// restores permissions and removes the store afterwards. Phase 14 (D-14) rewrites the
+    /// asserted behaviour; this keeps today's assertions.
     @Test func makeContainer_unreadableStore_recoversAndReturnsFreshContainer() throws {
-        let url = makeTempStoreURL()
         let recoveryRoot = makeTempRecoveryRoot()
-        let schema = Schema([ConsumptionEvent.self, DrinkTemplate.self, UserProfile.self])
-        let config = ModelConfiguration(schema: schema, url: url)
-        let fm = FileManager.default
+        // Ignorable: a leftover temp recovery folder holds only synthetic fixture data.
+        defer { try? FileManager.default.removeItem(at: recoveryRoot) }
 
-        _ = try StoreBootstrap.makeContainer(schema: schema, configuration: config)
-        #expect(fm.fileExists(atPath: url.path))
-
-        try fm.setAttributes([.posixPermissions: 0o000], ofItemAtPath: url.path)
-
-        defer {
-            try? fm.setAttributes([.posixPermissions: 0o644], ofItemAtPath: url.path)
-            try? fm.removeItem(at: recoveryRoot)
+        try StoreFailureFixture.with(.unreadable) { fixture in
+            let schema = MigrationFixtures.liveSchema()
+            let recovered = try StoreBootstrap.makeContainerReportingRecovery(
+                schema: schema,
+                configuration: ModelConfiguration(schema: schema, url: fixture.storeURL),
+                recoveryRoot: recoveryRoot
+            )
+            #expect(recovered.didRecover)
+            _ = recovered.container.mainContext
         }
-
-        let recovered = try StoreBootstrap.makeContainerReportingRecovery(
-            schema: schema, configuration: config, recoveryRoot: recoveryRoot
-        )
-        #expect(recovered.didRecover)
-        _ = recovered.container.mainContext
     }
 
     // MARK: - Recovery: original files are NOT deleted

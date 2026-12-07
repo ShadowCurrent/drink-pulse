@@ -12,6 +12,13 @@ struct StoreErrorShapeTests {
     /// Measured outcome per category. A category without a pin fails the parameterized test.
     static let pinned: [StoreFailureCategory: PinnedOutcome] = [
         .garbage: .throwsError(.loadIssueModelContainer),
+        .empty: .opens(eventCount: 0),
+        .truncated: .throwsError(.loadIssueModelContainer),
+        .unreadable: .throwsError(.loadIssueModelContainer),
+        .readOnlyDirectory: .throwsError(.loadIssueModelContainer),
+        .unknownModelVersion: .throwsError(.unknownDataStoreSchema),
+        .storeNewerThanApp: .throwsError(.unknownDataStoreSchema),
+        .mainWithoutWal: .opens(eventCount: 0),
     ]
 
     @Test(arguments: StoreFailureCategory.allCases)
