@@ -95,6 +95,11 @@ Not in scope: new features, new screens, Dashboard flash diagnosis (Phase 18), p
 - **Localize element-less contrast and History audit findings** (`.planning/todos/pending/2026-11-22-localize-element-less-contrast-and-history-audit-findings.md`): Insights and Today dark element-less contrast, the History calendar `dynamicType`, and the History search AX5 contrast. Covered by D-02, D-09 to D-12.
 - **Decide Settings AX5 picker audit exemption** (`.planning/todos/pending/2026-11-22-decide-settings-ax5-picker-audit-exemption.md`): the D0043-4 exemption on the five Preferences picker labels. Decided under D-10 and D-11 with a D13-xx id.
 
+### Owner decisions after research (2026-12-07, plan-phase)
+- **D-16:** The shared launch helper uses **`en_US`** as D-13 says (not `en_DE`). The plan adds an explicit runner-side calendar helper for the Insights tests that compute weeks with `Calendar.current`, and adapts tests that depend on the US onboarding defaults (Sunday week start, 12-hour clock, US units).
+- **D-17:** The two `SheetDismissTabSwitchUITests` D1 methods use the **5 of 5** bar (the D-07 timing bar), not 3 of 3, before their guard is removed. Research found the gate is `skipUnlessFlashHarnessEnabled()` (`DP_RUN_FLASH_HARNESS`) in test code, not a scheme skip entry, so D-03 means removing or keeping that guard.
+- **D-18:** **DL-T01 is closed.** `InsightsUITests.test_heroCard_holdsHeight_…` was removed in `2370b520` (plan 0046). Its D-01 mention is stale; the triage records it as "removed in 2370b520" with no runs.
+
 </decisions>
 
 <canonical_refs>
