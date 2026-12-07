@@ -4,17 +4,17 @@ milestone: v1.5
 milestone_name: Reliability Hardening
 current_phase: 12
 current_phase_name: Test foundation and error characterization
-status: planning
-stopped_at: Phase 12 context gathered
-last_updated: "2026-12-07T10:27:58.309Z"
-last_activity: 2026-12-06
-last_activity_desc: v1.5 roadmap created (7 phases, 30/30 requirements mapped)
-state_head: d29a465a63c9464c3a3a872fbd6fed3ab1c08d21
+status: executing
+stopped_at: Completed 12-01-PLAN.md
+last_updated: "2026-12-07T10:40:09.003Z"
+last_activity: 2026-12-07
+last_activity_desc: Phase 12 execution started
+state_head: 8299a4efec4297a0da56808d69873d6105a13db5
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 6
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -25,14 +25,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-06)
 
 **Core value:** Every logged drink and every guideline comparison stays accurate and private — on-device by default, with no account ever required.
-**Current focus:** v1.5 Reliability Hardening — Phase 12 (Test foundation and error characterization) is next
+**Current focus:** Phase 12 — Test foundation and error characterization
 
 ## Current Position
 
-Phase: 12 (Test foundation and error characterization) — READY TO EXECUTE
-Plan: —
-Status: Ready to discuss/plan Phase 12
-Last activity: 2026-12-06 — v1.5 roadmap created (7 phases, 30/30 requirements mapped)
+Phase: 12 (Test foundation and error characterization) — EXECUTING
+Plan: 2 of 6
+Status: Ready to execute
+Last activity: 2026-12-07 — Phase 12 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -99,6 +99,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 11 P22 | 25min | 4 tasks | 2 files |
 | Phase 11 P23 | about 1 h | 4 tasks | 3 files |
 | Phase 11 P24 | about 2 h | 4 tasks | 15 files |
+| Phase 12 P01 | 7 min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -155,6 +156,9 @@ Recent decisions affecting future work:
 - [Phase 11]: D11-35 (owner, UAT 2026-11-18): review 2 WR-05/06/07/09 and IN-01..06 carried as debt DL-O26..DL-O35; WR-06 is a live accessibility defect
 - [Phase 11]: D11-32: owner answered cli-build; one CLI Release device build on the final production tree, clean (plan 11-23)
 - [Phase 11]: 11-24: D11-33 owner accept-debt for Domain coverage (plan text said D11-29); CHK-07 settled open by owner; VER-01, VER-02, VER-03 and MOD-04 recorded complete (with named exceptions, limitations, open items)
+- [Phase 12]: 12-01: StoreMetadataReader stays in the test target as one nonisolated file; Phase 14 moves it into drinkpulse/Domain/Persistence/ by a file move
+- [Phase 12]: 12-01: unknownModelVersion = V5 store opened with Schema(versionedSchema: SchemaV4) + test-only PlanV1toV4
+- [Phase 12]: 12-01: RED evidence from Xcode MCP RunSomeTests is not a classifier-supported format; RED is assessed manually from the xcresult because CLAUDE.md bars xcodebuild on the main checkout
 
 ### Pending Todos
 
@@ -268,9 +272,9 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-06T20:31:20.866Z
-Stopped at: Phase 12 context gathered
-Resume file: .planning/phases/12-test-foundation-and-error-characterization/12-CONTEXT.md
+Last session: 2026-12-07T10:40:08.980Z
+Stopped at: Completed 12-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
