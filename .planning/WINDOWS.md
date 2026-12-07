@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 12
+open_count: 13
 waived_count: 0
 fixed_count: 2
-total_count: 14
-last_updated: 2026-12-07T10:47:33.807Z
+total_count: 15
+last_updated: 2026-12-07T11:00:27.351Z
 ---
 
 # Broken Windows Ledger
@@ -29,6 +29,7 @@ last_updated: 2026-12-07T10:47:33.807Z
 | 12 | 11 | unmet-truth | .planning/phases/11-ios-27-release-verification/11-EVIDENCE.md |  | MOD-04: Release device build holds 1 app-owned warning (iPad interface orientations validation notice from Info.plist); owner decision pending | fixed |  | 2026-11-14T12:22:54.934Z | 2026-11-14T12:29:37.074Z |
 | 13 | 12 | deviation | drinkpulseTests/Domain/Persistence/StoreFailureFixtureTests.swift |  | 12-01 RED evidence: Xcode MCP RunSomeTests console log is not a classifier-supported format (INVALID_RED invalid_record); CLAUDE.md bars xcodebuild on the main checkout, so RED was assessed manually from the xcresult | open |  | 2026-12-07T10:39:05.896Z |  |
 | 14 | 12 | deviation | drinkpulseTests/Domain/Persistence/MigrationPropertyCoverageGuardTests.swift |  | 12-02 Task 2 had no natural RED (guard helpers built in the Task 1 tracer); RED replaced by a reverted mutation run; RED evidence for all tasks assessed by hand from Xcode MCP xcresult (classifier cannot parse MCP output) | open |  | 2026-12-07T10:47:33.807Z |  |
+| 15 | 12 | deviation | drinkpulseTests/Domain/Persistence/StoreErrorShapeTests.swift |  | 12-03 RED evidence assessed manually from xcresult (MCP reporter unsupported by tdd-red-evidence classifier); Task 3 probe tests are characterization of existing reader with no RED run | open |  | 2026-12-07T11:00:27.351Z |  |
 
 ````json
 [
@@ -200,6 +201,19 @@ last_updated: 2026-12-07T10:47:33.807Z
     "status": "open",
     "reason": "",
     "recorded_at": "2026-12-07T10:47:33.807Z",
+    "resolved_at": null,
+    "milestone": "v1.5"
+  },
+  {
+    "id": 15,
+    "kind": "deviation",
+    "phase": "12",
+    "file": "drinkpulseTests/Domain/Persistence/StoreErrorShapeTests.swift",
+    "line": null,
+    "description": "12-03 RED evidence assessed manually from xcresult (MCP reporter unsupported by tdd-red-evidence classifier); Task 3 probe tests are characterization of existing reader with no RED run",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-12-07T11:00:27.351Z",
     "resolved_at": null,
     "milestone": "v1.5"
   }

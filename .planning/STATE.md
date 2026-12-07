@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 12
 current_phase_name: Test foundation and error characterization
 status: executing
-stopped_at: Completed 12-02-PLAN.md
-last_updated: "2026-12-07T10:48:30.409Z"
+stopped_at: Completed 12-03-PLAN.md
+last_updated: "2026-12-07T11:01:37.282Z"
 last_activity: 2026-12-07
 last_activity_desc: Phase 12 execution started
-state_head: 0d3a4f4c00d5331806b04c8bb3d387d10c341d17
+state_head: 4eeae517c0a97158492317ee8509d9b61504c765
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 6
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 12 (Test foundation and error characterization) — EXECUTING
-Plan: 3 of 6
+Plan: 4 of 6
 Status: Ready to execute
 Last activity: 2026-12-07 — Phase 12 execution started
 
@@ -101,6 +101,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 11 P24 | about 2 h | 4 tasks | 15 files |
 | Phase 12 P01 | 7 min | 2 tasks | 6 files |
 | Phase 12 P02 | 5min | 3 tasks | 6 files |
+| Phase 12 P03 | 10min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -163,6 +164,9 @@ Recent decisions affecting future work:
 - [Phase 12]: 12-02: VersionCoverage stores makeSchema as a @Sendable closure (no nonisolated(unsafe)); registry keyed by source-version property name
 - [Phase 12]: 12-02: nonDefaultViolations reports attributes with no seeded description as unseeded, so a new attribute fails before its seed exists
 - [Phase 12]: 12-02: MigrationPlanShape compares identifiers on the (major, minor, patch) tuple; stageEndpoints returns nil and records an Issue for an unknown MigrationStage case
+- [Phase 12]: storeNewerThanApp (SchemaV99) measured as unknownDataStoreSchema on iOS 27.2: RESEARCH A1 confirmed, C4 answered
+- [Phase 12]: StoreErrorShape reduces facts to Bool/Int before #expect so failure output never prints the error debug text or store path
+- [Phase 12]: seedValidStore waits for the -wal to empty after release: SwiftData's close checkpoint is asynchronous
 
 ### Pending Todos
 
@@ -276,8 +280,8 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-07T10:48:30.385Z
-Stopped at: Completed 12-02-PLAN.md
+Last session: 2026-12-07T11:01:37.259Z
+Stopped at: Completed 12-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
