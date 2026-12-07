@@ -115,18 +115,24 @@ Plans:
   3. Audit findings classified as deterministic defects are fixed in the product UI (for example contrast or AX5 clipping), not muted in the test.
   4. No UI test matches system UI (save panels, share sheets, system alerts) by a localized label; all match by identifier or position.
 **Owner decisions (discuss-phase)**: approval of each narrowed exemption (UIT-02); C9 confirmed by owner order (L3 before recovery UI).
-**Plans**: 9 plans (sequential: one Xcode MCP session, one simulator, one shared triage ledger)
+**Plans**: 15 plans (sequential: one Xcode MCP session, one simulator, one shared triage ledger; run thresholds enforced by `13-runs-gate.sh`)
 
 Plans:
 - [ ] 13-01-PLAN.md — Triage ledger, audit-class inventory (D-02), 3x isolated runs of functional rows under the Polish baseline (wave 1)
 - [ ] 13-02-PLAN.md — 3x isolated runs of every confirmed audit method with issue keys; visual-defect list (wave 2)
-- [ ] 13-03-PLAN.md — Shared English launch helper (en_US, D-13/D-16), migration of all 78 launch sites, runner calendar, regression runs (wave 3)
-- [ ] 13-04-PLAN.md — Polish-locale suite and the one-time UIT-03 system-UI audit (wave 4)
-- [ ] 13-05-PLAN.md — Functional fixes: AddDrinkTypeList seed, leaked defaults reset (D-06), Export bounded wait (D-15), History edit tests (D-08 path) (wave 5)
-- [ ] 13-06-PLAN.md — Visual defect diagnosis with rendered variants; owner decision per defect, D13-xx exemptions, D-11/D-12 (wave 6, checkpoint)
-- [ ] 13-07-PLAN.md — Owner-chosen product fixes for visual defects, audits 3/3 (wave 7)
-- [ ] 13-08-PLAN.md — Audit helper split, counted system-control exemptions, approved D13-xx exemptions, D11-31 narrowing (wave 8)
-- [ ] 13-09-PLAN.md — D1 guard at 5/5 (D-17), closeout sweep, living docs, full-suite proposal (wave 9, checkpoint)
+- [ ] 13-03-PLAN.md — Shared English launch helper (en_US, D-13/D-16) with Swift Testing tests, runner calendar, four week-math Insights tests migrated, regression runs (wave 3)
+- [ ] 13-04-PLAN.md — Helper migration: remaining Onboarding and Insights launch sites, onboarding en_US side effects (wave 4)
+- [ ] 13-05-PLAN.md — Helper migration: Dashboard launch sites, Dashboard regression (wave 5)
+- [ ] 13-06-PLAN.md — Helper migration: Add Drink launch sites, volume and currency regression (wave 6)
+- [ ] 13-07-PLAN.md — Helper migration: Settings launch sites, Settings and Export regression (wave 7)
+- [ ] 13-08-PLAN.md — Helper migration: Shell and first four History launch sites, no D1 run (wave 8)
+- [ ] 13-09-PLAN.md — Helper migration: remaining History launch sites, whole-target zero-bare-initializer gate (wave 9)
+- [ ] 13-10-PLAN.md — Polish-locale suite and the one-time UIT-03 system-UI audit (wave 10)
+- [ ] 13-11-PLAN.md — Functional fixes: AddDrinkTypeList seed, leaked defaults reset (D-06), Export bounded wait (D-15), History edit tests (D-08 path) (wave 11)
+- [ ] 13-12-PLAN.md — Visual defect diagnosis with rendered variants; owner decision per defect, D13-xx exemptions, D-11/D-12 (wave 12, checkpoint)
+- [ ] 13-13-PLAN.md — Owner-chosen product fixes for visual defects, audits 3/3 (wave 13)
+- [ ] 13-14-PLAN.md — Audit helper split, counted system-control exemptions, approved D13-xx exemptions, D11-31 narrowing (wave 14)
+- [ ] 13-15-PLAN.md — D1 guard at 5/5 (D-17), closeout sweep, existing conditional skips recorded, living docs, full-suite proposal (wave 15, checkpoint)
 **UI hint**: yes
 
 ### Phase 14: Store recovery hardening: safety net
