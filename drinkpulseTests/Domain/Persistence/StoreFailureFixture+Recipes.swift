@@ -18,6 +18,13 @@ extension StoreFailureFixture {
         }
     }
 
+    // MARK: - Public helpers
+
+    /// Seeds a valid V5 store with one profile, one template and `events` events.
+    static func seedValidStore(at url: URL, events: Int) throws {
+        throw BuildError.seedFailed
+    }
+
     // MARK: - Recipes
 
     /// A deterministic 4096-byte pattern (byte `i` is `i % 251`), no sidecars. No random source,
