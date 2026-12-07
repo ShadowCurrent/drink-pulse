@@ -100,6 +100,11 @@ enum MigrationPropertyCoverage {
         return violations.sorted()
     }
 
+    /// A disposition the live schema contradicts. Not implemented yet (RED).
+    static func dispositionMismatches(for coverage: VersionCoverage, liveSchema: Schema) -> [String] {
+        []
+    }
+
     /// Both directions: a live stored property that was never checked is "unasserted";
     /// a checked name the live schema does not have is "not in live schema".
     static func ledgerGaps(_ ledger: PropertyAssertionLedger, liveSchema: Schema) -> [String] {
