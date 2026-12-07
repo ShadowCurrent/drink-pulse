@@ -5,15 +5,15 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`seedNewerThanAppStore` skips the release-and-checkpoint protocol that `seedValidStore` documents as required"
   - id: WR-02
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`GoldenSchemaCheck.changedLines` set-based diff can return an empty diff for a real structural change"
   - id: WR-03
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Absolute temp paths can leak into failure output through `#expect` sub-expression expansion"
   - id: WR-04
     severity: warning
@@ -21,7 +21,7 @@ findings:
     title: "`StoreMetadataReader.read` reports any non-row step result as `.noRow`"
   - id: WR-05
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Structural fingerprint records only the number of attribute options, not which options"
   - id: IN-01
     severity: info
@@ -39,20 +39,20 @@ findings:
     severity: info
     disposition: open
     title: "Live-container probe test compares file sizes of files a live container still owns"
-open: 8
+open: 4
 total: 9
-recorded: 2026-12-07T12:01:12.826Z
+recorded: 2026-12-07T12:01:20.441Z
 ---
 
 # Phase 12: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
-| WR-02 | warning | open | - |
-| WR-03 | warning | open | - |
+| WR-01 | warning | fixed | 12-REVIEW-FIX.md |
+| WR-02 | warning | fixed | 12-REVIEW-FIX.md |
+| WR-03 | warning | fixed | 12-REVIEW-FIX.md |
 | WR-04 | warning | fixed | 12-REVIEW-FIX.md |
-| WR-05 | warning | open | - |
+| WR-05 | warning | fixed | 12-REVIEW-FIX.md |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
