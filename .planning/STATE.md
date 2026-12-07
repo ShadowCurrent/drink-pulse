@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 12
 current_phase_name: Test foundation and error characterization
 status: executing
-stopped_at: Completed 12-03-PLAN.md
-last_updated: "2026-12-07T11:01:37.282Z"
+stopped_at: Completed 12-04-PLAN.md
+last_updated: "2026-12-07T11:09:39.603Z"
 last_activity: 2026-12-07
 last_activity_desc: Phase 12 execution started
-state_head: 4eeae517c0a97158492317ee8509d9b61504c765
+state_head: 32fd445d378233d0dc5ca50384051973b24a07f6
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 6
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 12 (Test foundation and error characterization) — EXECUTING
-Plan: 4 of 6
+Plan: 5 of 6
 Status: Ready to execute
 Last activity: 2026-12-07 — Phase 12 execution started
 
@@ -102,6 +102,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 12 P01 | 7 min | 2 tasks | 6 files |
 | Phase 12 P02 | 5min | 3 tasks | 6 files |
 | Phase 12 P03 | 10min | 3 tasks | 8 files |
+| Phase 12 P04 | 6min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -167,6 +168,9 @@ Recent decisions affecting future work:
 - [Phase 12]: storeNewerThanApp (SchemaV99) measured as unknownDataStoreSchema on iOS 27.2: RESEARCH A1 confirmed, C4 answered
 - [Phase 12]: StoreErrorShape reduces facts to Bool/Int before #expect so failure output never prints the error debug text or store path
 - [Phase 12]: seedValidStore waits for the -wal to empty after release: SwiftData's close checkpoint is asynchronous
+- [Phase 12]: Golden table stores full canonical structural text (not a hash), so AMENDED failures name the changed lines
+- [Phase 12]: GoldenSchemaRow identifier is informational; hashesVersion/frameworkVersion only word the OS-change message
+- [Phase 12]: Measured V1-V5 store digests equal RESEARCH (no OS/SwiftData drift); they are the Phase 14 known-schema candidates
 
 ### Pending Todos
 
@@ -280,8 +284,8 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-07T11:01:37.259Z
-Stopped at: Completed 12-03-PLAN.md
+Last session: 2026-12-07T11:09:39.580Z
+Stopped at: Completed 12-04-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
