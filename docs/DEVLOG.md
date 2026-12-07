@@ -6452,3 +6452,31 @@ decision: the owner chose the unit target only (2026-12-07). `drinkpulseTests` 1
 0 failed. UI tests were not run because no UI changed.
 
 Nothing pushed.
+
+## 2026-12-07 16:22 — Phase 12 UAT: FOUND-03 scope decision (Truth 6b)
+
+**Decision:** the owner chose option (a). The store-digest backstop is sufficient for amendments
+that the structural fingerprint does not encode: `Schema.Attribute.defaultValue` and relationship
+`valueType`. The fingerprint is not extended.
+
+**Reason (official source: Apple Core Data documentation via Xcode MCP `DocumentationSearch`):**
+- `NSPropertyDescription.versionHash` uses only the property name, `isOptional`, `isTransient`,
+  `isReadOnly` and `versionHashModifier`. `NSAttributeDescription.versionHash` adds only the
+  attribute type. A default value is not part of the hash.
+- `NSRelationshipDescription.versionHash` adds the inverse relationship, the destination entity,
+  `minCount` and `maxCount`. All of these are already in the fingerprint (`dest=`, `inv=`, `min=`,
+  `max=`). A relationship `valueType` that names another snapshot type of the same entity does not
+  change the hash.
+- So these edits leave `NSStoreModelVersionHashes` unchanged. They cannot cause "Cannot use staged
+  migration with an unknown model version", which is the data-loss mechanism FOUND-03 guards. The
+  misleading "OS/SwiftData hash change" message that Truth 6b feared cannot appear for them either.
+- Option identity is already encoded since WR-05 (05aba3df, `opts=[...]`).
+
+**Rejected alternative:** add `def=` to the attribute line. It needs a stability check of
+`String(describing:)` on `Any?` and a golden regeneration, for little value. A default value on a
+frozen snapshot only matters on insert, and frozen snapshots serve only as migration sources.
+
+**Accepted residual risk:** an in-place edit of only a default value in a frozen `SchemaVn` breaks
+the freeze rule without failing the golden-hash test.
+
+Nothing pushed.
