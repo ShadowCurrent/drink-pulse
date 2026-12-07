@@ -23,19 +23,19 @@ status: all_fixed
 
 ## Fixed Issues
 
-### WR-01: `seedNewerThanAppStore` skips the release-and-checkpoint protocol
+### WR-01: `seedNewerThanAppStore` skips the release-and-checkpoint protocol that `seedValidStore` documents as required
 
 **Files modified:** `drinkpulseTests/Domain/Persistence/StoreFailureFixture+Recipes.swift`
 **Commit:** 1be77cb0
 **Applied fix:** The seed now creates and saves its container inside `autoreleasepool` and then calls `waitForWalCheckpoint(of:)`, the same protocol as `seedValidStore`. The doc comment names the shared protocol.
 
-### WR-02: `GoldenSchemaCheck.changedLines` set diff can be empty for a real change
+### WR-02: `GoldenSchemaCheck.changedLines` set-based diff can return an empty diff for a real structural change
 
 **Files modified:** `drinkpulseTests/Domain/Persistence/GoldenSchemaVerdict.swift`, `drinkpulseTests/Domain/Persistence/GoldenSchemaVerdictTests.swift`
 **Commit:** 2c8d1427
 **Applied fix:** Adapted from the review. Instead of `CollectionDifference`, every property line is qualified with its entity (`Sample: A amount ...`) before the set diff. Within one schema (entity, property) is unique, so the set diff stays exact and keeps document order. Changed lines now read `- Sample: A amount ...`. Existing expectations were updated and a new test (`removedLineThatAnotherEntityAlsoHas_stillShowsInChangedLines`) pins the "same line in two entities" case.
 
-### WR-03: Absolute temp paths can leak through `#expect` expansion
+### WR-03: Absolute temp paths can leak into failure output through `#expect` sub-expression expansion
 
 **Files modified:** `drinkpulseTests/Domain/Persistence/StoreFailureFixtureTests.swift`, `drinkpulseTests/Domain/Persistence/StoreErrorShapeTests+Variants.swift`
 **Commit:** 4d4b5ebc
@@ -47,7 +47,7 @@ status: all_fixed
 **Commit:** fb2beab6
 **Applied fix:** New `ReadError.step(Int32)`. `SQLITE_DONE` maps to `.noRow`, any other non-`SQLITE_ROW` code maps to `.step(rc)`. Added `sqlite3_busy_timeout(db, 1000)` in `read` only (`probe` is unchanged, so pinned result codes stay exact). New test file covers `.noRow` (empty `Z_METADATA`) and `.prepare(SQLITE_ERROR)` (table missing). A `.step` case cannot be provoked deterministically, so it has no test.
 
-### WR-05: Structural fingerprint records only the number of attribute options
+### WR-05: Structural fingerprint records only the number of attribute options, not which options
 
 **Files modified:** `drinkpulseTests/Domain/Persistence/SchemaFingerprint.swift`, `drinkpulseTests/Domain/Persistence/GoldenSchemaTable.swift`, `drinkpulseTests/Domain/Persistence/GoldenSchemaTable+V4V5.swift`
 **Commit:** 05aba3df
