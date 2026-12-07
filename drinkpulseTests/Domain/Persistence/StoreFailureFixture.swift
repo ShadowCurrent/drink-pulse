@@ -38,6 +38,8 @@ enum StoreFailureFixture {
         /// The seeding container's `-wal` was already empty when the main file was copied,
         /// so a main-only copy would hold every row and prove nothing (RESEARCH Pitfall 1).
         case walCheckpointedBeforeCopy
+        /// A released seeding container still left rows in the `-wal` after the bounded wait.
+        case walNotCheckpointedAfterRelease
         case seedFailed
     }
 

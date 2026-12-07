@@ -56,8 +56,29 @@ extension StoreFailureFixture {
 
     /// Seeds a valid V5 store with one profile, one template and `events` events, then releases
     /// the container so the store is closed (and its WAL checkpointed) on return.
+    ///
+    /// Releasing the container does not checkpoint synchronously: in parallel scoped runs on the
+    /// iOS 27.2 simulator a 200-event seed still had a 94-99 KB `-wal` right after return, then
+    /// the close emptied it shortly after. So the container is released inside an autorelease
+    /// pool (Apple's pattern for making sure a persistent container is deallocated, SwiftData
+    /// "Syncing model data across a person's devices") and the seed then waits until the `-wal`
+    /// is empty, so every row is in the main file on return.
     static func seedValidStore(at url: URL, events: Int) throws {
-        _ = try makeSeededContainer(at: url, events: events)
+        try autoreleasepool {
+            _ = try makeSeededContainer(at: url, events: events)
+        }
+        try waitForWalCheckpoint(of: url)
+    }
+
+    /// Waits until the store's `-wal` is empty or absent, polling every 20 ms for at most
+    /// `timeout` seconds; throws `walNotCheckpointedAfterRelease` when it never empties.
+    static func waitForWalCheckpoint(of url: URL, timeout: TimeInterval = 10) throws {
+        let wal = sidecarURL(url, suffix: "-wal")
+        let deadline = Date().addingTimeInterval(timeout)
+        while let bytes = fileSize(wal), bytes > 0 {
+            guard Date() < deadline else { throw BuildError.walNotCheckpointedAfterRelease }
+            Thread.sleep(forTimeInterval: 0.02)
+        }
     }
 
     /// Cuts the file at `url` to exactly `bytes` bytes.
