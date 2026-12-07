@@ -41,8 +41,9 @@ struct MigrationPropertyCoverageGuardTests {
     }
 
     @Test func describeUnwrapped_removesEveryOptionalLayer() {
-        let nested: Double?? = 0.0
-        let emptyInner: Double?? = .some(nil)
+        // Explicit `as Any?` keeps both Optional layers and avoids the implicit-coercion warning.
+        let nested = Double??.some(0.0) as Any?
+        let emptyInner = Double??.some(nil) as Any?
 
         #expect(MigrationPropertyCoverage.describeUnwrapped(nested) == MigrationPropertyCoverage.describeUnwrapped(0.0))
         #expect(MigrationPropertyCoverage.describeUnwrapped(nil) == "nil")
