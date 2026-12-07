@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 10
+open_count: 11
 waived_count: 0
 fixed_count: 2
-total_count: 12
-last_updated: 2026-11-14T12:29:37.074Z
+total_count: 13
+last_updated: 2026-12-07T10:39:05.896Z
 ---
 
 # Broken Windows Ledger
@@ -27,6 +27,7 @@ last_updated: 2026-11-14T12:29:37.074Z
 | 10 | 07 | deviation | drinkpulse/Features/History/Components/EventRowStrings.swift | 36 | 07-REVIEW WR-02: accessibility label embeds literal English ("percent ABV", "logged at") outside String(localized:), violating CLAUDE.md's all-strings-localized rule. Not fixed in this phase; logged so it is visible to the ship gate. | open |  | 2026-08-04T01:31:57.814Z |  |
 | 11 | 07 | deviation | drinkpulse/Features/History/Components/HistoryCalendarView.swift | 18 | 07-REVIEW WR-03: dailyLimit's 20-gram no-profile fallback is an unnamed magic number. Not fixed in this phase; logged so it is visible to the ship gate. | open |  | 2026-08-04T01:31:57.914Z |  |
 | 12 | 11 | unmet-truth | .planning/phases/11-ios-27-release-verification/11-EVIDENCE.md |  | MOD-04: Release device build holds 1 app-owned warning (iPad interface orientations validation notice from Info.plist); owner decision pending | fixed |  | 2026-11-14T12:22:54.934Z | 2026-11-14T12:29:37.074Z |
+| 13 | 12 | deviation | drinkpulseTests/Domain/Persistence/StoreFailureFixtureTests.swift |  | 12-01 RED evidence: Xcode MCP RunSomeTests console log is not a classifier-supported format (INVALID_RED invalid_record); CLAUDE.md bars xcodebuild on the main checkout, so RED was assessed manually from the xcresult | open |  | 2026-12-07T10:39:05.896Z |  |
 
 ````json
 [
@@ -174,6 +175,19 @@ last_updated: 2026-11-14T12:29:37.074Z
     "recorded_at": "2026-11-14T12:22:54.934Z",
     "resolved_at": "2026-11-14T12:29:37.074Z",
     "milestone": "v1.4"
+  },
+  {
+    "id": 13,
+    "kind": "deviation",
+    "phase": "12",
+    "file": "drinkpulseTests/Domain/Persistence/StoreFailureFixtureTests.swift",
+    "line": null,
+    "description": "12-01 RED evidence: Xcode MCP RunSomeTests console log is not a classifier-supported format (INVALID_RED invalid_record); CLAUDE.md bars xcodebuild on the main checkout, so RED was assessed manually from the xcresult",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-12-07T10:39:05.896Z",
+    "resolved_at": null,
+    "milestone": "v1.5"
   }
 ]
 ````
