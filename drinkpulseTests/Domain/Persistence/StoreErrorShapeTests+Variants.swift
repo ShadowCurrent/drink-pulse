@@ -77,7 +77,7 @@ extension StoreErrorShapeTests {
         try StoreFailureFixture.withTemporaryDirectory { directory in
             let source = try Self.sourceStoreURL(in: directory)
             let url = directory.appendingPathComponent(StoreFailureFixture.storeFileName)
-            let container = try Self.makeLiveContainer(at: source, events: StoreFailureFixture.largeEventCount)
+            let container = try StoreFailureFixture.makeSeededContainer(at: source, events: StoreFailureFixture.largeEventCount)
             // Keeps the WAL un-checkpointed during the copy (RESEARCH Pitfall 1).
             try withExtendedLifetime(container) {
                 let sourceWal = StoreFailureFixture.sidecarURL(source, suffix: "-wal")
@@ -124,22 +124,5 @@ extension StoreErrorShapeTests {
         } catch {
             return .threw(error)
         }
-    }
-
-    /// A V5 container at `url` with `events` synthetic events, returned alive so its `-wal` stays
-    /// populated. Seeds with the live classes, like `StoreFailureFixture.seedValidStore`; Phase 17
-    /// retargets both to the frozen `SchemaV5` snapshot.
-    private static func makeLiveContainer(at url: URL, events: Int) throws -> ModelContainer {
-        let schema = Schema(versionedSchema: SchemaV5.self)
-        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
-        let context = container.mainContext
-        for index in 0..<events {
-            context.insert(ConsumptionEvent(
-                consumptionDate: Date(timeIntervalSince1970: 1_700_000_000 + Double(index) * 60),
-                volumeMl: 330, abv: 0.05, category: .beer, icon: "🍺", template: nil
-            ))
-        }
-        try context.save()
-        return container
     }
 }

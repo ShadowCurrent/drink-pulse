@@ -189,11 +189,12 @@ extension StoreFailureFixture {
         try context.save()
     }
 
-    /// Builds a V5 container at `url` with synthetic rows and returns it alive.
+    /// Builds a V5 container at `url` with synthetic rows and returns it alive. Plan 12-03 uses it
+    /// for variants that need a live `-wal` (keep the result in `withExtendedLifetime`).
     ///
     /// `SchemaV5` currently points at the live model classes; Phase 17 retargets this seed to the
     /// frozen `SchemaV5` snapshot (RESEARCH Pitfall 6).
-    private static func makeSeededContainer(at url: URL, events: Int) throws -> ModelContainer {
+    static func makeSeededContainer(at url: URL, events: Int) throws -> ModelContainer {
         let schema = Schema(versionedSchema: SchemaV5.self)
         let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
         let context = container.mainContext
