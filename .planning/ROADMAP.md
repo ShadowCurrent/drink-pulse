@@ -115,7 +115,18 @@ Plans:
   3. Audit findings classified as deterministic defects are fixed in the product UI (for example contrast or AX5 clipping), not muted in the test.
   4. No UI test matches system UI (save panels, share sheets, system alerts) by a localized label; all match by identifier or position.
 **Owner decisions (discuss-phase)**: approval of each narrowed exemption (UIT-02); C9 confirmed by owner order (L3 before recovery UI).
-**Plans**: TBD
+**Plans**: 9 plans (sequential: one Xcode MCP session, one simulator, one shared triage ledger)
+
+Plans:
+- [ ] 13-01-PLAN.md — Triage ledger, audit-class inventory (D-02), 3x isolated runs of functional rows under the Polish baseline (wave 1)
+- [ ] 13-02-PLAN.md — 3x isolated runs of every confirmed audit method with issue keys; visual-defect list (wave 2)
+- [ ] 13-03-PLAN.md — Shared English launch helper (en_US, D-13/D-16), migration of all 78 launch sites, runner calendar, regression runs (wave 3)
+- [ ] 13-04-PLAN.md — Polish-locale suite and the one-time UIT-03 system-UI audit (wave 4)
+- [ ] 13-05-PLAN.md — Functional fixes: AddDrinkTypeList seed, leaked defaults reset (D-06), Export bounded wait (D-15), History edit tests (D-08 path) (wave 5)
+- [ ] 13-06-PLAN.md — Visual defect diagnosis with rendered variants; owner decision per defect, D13-xx exemptions, D-11/D-12 (wave 6, checkpoint)
+- [ ] 13-07-PLAN.md — Owner-chosen product fixes for visual defects, audits 3/3 (wave 7)
+- [ ] 13-08-PLAN.md — Audit helper split, counted system-control exemptions, approved D13-xx exemptions, D11-31 narrowing (wave 8)
+- [ ] 13-09-PLAN.md — D1 guard at 5/5 (D-17), closeout sweep, living docs, full-suite proposal (wave 9, checkpoint)
 **UI hint**: yes
 
 ### Phase 14: Store recovery hardening: safety net
