@@ -90,7 +90,20 @@ Full detail: `.planning/milestones/v1.4-ROADMAP.md`
   3. Amending any frozen `SchemaVn` in place makes the golden-hash test fail, and its failure message tells an OS-caused hash change apart from an amendment.
   4. Migration-plan tests fail if version identifiers repeat or do not increase, and a fixture from every shipped schema version migrates to the latest version with every stored property intact.
 **Owner decisions (discuss-phase)**: D1 (read-only Core Data metadata calls and `import SQLite3` probes, given AGENTS.md "no CoreData"); C3 (re-pin host-only evidence on the simulator).
-**Plans**: TBD
+**Plans**: 6 plans
+
+Plans:
+**Wave 1**
+- [ ] 12-01-PLAN.md — Store-failure fixture builder (8 categories), read-only SQLite3 reader, test-only SchemaV99 (wave 1)
+- [ ] 12-02-PLAN.md — Migration-plan structure tests, V5 fixture and per-property coverage guard (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 12-03-PLAN.md — Error-shape characterization, D-14 probe re-pins, G3 on the builder, 12-ERROR-SHAPES.md (wave 2)
+- [ ] 12-04-PLAN.md — Golden schema hash table with AMENDED vs OS-change verdicts (wave 2)
+- [ ] 12-05-PLAN.md — Coverage registries and migration tests for V1-V4 (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 12-06-PLAN.md — Phase gate, owner full-suite decision, living docs (wave 3)
 
 ### Phase 13: UI-test stabilization
 **Goal**: The UI-test gate is trustworthy before the recovery screens get their own UI tests: every L3 failing or flaky test is classified, deterministic defects are fixed in the product or exempted narrowly with owner approval, and no test depends on the simulator's Polish system locale.

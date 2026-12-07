@@ -492,22 +492,26 @@ struct StoreErrorShapeTests {
 | A4 | A new `Schema` property/option introduced by a future OS could change the structural text without a model change | Pitfalls / Pattern 3 | Low: message directs the developer to `git diff`. |
 | A5 | `chmod 000` reproduces on the xcodebuild simulator exactly as in the preview-set simulator used for the probes (non-root process) | Fixture recipe `unreadable` | Low: the existing G3 test already relies on it. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Cross-check the golden hashes against a real shipped store?**
    - What we know: the table pins hashes produced by today's snapshot classes and today's SwiftData. The owner has real stores on the physical device and a real `RecoveredStores/` snapshot (ROADMAP Phase 15 D15).
    - What's unclear: whether the V5 digest `3isGTFHlkNFB...` equals the digest in the owner's real V5 store.
    - Recommendation: not a Phase 12 blocker (simulator-only rule). Add a note in `12-ERROR-SHAPES.md` and offer the owner a one-time read-only `Z_METADATA` comparison during Phase 15 device acceptance.
+   - RESOLVED: deferred to Phase 15 device acceptance. Phase 12 does not compare against the owner's real V5 store (simulator-only rule); it records the open comparison as a note in `12-ERROR-SHAPES.md` (implemented in 12-03 Task 3), and the read-only `Z_METADATA` comparison is offered to the owner during Phase 15 device acceptance.
 
 2. **Should the golden table also record `NSStoreModelVersionHashesVersion` and framework version?**
    - Recommendation: yes, as metadata used only to word the failure message (`hashesVersion` 3, framework 1634 today), not as an assertion on their own.
+   - RESOLVED: adopted. `GoldenSchemaRow` stores `hashesVersion` and `frameworkVersion`, used only in the store-hash-changed message, never asserted alone (implemented in 12-04 Tasks 1-2).
 
 3. **Where does the SQLite reader live?**
    - What we know: Phase 12 "adds no production behavior"; Phase 14 D-01 wants the same code path in production.
    - Recommendation: test target now, one self-contained file (`StoreMetadataReader.swift`), so Phase 14 moves it into `Domain/Persistence/` as a file move and brings it under the 100% Domain coverage rule then. Putting it in production now would add unused Domain code that must already reach 100% coverage.
+   - RESOLVED: adopted. `StoreMetadataReader.swift` is one self-contained file in the test target under `drinkpulseTests/Domain/Persistence/` (implemented in 12-01 Task 1); Phase 14 moves it into production.
 
 4. **Include a "damaged page" row?**
    - Recommendation: record it as an extra measured finding in `12-ERROR-SHAPES.md` (open succeeds, `quick_check` fails) without making it a ninth required category.
+   - RESOLVED: adopted. The damaged-page probe is a test in `StoreProbeCharacterizationTests` and an extra-finding row in `12-ERROR-SHAPES.md`, not a ninth `StoreFailureCategory` (implemented in 12-03 Task 3).
 
 ## Environment Availability
 

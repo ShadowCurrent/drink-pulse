@@ -30,7 +30,7 @@ created: "2026-12-07"
 ## Sampling Rate
 
 - **After every task commit:** Run the single new/changed suite via `RunSomeTests`
-- **After every plan wave:** Run the scoped Persistence set: `StoreFailureFixtureTests`, `StoreErrorShapeTests`, `SchemaGoldenHashTests`, `MigrationPlanTests`, `MigrationPropertyCoverageTests`, `MigrationTests`, `MigrationChainV1Tests`, `MigrationChainV2V3Tests`, `MigrationV4ToV5Tests`, `MigrationSweepTests`, `StoreBootstrapTests`
+- **After every plan wave:** Run the scoped Persistence set (the same fifteen suites as the 12-06 Task 1 gate, limited to suites that exist after the wave): `StoreFailureFixtureTests`, `StoreErrorShapeTests` (including the variant tests in its `StoreErrorShapeTests+Variants.swift` extension; there is no separate variants suite), `StoreProbeCharacterizationTests`, `SchemaGoldenHashTests`, `GoldenSchemaVerdictTests`, `MigrationPlanTests`, `MigrationPropertyCoverageTests`, `MigrationPropertyCoverageGuardTests`, `MigrationPropertyCoverageLegacyTests`, `MigrationTests`, `MigrationChainV1Tests`, `MigrationChainV2V3Tests`, `MigrationV4ToV5Tests`, `MigrationSweepTests`, `StoreBootstrapTests`
 - **Before `/gsd-verify-work`:** Scoped Persistence set green; full suite proposed to the owner (owner decides)
 - **Max feedback latency:** 180 seconds
 
@@ -40,16 +40,28 @@ created: "2026-12-07"
 
 Filled by the planner per task. Requirement → suite mapping (from 12-RESEARCH.md § Validation Architecture):
 
-| Requirement | Behavior | Test Type | Suite | File Exists |
-|-------------|----------|-----------|-------|-------------|
-| FOUND-01 | Builder produces each of 8 failure categories with its postcondition; cleanup restores permissions and removes the directory | unit | `StoreFailureFixtureTests` | ❌ W0 |
-| FOUND-01 | Every category consumed by at least one test (parameterized over `allCases`) | unit | `StoreErrorShapeTests` | ❌ W0 |
-| FOUND-02 | Each category's open outcome pinned (case, domain, code, `userInfo`, underlying error; "opens" outcomes pinned) | unit | `StoreErrorShapeTests` | ❌ W0 |
-| FOUND-02 | Read-only SQLite probe rc table | unit | `StoreErrorShapeTests` / `StoreMetadataReaderTests` | ❌ W0 |
-| FOUND-03 | Fingerprint equals golden row V1..V5; injected amendment → AMENDED message; store-hash-only change → OS-change message; missing row → add-entry message | unit | `SchemaGoldenHashTests` | ❌ W0 |
-| FOUND-04 | Plan identifiers unique and strictly increasing; stage chain consistent; no shared store-hash digest | unit | `MigrationPlanTests` | ❌ W0 |
-| FOUND-04 | Per-version fixture V1..V5 migrates to latest with every stored property intact | unit | `MigrationPropertyCoverageTests` + existing chain tests | ❌ W0 / ✅ |
-| Regression | G3 test passes with setup moved onto the builder | unit | `StoreBootstrapTests` | ✅ |
+| Task ID | Plan | Wave | Requirement | Behavior | Test Type | Automated Command (suite) | File Exists | Status |
+|---------|------|------|-------------|----------|-----------|---------------------------|-------------|--------|
+| 12-01-T1 | 01 | 1 | FOUND-01 | Tracer: garbage fixture built, probed read-only (rc 26), opened via production call (throws), directory removed | unit | `StoreFailureFixtureTests` | ❌ W0 | ⬜ |
+| 12-01-T2 | 01 | 1 | FOUND-01 | All 8 categories meet postconditions; cleanup after throw; distinct dirs; idempotent cleanup; SchemaV99/PlanV1toV4 test-only | unit | `StoreFailureFixtureTests`, `StoreBootstrapTests` | ❌ W0 | ⬜ |
+| 12-02-T1 | 02 | 1 | FOUND-04 | Tracer: V5 fixture reopens under plan, every V5 stored property registered, non-default, asserted via ledger | unit | `MigrationPropertyCoverageTests`, `MigrationV4ToV5Tests` | ❌ W0 | ⬜ |
+| 12-02-T2 | 02 | 1 | FOUND-04 | Guard catches unregistered, phantom, default-valued and unasserted properties | unit | `MigrationPropertyCoverageGuardTests` | ❌ W0 | ⬜ |
+| 12-02-T3 | 02 | 1 | FOUND-04 | Identifiers unique and strictly increasing (incl. injected duplicate/decreasing lists); stage chain; live models last | unit | `MigrationPlanTests` | ❌ W0 | ⬜ |
+| 12-03-T1 | 03 | 2 | FOUND-02 | Tracer: garbage shape hard-pinned via reusable helper; ERROR-SHAPES table started | unit | `StoreErrorShapeTests` | ❌ W0 | ⬜ |
+| 12-03-T2 | 03 | 2 | FOUND-02, FOUND-01 | All 8 categories + 6 variants pinned (SchemaV99 measured first); variants declared as an extension of the one suite; open path recorded per row; G3 on builder | unit | `StoreErrorShapeTests` (incl. `+Variants` extension), `StoreBootstrapTests` | ❌ W0 / ✅ | ⬜ |
+| 12-03-T3 | 03 | 2 | FOUND-02 | D-14 read-only SQLite3 re-pins (WAL visible, quick_check, rc 14/11/26, empty, damaged page) | unit | `StoreProbeCharacterizationTests` | ❌ W0 | ⬜ |
+| 12-04-T1 | 04 | 2 | FOUND-03 | Tracer: SchemaV1 structural + store fingerprint equals pasted golden row, deterministic across two runs | unit | `SchemaGoldenHashTests` | ❌ W0 | ⬜ |
+| 12-04-T2 | 04 | 2 | FOUND-03 | Verdicts on injected rows: AMENDED (precedence, never "regenerate"), OS change, missing row, V5 wording | unit | `GoldenSchemaVerdictTests` | ❌ W0 | ⬜ |
+| 12-04-T3 | 04 | 2 | FOUND-03 | Golden rows V1..V5 match; distinct digests; one row per shipped schema | unit | `SchemaGoldenHashTests`, `GoldenSchemaVerdictTests` | ❌ W0 | ⬜ |
+| 12-05-T1 | 05 | 2 | FOUND-04 | Tracer: V4 fixture migrates with every property dispositioned and asserted | unit | `MigrationPropertyCoverageLegacyTests` | ❌ W0 | ⬜ |
+| 12-05-T2 | 05 | 2 | FOUND-04 | V1..V3 registries and tests; every shipped schema has a registry; existing migration suites green | unit | `MigrationPropertyCoverageLegacyTests` + `MigrationTests`, `MigrationChainV1Tests`, `MigrationChainV2V3Tests`, `MigrationV4ToV5Tests`, `MigrationSweepTests` | ❌ W0 / ✅ | ⬜ |
+| 12-06-T1 | 06 | 3 | FOUND-01..04 | Scoped Persistence set green (15 suites); zero warnings; file size (`set -o pipefail` + awk `exit bad`, exit-status gate); privacy/Core Data/SchemaV99 guards as `grep …; test $? -eq 1` (missing path fails); drinkpulse/ scope guard = `git diff --exit-code` plus no untracked file under drinkpulse/; architecture.md | unit + checks | all 15 Persistence suites | ✅ (after W1-W2) | ⬜ |
+| 12-06-T2 | 06 | 3 | — | Owner decides full / unit / skip (checkpoint:decision; agent never starts it) | manual decision | — | — | ⬜ |
+| 12-06-T3 | 06 | 3 | — | Living docs: DEVLOG (append-only), ROADMAP (plan ticks + D-01 wording), current-focus, open-questions | doc checks | exit-status gates: `git diff --name-only` count == 4, `git diff --numstat` DEVLOG deleted == 0 and added > 0, ROADMAP Phase 12 line cites D-01 | — | ⬜ |
+
+Gate hygiene (all plans): every zero-count negative gate is written `grep …; test $? -eq 1` (only grep exit 1, no match, passes; a match or a missing path fails), every file-size gate is `set -o pipefail; find … | xargs wc -l | awk '$1 > 300 && $2 != "total" {print; bad=1} END {exit bad}'`, and every "nothing under drinkpulse/ changed" gate pairs `git diff --exit-code --name-only d29a465a -- drinkpulse/` with `test -z "$(git ls-files --others --exclude-standard -- drinkpulse/)"`.
+
+Every runnable command has the CLI form `xcodebuild test -project drinkpulse.xcodeproj -scheme drinkpulse -configuration Debug -destination "platform=iOS Simulator,id=$LOCAL_IOS_27_UDID" -only-testing:drinkpulseTests/<Suite>`; in the main checkout the executor uses Xcode MCP `RunSomeTests` with the same suites. No UI test applies (no user-facing change).
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
