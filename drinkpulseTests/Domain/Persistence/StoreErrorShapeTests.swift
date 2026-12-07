@@ -10,7 +10,9 @@ import Testing
 struct StoreErrorShapeTests {
 
     /// Measured outcome per category. A category without a pin fails the parameterized test.
-    static let pinned: [StoreFailureCategory: PinnedOutcome] = [:]
+    static let pinned: [StoreFailureCategory: PinnedOutcome] = [
+        .garbage: .throwsError(.loadIssueModelContainer),
+    ]
 
     @Test(arguments: [StoreFailureCategory.garbage])
     func openingFixture_producesPinnedOutcome(category: StoreFailureCategory) throws {
