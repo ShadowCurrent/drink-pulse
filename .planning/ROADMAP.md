@@ -118,21 +118,54 @@ Plans:
 **Plans**: 15 plans (sequential: one Xcode MCP session, one simulator, one shared triage ledger; run thresholds enforced by `13-runs-gate.sh`)
 
 Plans:
+**Wave 1**
 - [ ] 13-01-PLAN.md — Triage ledger, audit-class inventory (D-02), 3x isolated runs of functional rows under the Polish baseline (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 13-02-PLAN.md — 3x isolated runs of every confirmed audit method with issue keys; visual-defect list (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 13-03-PLAN.md — Shared English launch helper (en_US, D-13/D-16) with Swift Testing tests, runner calendar, four week-math Insights tests migrated, regression runs (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 13-04-PLAN.md — Helper migration: remaining Onboarding and Insights launch sites, onboarding en_US side effects (wave 4)
+
+**Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 13-05-PLAN.md — Helper migration: Dashboard launch sites, Dashboard regression (wave 5)
+
+**Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 13-06-PLAN.md — Helper migration: Add Drink launch sites, volume and currency regression (wave 6)
+
+**Wave 7** *(blocked on Wave 6 completion)*
 - [ ] 13-07-PLAN.md — Helper migration: Settings launch sites, Settings and Export regression (wave 7)
+
+**Wave 8** *(blocked on Wave 7 completion)*
 - [ ] 13-08-PLAN.md — Helper migration: Shell and first four History launch sites, no D1 run (wave 8)
+
+**Wave 9** *(blocked on Wave 8 completion)*
 - [ ] 13-09-PLAN.md — Helper migration: remaining History launch sites, whole-target zero-bare-initializer gate (wave 9)
+
+**Wave 10** *(blocked on Wave 9 completion)*
 - [ ] 13-10-PLAN.md — Polish-locale suite and the one-time UIT-03 system-UI audit (wave 10)
+
+**Wave 11** *(blocked on Wave 10 completion)*
 - [ ] 13-11-PLAN.md — Functional fixes: AddDrinkTypeList seed, leaked defaults reset (D-06), Export bounded wait (D-15), History edit tests (D-08 path) (wave 11)
+
+**Wave 12** *(blocked on Wave 11 completion)*
 - [ ] 13-12-PLAN.md — Visual defect diagnosis with rendered variants; owner decision per defect, D13-xx exemptions, D-11/D-12 (wave 12, checkpoint)
+
+**Wave 13** *(blocked on Wave 12 completion)*
 - [ ] 13-13-PLAN.md — Owner-chosen product fixes for visual defects, audits 3/3 (wave 13)
+
+**Wave 14** *(blocked on Wave 13 completion)*
 - [ ] 13-14-PLAN.md — Audit helper split, counted system-control exemptions, approved D13-xx exemptions, D11-31 narrowing (wave 14)
+
+**Wave 15** *(blocked on Wave 14 completion)*
 - [ ] 13-15-PLAN.md — D1 guard at 5/5 (D-17), closeout sweep, existing conditional skips recorded, living docs, full-suite proposal (wave 15, checkpoint)
+
+**Cross-cutting constraints:** <!-- gsd:generated -->
+- The test target builds with zero warnings in drinkpulseUITests
+
 **UI hint**: yes
 
 ### Phase 14: Store recovery hardening: safety net
