@@ -8,6 +8,11 @@
 # "failedTests", "passedTests", "skippedTests", "testFailures[].testIdentifierString", and
 # "devicesAndConfigurations[0].device.deviceName".
 #
+# MCP gap (AGENTS.md "Xcode MCP first"): no Xcode MCP tool reads an .xcresult bundle, so the
+# summaries come from xcresulttool; plutil here only parses those saved files. Full list of the
+# named gaps: plan 13-01 context item 7. Only counted "-r<k>.json" files belong in the top folder;
+# other evidence goes in evidence/ (plan 13-01 context item 8).
+#
 # Usage:
 #   13-runs-gate.sh [options] <N|latest> <name-glob>
 #
