@@ -17,7 +17,7 @@ findings:
     title: "Absolute temp paths can leak into failure output through `#expect` sub-expression expansion"
   - id: WR-04
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`StoreMetadataReader.read` reports any non-row step result as `.noRow`"
   - id: WR-05
     severity: warning
@@ -39,9 +39,9 @@ findings:
     severity: info
     disposition: open
     title: "Live-container probe test compares file sizes of files a live container still owns"
-open: 9
+open: 8
 total: 9
-recorded: 2026-12-07T11:40:38.576Z
+recorded: 2026-12-07T12:01:12.826Z
 ---
 
 # Phase 12: Code Review Disposition
@@ -51,7 +51,7 @@ recorded: 2026-12-07T11:40:38.576Z
 | WR-01 | warning | open | - |
 | WR-02 | warning | open | - |
 | WR-03 | warning | open | - |
-| WR-04 | warning | open | - |
+| WR-04 | warning | fixed | 12-REVIEW-FIX.md |
 | WR-05 | warning | open | - |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
