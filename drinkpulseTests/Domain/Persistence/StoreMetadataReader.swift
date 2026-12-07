@@ -41,6 +41,9 @@ nonisolated enum StoreMetadataReader {
         case open(Int32)
         case prepare(Int32)
         case noRow
+        /// `sqlite3_step` ended with a code other than `SQLITE_ROW` or `SQLITE_DONE`, for example
+        /// `SQLITE_BUSY` or `SQLITE_CORRUPT`.
+        case step(Int32)
         case badPlist
     }
 
@@ -73,13 +76,17 @@ nonisolated enum StoreMetadataReader {
         let openRC = sqlite3_open_v2(url.path, &db, SQLITE_OPEN_READONLY, nil)
         defer { sqlite3_close(db) }
         guard openRC == SQLITE_OK else { throw ReadError.open(openRC) }
+        // A live container may hold the file; wait briefly instead of reporting SQLITE_BUSY.
+        sqlite3_busy_timeout(db, 1000)
 
         var statement: OpaquePointer?
         let prepareRC = sqlite3_prepare_v2(db, "SELECT Z_PLIST FROM Z_METADATA", -1, &statement, nil)
         defer { sqlite3_finalize(statement) }
         guard prepareRC == SQLITE_OK else { throw ReadError.prepare(prepareRC) }
 
-        guard sqlite3_step(statement) == SQLITE_ROW else { throw ReadError.noRow }
+        let stepRC = sqlite3_step(statement)
+        guard stepRC != SQLITE_DONE else { throw ReadError.noRow }
+        guard stepRC == SQLITE_ROW else { throw ReadError.step(stepRC) }
         let byteCount = Int(sqlite3_column_bytes(statement, 0))
         guard byteCount > 0, let blob = sqlite3_column_blob(statement, 0) else { throw ReadError.badPlist }
         return try decode(Data(bytes: blob, count: byteCount))
