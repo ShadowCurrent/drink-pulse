@@ -14,7 +14,7 @@ struct StoreErrorShapeTests {
         .garbage: .throwsError(.loadIssueModelContainer),
     ]
 
-    @Test(arguments: [StoreFailureCategory.garbage])
+    @Test(arguments: StoreFailureCategory.allCases)
     func openingFixture_producesPinnedOutcome(category: StoreFailureCategory) throws {
         try StoreFailureFixture.with(category) { fixture in
             let outcome = StoreFailureFixture.open(fixture)
