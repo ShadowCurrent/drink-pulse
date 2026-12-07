@@ -10,12 +10,35 @@ enum MigrationPlanShape {
     /// One line per adjacent pair that is not strictly increasing, compared by
     /// (major, minor, patch). Equal neighbours are reported, never merged.
     static func identifierViolations(_ ids: [Schema.Version]) -> [String] {
-        []
+        var violations: [String] = []
+        for index in ids.indices.dropFirst() {
+            let previous = key(ids[index - 1])
+            let current = key(ids[index])
+            if current == previous {
+                violations.append("duplicate at index \(index)")
+            } else if current < previous {
+                violations.append("not increasing at index \(index)")
+            }
+        }
+        return violations
     }
 
-    /// The from/to schema types of a stage, compared by ObjectIdentifier.
+    /// The from/to schema types of a stage, compared by ObjectIdentifier. A future
+    /// MigrationStage case records an Issue and returns nil.
     static func stageEndpoints(_ stage: MigrationStage) -> (from: ObjectIdentifier, to: ObjectIdentifier)? {
-        nil
+        switch stage {
+        case let .lightweight(fromVersion, toVersion):
+            return (ObjectIdentifier(fromVersion), ObjectIdentifier(toVersion))
+        case let .custom(fromVersion, toVersion, _, _):
+            return (ObjectIdentifier(fromVersion), ObjectIdentifier(toVersion))
+        @unknown default:
+            Issue.record("Unknown MigrationStage case: \(stage)")
+            return nil
+        }
+    }
+
+    private static func key(_ version: Schema.Version) -> (Int, Int, Int) {
+        (version.major, version.minor, version.patch)
     }
 }
 
