@@ -18,6 +18,46 @@ struct MigrationPropertyCoverageLegacyTests {
         )
     }
 
+    @Test func v1Store_migratesToLatest_withEveryStoredPropertyAccountedFor() throws {
+        let url = MigrationFixtures.makeTempStoreURL()
+        defer { MigrationFixtures.removeStoreFiles(at: url) }
+        let seeded = try MigrationFixtures.seedV1Store(at: url)
+
+        let windowStart = Date.now.addingTimeInterval(-1)
+        let (container, didRecover) = try openUnderPlan(url)
+        let window = windowStart...Date.now.addingTimeInterval(1)
+
+        #expect(!didRecover)
+        let ledger = try Self.assertMigratedStore(container.mainContext, .v1(seeded, stampedWithin: window))
+        Self.expectComplete(ledger, .v1, liveSchema: MigrationFixtures.liveSchema())
+    }
+
+    @Test func v2Store_migratesToLatest_withEveryStoredPropertyAccountedFor() throws {
+        let url = MigrationFixtures.makeTempStoreURL()
+        defer { MigrationFixtures.removeStoreFiles(at: url) }
+        let seeded = try MigrationFixtures.seedV2Store(at: url)
+        // v2ToV3 derives creationDate from consumptionDate; the expectation carries that.
+        #expect(seeded.linked.creationDate == seeded.linked.consumptionDate)
+
+        let (container, didRecover) = try openUnderPlan(url)
+
+        #expect(!didRecover)
+        let ledger = try Self.assertMigratedStore(container.mainContext, .legacy(seeded))
+        Self.expectComplete(ledger, .v2, liveSchema: MigrationFixtures.liveSchema())
+    }
+
+    @Test func v3Store_migratesToLatest_withEveryStoredPropertyAccountedFor() throws {
+        let url = MigrationFixtures.makeTempStoreURL()
+        defer { MigrationFixtures.removeStoreFiles(at: url) }
+        let seeded = try MigrationFixtures.seedV3Store(at: url)
+
+        let (container, didRecover) = try openUnderPlan(url)
+
+        #expect(!didRecover)
+        let ledger = try Self.assertMigratedStore(container.mainContext, .legacy(seeded))
+        Self.expectComplete(ledger, .v3, liveSchema: MigrationFixtures.liveSchema())
+    }
+
     @Test func v4Store_migratesToLatest_withEveryStoredPropertyAccountedFor() throws {
         let url = MigrationFixtures.makeTempStoreURL()
         defer { MigrationFixtures.removeStoreFiles(at: url) }
@@ -28,6 +68,25 @@ struct MigrationPropertyCoverageLegacyTests {
         #expect(!didRecover)
         let ledger = try Self.assertMigratedStore(container.mainContext, .v4(seeded))
         Self.expectComplete(ledger, .v4, liveSchema: MigrationFixtures.liveSchema())
+    }
+
+    /// Ordering edge: the registries name exactly the plan's schemas, in plan order, and
+    /// each registry builds the same schema as its plan entry.
+    @Test func allShippedSchemas_haveACoverageRegistry() {
+        let plan = MigrationPlan.schemas
+        let all = MigrationPropertyCoverage.all
+        #expect(all.map(\.name) == plan.map { String(describing: $0) })
+        #expect(all.map(\.identifier) == plan.map {
+            let v = $0.versionIdentifier
+            return "\(v.major).\(v.minor).\(v.patch)"
+        })
+        for (coverage, schema) in zip(all, plan) {
+            #expect(
+                Self.storedPropertyKeys(coverage.makeSchema())
+                    == Self.storedPropertyKeys(Schema(versionedSchema: schema)),
+                "\(coverage.name) builds a different schema than its MigrationPlan entry"
+            )
+        }
     }
 
     @Test func dispositionMismatches_reportsDispositionsTheLiveSchemaContradicts() {
@@ -48,9 +107,45 @@ struct MigrationPropertyCoverageLegacyTests {
     }
 }
 
+extension MigrationPropertyCoverageLegacyTests {
+    static func storedPropertyKeys(_ schema: Schema) -> Set<String> {
+        Set(schema.entities.flatMap { entity in entity.storedProperties.map { "\(entity.name).\($0.name)" } })
+    }
+}
+
 // MARK: - Expectations built from each version's seed
 
 extension MigratedStoreExpectation {
+
+    /// V1 had no identity or clocks: v1ToV2 gives every event and the template a fresh,
+    /// distinct uuid, sets event modifiedDate to the timestamp and stamps the template
+    /// and profile modifiedDate at migration time; v2ToV3 copies creationDate from
+    /// consumptionDate. V1 timestamps are compared to the second, as in
+    /// MigrationChainV1Tests.
+    static func v1(_ seeded: V1Expectation, stampedWithin window: ClosedRange<Date>) -> MigratedStoreExpectation {
+        func event(_ stamp: Date, _ values: EventValues) -> MigratedEventExpectation {
+            MigratedEventExpectation(
+                uuid: nil, consumptionDate: .near(stamp), creationDate: .near(stamp),
+                modifiedDate: .near(stamp), healthKitUUID: nil, values: values
+            )
+        }
+        return MigratedStoreExpectation(
+            profile: seeded.profile, profileModifiedDate: .within(window),
+            template: seeded.template, templateUUID: nil, templateModifiedDate: .within(window),
+            linked: event(seeded.timestampA, seeded.eventA), plain: event(seeded.timestampB, seeded.eventB)
+        )
+    }
+
+    /// V2 and V3 keep every identity and clock and have no healthKitUUID.
+    static func legacy(_ seeded: LegacyExpectation) -> MigratedStoreExpectation {
+        MigratedStoreExpectation(
+            profile: seeded.profile, profileModifiedDate: .exactly(seeded.profileModifiedDate),
+            template: seeded.template, templateUUID: seeded.templateUUID,
+            templateModifiedDate: .exactly(seeded.templateModifiedDate),
+            linked: .preserved(seeded.linked, healthKitUUID: nil),
+            plain: .preserved(seeded.plain, healthKitUUID: nil)
+        )
+    }
 
     /// V4 keeps every identity and clock; only the linked event has a healthKitUUID.
     static func v4(_ seeded: V4Expectation) -> MigratedStoreExpectation {

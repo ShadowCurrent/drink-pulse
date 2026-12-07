@@ -9,6 +9,12 @@ import SwiftData
 // are exempt and so not described: each seed draws them fresh.
 
 extension VersionCoverage {
+    static let v3 = VersionCoverage(
+        name: "SchemaV3", identifier: "3.0.0",
+        makeSchema: { Schema(versionedSchema: SchemaV3.self) },
+        dispositions: [:], nonDefaultExemptions: [], seededDescriptions: [:]
+    )
+
     static let v4 = VersionCoverage(
         name: "SchemaV4",
         identifier: "4.0.0",
