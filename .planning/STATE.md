@@ -4,17 +4,17 @@ milestone: v1.5
 milestone_name: Reliability Hardening
 current_phase: 12
 current_phase_name: Test foundation and error characterization
-status: executing
-stopped_at: Completed 12-05-PLAN.md
-last_updated: "2026-12-07T11:19:44.432Z"
+status: verifying
+stopped_at: Completed 12-06-PLAN.md
+last_updated: "2026-12-07T11:34:57.109Z"
 last_activity: 2026-12-07
 last_activity_desc: Phase 12 execution started
-state_head: 9e762d1e9e472c1fa21e8641ba3d02bf677c2a2e
+state_head: 0359d85fad7892bff97959af9497464487493f8f
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 6
-  completed_plans: 5
+  completed_plans: 6
   percent: 0
 ---
 
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 
 Phase: 12 (Test foundation and error characterization) — EXECUTING
 Plan: 6 of 6
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-07 — Phase 12 execution started
 
 Progress: [░░░░░░░░░░] 0%
@@ -104,6 +104,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 12 P03 | 10min | 3 tasks | 8 files |
 | Phase 12 P04 | 6min | 3 tasks | 6 files |
 | Phase 12 P05 | 7min | 2 tasks | 8 files |
+| Phase 12 P06 | 4min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -176,6 +177,8 @@ Recent decisions affecting future work:
 - [Phase 12]: 12-05: V2-V4 legacy seed uses female profile and cider template/linked event because male and beer are the SchemaV2-V4 defaults
 - [Phase 12]: 12-05: V2/V3/V4 seeds are nonisolated process-wide constants (fixed uuids per process, like V5Seed) so the registries can describe them
 - [Phase 12]: 12-05: V1 backfills (uuid, modifiedDate, creationDate) are live-side ledger assertions, not non-default exemptions
+- [Phase 12]: Owner chose unit-only for the Phase 12 full-suite decision (2026-12-07): drinkpulseTests 1310/1310 green; full suite and UI tests not run
+- [Phase 12]: architecture.md links to 12-ERROR-SHAPES.md instead of copying the error-shape table (D-11)
 
 ### Pending Todos
 
@@ -289,8 +292,8 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-07T11:19:44.408Z
-Stopped at: Completed 12-05-PLAN.md
+Last session: 2026-12-07T11:34:57.078Z
+Stopped at: Completed 12-06-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
