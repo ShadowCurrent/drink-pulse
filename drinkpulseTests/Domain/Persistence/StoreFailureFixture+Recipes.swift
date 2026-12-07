@@ -164,29 +164,34 @@ extension StoreFailureFixture {
 
     /// Writes a store through the unversioned `Schema(SchemaV99.models)`, so it looks like a
     /// store written by a newer production build (production opens with an unversioned schema).
+    /// Follows the same release-and-checkpoint protocol as `seedValidStore`, so the fixture is
+    /// opened only after the seeding container is gone and the `-wal` is empty.
     private static func seedNewerThanAppStore(at url: URL) throws {
-        let schema = Schema(SchemaV99.models)
-        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
-        let context = container.mainContext
-        let profile = SchemaV99.UserProfile()
-        profile.bodyWeightKg = 72
-        let template = SchemaV99.DrinkTemplate()
-        template.name = "Synthetic Lager"
-        template.defaultVolumeMl = 500
-        template.abv = 0.05
-        context.insert(profile)
-        context.insert(template)
-        for index in 0..<smallEventCount {
-            let event = SchemaV99.ConsumptionEvent()
-            event.consumptionDate = syntheticDate(index)
-            event.creationDate = syntheticDate(index)
-            event.volumeMl = 330
-            event.abv = 0.05
-            event.template = template
-            event.futureNote = "synthetic"
-            context.insert(event)
+        try autoreleasepool {
+            let schema = Schema(SchemaV99.models)
+            let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
+            let context = container.mainContext
+            let profile = SchemaV99.UserProfile()
+            profile.bodyWeightKg = 72
+            let template = SchemaV99.DrinkTemplate()
+            template.name = "Synthetic Lager"
+            template.defaultVolumeMl = 500
+            template.abv = 0.05
+            context.insert(profile)
+            context.insert(template)
+            for index in 0..<smallEventCount {
+                let event = SchemaV99.ConsumptionEvent()
+                event.consumptionDate = syntheticDate(index)
+                event.creationDate = syntheticDate(index)
+                event.volumeMl = 330
+                event.abv = 0.05
+                event.template = template
+                event.futureNote = "synthetic"
+                context.insert(event)
+            }
+            try context.save()
         }
-        try context.save()
+        try waitForWalCheckpoint(of: url)
     }
 
     /// Builds a V5 container at `url` with synthetic rows and returns it alive. Plan 12-03 uses it
