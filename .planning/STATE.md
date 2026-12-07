@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 12
 current_phase_name: Test foundation and error characterization
 status: executing
-stopped_at: Completed 12-04-PLAN.md
-last_updated: "2026-12-07T11:09:39.603Z"
+stopped_at: Completed 12-05-PLAN.md
+last_updated: "2026-12-07T11:19:44.432Z"
 last_activity: 2026-12-07
 last_activity_desc: Phase 12 execution started
-state_head: 32fd445d378233d0dc5ca50384051973b24a07f6
+state_head: 9e762d1e9e472c1fa21e8641ba3d02bf677c2a2e
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 6
-  completed_plans: 4
+  completed_plans: 5
   percent: 0
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 12 (Test foundation and error characterization) — EXECUTING
-Plan: 5 of 6
+Plan: 6 of 6
 Status: Ready to execute
 Last activity: 2026-12-07 — Phase 12 execution started
 
@@ -103,6 +103,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 12 P02 | 5min | 3 tasks | 6 files |
 | Phase 12 P03 | 10min | 3 tasks | 8 files |
 | Phase 12 P04 | 6min | 3 tasks | 6 files |
+| Phase 12 P05 | 7min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -171,6 +172,10 @@ Recent decisions affecting future work:
 - [Phase 12]: Golden table stores full canonical structural text (not a hash), so AMENDED failures name the changed lines
 - [Phase 12]: GoldenSchemaRow identifier is informational; hashesVersion/frameworkVersion only word the OS-change message
 - [Phase 12]: Measured V1-V5 store digests equal RESEARCH (no OS/SwiftData drift); they are the Phase 14 known-schema candidates
+- [Phase 12]: 12-05: dispositionMismatches added to the D-08 guard so a wrong disposition (e.g. dateOfBirth .preserved) cannot hide a lost property
+- [Phase 12]: 12-05: V2-V4 legacy seed uses female profile and cider template/linked event because male and beer are the SchemaV2-V4 defaults
+- [Phase 12]: 12-05: V2/V3/V4 seeds are nonisolated process-wide constants (fixed uuids per process, like V5Seed) so the registries can describe them
+- [Phase 12]: 12-05: V1 backfills (uuid, modifiedDate, creationDate) are live-side ledger assertions, not non-default exemptions
 
 ### Pending Todos
 
@@ -284,8 +289,8 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-07T11:09:39.580Z
-Stopped at: Completed 12-04-PLAN.md
+Last session: 2026-12-07T11:19:44.408Z
+Stopped at: Completed 12-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps

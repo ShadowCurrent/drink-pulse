@@ -15,7 +15,7 @@ Requirements for this milestone. Each maps to a roadmap phase.
 - [x] **FOUND-01**: Test helpers build a store fixture for every failure category: garbage file, empty file, truncated file, unreadable file, read-only directory, unknown model version, store newer than the app, and a main-file-only copy without `-wal`
 - [x] **FOUND-02**: Characterization tests on the iOS 27.2 simulator record the real error thrown when opening each fixture, so classification rests on measured shapes
 - [ ] **FOUND-03**: A golden-hash test for every frozen `SchemaVn` fails when a shipped schema is amended in place, with a message that tells an OS-caused hash change apart from an amendment
-- [ ] **FOUND-04**: Migration-plan tests prove version identifiers are unique and strictly increasing, and a fixture from every shipped schema version migrates to the latest version with every stored property intact
+- [x] **FOUND-04**: Migration-plan tests prove version identifiers are unique and strictly increasing, and a fixture from every shipped schema version migrates to the latest version with every stored property intact
 
 ### Store recovery
 
@@ -87,7 +87,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FOUND-01 | Phase 12 | Complete |
 | FOUND-02 | Phase 12 | Complete |
 | FOUND-03 | Phase 12 | Pending |
-| FOUND-04 | Phase 12 | Pending |
+| FOUND-04 | Phase 12 | Complete |
 | UIT-01 | Phase 13 | Pending |
 | UIT-02 | Phase 13 | Pending |
 | UIT-03 | Phase 13 | Pending |
