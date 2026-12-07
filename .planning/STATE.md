@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 12
 current_phase_name: Test foundation and error characterization
 status: executing
-stopped_at: Completed 12-01-PLAN.md
-last_updated: "2026-12-07T10:40:09.003Z"
+stopped_at: Completed 12-02-PLAN.md
+last_updated: "2026-12-07T10:48:30.409Z"
 last_activity: 2026-12-07
 last_activity_desc: Phase 12 execution started
-state_head: 8299a4efec4297a0da56808d69873d6105a13db5
+state_head: 0d3a4f4c00d5331806b04c8bb3d387d10c341d17
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 6
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 12 (Test foundation and error characterization) — EXECUTING
-Plan: 2 of 6
+Plan: 3 of 6
 Status: Ready to execute
 Last activity: 2026-12-07 — Phase 12 execution started
 
@@ -100,6 +100,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 11 P23 | about 1 h | 4 tasks | 3 files |
 | Phase 11 P24 | about 2 h | 4 tasks | 15 files |
 | Phase 12 P01 | 7 min | 2 tasks | 6 files |
+| Phase 12 P02 | 5min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -159,6 +160,9 @@ Recent decisions affecting future work:
 - [Phase 12]: 12-01: StoreMetadataReader stays in the test target as one nonisolated file; Phase 14 moves it into drinkpulse/Domain/Persistence/ by a file move
 - [Phase 12]: 12-01: unknownModelVersion = V5 store opened with Schema(versionedSchema: SchemaV4) + test-only PlanV1toV4
 - [Phase 12]: 12-01: RED evidence from Xcode MCP RunSomeTests is not a classifier-supported format; RED is assessed manually from the xcresult because CLAUDE.md bars xcodebuild on the main checkout
+- [Phase 12]: 12-02: VersionCoverage stores makeSchema as a @Sendable closure (no nonisolated(unsafe)); registry keyed by source-version property name
+- [Phase 12]: 12-02: nonDefaultViolations reports attributes with no seeded description as unseeded, so a new attribute fails before its seed exists
+- [Phase 12]: 12-02: MigrationPlanShape compares identifiers on the (major, minor, patch) tuple; stageEndpoints returns nil and records an Issue for an unknown MigrationStage case
 
 ### Pending Todos
 
@@ -272,8 +276,8 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-07T10:40:08.980Z
-Stopped at: Completed 12-01-PLAN.md
+Last session: 2026-12-07T10:48:30.385Z
+Stopped at: Completed 12-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps

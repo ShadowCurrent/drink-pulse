@@ -90,12 +90,12 @@ Full detail: `.planning/milestones/v1.4-ROADMAP.md`
   3. Amending any frozen `SchemaVn` in place makes the golden-hash test fail, and its failure message tells an OS-caused hash change apart from an amendment.
   4. Migration-plan tests fail if version identifiers repeat or do not increase, and a fixture from every shipped schema version migrates to the latest version with every stored property intact.
 **Owner decisions (discuss-phase)**: D1 (read-only Core Data metadata calls and `import SQLite3` probes, given AGENTS.md "no CoreData"); C3 (re-pin host-only evidence on the simulator).
-**Plans**: 1/6 plans executed
+**Plans**: 2/6 plans executed
 
 Plans:
 **Wave 1**
 - [x] 12-01-PLAN.md — Store-failure fixture builder (8 categories), read-only SQLite3 reader, test-only SchemaV99 (wave 1)
-- [ ] 12-02-PLAN.md — Migration-plan structure tests, V5 fixture and per-property coverage guard (wave 1)
+- [x] 12-02-PLAN.md — Migration-plan structure tests, V5 fixture and per-property coverage guard (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 12-03-PLAN.md — Error-shape characterization, D-14 probe re-pins, G3 on the builder, 12-ERROR-SHAPES.md (wave 2)
@@ -187,7 +187,7 @@ Plans:
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 12. Test foundation and error characterization | v1.5 | 1/6 | In Progress | - |
+| 12. Test foundation and error characterization | v1.5 | 2/6 | In Progress | - |
 | 13. UI-test stabilization | v1.5 | 0/TBD | Not started | - |
 | 14. Store recovery hardening: safety net | v1.5 | 0/TBD | Not started | - |
 | 15. Store recovery: restore and surfacing | v1.5 | 0/TBD | Not started | - |
