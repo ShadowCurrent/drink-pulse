@@ -386,21 +386,25 @@ Suggested members (3-5 tests, short): (1) the Export save-panel round trip (syst
 | A6 | `en_US` in the app gives `Calendar.firstWeekday == 1` (Sunday) | Pitfall 1 | Low: the explicit-calendar helper reads the same locale the app gets |
 | A7 | Audit issue descriptions become English under the English helper, which would make the Accessibility Inspector and `detailedDescription` easier to read | Pattern 4 | Low: nice to have only |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **`en_US` versus `en_DE` for the English helper**
    - What we know: D-13 fixes `en_US`. The passing baseline runs under region DE (Monday week start, 24-hour clock, metric onboarding default). `en_US` changes all three.
    - What's unclear: whether the owner accepts the side effects (calendar helper for four tests, US onboarding defaults) or prefers `en_DE` for parity.
    - Recommendation: keep `en_US` as locked, add the explicit calendar helper, and ask the owner once at the first checkpoint whether parity matters more.
+   - **RESOLVED (2026-12-07):** owner chose `en_US` with an explicit calendar helper — CONTEXT D-16.
 2. **D-03 threshold for the intermittent D1 crash**
    - What we know: the crash was intermittent in private Liquid Glass code; D-03 asks for 3 clean runs per method.
    - What's unclear: three clean runs do not prove an intermittent crash is gone, and an un-gated crasher would make the default suite untrustworthy.
    - Recommendation: ask the owner whether to use the D-07 bar (5 of 5) for the two D1 methods, and note that keeping the gate is always reversible.
+   - **RESOLVED (2026-12-07):** owner chose 5 of 5 for both D1 methods — CONTEXT D-17.
 3. **DL-T01 closure**
    - What we know: the test is gone from source since plan 0046.
    - Recommendation: record "removed in 2370b520" in the triage and ask the owner to close DL-T01 and the stale mention in D-01.
+   - **RESOLVED (2026-12-07):** owner closed DL-T01 — CONTEXT D-18.
 4. **Where the exemption counter lives for `exemptSystemControl`**
    - Recommendation: extend `assertNoAuditIssues` with a per-variant count attachment, split `AccessibilityAuditSupport.swift` in the same task.
+   - **RESOLVED (2026-12-07):** implementation detail within Claude's discretion (CONTEXT § Claude's Discretion: file splits); adopted as recommended — the counter lives in `assertNoAuditIssues` after the split. Each exemption it counts still needs an owner-approved D13-xx id (D-10).
 
 ## Environment Availability
 
