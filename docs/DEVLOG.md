@@ -6368,3 +6368,62 @@ Unit: `ChartPointFutureTests`, `AlcoholAreaChartAXDescriptorTests`, `WeekdayBarC
 **Open:** spoken-output proof on a device (M5, CHK-01/02); locale-aware formatting (owner).
 
 Nothing pushed.
+
+## 2026-12-07 12:33 — Phase 12 (v1.5): persistence test foundation and error characterization
+
+Phase 12 of milestone v1.5 (Reliability Hardening), plans 12-01 to 12-06, on branch
+`gsd/v1.5-reliability-hardening`. All new code is in `drinkpulseTests/Domain/Persistence/`; no
+production file changed (checked against the phase-start commit).
+
+**What was added:**
+- **Fixture builder (FOUND-01):** `StoreFailureFixture.with(_:_:)` builds eight store-failure
+  categories (garbage, empty, truncated, unreadable, readOnlyDirectory, unknownModelVersion,
+  storeNewerThanApp, mainWithoutWal), each in its own temporary directory, removed afterwards even
+  when the test throws. `StoreMetadataReader` is a read-only `SQLite3` probe and `Z_METADATA`
+  reader. A test-only `SchemaV99` (V5 plus one property) never reaches the app target.
+- **Error-shape tripwires (FOUND-02):** `StoreErrorShapeTests` hard-pins the open outcome of all
+  eight categories plus six variants; `StoreProbeCharacterizationTests` pins the read-only probe
+  return codes. `12-ERROR-SHAPES.md` in the phase directory mirrors them for Phase 14.
+- **Golden schema table (FOUND-03):** `GoldenSchemaTable` pins SchemaV1 to SchemaV5 (V5 on the
+  live classes) by canonical structural text plus `Z_METADATA` entity hashes and digest. The
+  failure message tells an in-place amendment apart from an OS/SwiftData hash change.
+- **Migration coverage guard (FOUND-04):** `MigrationPlanTests` checks unique, strictly increasing
+  identifiers and the stage chain. `MigrationPropertyCoverage` registers every stored property of
+  V1 to V5, and a seeded store from each version migrates with every live property asserted.
+
+**Measured results (iPhone 18 Pro simulator, iOS 27.2):**
+- C4 (store newer than the app): opening the `SchemaV99` store with the production plan throws
+  `unknownDataStoreSchema`, the same case as a store version the plan does not know.
+  `backwardMigration` appears only when the plan knows the store's version. This confirms research
+  assumption A1.
+- garbage, truncated, unreadable and read-only directory throw `loadIssueModelContainer`; an empty
+  file opens as a fresh store; a main file copied without its live `-wal` opens with 0 events
+  (silent loss).
+- Probe: rc 11 and rc 26 and a failed `quick_check` are corrupt evidence; rc 14 is only "unknown".
+  A store with a damaged last page fails `quick_check` but still opens with all events.
+- Releasing a container does not checkpoint the `-wal` at once; the seed helper now waits for it.
+- All five golden digests matched the research values; no OS drift.
+
+**Decisions and rejected alternatives:**
+- The `SQLite3` reader stays in the test target for now (Phase 14 moves it into the app by a file
+  move). Rejected: putting it in production code before Phase 14 needs it.
+- The golden table stores the full canonical structural text, so an AMENDED failure names the
+  changed lines. Rejected: storing only a hash of it.
+- Rejected: fingerprinting the schema by JSON-encoding `Schema`, because the output is not stable.
+- The error-shape table lives only in `12-ERROR-SHAPES.md`; `docs/architecture.md` links to it.
+  Rejected: copying the table into architecture.md (two copies would drift).
+- D-01: tests use only `SQLite3` and the public SwiftData `Schema` API, never Core Data.
+
+**Tests (Xcode MCP, iPhone 18 Pro simulator iOS 27.2, active destination checked):** 0 build
+warnings. Scoped Persistence set (15 suites) 100/100. Full-suite decision: the owner chose the
+unit target only (2026-12-07) instead of the full suite or a skip. Unit target `drinkpulseTests`
+1310/1310 passed (1100 test functions in the xcresult, 0 failed). UI tests were not run; Phase 12
+touches no UI.
+
+**Process note:** the TDD RED-evidence checker cannot read the Xcode MCP report format, so RED runs
+were assessed by hand from the xcresult (recorded in each plan summary).
+
+**Open:** compare the golden SchemaV5 digest with the owner's device store during Phase 15 device
+acceptance; sidecar-dependent probe results and the permission rows are unverified on a device.
+
+Nothing pushed.

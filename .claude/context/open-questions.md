@@ -4,6 +4,26 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ---
 
+## v1.5 Phase 12 store evidence: what is still unverified on a device (2026-12-07)
+
+**Resolved in Phase 12:**
+- **C3 (host versus simulator evidence):** the experiments Phase 14 depends on are now repository
+  tests on the iPhone 18 Pro simulator (iOS 27.2): the eight store-failure shapes, the newer-store
+  case, the main file without its `-wal`, and the read-only `SQLite3` probe results. The `#Index`
+  hash experiment is not re-pinned; it stays the Phase 17 gate spike.
+- **C4 (which error a newer store throws):** measured as `unknownDataStoreSchema`, the same case
+  as a store version the plan does not know. `backwardMigration` appears only when the plan knows
+  the store's version. The Phase 14 classifier cannot tell "newer store" from "unknown older store"
+  by the thrown error alone.
+
+**Still open:**
+1. **Golden V5 digest on the device:** compare the golden SchemaV5 store digest with the owner's
+   real device store (read-only `Z_METADATA` read) during Phase 15 device acceptance. The digest
+   was measured on the simulator only.
+2. **Sidecar-dependent probe results on a device:** the read-only probe results that depend on
+   the `-wal` and `-shm` files, and the permission rows (unreadable file, read-only directory),
+   are UNVERIFIED on a device. The device file system may behave differently from the simulator.
+
 ## Tab reselect and tab bar visibility (quick 261129-thz, 2026-11-29)
 
 Review of d940ba83..a7fc341f. Production code was not changed; these items need an owner decision.

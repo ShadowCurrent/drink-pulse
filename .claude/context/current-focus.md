@@ -2,7 +2,28 @@
 
 _Update this file at the end of every session._
 
-## Status: tab reselect + tab bar visibility on `main`, owner-approved on device (2026-11-29)
+## Status: v1.5 Phase 12 executed, pending verification (2026-12-07)
+
+**2026-12-07:** milestone v1.5 (Reliability Hardening), branch `gsd/v1.5-reliability-hardening`.
+Phase 12 (test foundation and error characterization) has all six plans executed; the GSD
+verify/complete step is next. Everything is in `drinkpulseTests/Domain/Persistence/`; no production
+file changed. Scoped Persistence set 100/100 and the unit target 1310/1310 green on the iPhone 18 Pro
+simulator (iOS 27.2), 0 warnings. The owner chose the unit run instead of the full suite. Local
+commits only, nothing pushed.
+
+- **Next:** verify Phase 12, then Phase 13 (UI-test stabilization) or Phase 14 (store recovery
+  safety net) in the order `.planning/ROADMAP.md` gives.
+- **Phase 14 inputs from Phase 12:** `StoreFailureFixture` (eight categories, self-cleaning),
+  `StoreMetadataReader` (read-only `SQLite3` probe, to move into `Domain/Persistence/`),
+  `PinnedOutcome` and `StoreErrorShape.expect` for classifier tests, the reference table
+  `.planning/phases/12-test-foundation-and-error-characterization/12-ERROR-SHAPES.md`, and the five
+  golden digests in `GoldenSchemaTable` as the known-schemas list.
+- **Phase 17 inputs:** freeze SchemaV5 without changing its golden row, add a V6 golden row, a
+  `VersionCoverage.v6` registry entry and a V5 legacy migration test.
+- **Open:** golden V5 digest versus the owner's device store (Phase 15 device acceptance);
+  sidecar-dependent probe results unverified on a device (see open-questions).
+
+## Historical: tab reselect + tab bar visibility on `main`, owner-approved on device (2026-11-29)
 
 **2026-11-29 evening:** ad-hoc work on `main`, commits d940ba8..a7fc341f, owner-approved on device.
 Formalized as quick task 261129-thz (local commits, nothing pushed): diff reviewed (rules, accessibility,

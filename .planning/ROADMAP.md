@@ -89,7 +89,7 @@ Full detail: `.planning/milestones/v1.4-ROADMAP.md`
   2. Characterization tests run on the iOS 27.2 simulator and record the exact error thrown when each fixture is opened; the recorded shapes are the reference for the Phase 14 classifier.
   3. Amending any frozen `SchemaVn` in place makes the golden-hash test fail, and its failure message tells an OS-caused hash change apart from an amendment.
   4. Migration-plan tests fail if version identifiers repeat or do not increase, and a fixture from every shipped schema version migrates to the latest version with every stored property intact.
-**Owner decisions (discuss-phase)**: D1 (read-only Core Data metadata calls and `import SQLite3` probes, given AGENTS.md "no CoreData"); C3 (re-pin host-only evidence on the simulator).
+**Owner decisions (discuss-phase)**: D-01 (store facts come only from read-only `import SQLite3` probes and the public SwiftData `Schema` API; no Core Data type in production or in tests; resolves research D1 per Phase 14 D-01 and AGENTS.md "no CoreData"); C3 (re-pin host-only evidence on the simulator).
 **Plans**: 5/6 plans executed
 
 Plans:
@@ -103,7 +103,7 @@ Plans:
 - [x] 12-05-PLAN.md — Coverage registries and migration tests for V1-V4 (wave 2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 12-06-PLAN.md — Phase gate, owner full-suite decision, living docs (wave 3)
+- [x] 12-06-PLAN.md — Phase gate, owner full-suite decision, living docs (wave 3)
 
 ### Phase 13: UI-test stabilization
 **Goal**: The UI-test gate is trustworthy before the recovery screens get their own UI tests: every L3 failing or flaky test is classified, deterministic defects are fixed in the product or exempted narrowly with owner approval, and no test depends on the simulator's Polish system locale.
