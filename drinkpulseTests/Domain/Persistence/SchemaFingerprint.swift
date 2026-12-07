@@ -58,7 +58,7 @@ nonisolated enum SchemaFingerprint {
             + " unique=\(attribute.isUnique)"
             + " transf=\(attribute.isTransformable)"
             + " codable=\(attribute.isCodable)"
-            + " opts=\(attribute.options.count)"
+            + " opts=[\(optionNames(attribute.options))]"
         if let composite = attribute as? Schema.CompositeAttribute {
             let parts = composite.properties
                 .sorted { $0.name < $1.name }
@@ -66,6 +66,14 @@ nonisolated enum SchemaFingerprint {
             line += " composite=[" + parts.joined(separator: ",") + "]"
         }
         return line
+    }
+
+    /// The options by name (`unique`, `externalStorage`, `spotlight`, ...), sorted. Naming them
+    /// instead of counting them means swapping one option for another changes the structural text.
+    /// `String(describing:)` of `Schema.Attribute.Option` is the case name, for example `unique`;
+    /// `codable` and `transformable` append their coder or transformer.
+    private static func optionNames(_ options: [Schema.Attribute.Option]) -> String {
+        options.map { String(describing: $0) }.sorted().joined(separator: ",")
     }
 
     // The relationship's own value type names the snapshot (`SchemaV4.DrinkTemplate` versus the

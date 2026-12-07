@@ -18,40 +18,40 @@ nonisolated enum GoldenSchemaTable {
             identifier: "1.0.0",
             structural: #"""
             entity ConsumptionEvent unique=[] index=[]
-              A abv type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A category type=DrinkCategory opt=false orig= hm=- unique=false transf=false codable=false opts=0 composite=[category:String:true]
-              A customName type=Optional<String> opt=true orig= hm=- unique=false transf=false codable=false opts=0
-              A enteredUnit type=Optional<UnitSystem> opt=true orig= hm=- unique=false transf=false codable=false opts=0 composite=[enteredUnit:String:true]
-              A icon type=String opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A name type=String opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A notes type=Optional<String> opt=true orig= hm=- unique=false transf=false codable=false opts=0
-              A price type=Optional<Double> opt=true orig= hm=- unique=false transf=false codable=false opts=0
-              A priceCurrency type=Optional<String> opt=true orig= hm=- unique=false transf=false codable=false opts=0
-              A quantity type=Int opt=false orig= hm=- unique=false transf=false codable=false opts=0
+              A abv type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A category type=DrinkCategory opt=false orig= hm=- unique=false transf=false codable=false opts=[] composite=[category:String:true]
+              A customName type=Optional<String> opt=true orig= hm=- unique=false transf=false codable=false opts=[]
+              A enteredUnit type=Optional<UnitSystem> opt=true orig= hm=- unique=false transf=false codable=false opts=[] composite=[enteredUnit:String:true]
+              A icon type=String opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A name type=String opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A notes type=Optional<String> opt=true orig= hm=- unique=false transf=false codable=false opts=[]
+              A price type=Optional<Double> opt=true orig= hm=- unique=false transf=false codable=false opts=[]
+              A priceCurrency type=Optional<String> opt=true orig= hm=- unique=false transf=false codable=false opts=[]
+              A quantity type=Int opt=false orig= hm=- unique=false transf=false codable=false opts=[]
               R template dest=DrinkTemplate delete=nullify inv=events toOne=true min=- max=- orig=template hm=-
-              A timestamp type=Date opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A volumeMl type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0
+              A timestamp type=Date opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A volumeMl type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=[]
             entity DrinkTemplate unique=[] index=[]
-              A abv type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A category type=DrinkCategory opt=false orig= hm=- unique=false transf=false codable=false opts=0 composite=[category:String:true]
-              A colorHex type=String opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A defaultVolumeMl type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0
+              A abv type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A category type=DrinkCategory opt=false orig= hm=- unique=false transf=false codable=false opts=[] composite=[category:String:true]
+              A colorHex type=String opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A defaultVolumeMl type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=[]
               R events dest=ConsumptionEvent delete=nullify inv=template toOne=false min=0 max=0 orig= hm=-
-              A icon type=String opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A isArchived type=Bool opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A isFavorite type=Bool opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A name type=String opt=false orig= hm=- unique=false transf=false codable=false opts=0
+              A icon type=String opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A isArchived type=Bool opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A isFavorite type=Bool opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A name type=String opt=false orig= hm=- unique=false transf=false codable=false opts=[]
             entity UserProfile unique=[[id]] index=[]
-              A abvPrecisionPermille type=Int opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A alcoholUnit type=AlcoholUnit opt=false orig= hm=- unique=false transf=false codable=false opts=0 composite=[alcoholUnit:String:true]
-              A biologicalSex type=BiologicalSex opt=false orig= hm=- unique=false transf=false codable=false opts=0 composite=[biologicalSex:String:true]
-              A bodyWeightKg type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A currency type=String opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A dateOfBirth type=Optional<Date> opt=true orig= hm=- unique=false transf=false codable=false opts=0
-              A guidelineChoice type=GuidelineChoice opt=false orig= hm=- unique=false transf=false codable=false opts=0 composite=[guidelineChoice:String:true]
-              A id type=String opt=false orig= hm=- unique=true transf=false codable=false opts=1
-              A unitSystem type=UnitSystem opt=false orig= hm=- unique=false transf=false codable=false opts=0 composite=[unitSystem:String:true]
-              A weeklyGoalGrams type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0
+              A abvPrecisionPermille type=Int opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A alcoholUnit type=AlcoholUnit opt=false orig= hm=- unique=false transf=false codable=false opts=[] composite=[alcoholUnit:String:true]
+              A biologicalSex type=BiologicalSex opt=false orig= hm=- unique=false transf=false codable=false opts=[] composite=[biologicalSex:String:true]
+              A bodyWeightKg type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A currency type=String opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A dateOfBirth type=Optional<Date> opt=true orig= hm=- unique=false transf=false codable=false opts=[]
+              A guidelineChoice type=GuidelineChoice opt=false orig= hm=- unique=false transf=false codable=false opts=[] composite=[guidelineChoice:String:true]
+              A id type=String opt=false orig= hm=- unique=true transf=false codable=false opts=[unique]
+              A unitSystem type=UnitSystem opt=false orig= hm=- unique=false transf=false codable=false opts=[] composite=[unitSystem:String:true]
+              A weeklyGoalGrams type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=[]
             """#,
             entityHashes: [
                 "ConsumptionEvent": "52ccd1673ef4cb010199db256dd2f8e6440821a968f22cf6446e08e91d6e4e30",
@@ -67,44 +67,44 @@ nonisolated enum GoldenSchemaTable {
             identifier: "2.0.0",
             structural: #"""
             entity ConsumptionEvent unique=[] index=[]
-              A abv type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A category type=DrinkCategory opt=false orig= hm=- unique=false transf=false codable=false opts=0 composite=[category:String:true]
-              A customName type=Optional<String> opt=true orig= hm=- unique=false transf=false codable=false opts=0
-              A enteredUnit type=Optional<UnitSystem> opt=true orig= hm=- unique=false transf=false codable=false opts=0 composite=[enteredUnit:String:true]
-              A icon type=String opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A modifiedDate type=Date opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A notes type=Optional<String> opt=true orig= hm=- unique=false transf=false codable=false opts=0
-              A price type=Optional<Double> opt=true orig= hm=- unique=false transf=false codable=false opts=0
-              A priceCurrency type=Optional<String> opt=true orig= hm=- unique=false transf=false codable=false opts=0
-              A quantity type=Int opt=false orig= hm=- unique=false transf=false codable=false opts=0
+              A abv type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A category type=DrinkCategory opt=false orig= hm=- unique=false transf=false codable=false opts=[] composite=[category:String:true]
+              A customName type=Optional<String> opt=true orig= hm=- unique=false transf=false codable=false opts=[]
+              A enteredUnit type=Optional<UnitSystem> opt=true orig= hm=- unique=false transf=false codable=false opts=[] composite=[enteredUnit:String:true]
+              A icon type=String opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A modifiedDate type=Date opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A notes type=Optional<String> opt=true orig= hm=- unique=false transf=false codable=false opts=[]
+              A price type=Optional<Double> opt=true orig= hm=- unique=false transf=false codable=false opts=[]
+              A priceCurrency type=Optional<String> opt=true orig= hm=- unique=false transf=false codable=false opts=[]
+              A quantity type=Int opt=false orig= hm=- unique=false transf=false codable=false opts=[]
               R template dest=DrinkTemplate delete=nullify inv=events toOne=true min=- max=- orig=template hm=-
-              A timestamp type=Date opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A uuid type=UUID opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A volumeMl type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0
+              A timestamp type=Date opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A uuid type=UUID opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A volumeMl type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=[]
             entity DrinkTemplate unique=[] index=[]
-              A abv type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A category type=DrinkCategory opt=false orig= hm=- unique=false transf=false codable=false opts=0 composite=[category:String:true]
-              A colorHex type=String opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A defaultVolumeMl type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0
+              A abv type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A category type=DrinkCategory opt=false orig= hm=- unique=false transf=false codable=false opts=[] composite=[category:String:true]
+              A colorHex type=String opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A defaultVolumeMl type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=[]
               R events dest=ConsumptionEvent delete=nullify inv=template toOne=false min=0 max=0 orig= hm=-
-              A icon type=String opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A isArchived type=Bool opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A isFavorite type=Bool opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A modifiedDate type=Date opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A name type=String opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A uuid type=UUID opt=false orig= hm=- unique=false transf=false codable=false opts=0
+              A icon type=String opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A isArchived type=Bool opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A isFavorite type=Bool opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A modifiedDate type=Date opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A name type=String opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A uuid type=UUID opt=false orig= hm=- unique=false transf=false codable=false opts=[]
             entity UserProfile unique=[] index=[]
-              A abvPrecisionPermille type=Int opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A alcoholUnit type=AlcoholUnit opt=false orig= hm=- unique=false transf=false codable=false opts=0 composite=[alcoholUnit:String:true]
-              A biologicalSex type=BiologicalSex opt=false orig= hm=- unique=false transf=false codable=false opts=0 composite=[biologicalSex:String:true]
-              A bodyWeightKg type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A currency type=String opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A dateOfBirth type=Optional<Date> opt=true orig= hm=- unique=false transf=false codable=false opts=0
-              A guidelineChoice type=GuidelineChoice opt=false orig= hm=- unique=false transf=false codable=false opts=0 composite=[guidelineChoice:String:true]
-              A id type=String opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A modifiedDate type=Date opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A unitSystem type=UnitSystem opt=false orig= hm=- unique=false transf=false codable=false opts=0 composite=[unitSystem:String:true]
-              A weeklyGoalGrams type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0
+              A abvPrecisionPermille type=Int opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A alcoholUnit type=AlcoholUnit opt=false orig= hm=- unique=false transf=false codable=false opts=[] composite=[alcoholUnit:String:true]
+              A biologicalSex type=BiologicalSex opt=false orig= hm=- unique=false transf=false codable=false opts=[] composite=[biologicalSex:String:true]
+              A bodyWeightKg type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A currency type=String opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A dateOfBirth type=Optional<Date> opt=true orig= hm=- unique=false transf=false codable=false opts=[]
+              A guidelineChoice type=GuidelineChoice opt=false orig= hm=- unique=false transf=false codable=false opts=[] composite=[guidelineChoice:String:true]
+              A id type=String opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A modifiedDate type=Date opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A unitSystem type=UnitSystem opt=false orig= hm=- unique=false transf=false codable=false opts=[] composite=[unitSystem:String:true]
+              A weeklyGoalGrams type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=[]
             """#,
             entityHashes: [
                 "ConsumptionEvent": "039c2cdcde85a5eba9d30f0ebd4f2194da2c6ec8a0c382a39fd76b21757101a9",
@@ -120,45 +120,45 @@ nonisolated enum GoldenSchemaTable {
             identifier: "3.0.0",
             structural: #"""
             entity ConsumptionEvent unique=[] index=[]
-              A abv type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A category type=DrinkCategory opt=false orig= hm=- unique=false transf=false codable=false opts=0 composite=[category:String:true]
-              A consumptionDate type=Date opt=false orig=timestamp hm=- unique=false transf=false codable=false opts=0
-              A creationDate type=Date opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A customName type=Optional<String> opt=true orig= hm=- unique=false transf=false codable=false opts=0
-              A enteredUnit type=Optional<UnitSystem> opt=true orig= hm=- unique=false transf=false codable=false opts=0 composite=[enteredUnit:String:true]
-              A icon type=String opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A modifiedDate type=Date opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A notes type=Optional<String> opt=true orig= hm=- unique=false transf=false codable=false opts=0
-              A price type=Optional<Double> opt=true orig= hm=- unique=false transf=false codable=false opts=0
-              A priceCurrency type=Optional<String> opt=true orig= hm=- unique=false transf=false codable=false opts=0
-              A quantity type=Int opt=false orig= hm=- unique=false transf=false codable=false opts=0
+              A abv type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A category type=DrinkCategory opt=false orig= hm=- unique=false transf=false codable=false opts=[] composite=[category:String:true]
+              A consumptionDate type=Date opt=false orig=timestamp hm=- unique=false transf=false codable=false opts=[]
+              A creationDate type=Date opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A customName type=Optional<String> opt=true orig= hm=- unique=false transf=false codable=false opts=[]
+              A enteredUnit type=Optional<UnitSystem> opt=true orig= hm=- unique=false transf=false codable=false opts=[] composite=[enteredUnit:String:true]
+              A icon type=String opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A modifiedDate type=Date opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A notes type=Optional<String> opt=true orig= hm=- unique=false transf=false codable=false opts=[]
+              A price type=Optional<Double> opt=true orig= hm=- unique=false transf=false codable=false opts=[]
+              A priceCurrency type=Optional<String> opt=true orig= hm=- unique=false transf=false codable=false opts=[]
+              A quantity type=Int opt=false orig= hm=- unique=false transf=false codable=false opts=[]
               R template dest=DrinkTemplate delete=nullify inv=events toOne=true min=- max=- orig=template hm=-
-              A uuid type=UUID opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A volumeMl type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0
+              A uuid type=UUID opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A volumeMl type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=[]
             entity DrinkTemplate unique=[] index=[]
-              A abv type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A category type=DrinkCategory opt=false orig= hm=- unique=false transf=false codable=false opts=0 composite=[category:String:true]
-              A colorHex type=String opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A defaultVolumeMl type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0
+              A abv type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A category type=DrinkCategory opt=false orig= hm=- unique=false transf=false codable=false opts=[] composite=[category:String:true]
+              A colorHex type=String opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A defaultVolumeMl type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=[]
               R events dest=ConsumptionEvent delete=nullify inv=template toOne=false min=0 max=0 orig= hm=-
-              A icon type=String opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A isArchived type=Bool opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A isFavorite type=Bool opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A modifiedDate type=Date opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A name type=String opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A uuid type=UUID opt=false orig= hm=- unique=false transf=false codable=false opts=0
+              A icon type=String opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A isArchived type=Bool opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A isFavorite type=Bool opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A modifiedDate type=Date opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A name type=String opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A uuid type=UUID opt=false orig= hm=- unique=false transf=false codable=false opts=[]
             entity UserProfile unique=[] index=[]
-              A abvPrecisionPermille type=Int opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A alcoholUnit type=AlcoholUnit opt=false orig= hm=- unique=false transf=false codable=false opts=0 composite=[alcoholUnit:String:true]
-              A biologicalSex type=BiologicalSex opt=false orig= hm=- unique=false transf=false codable=false opts=0 composite=[biologicalSex:String:true]
-              A bodyWeightKg type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A currency type=String opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A dateOfBirth type=Optional<Date> opt=true orig= hm=- unique=false transf=false codable=false opts=0
-              A guidelineChoice type=GuidelineChoice opt=false orig= hm=- unique=false transf=false codable=false opts=0 composite=[guidelineChoice:String:true]
-              A id type=String opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A modifiedDate type=Date opt=false orig= hm=- unique=false transf=false codable=false opts=0
-              A unitSystem type=UnitSystem opt=false orig= hm=- unique=false transf=false codable=false opts=0 composite=[unitSystem:String:true]
-              A weeklyGoalGrams type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=0
+              A abvPrecisionPermille type=Int opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A alcoholUnit type=AlcoholUnit opt=false orig= hm=- unique=false transf=false codable=false opts=[] composite=[alcoholUnit:String:true]
+              A biologicalSex type=BiologicalSex opt=false orig= hm=- unique=false transf=false codable=false opts=[] composite=[biologicalSex:String:true]
+              A bodyWeightKg type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A currency type=String opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A dateOfBirth type=Optional<Date> opt=true orig= hm=- unique=false transf=false codable=false opts=[]
+              A guidelineChoice type=GuidelineChoice opt=false orig= hm=- unique=false transf=false codable=false opts=[] composite=[guidelineChoice:String:true]
+              A id type=String opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A modifiedDate type=Date opt=false orig= hm=- unique=false transf=false codable=false opts=[]
+              A unitSystem type=UnitSystem opt=false orig= hm=- unique=false transf=false codable=false opts=[] composite=[unitSystem:String:true]
+              A weeklyGoalGrams type=Double opt=false orig= hm=- unique=false transf=false codable=false opts=[]
             """#,
             entityHashes: [
                 "ConsumptionEvent": "65dc4d82f134f2aa9d69bb18f671c88dbfe1cb5e0a9a8e6c02d939ea2b7dc1a2",
