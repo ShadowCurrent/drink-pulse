@@ -31,26 +31,29 @@ typealias V3Expectation = LegacyExpectation
 
 extension MigrationFixtures {
 
-    static let legacyProfileValues = ProfileValues(
-        bodyWeightKg: 82.25, biologicalSex: .male, guidelineChoice: .de,
+    // Nonisolated so the coverage registries can describe them. Every attribute differs
+    // from its SchemaV2-V4 default (D-08): female, not the default male; cider, not the
+    // default beer.
+    nonisolated static let legacyProfileValues = ProfileValues(
+        bodyWeightKg: 82.25, biologicalSex: .female, guidelineChoice: .de,
         weeklyGoalGrams: 140, unitSystem: .usCustomary, currency: "EUR",
         abvPrecisionPermille: 2, alcoholUnit: .grams
     )
 
     /// The frozen V2/V3 shapes still store a date of birth; V5 drops it (quick 261127-l7y).
-    static let legacyDateOfBirth = Date(timeIntervalSince1970: 600_000)
+    nonisolated static let legacyDateOfBirth = Date(timeIntervalSince1970: 600_000)
 
-    static let legacyTemplateValues = TemplateValues(
-        name: "Stout", category: .beer, defaultVolumeMl: 440, abv: 0.052,
+    nonisolated static let legacyTemplateValues = TemplateValues(
+        name: "Dry Cider", category: .cider, defaultVolumeMl: 440, abv: 0.052,
         icon: "mug.fill", colorHex: "#3B2F2F", isFavorite: true, isArchived: true
     )
 
-    static let legacyLinkedEventValues = EventValues(
-        volumeMl: 473, abv: 0.06, quantity: 2, enteredUnit: .usCustomary, category: .beer,
-        icon: "🍺", customName: "Pint", notes: "Pub", price: 6.25, priceCurrency: "USD"
+    nonisolated static let legacyLinkedEventValues = EventValues(
+        volumeMl: 473, abv: 0.06, quantity: 2, enteredUnit: .usCustomary, category: .cider,
+        icon: "🍎", customName: "Pint", notes: "Pub", price: 6.25, priceCurrency: "USD"
     )
 
-    static let legacyPlainEventValues = EventValues(
+    nonisolated static let legacyPlainEventValues = EventValues(
         volumeMl: 150, abv: 0.135, quantity: 1, enteredUnit: nil, category: .wine,
         icon: "🍷", customName: nil, notes: nil, price: nil, priceCurrency: nil
     )

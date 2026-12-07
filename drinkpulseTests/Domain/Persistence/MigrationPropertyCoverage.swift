@@ -8,8 +8,8 @@ import SwiftData
 // after-migration assertion in a PropertyAssertionLedger, so a stored property that
 // gains no assertion (for example a field added in SchemaV6) fails the test.
 //
-// The registry is keyed by the source version's stored property name. Plan 12-05
-// appends the V1-V4 entries to `MigrationPropertyCoverage.all`.
+// The registry is keyed by the source version's stored property name. Every shipped
+// version from SchemaV1 to the latest has an entry in `MigrationPropertyCoverage.all`.
 
 /// What a migration does with one stored property of a source schema version.
 enum PropertyDisposition: Equatable, Sendable {
@@ -55,8 +55,8 @@ struct PropertyAssertionLedger {
 
 enum MigrationPropertyCoverage {
 
-    /// Every shipped schema version with a registry.
-    static let all: [VersionCoverage] = [.v5]
+    /// Every shipped schema version with a registry, in MigrationPlan order.
+    static let all: [VersionCoverage] = [.v4, .v5]
 
     /// Both directions: a stored property of `schema` without a registry entry is
     /// "unregistered"; a registry entry naming a property `schema` does not have is
@@ -100,9 +100,29 @@ enum MigrationPropertyCoverage {
         return violations.sorted()
     }
 
-    /// A disposition the live schema contradicts. Not implemented yet (RED).
+    /// A registry disposition the live schema contradicts: a `.preserved` property the
+    /// live entity lacks, a `.renamed(to:)` whose target is missing or whose source name
+    /// is still live, or a `.dropped` property that is still live. Catches a lost
+    /// property hidden behind a wrong disposition. Sorted, one line per property.
     static func dispositionMismatches(for coverage: VersionCoverage, liveSchema: Schema) -> [String] {
-        []
+        let live = storedPropertyNames(liveSchema)
+        var mismatches: [String] = []
+        for (entity, entries) in coverage.dispositions {
+            let liveNames = live[entity] ?? []
+            for (name, disposition) in entries {
+                switch disposition {
+                case .preserved where !liveNames.contains(name):
+                    mismatches.append("preserved but not live: \(entity).\(name)")
+                case .renamed(let target) where !liveNames.contains(target) || liveNames.contains(name):
+                    mismatches.append("renamed but target missing or source still live: \(entity).\(name) -> \(target)")
+                case .dropped where liveNames.contains(name):
+                    mismatches.append("dropped but still live: \(entity).\(name)")
+                default:
+                    break
+                }
+            }
+        }
+        return mismatches.sorted()
     }
 
     /// Both directions: a live stored property that was never checked is "unasserted";

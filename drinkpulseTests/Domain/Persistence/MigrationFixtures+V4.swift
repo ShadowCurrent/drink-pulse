@@ -21,9 +21,11 @@ struct V4Expectation {
 
 extension MigrationFixtures {
 
-    static let v4DateOfBirth = Date(timeIntervalSince1970: 700_000)
+    nonisolated static let v4DateOfBirth = Date(timeIntervalSince1970: 700_000)
 
-    static func seedV4Store(at url: URL) throws -> V4Expectation {
+    /// The V4 seed values. Nonisolated so the coverage registry can describe them; the
+    /// uuids are fixed for the process, like V5Seed.
+    nonisolated static let v4Seed: V4Expectation = {
         func event(_ index: TimeInterval, _ values: EventValues) -> LegacyEventExpectation {
             let consumption = Date(timeIntervalSince1970: 1_900_000 + index * 60)
             return LegacyEventExpectation(
@@ -32,7 +34,7 @@ extension MigrationFixtures {
                 modifiedDate: Date(timeIntervalSince1970: 1_900_500 + index * 60), values: values
             )
         }
-        let exp = V4Expectation(
+        return V4Expectation(
             profile: legacyProfileValues,
             profileModifiedDate: Date(timeIntervalSince1970: 1_900_700),
             dateOfBirth: v4DateOfBirth,
@@ -41,7 +43,10 @@ extension MigrationFixtures {
             linked: event(0, legacyLinkedEventValues), plain: event(1, legacyPlainEventValues),
             linkedHealthKitUUID: UUID()
         )
+    }()
 
+    static func seedV4Store(at url: URL) throws -> V4Expectation {
+        let exp = v4Seed
         let schema = Schema(versionedSchema: SchemaV4.self)
         let container = try ModelContainer(
             for: schema, configurations: [ModelConfiguration(schema: schema, url: url)]
