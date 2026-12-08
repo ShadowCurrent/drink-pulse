@@ -199,3 +199,5 @@ run is fixed in the plan that migrated the file. Plans 13-04 to 13-09 append to 
 | 13-04 | OnboardingFlowUITests | Passed (7 passed, 0 failed) | none (no test asserts a unit, clock or week-start value on the en_US onboarding path) | `13-04-OnboardingFlowUITests-class-r1.json` |
 | 13-04 | OnboardingWeeklySummaryUITests | Passed (1 passed, 0 failed) | none | `13-04-OnboardingWeeklySummaryUITests-class-r1.json` |
 | 13-04 | OnboardingHealthStepUITests | Passed (1 passed, 0 failed) | none | `13-04-OnboardingHealthStepUITests-class-r1.json` |
+| 13-05 | DashboardUITests | Passed (8 passed, 0 failed) | none (WHO and UK week rules, hero grams and tile counts hold under en_US; summary read from the DerivedData `Logs/Test` copy, the MCP temp bundle was not finalized) | `13-05-DashboardUITests-class-r1.json` |
+| 13-05 | DashboardPercentRuleUITests | Passed (2 passed, 0 failed) | none (rounded percent text on the Today and 7-day gauge rows matches under en_US) | `13-05-DashboardPercentRuleUITests-class-r1.json` |
