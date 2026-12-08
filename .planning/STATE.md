@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 13
 current_phase_name: UI-test stabilization
 status: executing
-stopped_at: Completed 13-03-PLAN.md
-last_updated: "2026-12-08T08:46:26.375Z"
+stopped_at: Completed 13-04-PLAN.md
+last_updated: "2026-12-08T09:12:01.349Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 13 execution started
-state_head: 07b62f3e26073db226a4093526c685c7e3581f11
+state_head: 633c6b23fa1a657d52c8b5b178ef052545c33e0a
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 21
-  completed_plans: 9
+  completed_plans: 10
   percent: 0
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 13 (UI-test stabilization) — EXECUTING
-Plan: 4 of 15
+Plan: 5 of 15
 Status: Ready to execute
 Last activity: 2026-12-08 — Phase 13 execution started
 
@@ -108,6 +108,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 13 P01 | 41 min | 3 tasks | 1 files |
 | Phase 13 P02 | 17min | 2 tasks | 1 files |
 | Phase 13 P03 | 8 min | 3 tasks | 9 files |
+| Phase 13 P04 | 4 min | 2 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -192,6 +193,7 @@ Recent decisions affecting future work:
 - [Phase 13]: 13-03: UI test locale helper tests use XCTest, not Swift Testing; Xcode builds UI test targets with -module-alias Testing=_Testing_Unavailable and Apple says to keep XCTest for UI tests
 - [Phase 13]: 13-03: XCUIApplication.dpMake() pins (en)/en_US; dpSetLocale replaces the -AppleLanguages/-AppleLocale pair (never a second pair); no appearance argument in the helper
 - [Phase 13]: 13-03: runner-side week/month math uses UITestCalendar.app (gregorian, en_US locale, Sunday week start), never Calendar.current
+- [Phase 13]: 13-04: Onboarding and Insights UI tests launch through dpMake(); the three onboarding classes needed no en_US side-effect fix (no unit, clock or week-start assertion)
 
 ### Pending Todos
 
@@ -305,8 +307,8 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-08T08:46:26.282Z
-Stopped at: Completed 13-03-PLAN.md
+Last session: 2026-12-08T09:12:01.252Z
+Stopped at: Completed 13-04-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
