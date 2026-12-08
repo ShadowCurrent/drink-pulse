@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 13
 current_phase_name: UI-test stabilization
 status: executing
-stopped_at: Completed 13-04-PLAN.md
-last_updated: "2026-12-08T09:12:01.349Z"
+stopped_at: Completed 13-05-PLAN.md
+last_updated: "2026-12-08T09:28:01.934Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 13 execution started
-state_head: 633c6b23fa1a657d52c8b5b178ef052545c33e0a
+state_head: 9c82e0e3a785203e2972dce0888bd72e18c8103c
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 21
-  completed_plans: 10
+  completed_plans: 11
   percent: 0
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 13 (UI-test stabilization) — EXECUTING
-Plan: 5 of 15
+Plan: 6 of 15
 Status: Ready to execute
 Last activity: 2026-12-08 — Phase 13 execution started
 
@@ -109,6 +109,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 13 P02 | 17min | 2 tasks | 1 files |
 | Phase 13 P03 | 8 min | 3 tasks | 9 files |
 | Phase 13 P04 | 4 min | 2 tasks | 12 files |
+| Phase 13 P05 | 3 min | 2 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -194,6 +195,7 @@ Recent decisions affecting future work:
 - [Phase 13]: 13-03: XCUIApplication.dpMake() pins (en)/en_US; dpSetLocale replaces the -AppleLanguages/-AppleLocale pair (never a second pair); no appearance argument in the helper
 - [Phase 13]: 13-03: runner-side week/month math uses UITestCalendar.app (gregorian, en_US locale, Sunday week start), never Calendar.current
 - [Phase 13]: 13-04: Onboarding and Insights UI tests launch through dpMake(); the three onboarding classes needed no en_US side-effect fix (no unit, clock or week-start assertion)
+- [Phase 13]: 13-05: no en_US side-effect fix needed in DashboardUITests or DashboardPercentRuleUITests (week rules, hero grams, tile counts, rounded percent held under en_US)
 
 ### Pending Todos
 
@@ -307,8 +309,8 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-08T09:12:01.252Z
-Stopped at: Completed 13-04-PLAN.md
+Last session: 2026-12-08T09:28:01.839Z
+Stopped at: Completed 13-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
