@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 13
 current_phase_name: UI-test stabilization
 status: executing
-stopped_at: Phase 13 context gathered
-last_updated: "2026-12-07T21:14:48.441Z"
-last_activity: 2026-12-07
-last_activity_desc: Phase 12 execution started
-state_head: c9d75e7c913ccde30ca197142d6d566eccbd42a1
+stopped_at: Completed 13-01-PLAN.md
+last_updated: "2026-12-08T07:48:17.560Z"
+last_activity: 2026-12-08
+last_activity_desc: Phase 13 execution started
+state_head: 4297c9d4f7f3dc37b254b72c8a424bddc8be7960
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 21
-  completed_plans: 6
+  completed_plans: 7
   percent: 0
 ---
 
@@ -25,14 +25,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-06)
 
 **Core value:** Every logged drink and every guideline comparison stays accurate and private — on-device by default, with no account ever required.
-**Current focus:** Phase 12 — Test foundation and error characterization
+**Current focus:** Phase 13 — UI-test stabilization
 
 ## Current Position
 
-Phase: 13 (UI-test stabilization) — READY TO EXECUTE
-Plan: 6 of 6
+Phase: 13 (UI-test stabilization) — EXECUTING
+Plan: 2 of 15
 Status: Ready to execute
-Last activity: 2026-12-07 — Phase 12 execution started
+Last activity: 2026-12-08 — Phase 13 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -105,6 +105,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 12 P04 | 6min | 3 tasks | 6 files |
 | Phase 12 P05 | 7min | 2 tasks | 8 files |
 | Phase 12 P06 | 4min | 3 tasks | 5 files |
+| Phase 13 P01 | 41 min | 3 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -179,6 +180,10 @@ Recent decisions affecting future work:
 - [Phase 12]: 12-05: V1 backfills (uuid, modifiedDate, creationDate) are live-side ledger assertions, not non-default exemptions
 - [Phase 12]: Owner chose unit-only for the Phase 12 full-suite decision (2026-12-07): drinkpulseTests 1310/1310 green; full suite and UI tests not run
 - [Phase 12]: architecture.md links to 12-ERROR-SHAPES.md instead of copying the error-shape table (D-11)
+- [Phase 13]: 13-01: editCategoryChange is a real app crash (SwiftUI wheel picker data source trap after Change Type), hidden by class runs; route to D-08 product fix
+- [Phase 13]: 13-01: four functional D-01 rows not reproduced at 3/3 on 2026-12-08 (edit name/notes, Export dismiss, unit switch, DL-T07); rows kept with their leads
+- [Phase 13]: 13-01: plan 13-02 audit list = 7 red (EditDrink ax5, History calendar standard, History search ax5, Settings x3) + 3 green D-01 methods
+- [Phase 13]: 13-01: read the DerivedData Logs/Test bundle copy when the MCP temp xcresult is not finalized
 
 ### Pending Todos
 
@@ -292,9 +297,9 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-07T15:55:31.924Z
-Stopped at: Phase 13 context gathered
-Resume file: .planning/phases/13-ui-test-stabilization/13-CONTEXT.md
+Last session: 2026-12-08T07:48:17.470Z
+Stopped at: Completed 13-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
