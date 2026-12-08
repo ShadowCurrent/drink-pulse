@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 13
 current_phase_name: UI-test stabilization
 status: executing
-stopped_at: Completed 13-05-PLAN.md
-last_updated: "2026-12-08T09:28:01.934Z"
+stopped_at: Completed 13-06-PLAN.md
+last_updated: "2026-12-08T09:46:52.833Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 13 execution started
-state_head: 9c82e0e3a785203e2972dce0888bd72e18c8103c
+state_head: 145a83332981851ce2524a0c07f00f259f33ef95
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 21
-  completed_plans: 11
+  completed_plans: 12
   percent: 0
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 13 (UI-test stabilization) — EXECUTING
-Plan: 6 of 15
+Plan: 7 of 15
 Status: Ready to execute
 Last activity: 2026-12-08 — Phase 13 execution started
 
@@ -110,6 +110,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 13 P03 | 8 min | 3 tasks | 9 files |
 | Phase 13 P04 | 4 min | 2 tasks | 12 files |
 | Phase 13 P05 | 3 min | 2 tasks | 11 files |
+| Phase 13 P06 | 7 min | 2 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -196,6 +197,7 @@ Recent decisions affecting future work:
 - [Phase 13]: 13-03: runner-side week/month math uses UITestCalendar.app (gregorian, en_US locale, Sunday week start), never Calendar.current
 - [Phase 13]: 13-04: Onboarding and Insights UI tests launch through dpMake(); the three onboarding classes needed no en_US side-effect fix (no unit, clock or week-start assertion)
 - [Phase 13]: 13-05: no en_US side-effect fix needed in DashboardUITests or DashboardPercentRuleUITests (week rules, hero grams, tile counts, rounded percent held under en_US)
+- [Phase 13]: 13-06: Add Drink UI tests launch through dpMake(); no en_US side-effect fix needed in AddDrinkFlow, VolumeServing or Currency classes (volume tests pass their own -dp_uitest_unit; USD default and EUR menu label hold)
 
 ### Pending Todos
 
@@ -309,8 +311,8 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-08T09:28:01.839Z
-Stopped at: Completed 13-05-PLAN.md
+Last session: 2026-12-08T09:46:52.754Z
+Stopped at: Completed 13-06-PLAN.md
 Resume file: None
 
 ## Operator Next Steps

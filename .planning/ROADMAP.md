@@ -115,7 +115,7 @@ Plans:
   3. Audit findings classified as deterministic defects are fixed in the product UI (for example contrast or AX5 clipping), not muted in the test.
   4. No UI test matches system UI (save panels, share sheets, system alerts) by a localized label; all match by identifier or position.
 **Owner decisions (discuss-phase)**: approval of each narrowed exemption (UIT-02); C9 confirmed by owner order (L3 before recovery UI).
-**Plans**: 5/15 plans executed (sequential: one Xcode MCP session, one simulator, one shared triage ledger; run thresholds enforced by `13-runs-gate.sh`)
+**Plans**: 6/15 plans executed (sequential: one Xcode MCP session, one simulator, one shared triage ledger; run thresholds enforced by `13-runs-gate.sh`)
 
 Plans:
 **Wave 1**
@@ -134,7 +134,7 @@ Plans:
 - [x] 13-05-PLAN.md — Helper migration: Dashboard launch sites, Dashboard regression (wave 5)
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 13-06-PLAN.md — Helper migration: Add Drink launch sites, volume and currency regression (wave 6)
+- [x] 13-06-PLAN.md — Helper migration: Add Drink launch sites, volume and currency regression (wave 6)
 
 **Wave 7** *(blocked on Wave 6 completion)*
 - [ ] 13-07-PLAN.md — Helper migration: Settings launch sites, Settings and Export regression (wave 7)
@@ -238,7 +238,7 @@ Plans:
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 12. Test foundation and error characterization | v1.5 | 6/6 | In Progress | - |
-| 13. UI-test stabilization | v1.5 | 5/15 | In Progress | - |
+| 13. UI-test stabilization | v1.5 | 6/15 | In Progress | - |
 | 14. Store recovery hardening: safety net | v1.5 | 0/TBD | Not started | - |
 | 15. Store recovery: restore and surfacing | v1.5 | 0/TBD | Not started | - |
 | 16. Apple Health write reliability | v1.5 | 0/TBD | Not started | - |
