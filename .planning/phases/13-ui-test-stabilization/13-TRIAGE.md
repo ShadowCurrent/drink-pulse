@@ -181,3 +181,18 @@ Run 2026-12-08 (Tuesday), one MCP call with the class selector, iPhone 18 Pro, r
 - 2026-12-08: the Task 3 read-first file `.planning/phases/11-ios-27-release-verification/11-EVIDENCE.md`
   does not exist at that path (the Phase 11 directory appears to be archived); RESEARCH quotes its
   relevant lines, which were used instead.
+
+## Helper migration regression (D-13)
+
+Class runs after a test file moves onto `XCUIApplication.dpMake()` (app pinned to `(en)` / `en_US`)
+and, for week math, `UITestCalendar.app`. One row per class run, iPhone 18 Pro (iOS 27.2 simulator).
+A red run on a baseline Triage row is marked "same failure post-helper" on that row; any other red
+run is fixed in the plan that migrated the file. Plans 13-04 to 13-09 append to this table.
+
+| plan | class | result | side effects fixed | summary file |
+|------|-------|--------|--------------------|--------------|
+| 13-03 | OnboardingLocaleDefaultUITests | Passed (2 passed, 0 failed) | none (en_US gives "US fl oz", de_DE override gives "Millilitres") | `13-03-OnboardingLocaleDefaultUITests-class-r1.json` |
+| 13-03 | InsightsAccessibilityAuditUITests | Passed (4 passed, 0 failed) | none | `13-03-InsightsAccessibilityAuditUITests-class-r1.json` |
+| 13-03 | InsightsChartAccessibilityUITests | Passed (3 passed, 0 failed) | none | `13-03-InsightsChartAccessibilityUITests-class-r1.json` |
+| 13-03 | InsightsStreakUITests | Passed (1 passed, 0 failed) | none | `13-03-InsightsStreakUITests-class-r1.json` |
+| 13-03 | InsightsDrinkFreeDaysUITests | Passed (1 passed, 0 failed) | none | `13-03-InsightsDrinkFreeDaysUITests-class-r1.json` |
