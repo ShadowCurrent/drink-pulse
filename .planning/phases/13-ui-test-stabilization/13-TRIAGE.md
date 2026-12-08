@@ -196,3 +196,6 @@ run is fixed in the plan that migrated the file. Plans 13-04 to 13-09 append to 
 | 13-03 | InsightsChartAccessibilityUITests | Passed (3 passed, 0 failed) | none | `13-03-InsightsChartAccessibilityUITests-class-r1.json` |
 | 13-03 | InsightsStreakUITests | Passed (1 passed, 0 failed) | none | `13-03-InsightsStreakUITests-class-r1.json` |
 | 13-03 | InsightsDrinkFreeDaysUITests | Passed (1 passed, 0 failed) | none | `13-03-InsightsDrinkFreeDaysUITests-class-r1.json` |
+| 13-04 | OnboardingFlowUITests | Passed (7 passed, 0 failed) | none (no test asserts a unit, clock or week-start value on the en_US onboarding path) | `13-04-OnboardingFlowUITests-class-r1.json` |
+| 13-04 | OnboardingWeeklySummaryUITests | Passed (1 passed, 0 failed) | none | `13-04-OnboardingWeeklySummaryUITests-class-r1.json` |
+| 13-04 | OnboardingHealthStepUITests | Passed (1 passed, 0 failed) | none | `13-04-OnboardingHealthStepUITests-class-r1.json` |
