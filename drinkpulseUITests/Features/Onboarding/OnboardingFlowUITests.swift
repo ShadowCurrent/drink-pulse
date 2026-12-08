@@ -160,7 +160,7 @@ final class OnboardingFlowUITests: XCTestCase {
 
     func test_pendingOpenInsights_waitsForOnboarding_thenOpensInsights() throws {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_uitest", "YES",
             "-dp_force_onboarding", "YES",
@@ -189,7 +189,7 @@ final class OnboardingFlowUITests: XCTestCase {
 
     private func launchApp() -> XCUIApplication {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_uitest", "YES",
             "-dp_force_onboarding", "YES",

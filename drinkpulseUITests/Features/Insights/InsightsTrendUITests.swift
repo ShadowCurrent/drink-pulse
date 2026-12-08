@@ -16,7 +16,7 @@ final class InsightsTrendUITests: XCTestCase {
 
     func test_trendLine_readsNoDrinksInPreviousPeriod_whenNothingWasLoggedBefore() throws {
         // Default seed: one 500 ml 5% beer logged now, so every previous period is empty.
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += ["-dp_onboarding_done", "YES", "-dp_uitest", "YES"]
         app.launch()
         let tab = app.tabBars.buttons["Insights"]

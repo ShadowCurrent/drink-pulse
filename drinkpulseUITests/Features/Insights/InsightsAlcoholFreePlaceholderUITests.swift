@@ -12,7 +12,7 @@ final class InsightsAlcoholFreePlaceholderUITests: XCTestCase {
     }
 
     func test_week_noCountedDay_showsDash() throws {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_onboarding_done", "YES",
             "-dp_uitest", "YES",

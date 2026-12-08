@@ -5,7 +5,7 @@ final class OnboardingHealthStepUITests: XCTestCase {
 
     func test_healthStep_togglesOn_thenFinishes() throws {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_uitest", "YES",
             "-dp_force_onboarding", "YES",

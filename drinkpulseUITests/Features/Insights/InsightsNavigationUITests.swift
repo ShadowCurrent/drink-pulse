@@ -10,7 +10,7 @@ final class InsightsNavigationUITests: XCTestCase {
     }
 
     private func launchApp(dataset: String = "multiday") {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_onboarding_done", "YES",
             "-dp_uitest", "YES",

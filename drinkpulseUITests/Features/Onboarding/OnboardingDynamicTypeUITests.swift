@@ -11,7 +11,7 @@ final class OnboardingDynamicTypeUITests: XCTestCase {
     }
 
     private func launchOnboardingAtAX5() {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += AuditLaunch.arguments(
             onboarding: true, contentSizeCategory: AuditLaunch.ax5Category
         )

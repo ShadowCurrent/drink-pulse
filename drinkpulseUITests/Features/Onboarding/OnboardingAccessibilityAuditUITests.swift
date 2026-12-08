@@ -19,7 +19,7 @@ final class OnboardingAccessibilityAuditUITests: XCTestCase {
     /// shown, so a navigation failure never reaches the audit.
     private func launchWelcome(contentSizeCategory: String?) -> XCUIApplication? {
         pinAppearance(.light)
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += AuditLaunch.arguments(onboarding: true, contentSizeCategory: contentSizeCategory)
         app.launch()
         let shown = app.buttons["Get Started"].waitForExistence(timeout: 15)

@@ -5,7 +5,7 @@ final class OnboardingWeeklySummaryUITests: XCTestCase {
 
     func test_weeklySummaryToggle_independentOfHealthToggle_andReflectedInSettingsAfterDone() throws {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_uitest", "YES",
             "-dp_force_onboarding", "YES",
