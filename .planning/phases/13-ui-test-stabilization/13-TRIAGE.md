@@ -45,8 +45,40 @@ classified only after reading its failure message (`test-details`) and failure a
 One run per ungated audit class, one class per MCP call. `AccessibilityAuditUITests` (gated by
 `DP_RUN_A11Y_AUDIT`, D11-26) and `SheetDismissTabSwitchUITests` (D1) are not run here.
 
+All runs 2026-12-08 (Tuesday), iPhone 18 Pro, Polish baseline. Issue keys are copied from the bundle
+`test-details` (failure messages); a seeded data label is replaced by a description in angle brackets.
+
 | audit class | result | red methods | issue keys | summary file |
 |-------------|--------|-------------|------------|--------------|
+| AddDrinkAccessibilityAuditUITests | Passed (6 passed, 0 failed) | 0 red | — | `13-01-AddDrinkAccessibilityAuditUITests-class-r1.json` |
+| DashboardAccessibilityAuditUITests | Passed (3 passed, 0 failed) | 0 red (`test_home_dark_hasNoAuditIssues()` green) | — | `13-01-DashboardAccessibilityAuditUITests-class-r1.json` |
+| DashboardOverLimitAccessibilityAuditUITests | Passed (1 passed, 0 failed) | 0 red (`test_home_dark_overLimit_hasNoAuditIssues()` green) | — | `13-01-DashboardOverLimitAccessibilityAuditUITests-class-r1.json` |
+| EditDrinkAccessibilityAuditUITests | Failed (2 passed, 1 failed) | `test_editDrink_ax5_hasNoAuditIssues()` (`test_editDrink_dark_hasNoAuditIssues()` green) | `screen=Edit Drink variant=ax5 type=dynamicType element=Volume`; `screen=Edit Drink variant=ax5 type=textClipped element=Volume` | `13-01-EditDrinkAccessibilityAuditUITests-class-r1.json` |
+| HistoryAccessibilityAuditUITests | Failed (6 passed, 1 failed) | `test_historyCalendar_standard_hasNoAuditIssues()` | `screen=HistoryCalendar variant=standard type=dynamicType element=<calendar-mode day-row summary text>`; `… type=dynamicType element=Today`; `… type=dynamicType element=std` (the `UICalendarView` day-cell `dynamicType` issues are exempted and logged as warnings) | `13-01-HistoryAccessibilityAuditUITests-class-r1.json` |
+| HistorySearchAccessibilityAuditUITests | Failed (1 passed, 1 failed) | `test_historySearch_active_ax5_hasNoAuditIssues()` | `screen=HistorySearch variant=ax5 type=contrast element=Check the spelling or try a new search.` | `13-01-HistorySearchAccessibilityAuditUITests-class-r1.json` |
+| InsightsAccessibilityAuditUITests | Passed (4 passed, 0 failed) | 0 red | — | `13-01-InsightsAccessibilityAuditUITests-class-r1.json` |
+| OnboardingAccessibilityAuditUITests | Passed (4 passed, 0 failed) | 0 red | — | `13-01-OnboardingAccessibilityAuditUITests-class-r1.json` |
+| SettingsAccessibilityAuditUITests | Failed (0 passed, 3 failed) | `test_settings_standard_hasNoAuditIssues()`, `test_settings_dark_hasNoAuditIssues()`, `test_settings_ax5_hasNoAuditIssues()` | `screen=Settings variant=standard type=contrast element=none#type=nil`; `screen=Settings variant=dark type=contrast element=none#type=nil`; `screen=Settings variant=ax5 type=contrast element=none#type=nil` | `13-01-SettingsAccessibilityAuditUITests-class-r1.json` |
+| ProbeAccessibilityAuditUITests | Passed (2 passed, 0 failed) | 0 red | — | `13-01-ProbeAccessibilityAuditUITests-class-r1.json` |
+
+### Confirmed audit rows for plan 13-02
+
+Union of the red methods above and the D-01 named audit methods. A D-01 method that was green in the
+inventory stays on the list and still gets three isolated runs.
+
+| audit method | inventory result (2026-12-08) | source |
+|--------------|-------------------------------|--------|
+| EditDrinkAccessibilityAuditUITests/test_editDrink_dark_hasNoAuditIssues() | green | D-01 (Price contrast) |
+| EditDrinkAccessibilityAuditUITests/test_editDrink_ax5_hasNoAuditIssues() | red: Volume `dynamicType` + `textClipped` | D-01 + inventory |
+| SettingsAccessibilityAuditUITests/test_settings_standard_hasNoAuditIssues() | red: `contrast` on `none#type=nil` | D-01 + inventory |
+| SettingsAccessibilityAuditUITests/test_settings_dark_hasNoAuditIssues() | red: `contrast` on `none#type=nil` | D-01 + inventory |
+| SettingsAccessibilityAuditUITests/test_settings_ax5_hasNoAuditIssues() | red: `contrast` on `none#type=nil` | D-01 + inventory |
+| HistoryAccessibilityAuditUITests/test_historyCalendar_standard_hasNoAuditIssues() | red: `dynamicType` on calendar-mode day header / row texts | D-01 (todo 2026-11-22) + inventory |
+| HistorySearchAccessibilityAuditUITests/test_historySearch_active_ax5_hasNoAuditIssues() | red: `contrast` on the no-results hint | D-01 (todo 2026-11-22) + inventory |
+| DashboardAccessibilityAuditUITests/test_home_dark_hasNoAuditIssues() | green | D-01 (Today dark) |
+| DashboardOverLimitAccessibilityAuditUITests/test_home_dark_overLimit_hasNoAuditIssues() | green | D-01 (Today dark) |
+
+No audit method outside D-01 turned red in the inventory.
 
 ## Triage (D-05)
 
