@@ -21,7 +21,7 @@ final class AddDrinkAccessibilityAuditUITests: XCTestCase {
         contentSizeCategory: String?, appearance: XCUIDevice.Appearance = .light
     ) -> XCUIApplication? {
         pinAppearance(appearance)
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += AuditLaunch.arguments(onboarding: false, contentSizeCategory: contentSizeCategory)
         app.launch()
         let tab = app.tabBars.buttons[UITestTabs.today]

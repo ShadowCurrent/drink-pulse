@@ -9,7 +9,7 @@ final class VolumeServingUITests: XCTestCase {
     }
 
     private func launchApp(_ extraArguments: [String]) {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += extraArguments
         app.launch()
     }

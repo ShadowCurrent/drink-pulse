@@ -24,7 +24,7 @@ final class AddDrinkDynamicTypeUITests: XCTestCase {
     ]
 
     private func launchAndOpenAddDrinkAtAX5() {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += AuditLaunch.arguments(
             onboarding: false, contentSizeCategory: AuditLaunch.ax5Category
         )
