@@ -9,7 +9,7 @@ final class InsightsStreakUITests: XCTestCase {
     }
 
     private func launchApp() {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_onboarding_done", "YES",
             "-dp_uitest", "YES",
@@ -68,7 +68,7 @@ final class InsightsStreakUITests: XCTestCase {
     }
 
     private static func expectedElapsedOnlyStreak() -> Int {
-        let cal = Calendar.current
+        let cal = UITestCalendar.app
         let now = Date()
         let today = cal.startOfDay(for: now)
         guard let monthStart = cal.dateInterval(of: .month, for: today)?.start else { return 0 }

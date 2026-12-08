@@ -20,7 +20,7 @@ final class InsightsChartAccessibilityUITests: XCTestCase {
     }
 
     private func launchAndOpenInsights() {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_onboarding_done", "YES",
             "-dp_uitest", "YES",
@@ -58,7 +58,7 @@ final class InsightsChartAccessibilityUITests: XCTestCase {
 
     /// Elapsed slots of the current period, today or the current month inclusive.
     private func expectedElapsedSlots(_ period: String) -> Int {
-        let cal = Calendar.current
+        let cal = UITestCalendar.app
         let now = Date.now
         switch period {
         case "Week": return (cal.component(.weekday, from: now) - cal.firstWeekday + 7) % 7 + 1

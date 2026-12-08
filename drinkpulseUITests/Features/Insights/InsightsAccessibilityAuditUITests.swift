@@ -30,7 +30,7 @@ final class InsightsAccessibilityAuditUITests: XCTestCase {
         contentSizeCategory: String?
     ) -> XCUIApplication? {
         pinAppearance(appearance)
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += AuditLaunch.arguments(onboarding: false, contentSizeCategory: contentSizeCategory)
         app.launch()
         let tab = app.tabBars.buttons["Insights"]
@@ -135,7 +135,7 @@ final class InsightsAccessibilityAuditUITests: XCTestCase {
     /// Elapsed days of the current week, today inclusive (the Insights week starts at
     /// `firstWeekday`).
     private static func elapsedDaysInCurrentWeek() -> Int {
-        let cal = Calendar.current
+        let cal = UITestCalendar.app
         return (cal.component(.weekday, from: .now) - cal.firstWeekday + 7) % 7 + 1
     }
 
