@@ -22,13 +22,12 @@ final class OnboardingLocaleDefaultUITests: XCTestCase {
     // MARK: - Helpers
 
     private func makeApp(locale: String) -> XCUIApplication {
-        let a = XCUIApplication()
+        let a = XCUIApplication.dpMake()
         a.launchArguments += [
             "-dp_uitest", "YES",
             "-dp_force_onboarding", "YES",
-            "-AppleLocale", locale,
-            "-AppleLanguages", "(en)",
         ]
+        a.dpSetLocale(UITestLocale(languages: "(en)", region: locale))
         return a
     }
 
