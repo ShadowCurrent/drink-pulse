@@ -11,7 +11,7 @@ final class DashboardUITests: XCTestCase {
     }
 
     private func launchApp(_ extraArguments: [String] = []) {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_onboarding_done", "YES",
             "-dp_uitest", "YES",

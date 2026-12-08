@@ -11,7 +11,7 @@ final class DashboardAlcoholFreeUITests: XCTestCase {
     }
 
     func test_zeroPercentToday_streakAndMonthAreZero() throws {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_onboarding_done", "YES",
             "-dp_uitest", "YES",

@@ -15,7 +15,7 @@ final class DashboardOverLimitAccessibilityAuditUITests: XCTestCase {
 
     func test_home_dark_overLimit_hasNoAuditIssues() throws {
         pinAppearance(.dark)
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += AuditLaunch.arguments(onboarding: false, contentSizeCategory: nil)
         app.launch()
 

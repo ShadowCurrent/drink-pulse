@@ -42,7 +42,7 @@ final class DashboardTilePairHeightUITests: XCTestCase {
     }
 
     private func launch(extraArguments: [String]) {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += ["-dp_onboarding_done", "YES", "-dp_uitest", "YES"] + extraArguments
         app.launch()
         XCTAssertTrue(app.navigationBars[UITestTabs.today].waitForExistence(timeout: 10),
