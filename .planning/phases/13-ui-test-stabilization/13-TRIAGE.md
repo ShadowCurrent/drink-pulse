@@ -85,13 +85,58 @@ No audit method outside D-01 turned red in the inventory.
 | test id | run 1 | run 2 | run 3 | class | root cause | action | post-fix | xcresult ref |
 |---------|-------|-------|-------|-------|------------|--------|----------|--------------|
 | AddDrinkTypeListUITests/test_step1_showsSections_andNoRecent_whenNoHistory() | F (2026-12-08 Tue) | F (2026-12-08 Tue) | F (2026-12-08 Tue) | deterministic defect (test) | Confirmed: every run fails at `AddDrinkTypeListUITests.swift:35`, `XCTAssertFalse failed - Recent must be hidden when there is no history`; the sections assertions before it pass. `launch()` passes no `-dp_uitest_dataset`, so `UITestSeed.seedFixtures` inserts its default event dated now and the Recent section exists. No failure screenshot is attached (export `--only-failures` found no matching attachments) | fix in test (plan 13-11): launch with `-dp_uitest_dataset empty` (`UITestSeed.seedEmptyFixture`) | — | iPhone 18 Pro, Failed x3, `build/p13/summaries/13-01-AddDrinkTypeListUITests.test_step1_showsSections_andNoRecent_whenNoHistory-r1.json` to `-r3.json` |
+| HistoryInteractionUITests/test_editCustomNameAndNotes_persist() | P (2026-12-08 Tue) | P (2026-12-08 Tue) | P (2026-12-08 Tue) | not reproduced | Passed 3 of 3 isolated and in the class run (7th of 18, after the context-menu tests and `test_editCategoryChange_persists()`). The earlier failure (row not found within 5 s after tapping `drinkForm.confirm`, which has no prior wait) did not appear on this date under the Polish baseline | not reproduced (keep the row; the unguarded `drinkForm.confirm` tap is a lead only, unconfirmed) | — | iPhone 18 Pro, Passed x3, `build/p13/summaries/13-01-HistoryInteractionUITests.test_editCustomNameAndNotes_persist-r1.json` to `-r3.json`; class run `13-01-HistoryInteractionUITests-class-r1.json` |
+| HistoryInteractionUITests/test_editCategoryChange_persists() | F: app crash (2026-12-08 Tue) | F: app crash (2026-12-08 Tue) | F: app crash (2026-12-08 Tue) | crash | Confirmed app crash, same signature in all three runs: `EXC_BREAKPOINT` (SIGTRAP) on the main thread in SwiftUI `DataSource.rows(in:)` < `CustomWheelPickerDataSource.rows(in:)` < `CoreCoordinator.pickerView(_:viewForRow:forComponent:reusing:)` < `UIPickerView` layout, inside a SwiftUI list update. Failing step (activity log): tap `addDrink.type.wine` in Change Type, then the wait for the "Edit Drink" bar; the crash happens before `drinkForm.confirm` is reached. Lead, unconfirmed: the wheel picker in `DrinkServingSection.swift` (the only `.pickerStyle(.wheel)` in the app) rebuilds its rows when the category changes Beer to Wine. The test passed in the class run (6th of 18, after the context-menu tests), so the crash depends on launch state (passes after other tests, crashes on a fresh isolated launch): inverse order dependence | fix in product (D-08 path): reproduce and fix the wheel-picker crash on category change; then 3 of 3 isolated | — | iPhone 18 Pro, Failed x3 (crash), `build/p13/summaries/13-01-HistoryInteractionUITests.test_editCategoryChange_persists-r1.json` to `-r3.json`; crash reports in the simulator DiagnosticReports (`drinkpulse-2026-12-08-0831*.ips`, `-0832*.ips`, local only); class run `13-01-HistoryInteractionUITests-class-r1.json` |
+| ExportUITests/test_export_dismissWithoutSaving_showsNoFailureAlert() | P (2026-12-08 Tue) | P (2026-12-08 Tue) | P (2026-12-08 Tue) | not reproduced | Passed 3 of 3 isolated; the save panel (`DOCPicker.filenameTextField`) presented within the 8 s wait every time. The recorded failure was a single full-suite run (panel not presented within 8 s, `ExportUITests.swift:47`); no class run is part of this plan | not reproduced (timing lead kept: if it recurs, bounded wait per D-15, then 5 of 5) | — | iPhone 18 Pro, Passed x3, `build/p13/summaries/13-01-ExportUITests.test_export_dismissWithoutSaving_showsNoFailureAlert-r1.json` to `-r3.json` |
+| HistoryUnitDisplayUITests/test_unitSwitch_reRendersSubtitle() | P (2026-12-08 Tue) | P (2026-12-08 Tue) | P (2026-12-08 Tue) | not reproduced | Passed 3 of 3 isolated; no failure evidence on this date | not reproduced | — | iPhone 18 Pro, Passed x3, `build/p13/summaries/13-01-HistoryUnitDisplayUITests.test_unitSwitch_reRendersSubtitle-r1.json` to `-r3.json` |
+| HistoryInteractionUITests/test_segmentSwitch_alternatingDirection_endsInCorrectState() | P (2026-12-08 Tue) | P (2026-12-08 Tue) | P (2026-12-08 Tue) | not reproduced | DL-T07 watch row. Passed 3 of 3 isolated and in the class run (11th of 18) | not reproduced (watch row) | — | iPhone 18 Pro, Passed x3, `build/p13/summaries/13-01-HistoryInteractionUITests.test_segmentSwitch_alternatingDirection_endsInCorrectState-r1.json` to `-r3.json`; class run `13-01-HistoryInteractionUITests-class-r1.json` |
 | InsightsUITests/test_heroCard_holdsHeight_whenSwitchingToAllTimeScope() | — | — | — | removed | removed in 2370b520 (plan 0046) | none (D-18: DL-T01 closed) | — | — |
 | SheetDismissTabSwitchUITests/test_sheetCancelThenTabSwitch_cycle_staysNavigable_recordsFrameDeltas() | — | — | — | pending | D1 simulator crash (gated by `skipUnlessFlashHarnessEnabled()`) | gated: triage in plan 13-15 at 5 of 5 (D-17) | — | — |
 | SheetDismissTabSwitchUITests/test_sheetCancelThenTabSwitch_emptyStore_recordsFrameDeltas() | — | — | — | pending | D1 simulator crash (gated by `skipUnlessFlashHarnessEnabled()`) | gated: triage in plan 13-15 at 5 of 5 (D-17) | — | — |
 
+
+### HistoryInteractionUITests class run (D-06 order check)
+
+Run 2026-12-08 (Tuesday), one MCP call with the class selector, iPhone 18 Pro, result Passed (18 passed,
+0 failed; `13-01-HistoryInteractionUITests-class-r1.json`). Execution order from the bundle
+(`test-details` start times; alphabetical, which differs from the MCP result list order):
+
+1. test_allDataOutsideInitialWindow_recoversToRows() — Passed
+2. test_calendar_selectsTodayInitially_andNeverDeselects() — Passed
+3. test_calendar_todayButton_returnsFromEarlierMonth() — Passed
+4. test_contextMenuDelete_removesEvent() — Passed
+5. test_contextMenuLogAgain_addsEvent() — Passed
+6. test_editCategoryChange_persists() — Passed (crashes 3 of 3 in isolation)
+7. test_editCustomNameAndNotes_persist() — Passed
+8. test_rowHitTarget_meetsMinimumHeight() — Passed
+9. test_rowTopEdge_isTappable_opensEditor() — Passed
+10. test_scrollToBottom_loadsOlderEntries() — Passed
+11. test_segmentSwitch_alternatingDirection_endsInCorrectState() — Passed
+12. test_segmentSwitch_rapidRepeatedTaps_endsInCorrectState() — Passed
+13. test_segmentSwitch_rapidTapsEndingOnCalendar_showsCalendar() — Passed
+14. test_segmentSwitch_swapsContentImmediately() — Passed
+15. test_segmentSwitch_togglesListAndCalendar() — Passed
+16. test_segmentSwitch_withEmptyState_transitionsCorrectly() — Passed
+17. test_segmentSwitch_withManyEvents_endsInCorrectState() — Passed
+18. test_tapCalendarDay_revealsDayDetail() — Passed
+
 ## Deferred observations
 
-- 2026-12-08: one MCP `RunSomeTests` result bundle (the first run-2 call of the AddDrinkTypeList test,
-  MCP state Failed) was never finalized by Xcode (no `Info.plist`, only `Data` and `Staging`), so
-  `xcresulttool` could not open it. The run was repeated and the repeated bundle is the counted run 2.
-  Later reads wait for `Info.plist` before opening a bundle.
+- 2026-12-08: the result bundle at the MCP `xcresultBundlePath` (a temp copy) is sometimes never
+  finalized (no `Info.plist`, only `Data` and `Staging`, while the scheme's code coverage is written),
+  so `xcresulttool` cannot open it. The bundle with the same name under the project's DerivedData
+  `Logs/Test/` folder is finalized; every summary in this plan was read from the temp copy when it was
+  finalized and from the DerivedData copy otherwise. Later plans should use the same fallback.
+- 2026-12-08: before the fallback was found, the AddDrinkTypeList test was run a fourth time (also
+  Failed, same message). Its summary is kept as non-series evidence in
+  `build/p13/summaries/evidence/`; the counted runs r1 to r3 are the first three calls.
+- 2026-12-08: no failure screenshot was attached to any failing bundle in this plan
+  (`export attachments --only-failures` returned only a manifest). Failures were classified from the
+  `test-details` failure messages, the `activities` step trail and, for the crash, the simulator crash
+  reports.
+- 2026-12-08: `test_editCategoryChange_persists()` crashes on a fresh isolated launch but passes after
+  five other History tests in the class run. This is order dependence in the inverse direction to D-06
+  (the class run hides the defect). The full-run passes recorded in Phase 11 are consistent with this.
+- 2026-12-08: the Task 3 read-first file `.planning/phases/11-ios-27-release-verification/11-EVIDENCE.md`
+  does not exist at that path (the Phase 11 directory appears to be archived); RESEARCH quotes its
+  relevant lines, which were used instead.
