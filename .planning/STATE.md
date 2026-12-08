@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 13
 current_phase_name: UI-test stabilization
 status: executing
-stopped_at: Completed 13-01-PLAN.md
-last_updated: "2026-12-08T07:48:17.560Z"
+stopped_at: Completed 13-02-PLAN.md
+last_updated: "2026-12-08T08:07:52.542Z"
 last_activity: 2026-12-08
 last_activity_desc: Phase 13 execution started
-state_head: 4297c9d4f7f3dc37b254b72c8a424bddc8be7960
+state_head: a4403c4ba25633d93e69cdd4279f0d547fa3d9b0
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 21
-  completed_plans: 7
+  completed_plans: 8
   percent: 0
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 13 (UI-test stabilization) — EXECUTING
-Plan: 2 of 15
+Plan: 3 of 15
 Status: Ready to execute
 Last activity: 2026-12-08 — Phase 13 execution started
 
@@ -106,6 +106,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 12 P05 | 7min | 2 tasks | 8 files |
 | Phase 12 P06 | 4min | 3 tasks | 5 files |
 | Phase 13 P01 | 41 min | 3 tasks | 1 files |
+| Phase 13 P02 | 17min | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -184,6 +185,9 @@ Recent decisions affecting future work:
 - [Phase 13]: 13-01: four functional D-01 rows not reproduced at 3/3 on 2026-12-08 (edit name/notes, Export dismiss, unit switch, DL-T07); rows kept with their leads
 - [Phase 13]: 13-01: plan 13-02 audit list = 7 red (EditDrink ax5, History calendar standard, History search ax5, Settings x3) + 3 green D-01 methods
 - [Phase 13]: 13-01: read the DerivedData Logs/Test bundle copy when the MCP temp xcresult is not finalized
+- [Phase 13]: 13-02: Edit Drink AX5 Volume issue is D11-28 system Form picker family; exemption candidate (D-10) or AX5 layout fix (D-09), owner decides
+- [Phase 13]: 13-02: Settings contrast on none#type=nil is one defect (V2); localize first, product fix (D-09)
+- [Phase 13]: 13-02: Today dark over limit is green only via D11-31 (ignored=1 per run); D-12 narrowing candidate
 
 ### Pending Todos
 
@@ -297,8 +301,8 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-08T07:48:17.470Z
-Stopped at: Completed 13-01-PLAN.md
+Last session: 2026-12-08T08:07:52.451Z
+Stopped at: Completed 13-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
