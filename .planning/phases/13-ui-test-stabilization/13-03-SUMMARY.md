@@ -102,6 +102,8 @@ The build for testing succeeded through MCP `BuildProject`. `GetBuildLog` at sev
 1. **[Rule 3 - Blocking] Swift Testing is unavailable in the UI test target.** The plan's documented XCTest fallback was taken, with the evidence above. Commits: 2f905f10, 3669d4b0.
 2. **[Rule 3 - Blocking] The MCP result bundle was incomplete once.** For `InsightsChartAccessibilityUITests`, `RunSomeTests` returned no `xcresultBundlePath`, and the ActionArtifacts copy had no `Info.plist`. The summary was read from the same run's bundle in DerivedData `Logs/Test/Test-drinkpulse-2026.12.08_09-42-45-+0100.xcresult`; the timestamp matches the run's console log. That bundle's class name and count of 3 match the MCP result. No code change was needed.
 
+3. **Requirements not marked complete.** `requirements.mark-complete UIT-03 UIT-01` was run and then reverted, because later plans still carry both requirements: UIT-03 runs through 13-04 to 13-10 and 13-15, and UIT-01 through 13-11 and 13-15. This plan advances them but does not finish either one, so REQUIREMENTS.md stays Pending.
+
 No en_US side effects were found in the Insights classes, so no test assertion changed. No baseline row needed the "same failure post-helper" marker.
 
 ## Known Stubs
