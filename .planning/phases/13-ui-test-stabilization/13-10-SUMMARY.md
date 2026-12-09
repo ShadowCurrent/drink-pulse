@@ -27,7 +27,7 @@ decisions:
   - "Cancel label under (pl): English (probe passed); query replaced by position anyway (UIT-03)"
   - "Export test waits for the picker bar by identifier; the filename field is checked only when shown (the picker opened once as a folder browser without it)"
   - "Shared AddDrinkSheetQueries.swift instead of a private grabber helper in each of two files (one helper, no duplication)"
-  - "Grabber wait is a deadline loop that re-queries the hierarchy each pass, not XCTNSPredicateExpectation: the position check reads MainActor-isolated XCUIElement frames, which a predicate block evaluated by XCTWaiter would read off the main actor under Swift 6"
+  - "Grabber wait uses XCTNSPredicateExpectation with XCTWaiter().wait(for:timeout:), as the plan said (switched after review; the first version's deadline loop rested on an unverified Swift 6 isolation claim that the compiler did not confirm)"
 metrics:
   completed: 2026-12-09
   tasks: 3
@@ -71,8 +71,16 @@ No SheetDismissTabSwitchUITests run.
 
 1. Export presence signal changed from the filename field to the picker bar identifier (observed picker variant).
 2. Hierarchy probe by an uncommitted XCUITest instead of MCP DeviceInteraction (MCP refused the inline session).
-3. Grabber helper shared in `AddDrink/AddDrinkSheetQueries.swift` (9th file), deadline loop instead of
-   `XCTNSPredicateExpectation`.
+3. Grabber helper shared in `AddDrink/AddDrinkSheetQueries.swift` (9th file) instead of a private helper in
+   each of the two test files.
+
+## Post-review correction (2026-12-09)
+
+The first version waited for the grabber with a deadline loop and justified it by Swift 6 MainActor isolation.
+That claim was not checked: the `XCTNSPredicateExpectation` + `XCTWaiter().wait(for:timeout:)` version builds
+with zero warnings. The helper now uses it. Re-runs: AddDrinkDragIndicatorUITests r2 Passed; AddDrinkFlowUITests
+r2 Failed (step-2 wait `timeout: 1` allowed one predicate evaluation, during a brief "Beer" bar existence retry),
+r3 Passed after the step-2 wait took the default 5 s. Ledger rows in 13-TRIAGE.md.
 
 Summaries were read from the MCP bundle when finalized and from the DerivedData `Logs/Test` copy otherwise.
 File-size check prints nothing. Commits local, not pushed.

@@ -195,7 +195,7 @@ final class AddDrinkFlowUITests: XCTestCase {
 
         app.buttons["Beer"].tap()
         XCTAssertTrue(app.navigationBars["Beer"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.waitForSheetGrabber(above: app.navigationBars["Beer"], timeout: 1),
+        XCTAssertTrue(app.waitForSheetGrabber(above: app.navigationBars["Beer"]),
                       "The drag indicator should stay visible on step 2")
     }
 

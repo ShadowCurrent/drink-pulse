@@ -360,3 +360,12 @@ Held-out checks: `springboard` plus `addUIInterruptionMonitor` matches = 0; line
 | ShellNavigationUITests | Passed (6 passed, 0 failed; VoiceOver test ran, not skipped) | `13-10-ShellNavigationUITests-class-r1.json` |
 
 SheetDismissTabSwitchUITests (D1) got the one-line query change and was not run (its runs belong to plan 13-15).
+
+Grabber wait switched to `XCTNSPredicateExpectation` + `XCTWaiter().wait(for:timeout:)` (2026-12-09, after the 13-10
+review; it compiles with zero warnings under Swift 6, so the earlier isolation rationale for a deadline loop was wrong):
+
+| class | run | result | note | summary file |
+|-------|-----|--------|------|--------------|
+| AddDrinkDragIndicatorUITests | r2 | Passed (1 passed) | waiter version | `13-10-AddDrinkDragIndicatorUITests-class-r2.json` |
+| AddDrinkFlowUITests | r2 | Failed (8 passed, 1 failed) | `test_addDrinkSheet_showsDragIndicator_onBothSteps`: step-2 wait had `timeout: 1`; the waiter evaluated the predicate once, while the "Beer" bar was briefly unresolved (existence retries in the activity log); defect of this change, not a baseline failure | `13-10-AddDrinkFlowUITests-class-r2.json` |
+| AddDrinkFlowUITests | r3 | Passed (9 passed) | step-2 wait uses the default 5 s | `13-10-AddDrinkFlowUITests-class-r3.json` |

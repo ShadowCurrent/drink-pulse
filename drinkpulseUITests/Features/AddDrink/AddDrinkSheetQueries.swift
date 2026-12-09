@@ -15,14 +15,12 @@ extension XCUIApplication {
 
     /// Waits up to `timeout` for the sheet grabber: a button horizontally centred in the window
     /// (within 2 pt) whose centre lies above `bar`'s top edge (probe: grabber 151,58 100x24;
-    /// bar top 78). Each pass re-queries the hierarchy, so the
-    /// loop is a bounded condition wait with no fixed pause.
+    /// bar top 78). A bounded condition wait: `XCTWaiter` re-evaluates the predicate until it
+    /// holds or `timeout` expires, with no fixed pause.
     func waitForSheetGrabber(above bar: XCUIElement, timeout: TimeInterval = 5) -> Bool {
-        let deadline = Date().addingTimeInterval(timeout)
-        repeat {
-            if sheetGrabberExists(above: bar) { return true }
-        } while Date() < deadline
-        return false
+        let found = NSPredicate { _, _ in self.sheetGrabberExists(above: bar) }
+        let expectation = XCTNSPredicateExpectation(predicate: found, object: nil)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 
     private func sheetGrabberExists(above bar: XCUIElement) -> Bool {
