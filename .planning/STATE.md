@@ -5,8 +5,8 @@ milestone_name: Reliability Hardening
 current_phase: 13
 current_phase_name: UI-test stabilization
 status: executing
-stopped_at: Completed 13-10-PLAN.md
-last_updated: "2026-12-09T18:45:00.000Z"
+stopped_at: Completed 13-11-PLAN.md
+last_updated: "2026-12-09T20:40:00.000Z"
 last_activity: 2026-12-09
 last_activity_desc: Phase 13 execution started
 state_head: 1ca047c359cfdd2f884eca2d26fa315a9c7dd469
@@ -14,7 +14,7 @@ progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 21
-  completed_plans: 16
+  completed_plans: 17
   percent: 0
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 13 (UI-test stabilization) — EXECUTING
-Plan: 11 of 15
+Plan: 12 of 15
 Status: Ready to execute
 Last activity: 2026-12-09 — Phase 13 execution started
 
@@ -203,6 +203,7 @@ Recent decisions affecting future work:
 - [Phase 13]: 13-06: Add Drink UI tests launch through dpMake(); no en_US side-effect fix needed in AddDrinkFlow, VolumeServing or Currency classes (volume tests pass their own -dp_uitest_unit; USD default and EUR menu label hold)
 - [Phase 13]: 13-07: Settings tests moved to dpMake(); SettingsUITests 9/9 and ExportUITests 5/5 green under en_US with no test change; Export dismiss baseline row not marked (passed)
 - [Phase 13]: 13-10: PolishLocaleUITests (5 tests) 3/3 under (pl)/pl_PL; Add Drink cancel label is English under (pl) but now matched by position; UIT-03 audit: 0 system controls matched by label; dot decimals under pl_PL deferred to the locale-formatting todo
+- [Phase 13]: 13-11: AddDrinkTypeList step 1 uses the empty dataset; DEBUG defaults reset also clears dp_color_scheme, dp_reminder_hour/minute, dp_pending_add_drink (no exclusions); Export dismiss waits for the picker bar (folder-browser variant, not timing); app fix: .id(category) on the Edit Drink serving wheels ends the Beer to Wine crash (branch c); all rows 5/5, HistoryInteraction class 18/18
 - [Phase 13]: 13-08/13-09: run together inline (token budget); all 82 UI-test launch sites use dpMake(); WeeklySummaryTap, DuplicateEditPersistence, HistoryDaySections, EditVolumeIntegrity green under en_US with no test change
 
 ### Pending Todos
