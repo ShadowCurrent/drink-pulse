@@ -40,7 +40,7 @@ final class LaunchHandoffUITests: XCTestCase {
     // MARK: - Helpers
 
     private func launchOnboarded() -> XCUIApplication {
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_uitest", "YES",
             "-dp_onboarding_done", "YES",
@@ -50,7 +50,7 @@ final class LaunchHandoffUITests: XCTestCase {
     }
 
     private func launchFreshOnboarding() -> XCUIApplication {
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_uitest", "YES",
             "-dp_force_onboarding", "YES",

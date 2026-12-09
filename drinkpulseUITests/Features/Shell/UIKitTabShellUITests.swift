@@ -13,7 +13,7 @@ final class UIKitTabShellUITests: XCTestCase {
     }
 
     private func launchApp(extra: [String] = []) {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += ["-dp_onboarding_done", "YES", "-dp_uitest", "YES"] + extra
         app.launch()
     }

@@ -8,7 +8,7 @@ final class OnboardingAuthorityUITests: XCTestCase {
     }
 
     func test_midSessionProfileDeletion_staysOnRootShell_doesNotResetToOnboarding() throws {
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_uitest", "YES",
             "-dp_onboarding_done", "YES",

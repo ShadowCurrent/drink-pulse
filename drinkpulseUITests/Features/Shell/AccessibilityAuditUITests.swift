@@ -73,7 +73,7 @@ final class AccessibilityAuditUITests: XCTestCase {
             await MainActor.run { XCUIDevice.shared.appearance = restored }
         }
         XCUIDevice.shared.appearance = variant == .dark ? .dark : .light
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += AuditLaunch.arguments(
             onboarding: screen == .onboarding,
             contentSizeCategory: variant == .ax5 ? AuditLaunch.ax5Category : nil

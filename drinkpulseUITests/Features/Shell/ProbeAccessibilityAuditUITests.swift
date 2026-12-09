@@ -19,7 +19,7 @@ final class ProbeAccessibilityAuditUITests: XCTestCase {
 
     private func launchAndOpen(tab name: String) -> XCUIApplication? {
         pinAppearance(.light)
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += AuditLaunch.arguments(onboarding: false, contentSizeCategory: nil)
         app.launch()
         let tab = app.tabBars.buttons[name]

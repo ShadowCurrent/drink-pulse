@@ -40,7 +40,7 @@ final class StartupErrorUITests: XCTestCase {
     // MARK: - Helpers
 
     private func launchWithForcedStoreFailure() -> XCUIApplication {
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_uitest", "YES",
             "-dp_uitest_force_store_failure", "YES",

@@ -81,7 +81,7 @@ final class SheetDismissTabSwitchUITests: XCTestCase {
     // MARK: - Cycle routine
 
     private func launchApp(multiday: Bool) {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += ["-dp_onboarding_done", "YES", "-dp_uitest", "YES"]
         if multiday {
             app.launchArguments += ["-dp_uitest_dataset", "multiday"]

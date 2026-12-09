@@ -5,7 +5,7 @@ final class WeeklySummaryTapUITests: XCTestCase {
 
     func test_pendingOpenInsights_opensInsightsTab_onColdLaunch() throws {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_onboarding_done", "YES",
             "-dp_uitest", "YES",
@@ -19,7 +19,7 @@ final class WeeklySummaryTapUITests: XCTestCase {
 
     func test_weeklySummaryTap_opensInsightsTab_onWarmLaunch() throws {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_onboarding_done", "YES",
             "-dp_uitest", "YES",
