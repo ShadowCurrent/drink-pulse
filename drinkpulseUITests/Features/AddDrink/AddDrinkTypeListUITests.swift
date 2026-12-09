@@ -9,20 +9,21 @@ final class AddDrinkTypeListUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launch() {
+    private func launch(extraArguments: [String] = []) {
         app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_onboarding_done", "YES",
             "-dp_uitest", "YES",
             "-dp_uitest_unit", "metric",
-        ]
+        ] + extraArguments
         app.launch()
     }
 
     // MARK: - Sections
 
     func test_step1_showsSections_andNoRecent_whenNoHistory() throws {
-        launch()
+        // The default seed inserts one beer, which is history; this case needs none.
+        launch(extraArguments: ["-dp_uitest_dataset", "empty"])
         openAddDrink()
         for id in ["beerCider", "wine", "spirits"] {
             XCTAssertTrue(sectionHeader(id).waitForExistence(timeout: 5),
