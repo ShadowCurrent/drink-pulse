@@ -169,7 +169,7 @@ final class ShellNavigationUITests: XCTestCase {
         XCTAssertTrue(addButton.waitForExistence(timeout: 5))
         addButton.tap()
 
-        XCTAssertTrue(app.navigationBars["Add Drink"].buttons["Cancel"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.addDrinkCancelButton.waitForExistence(timeout: 5),
                       "Cancel must remain a semantic element before VoiceOver interaction")
 
         addTeardownBlock { try? voiceOver.disable() }
@@ -187,7 +187,7 @@ final class ShellNavigationUITests: XCTestCase {
         XCTAssertTrue(utterances.contains(where: { $0.localizedCaseInsensitiveContains("Cancel") }),
                       "VoiceOver focus should reach the Cancel control; heard: \(utterances)")
 
-        let cancel = app.navigationBars["Add Drink"].buttons["Cancel"]
+        let cancel = app.addDrinkCancelButton
         XCTAssertTrue(cancel.waitForExistence(timeout: 5))
         cancel.doubleTap()
 
@@ -200,7 +200,7 @@ final class ShellNavigationUITests: XCTestCase {
     // MARK: - Helpers
 
     private func dismissAddDrinkSheet() {
-        let cancelButton = app.navigationBars["Add Drink"].buttons["Cancel"]
+        let cancelButton = app.addDrinkCancelButton
         XCTAssertTrue(cancelButton.waitForExistence(timeout: 5),
                       "Add Drink sheet should have a Cancel button to dismiss it")
         cancelButton.tap()

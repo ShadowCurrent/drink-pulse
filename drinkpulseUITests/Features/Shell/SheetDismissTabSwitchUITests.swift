@@ -124,7 +124,7 @@ final class SheetDismissTabSwitchUITests: XCTestCase {
         let sheetBar = app.navigationBars["Add Drink"]
         XCTAssertTrue(sheetBar.waitForExistence(timeout: 5),
                       "Tapping Add Drink on the \(tab.rawValue) tab should present the sheet")
-        let cancel = sheetBar.buttons["Cancel"]
+        let cancel = sheetBar.buttons.element(boundBy: 0)
         XCTAssertTrue(cancel.waitForExistence(timeout: 5), "Add Drink should offer Cancel")
         cancel.tap()
         XCTAssertTrue(sheetBar.waitForNonExistence(timeout: 5),

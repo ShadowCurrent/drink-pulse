@@ -60,7 +60,7 @@ final class AddDrinkDynamicTypeUITests: XCTestCase {
             maxPages: 6,
             exemptSystemControl: AuditSearchField.exemption
         )
-        assertInsideWindow(app.buttons["Cancel"], "Cancel button")
+        assertInsideWindow(app.addDrinkCancelButton, "Cancel button")
         // The audit scrolled down the lazy list; bring the first section back into view.
         let beer = app.buttons["Beer"]
         for _ in 0..<6 where !(beer.exists && beer.isHittable) { app.swipeDown() }
@@ -88,7 +88,8 @@ final class AddDrinkDynamicTypeUITests: XCTestCase {
         // Content Viewer covers bar buttons at accessibility sizes (round 21 policy).
         assertInsideWindow(app.buttons["drinkForm.confirm"], "Confirm button")
         assertInsideWindow(app.navigationBars["Wine"].buttons["BackButton"], "Back button")
-        XCTAssertFalse(app.buttons["Cancel"].exists,
+        XCTAssertEqual(Set(app.navigationBars["Wine"].buttons.allElementsBoundByIndex.map(\.identifier)),
+                       ["BackButton", "drinkForm.confirm"],
                        "Step 2 offers Back and confirm only, also at AX5 (HIG multi-step sheet)")
     }
 }

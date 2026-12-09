@@ -32,7 +32,7 @@ final class AddDrinkDragIndicatorUITests: XCTestCase {
         assertGrabber(message: "First open should show the sheet drag indicator")
 
         for iteration in 1...3 {
-            let cancel = app.navigationBars["Add Drink"].buttons["Cancel"]
+            let cancel = app.addDrinkCancelButton
             XCTAssertTrue(cancel.waitForExistence(timeout: 5), "Cancel should be present (iteration \(iteration))")
             cancel.tap()
 
@@ -51,6 +51,6 @@ final class AddDrinkDragIndicatorUITests: XCTestCase {
     }
 
     private func assertGrabber(message: String) {
-        XCTAssertTrue(app.buttons["Sheet Grabber"].waitForExistence(timeout: 5), message)
+        XCTAssertTrue(app.waitForSheetGrabber(above: app.navigationBars["Add Drink"]), message)
     }
 }

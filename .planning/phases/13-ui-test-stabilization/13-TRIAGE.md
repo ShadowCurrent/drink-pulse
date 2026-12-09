@@ -239,3 +239,124 @@ Cancel label under (pl): English (probe passed; `build/p13/summaries/evidence/13
 | test_addDrinkCancel_underPolishLocale_dismissesSheet | Passed | Passed | Passed | position query |
 
 Summaries: `13-10-PolishLocaleUITests-class-r1.json` to `-r3.json` (5 passed each).
+
+### UIT-03 hierarchy probe
+
+Captured 2026-12-09 on iPhone 18 Pro (iOS 27.2 simulator), app launched with `-dp_uitest YES -dp_onboarding_done YES`
+and `(en)` / `en_US`, Add Drink opened from History, then Beer tapped. Xcode MCP `DeviceInteractionSynthesize`
+refused the inline session ("Session not found"; the session tool requires a device-interaction subagent), so the
+hierarchy was read by a one-off, uncommitted XCUITest probe that attached `app.debugDescription` and the bar
+buttons (MCP gap, named here). Files: `build/p13/attach/13-10-hierarchy/` (git-ignored, seeded fixture only).
+
+- Sheet grabber: identifier `none`, label system-provided, frame `{{151.0, 58.0}, {100.0, 24.0}}` (step 1 and step 2).
+- Add Drink bar (`{{0.0, 78.0}, {402.0, 108.0}}`): one button, index 0, identifier empty, the cancel control (frame `{{20.0, 82.0}, {36.0, 36.0}}`).
+- Step-2 bar ("Beer", `{{0.0, 78.0}, {402.0, 54.0}}`) button identifiers: `BackButton`, `drinkForm.confirm`.
+
+## UIT-03 audit (D-14)
+
+One row per grep pattern over `drinkpulseUITests` on the final 13-10 tree (`grep -rnF -- '<pattern>' drinkpulseUITests | wc -l`).
+App alerts with English `String(localized:)` titles are app-owned and compliant; the only system alert is the
+out-of-process replace confirmation, matched by position.
+
+| pattern | matches | sites | UI owner | query kind | verdict |
+|---------|---------|-------|----------|------------|---------|
+| springboard | 0 | none | none | none | compliant |
+| com.apple. | 0 | none | none | none | compliant |
+| addUIInterruptionMonitor | 0 | none | none | none | compliant |
+| activityViewController | 0 | none | none | none | compliant |
+| UIActivity | 0 | none | none | none | compliant |
+| .sheets[ | 0 | none | none | none | compliant |
+| .dialogs[ | 0 | none | none | none | compliant |
+| alerts[ | 12 | Settings/DeleteAllDataUITests.swift:30, Settings/DeleteAllDataUITests.swift:61, Settings/DeleteAllDataUITests.swift:78, Settings/DeleteAllDataUITests.swift:122, Settings/ExportUITests.swift:35, Settings/ExportUITests.swift:56, Settings/ExportUITests.swift:58, Settings/ExportUITests.swift:73, Settings/ExportUITests.swift:102, Settings/ExportUITests.swift:112, Settings/SettingsUITests.swift:220, Shell/PolishLocaleUITests.swift:63 | app alerts with English `String(localized:)` titles (Delete All Data?, Export complete, Export Failed, Import Failed, Import from DrinkControl); no system alert | app-owned English title | compliant |
+| alerts.firstMatch | 3 | Settings/DeleteAllDataUITests.swift:38, Settings/ExportUITests.swift:166, Shell/PolishLocaleUITests.swift:133 | out-of-process replace-confirmation alert (Export, Polish suite) and app alert absence check (DeleteAllData) | position (buttons.element(boundBy: 0)) / existence only | compliant |
+| DOCPicker | 4 | Settings/ExportUITests.swift:26, Settings/ExportUITests.swift:50, Settings/ExportUITests.swift:80, Shell/PolishLocaleUITests.swift:50 | out-of-process document picker | identifier | compliant |
+| FullDocumentManagerViewControllerNavigationBar | 2 | Settings/ExportUITests.swift:153, Shell/PolishLocaleUITests.swift:47 | out-of-process document picker | identifier; Save by last index (position) | compliant |
+| buttons["Cancel"] | 1 | Settings/SettingsUITests.swift:223 | app-owned alert button `action.cancel`; the 9 in-process system Add Drink Cancel sites were replaced in 13-10 | label (app-owned) ; Add Drink Cancel now position | fixed |
+| buttons["OK"] | 2 | Settings/DeleteAllDataUITests.swift:64, Settings/DeleteAllDataUITests.swift:81 | app-owned alert button `action.ok` | label (app-owned) | compliant |
+| buttons["Done"] | 11 | Settings/DeveloperMenuUITests.swift:20, Settings/DeveloperMenuUITests.swift:56, Shell/PolishLocaleUITests.swift:85, Shell/LaunchHandoffUITests.swift:31, Onboarding/OnboardingHealthStepUITests.swift:49, Onboarding/OnboardingWalk.swift:25, Onboarding/OnboardingDynamicTypeUITests.swift:86, Onboarding/OnboardingFlowUITests.swift:179, Onboarding/OnboardingFlowUITests.swift:209, Onboarding/OnboardingWeeklySummaryUITests.swift:52, Onboarding/OnboardingLocaleDefaultUITests.swift:53 | app-owned `onboarding.health.done` | label (app-owned) | compliant |
+| keyboards | 6 | AddDrink/KeyboardDismissUITests.swift:65, AddDrink/KeyboardDismissUITests.swift:71, History/HistorySearchUITests.swift:107, History/EditKeyboardDismissUITests.swift:31, History/EditKeyboardDismissUITests.swift:37, History/HistoryAuditSystemControls.swift:20 | in-process system keyboard | existence only (firstMatch) | compliant |
+| Sheet Grabber | 0 | none | in-process system sheet grabber; 2 label sites replaced in 13-10 | position (centred button above the sheet bar) | fixed |
+| searchFields | 2 | AddDrink/AddDrinkTypeListUITests.swift:132, History/HistoryUITestElements.swift:41 | app search fields | identifier / firstMatch | compliant |
+| .keys[ | 0 | none | none | none | compliant |
+| pickerWheels | 6 | AddDrink/VolumeServingUITests.swift:54, AddDrink/AddDrinkPickerFilterUITests.swift:34, AddDrink/AddDrinkTypeListUITests.swift:69, AddDrink/AddDrinkTypeListUITests.swift:87, AddDrink/AddDrinkFlowUITests.swift:73, History/EditDrinkPushUITests.swift:72 | in-process system picker wheels of app pickers | position (element(boundBy:)) | compliant |
+| datePickers | 1 | Onboarding/OnboardingFlowUITests.swift:150 | in-process system date picker | count only | compliant |
+| menuItems | 0 | none | none | none | compliant |
+| NSPredicate(format: "label | 93 | Insights/InsightsAccessibilityAuditUITests.swift:87, Insights/InsightsAccessibilityAuditUITests.swift:143, Insights/InsightsScrubUITests.swift:34, Insights/InsightsScrubUITests.swift:41, Insights/InsightsDynamicTypeUITests.swift:47, Insights/InsightsStreakUITests.swift:32, Insights/InsightsChartAccessibilityUITests.swift:38, Insights/InsightsChartAccessibilityUITests.swift:96, Insights/InsightsUITests.swift:148, Insights/InsightsUITests.swift:161, Insights/InsightsUITests.swift:167, Insights/InsightsUITests.swift:174, Insights/InsightsUITests.swift:200, Insights/InsightsUITests.swift:207, Insights/InsightsUITests.swift:213, Insights/InsightsUITests.swift:219, Insights/InsightsNavigationUITests.swift:54, Insights/InsightsNavigationUITests.swift:73, Insights/InsightsNavigationUITests.swift:91, Insights/InsightsDrinkFreeDaysUITests.swift:32, Settings/DeveloperMenuUITests.swift:30, Settings/DeleteAllDataUITests.swift:135, Settings/GuidelinePickerUITests.swift:98, Settings/GuidelinePickerUITests.swift:117, Settings/SettingsDynamicTypeUITests.swift:52, Settings/SettingsUITests.swift:40, Settings/SettingsUITests.swift:54, Settings/SettingsUITests.swift:69, Settings/SettingsUITests.swift:79, Settings/SettingsUITests.swift:90, Settings/SettingsUITests.swift:111, Settings/SettingsUITests.swift:135, Settings/SettingsUITests.swift:197, Settings/SettingsUITests.swift:200, Settings/SettingsUITests.swift:260, Shell/UIKitTabShellUITests.swift:104, Shell/AccessibilityAuditChartMarks.swift:36, Shell/PolishLocaleUITests.swift:95, Shell/AccessibilityAuditUITests.swift:118, Shell/ShellNavigationUITests.swift:121, Shell/PolishLocaleUITests+History.swift:11, Shell/PolishLocaleUITests+History.swift:17, Shell/PolishLocaleUITests+History.swift:42, Dashboard/DashboardAlcoholFreeUITests.swift:41, Dashboard/DashboardUITests.swift:66, Dashboard/DashboardUITests.swift:123, Dashboard/DashboardUITests.swift:153, Dashboard/DashboardDynamicTypeUITests.swift:25, Dashboard/ReduceMotionDashboardUITests.swift:35, Dashboard/DashboardPercentRuleUITests.swift:56, AddDrink/VolumeServingUITests.swift:71, AddDrink/VolumeServingUITests.swift:90, AddDrink/CustomNameAutocompleteUITests.swift:51, AddDrink/CurrencyUITests.swift:48, AddDrink/HealthWriteHooksUITests.swift:234, AddDrink/HealthWriteHooksUITests.swift:238, AddDrink/AddDrinkTypeListUITests.swift:81, AddDrink/AddDrinkFlowUITests.swift:260, History/HistoryDaySectionsUITests.swift:36, History/HistoryDaySectionsUITests.swift:48, History/EditDrinkAccessibilityAuditUITests.swift:26, History/EditDrinkPushUITests.swift:157, History/EditDrinkPushUITests.swift:161, History/ReduceMotionHistoryUITests.swift:50, History/ReduceMotionHistoryUITests.swift:54, History/HistoryInteractionUITests+Helpers.swift:15, History/HistoryInteractionUITests+Helpers.swift:20, History/HistoryInteractionUITests+Helpers.swift:43, History/HistoryInteractionUITests+Helpers.swift:55, History/ContextMenuDeleteConfirmationUITests.swift:29, History/ContextMenuDeleteConfirmationUITests.swift:33, History/HistorySwipeActionsUITests.swift:34, History/HistorySwipeActionsUITests.swift:38, History/EditDeleteConfirmationUITests.swift:29, History/EditDeleteConfirmationUITests.swift:33, History/WrongRowContextMenuTargetUITests.swift:23, History/HistorySearchUITests.swift:63, History/EditVolumeIntegrityUITests.swift:69, History/EditKeyboardDismissUITests.swift:62, History/HistoryDynamicTypeUITests.swift:37, History/HistoryUnitDisplayUITests.swift:55, History/HistoryUnitDisplayUITests.swift:66, History/DuplicateEditPersistenceUITests.swift:29, History/DuplicateEditPersistenceUITests.swift:42, History/DuplicateEditPersistenceUITests.swift:45, History/DuplicateEditPersistenceUITests.swift:76, History/DuplicateEditPersistenceUITests.swift:80, Onboarding/OnboardingHealthStepUITests.swift:43, Onboarding/OnboardingFlowUITests.swift:85, Onboarding/OnboardingFlowUITests.swift:94, Onboarding/OnboardingFlowUITests.swift:151, Onboarding/OnboardingFlowUITests.swift:217, Onboarding/OnboardingLocaleDefaultUITests.swift:72 | app-owned content (rows, headers, tiles, picker labels); no system-UI token on these lines (held-out check 2 = 0) | label predicate on app content | compliant |
+
+### UIT-03 label-query sites (D-14)
+
+One row per match of the generic system-control-word query
+(`grep -rnE '\["(Cancel|Done|OK|Back|Close|Delete|Edit|Save|Search|Clear text|Sheet Grabber|Dismiss|Select|Paste|Copy|Share|More|Return|Next|Continue|Open|Allow|Don.t Allow)"\]' drinkpulseUITests`)
+on the final tree. Every remaining match is an app-owned English label.
+
+| site | query | source evidence | UI owner | query kind | verdict |
+|------|-------|-----------------|----------|------------|---------|
+| drinkpulseUITests/Features/Settings/DeveloperMenuUITests.swift:20 | app.buttons["Done"] | `HealthStep.swift:33` `onboarding.health.done` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Settings/DeveloperMenuUITests.swift:56 | app.buttons["Done"] | `HealthStep.swift:33` `onboarding.health.done` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Settings/DeleteAllDataUITests.swift:64 | error.buttons["OK"] | `DeleteAllDataSection.swift:42`/`:53` `action.ok` (alert button) | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Settings/DeleteAllDataUITests.swift:81 | warning.buttons["OK"] | `DeleteAllDataSection.swift:42`/`:53` `action.ok` (alert button) | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Settings/SettingsUITests.swift:223 | alert.buttons["Cancel"] | `DeleteAllDataSection.swift:31` `action.cancel` (alert button) | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Shell/PolishLocaleUITests.swift:80 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Shell/PolishLocaleUITests.swift:85 | app.buttons["Done"] | `HealthStep.swift:33` `onboarding.health.done` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Shell/LaunchHandoffUITests.swift:31 | app.buttons["Done"] | `HealthStep.swift:33` `onboarding.health.done` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/AddDrink/HealthWriteHooksUITests.swift:79 | app.buttons["Delete"] | `HistoryRowActions.swift:38` `action.delete` (row context menu) | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/History/HistoryInteractionUITests+DirectionalTransition.swift:98 | app.buttons["Delete"] | `HistoryRowActions.swift:38` `action.delete` (row context menu) | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/History/ContextMenuDeleteConfirmationUITests.swift:63 | app.buttons["Delete"] | `HistoryRowActions.swift:38` `action.delete` (row context menu) | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/History/ContextMenuDeleteConfirmationUITests.swift:83 | app.buttons["Delete"] | `HistoryRowActions.swift:38` `action.delete` (row context menu) | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/History/HistorySwipeActionsUITests.swift:151 | app.buttons["Delete"] | `HistoryRowActions.swift:38` `action.delete` (row context menu) | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/History/WrongRowContextMenuTargetUITests.swift:71 | app.buttons["Delete"] | `HistoryRowActions.swift:38` `action.delete` (row context menu) | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/History/HistoryInteractionUITests.swift:148 | app.buttons["Delete"] | `HistoryRowActions.swift:38` `action.delete` (row context menu) | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingHealthStepUITests.swift:21 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingHealthStepUITests.swift:26 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingHealthStepUITests.swift:49 | app.buttons["Done"] | `HealthStep.swift:33` `onboarding.health.done` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingWalk.swift:25 | app.buttons["Done"] | `HealthStep.swift:33` `onboarding.health.done` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingDynamicTypeUITests.swift:63 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingDynamicTypeUITests.swift:74 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingDynamicTypeUITests.swift:86 | app.buttons["Done"] | `HealthStep.swift:33` `onboarding.health.done` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingDynamicTypeUITests.swift:98 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingDynamicTypeUITests.swift:99 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingDynamicTypeUITests.swift:102 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingFlowUITests.swift:14 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingFlowUITests.swift:20 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingFlowUITests.swift:41 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingFlowUITests.swift:45 | app.buttons["Back"] | `OnboardingHeader.swift:43` `onboarding.back` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingFlowUITests.swift:55 | app.buttons["Back"] | `OnboardingHeader.swift:43` `onboarding.back` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingFlowUITests.swift:64 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingFlowUITests.swift:70 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingFlowUITests.swift:107 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingFlowUITests.swift:135 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingFlowUITests.swift:138 | app.buttons["Back"] | `OnboardingHeader.swift:43` `onboarding.back` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingFlowUITests.swift:156 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingFlowUITests.swift:179 | app.buttons["Done"] | `HealthStep.swift:33` `onboarding.health.done` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingFlowUITests.swift:209 | app.buttons["Done"] | `HealthStep.swift:33` `onboarding.health.done` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingWeeklySummaryUITests.swift:21 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingWeeklySummaryUITests.swift:26 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingWeeklySummaryUITests.swift:52 | app.buttons["Done"] | `HealthStep.swift:33` `onboarding.health.done` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingLocaleDefaultUITests.swift:43 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingLocaleDefaultUITests.swift:48 | app.buttons["Continue"] | `ProfileStep.swift:17`, `GuidelineStep.swift:13` `onboarding.step.continue` | app-owned English string | label | compliant |
+| drinkpulseUITests/Features/Onboarding/OnboardingLocaleDefaultUITests.swift:53 | app.buttons["Done"] | `HealthStep.swift:33` `onboarding.health.done` | app-owned English string | label | compliant |
+
+Fixed in 13-10 (no longer label queries, so not in the table): Add Drink cancel (`DrinkTypeListView.swift:82`
+`Button(role: .cancel)`, in-process system-provided label) at ShellNavigationUITests (3 sites),
+AddDrinkDragIndicatorUITests, AddDrinkFlowUITests, AddDrinkDynamicTypeUITests and SheetDismissTabSwitchUITests,
+now `addDrinkCancelButton` / `sheetBar.buttons.element(boundBy: 0)` (position); the step-2 "no Cancel" checks in
+AddDrinkFlowUITests and AddDrinkDynamicTypeUITests, now an identifier-set check (`BackButton`, `drinkForm.confirm`);
+the sheet grabber at AddDrinkDragIndicatorUITests and AddDrinkFlowUITests, now `waitForSheetGrabber(above:)`
+(position: centred button above the sheet bar) in `AddDrink/AddDrinkSheetQueries.swift`.
+
+The VoiceOver utterance check in `ShellNavigationUITests` (`localizedCaseInsensitiveContains("Cancel")` on spoken
+output) is not a query: speech label, app language English.
+
+Held-out checks: `springboard` plus `addUIInterruptionMonitor` matches = 0; lines with a system-UI token
+(`DOCPicker`, `FullDocumentManagerViewControllerNavigationBar`, `springboard`) and a label predicate = 0.
+
+### 13-10 class runs after the query changes
+
+| class | result | summary file |
+|-------|--------|--------------|
+| AddDrinkFlowUITests | Passed (9 passed, 0 failed) | `13-10-AddDrinkFlowUITests-class-r1.json` |
+| AddDrinkDragIndicatorUITests | Passed (1 passed, 0 failed) | `13-10-AddDrinkDragIndicatorUITests-class-r1.json` |
+| AddDrinkDynamicTypeUITests | Passed (2 passed, 0 failed) | `13-10-AddDrinkDynamicTypeUITests-class-r1.json` |
+| ShellNavigationUITests | Passed (6 passed, 0 failed; VoiceOver test ran, not skipped) | `13-10-ShellNavigationUITests-class-r1.json` |
+
+SheetDismissTabSwitchUITests (D1) got the one-line query change and was not run (its runs belong to plan 13-15).

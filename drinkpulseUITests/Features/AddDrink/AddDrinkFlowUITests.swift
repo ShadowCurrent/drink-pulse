@@ -113,7 +113,7 @@ final class AddDrinkFlowUITests: XCTestCase {
         launchApp()
         openAddDrinkSheet(from: "History")
 
-        let cancel = app.navigationBars["Add Drink"].buttons["Cancel"]
+        let cancel = app.addDrinkCancelButton
         XCTAssertTrue(cancel.waitForExistence(timeout: 5), "Cancel should be discoverable before dismissal")
         cancel.tap()
 
@@ -155,7 +155,9 @@ final class AddDrinkFlowUITests: XCTestCase {
         // `Button(role: .confirm)` has no title of ours; VoiceOver needs the system label.
         XCTAssertFalse(confirm.label.isEmpty, "The confirm button must have an accessibility label")
         print("drinkForm.confirm label: \(confirm.label)")
-        XCTAssertFalse(detailBar.buttons["Cancel"].exists,
+        // Locale-free: any extra bar button (a Cancel in any language) changes the identifier set.
+        XCTAssertEqual(Set(detailBar.buttons.allElementsBoundByIndex.map(\.identifier)),
+                       ["BackButton", "drinkForm.confirm"],
                        "Step 2 must not show Cancel next to Back and confirm (HIG: avoid all three)")
     }
 
@@ -183,18 +185,18 @@ final class AddDrinkFlowUITests: XCTestCase {
     // MARK: - Drag indicator
 
     /// Regression: the Add Drink sheet hid the grabber (`.automatic` visibility) while Edit Drink
-    /// showed it, so nothing hinted that a swipe down dismisses the sheet. The grabber is an
-    /// in-app element; its label comes from the app's English localization.
+    /// showed it, so nothing hinted that a swipe down dismisses the sheet. The grabber's label is
+    /// system-provided, so it is matched by position (UIT-03, D-14).
     func test_addDrinkSheet_showsDragIndicator_onBothSteps() throws {
         launchApp()
         openAddDrinkSheet()
-        let grabber = app.buttons["Sheet Grabber"]
-        XCTAssertTrue(grabber.waitForExistence(timeout: 5),
+        XCTAssertTrue(app.waitForSheetGrabber(above: app.navigationBars["Add Drink"]),
                       "Add Drink step 1 should show the sheet drag indicator, like Edit Drink")
 
         app.buttons["Beer"].tap()
         XCTAssertTrue(app.navigationBars["Beer"].waitForExistence(timeout: 5))
-        XCTAssertTrue(grabber.exists, "The drag indicator should stay visible on step 2")
+        XCTAssertTrue(app.waitForSheetGrabber(above: app.navigationBars["Beer"], timeout: 1),
+                      "The drag indicator should stay visible on step 2")
     }
 
     // MARK: - Helpers
