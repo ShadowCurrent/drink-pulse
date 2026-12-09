@@ -132,6 +132,10 @@ struct EditEventView: View {
                     abvValues: abvValues,
                     unitSystem: unitSystem
                 )
+                // A type change swaps the wheels' option lists (13-11, D-08): diffing the old
+                // UIPickerView rows against the new lists crashed in SwiftUI `DataSource.rows(in:)`
+                // on Beer to Wine. A new identity per category builds fresh wheels instead.
+                .id(category)
 
                 Section {
                     DatePicker(
