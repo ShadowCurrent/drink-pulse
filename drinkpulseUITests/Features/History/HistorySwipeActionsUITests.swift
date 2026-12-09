@@ -12,7 +12,7 @@ final class HistorySwipeActionsUITests: XCTestCase {
     }
 
     private func launchApp(healthWrite: Bool = false) {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_onboarding_done", "YES",
             "-dp_uitest", "YES",

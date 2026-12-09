@@ -17,7 +17,7 @@ final class HistorySearchUITests: XCTestCase {
 
     /// Launch in the test body, not in the nonisolated `setUpWithError` (Swift 6 isolation).
     private func launchAndOpenHistory() {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_onboarding_done", "YES",
             "-dp_uitest", "YES",

@@ -9,7 +9,7 @@ final class HistoryInteractionUITests: XCTestCase {
     }
 
     func launchApp(dataset: String? = nil) {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_onboarding_done", "YES",
             "-dp_uitest", "YES",

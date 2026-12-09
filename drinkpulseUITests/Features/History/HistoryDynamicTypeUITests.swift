@@ -15,7 +15,7 @@ final class HistoryDynamicTypeUITests: XCTestCase {
     private let ax5Category = "UICTContentSizeCategoryAccessibilityXXXL"
 
     private func launchApp(contentSizeCategory: String) {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_onboarding_done", "YES",
             "-dp_uitest", "YES",

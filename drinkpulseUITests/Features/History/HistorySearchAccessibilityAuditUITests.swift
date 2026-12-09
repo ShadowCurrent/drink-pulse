@@ -16,7 +16,7 @@ final class HistorySearchAccessibilityAuditUITests: XCTestCase {
 
     private func launchWithActiveSearch(contentSizeCategory: String?) -> XCUIApplication? {
         pinAppearance(.light)
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += AuditLaunch.arguments(onboarding: false, contentSizeCategory: contentSizeCategory)
         app.launch()
         let tab = app.tabBars.buttons["History"]
