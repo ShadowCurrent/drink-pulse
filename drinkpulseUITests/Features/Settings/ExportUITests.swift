@@ -9,7 +9,7 @@ final class ExportUITests: XCTestCase {
     }
 
     private func launchApp(extraArguments: [String] = []) {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += ["-dp_onboarding_done", "YES", "-dp_uitest", "YES"] + extraArguments
         app.launch()
     }

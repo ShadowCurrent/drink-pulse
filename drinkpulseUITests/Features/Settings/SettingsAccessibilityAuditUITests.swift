@@ -27,7 +27,7 @@ final class SettingsAccessibilityAuditUITests: XCTestCase {
         contentSizeCategory: String?
     ) -> XCUIApplication? {
         pinAppearance(appearance)
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += AuditLaunch.arguments(onboarding: false, contentSizeCategory: contentSizeCategory)
         app.launch()
         let tab = app.tabBars.buttons["Settings"]

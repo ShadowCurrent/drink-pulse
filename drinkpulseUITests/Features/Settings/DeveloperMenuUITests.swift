@@ -10,7 +10,7 @@ final class DeveloperMenuUITests: XCTestCase {
     }
 
     func test_replayOnboarding_rehearsal_keepsSeededProfile() throws {
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         // The seeded profile is Male (UITestSeed.seedFixtures).
         app.launchArguments += ["-dp_onboarding_done", "YES", "-dp_uitest", "YES"]
         app.launch()
@@ -40,7 +40,7 @@ final class DeveloperMenuUITests: XCTestCase {
     /// Health-step toggles write live settings on change, not on Done (review of plan 0052): a
     /// rehearsal must keep them local, so Settings still reads its own value afterwards.
     func test_replayOnboarding_rehearsal_healthStepToggles_leaveSettingsUnchanged() throws {
-        let app = XCUIApplication()
+        let app = XCUIApplication.dpMake()
         app.launchArguments += ["-dp_onboarding_done", "YES", "-dp_uitest", "YES"]
         app.launch()
 

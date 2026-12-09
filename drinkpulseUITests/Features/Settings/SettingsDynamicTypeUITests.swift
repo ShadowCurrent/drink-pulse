@@ -20,7 +20,7 @@ final class SettingsDynamicTypeUITests: XCTestCase {
     ]
 
     private func launchAndOpenSettingsAtAX5() {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += AuditLaunch.arguments(
             onboarding: false, contentSizeCategory: AuditLaunch.ax5Category
         )

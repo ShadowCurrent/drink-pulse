@@ -9,7 +9,7 @@ final class SettingsUITests: XCTestCase {
     }
 
     private func launchApp(unit: String = "metric") {
-        app = XCUIApplication()
+        app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_onboarding_done", "YES",
             "-dp_uitest", "YES",
