@@ -65,6 +65,62 @@ final class PolishLocaleUITests: XCTestCase {
                       "An 'Export complete' alert should appear after saving under pl_PL")
     }
 
+    // MARK: - Onboarding default unit under pl_PL
+
+    func test_onboarding_underPolishLocale_defaultsToMillilitres() throws {
+        launch(baseArguments: ["-dp_uitest", "YES", "-dp_force_onboarding", "YES"])
+
+        let welcomeGetStarted = app.buttons["Get Started"]
+        XCTAssertTrue(welcomeGetStarted.waitForExistence(timeout: 10),
+                      "Welcome step 'Get Started' button should appear at launch")
+        welcomeGetStarted.tap()
+
+        OnboardingWalk.chooseSex("Female", in: app)
+        for step in ["Profile", "Guideline"] {
+            let continueButton = app.buttons["Continue"]
+            XCTAssertTrue(continueButton.waitForExistence(timeout: 5),
+                          "\(step) step 'Continue' button should appear")
+            continueButton.tap()
+        }
+        let healthDone = app.buttons["Done"]
+        XCTAssertTrue(healthDone.waitForExistence(timeout: 5),
+                      "Apple Health step 'Done' button should appear")
+        healthDone.tap()
+
+        let settingsTab = app.tabBars.buttons["Settings"]
+        XCTAssertTrue(settingsTab.waitForExistence(timeout: 10),
+                      "Tab bar should appear after onboarding completion")
+        settingsTab.tap()
+        let volumeUnitPicker = app.buttons.matching(
+            NSPredicate(format: "label CONTAINS 'Millilitres' OR label CONTAINS 'fl oz'")
+        ).firstMatch
+        XCTAssertTrue(volumeUnitPicker.waitForExistence(timeout: 5),
+                      "Volume unit picker should be visible in Settings")
+        XCTAssertTrue(volumeUnitPicker.label.contains("Millilitres"),
+                      "pl_PL should default to millilitres; picker label was '\(volumeUnitPicker.label)'")
+    }
+
+    // MARK: - Add Drink Cancel (in-process system-provided label)
+
+    func test_addDrinkCancel_underPolishLocale_dismissesSheet() throws {
+        launch()
+        let history = app.tabBars.buttons["History"]
+        XCTAssertTrue(history.waitForExistence(timeout: 10), "History tab should exist")
+        history.tap()
+        let addButton = app.buttons["Add Drink"]
+        XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add Drink button should exist")
+        addButton.tap()
+
+        // The cancel control is a system-provided role label (`Button(role: .cancel)`), so it
+        // is matched by position: the leading button of the app-titled bar (UIT-03, D-14).
+        let cancel = app.navigationBars["Add Drink"].buttons.element(boundBy: 0)
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5),
+                      "Add Drink sheet should offer its cancel control under pl_PL")
+        cancel.tap()
+        XCTAssertTrue(app.navigationBars["Add Drink"].waitForNonExistence(timeout: 5),
+                      "The Add Drink sheet should be dismissed after cancelling under pl_PL")
+    }
+
     // MARK: - Helpers
 
     /// Waits up to 10 s for `successAlert`, confirming a system replace alert by position.

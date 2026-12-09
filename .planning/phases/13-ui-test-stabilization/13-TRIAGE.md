@@ -181,6 +181,16 @@ Run 2026-12-08 (Tuesday), one MCP call with the class selector, iPhone 18 Pro, r
 - 2026-12-08: the Task 3 read-first file `.planning/phases/11-ios-27-release-verification/11-EVIDENCE.md`
   does not exist at that path (the Phase 11 directory appears to be archived); RESEARCH quotes its
   relevant lines, which were used instead.
+- 2026-12-09 (13-10): under `(pl)` / `pl_PL` the History row and header keep dot decimals
+  (`Today, 1 drink · 2.0 std`; row `Bottle, 500 ml, 5.0 percent ABV, 2.0 std, logged at 19:27`): the
+  app formats these numbers with a dot regardless of locale. App output, not fixed here; see
+  `.planning/todos/pending/2026-12-06-app-wide-locale-aware-number-formatting.md`.
+- 2026-12-09 (13-10): on the second Polish export run the out-of-process document picker opened as
+  a folder browser (`Browse View (Picker)`, "Na moim iPhonie") with no `DOCPicker.filenameTextField`
+  in the hierarchy; its bar still had `FullDocumentManagerViewControllerNavigationBar` and the last
+  button `DOCPicker.actionButton` ("Zachowaj"). The test now waits for the bar by identifier and checks
+  the filename field only when shown. The failed series (r1 Passed, r2 Failed) moved to
+  `build/p13/summaries/superseded/`; the counted series restarted at r1.
 
 ## Helper migration regression (D-13)
 
@@ -212,3 +222,20 @@ run is fixed in the plan that migrated the file. Plans 13-04 to 13-09 append to 
 | 13-09 | EditVolumeIntegrityUITests | Passed (1 passed, 0 failed) | none (untouched edit keeps the stored 500 ml shown as fl oz; no assertion weakened; summary read from the DerivedData `Logs/Test` copy, the MCP temp bundle was not finalized) | `13-09-EditVolumeIntegrityUITests-class-r1.json` |
 
 Migration complete: 0 bare initializers outside UITestLaunch.swift, 82 helper sites (13-09). Plans 13-08 and 13-09 ran together in one inline session (token budget); SheetDismissTabSwitchUITests and AccessibilityAuditUITests were migrated but not run.
+
+## Polish-locale suite (D-13)
+
+`PolishLocaleUITests` (`Features/Shell/`, launched with `XCUIApplication.dpMake(locale: .polish)`:
+`(pl)` / `pl_PL`), class runs on iPhone 18 Pro (iOS 27.2 simulator).
+
+Cancel label under (pl): English (probe passed; `build/p13/summaries/evidence/13-10-PolishLocaleUITests.test_addDrinkCancel-probe.json`). The test now matches it by position (`navigationBars["Add Drink"].buttons.element(boundBy: 0)`).
+
+| test | r1 | r2 | r3 | note |
+|------|----|----|----|------|
+| test_export_underPolishLocale_savesThroughPanelByIdentifierAndPosition | Passed | Passed | Passed | picker bar by identifier, Save by last index; method series 3 of 3 also passed (`13-10-PolishLocaleUITests.test_export*-r1..r3`) |
+| test_historyToday_underPolishLocale_showsHeaderAndRowTime | Passed | Passed | Passed | 24-hour time (`logged at 19:27`); dot decimals recorded under Deferred observations |
+| test_historyCalendarToday_underPolishLocale_matchesByDayNumber | Passed | Passed | Passed | today cell matched by day number |
+| test_onboarding_underPolishLocale_defaultsToMillilitres | Passed | Passed | Passed | pl_PL defaults to "Millilitres" |
+| test_addDrinkCancel_underPolishLocale_dismissesSheet | Passed | Passed | Passed | position query |
+
+Summaries: `13-10-PolishLocaleUITests-class-r1.json` to `-r3.json` (5 passed each).
