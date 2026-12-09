@@ -85,6 +85,10 @@ enum UITestSeed {
         UserDefaults.standard.removeObject(forKey: AppStorageKeys.weeklySummaryEnabled)
         UserDefaults.standard.removeObject(forKey: AppStorageKeys.pendingOpenInsights)
         UserDefaults.standard.removeObject(forKey: UITestHealthStore.sampleCountKey)
+        UserDefaults.standard.removeObject(forKey: AppStorageKeys.colorScheme)
+        UserDefaults.standard.removeObject(forKey: AppStorageKeys.reminderHour)
+        UserDefaults.standard.removeObject(forKey: AppStorageKeys.reminderMinute)
+        UserDefaults.standard.removeObject(forKey: AppStorageKeys.pendingAddDrink)
     }
 
     // MARK: - Container

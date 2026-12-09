@@ -47,11 +47,15 @@ final class ExportUITests: XCTestCase {
         openDataSection()
         app.buttons["Export All Data"].tap()
 
-        let filenameField = app.textFields["DOCPicker.filenameTextField"]
-        XCTAssertTrue(filenameField.waitForExistence(timeout: 8),
+        // System UI, matched by identifier. The picker may open as a folder browser without
+        // DOCPicker.filenameTextField (seen 2026-12-09), so its bar is the presence signal.
+        let navBar = app.navigationBars["FullDocumentManagerViewControllerNavigationBar"]
+        XCTAssertTrue(navBar.waitForExistence(timeout: 20),
                       "Save panel should present before dismissal")
 
         app.swipeDown(velocity: .fast)
+        XCTAssertTrue(navBar.waitForNonExistence(timeout: 5),
+                      "Swiping down should dismiss the save panel")
 
         XCTAssertFalse(app.alerts["Export Failed"].waitForExistence(timeout: 3),
                        "Dismissing the save panel must not surface a failure alert")
