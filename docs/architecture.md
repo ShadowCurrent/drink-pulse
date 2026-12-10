@@ -419,10 +419,18 @@ Decided in [ADR-0013](decisions/0013-accessibility-motion-and-adaptive-layout.md
     recorded as a warning; no other type on the search field is exempt.
   - Segmented controls in content get an accessibility-size alternative (menu picker or choice
     rows), never an exemption.
-  - Pending owner decision (plan 0043): `SettingsDynamicTypeUITests` exempts `dynamicType` /
-    `textClipped` on the five Preferences picker labels (`.navigationLink` at AX5) and
-    `none#type=nil`, the D11-28 shape, because the audit reports them although nothing clips in
-    the render. `SettingsAccessibilityAuditUITests` (launch viewport) passes without it.
+  - Closure exemptions (`exemptSystemControl`) log each finding as a warning and attach the count per
+    audit call, also when it is zero (13-14).
+  - Single-method exemptions (Phase 13, owner): D13-04 (replaces D0043-4), element-less `textClipped`
+    in the `SettingsDynamicTypeUITests` AX5 audit (`SettingsAuditExemptions`); D13-05, `dynamicType` and
+    `textClipped` on `Volume` in the Edit Drink AX5 audit.
+  - Element-less `contrast` with the tab bar shown (D11-31, `ignoreTabBarElementlessContrast`) is ignored
+    only on the History list, Insights standard and dark, Today dark over limit (D13-02: there the
+    source is app content, a known gap) and Settings AX5 (D13-01). History calendar and search do not
+    use it (D13-06).
+  - The History calendar standard audit checks `dynamicType` in a second pass, with the day's rows
+    scrolled to the top: otherwise the growing calendar pushes the row off the screen and the audit
+    reports texts that do scale (13-14).
 
 ## Concurrency
 

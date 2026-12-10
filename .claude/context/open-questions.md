@@ -394,23 +394,24 @@ checkpoint (moved from step 11 by plan 0051, D0051-4).
 
 **To resolve**: owner device pass (larger test pass).
 
-## History audit findings after the port (plan 0045)
+## History search no-results title at regular sizes (13-14)
 
-**Question**: Are the two remaining History audit findings real defects or audit artifacts?
+**Question**: How should the no-results title get its system size back without a new audit finding?
 
-**Current state** (2026-11-21): `HistoryAccessibilityAuditUITests` 6 / 7,
-`HistorySearchAccessibilityAuditUITests` 1 / 2 after the owner-approved system-control
-exemptions (`HistoryAuditSystemControls`) and D11-29 tab-bar occlusion. Open:
-- `test_historyCalendar_standard_hasNoAuditIssues`: `dynamicType` on the calendar mode's own day
-  header and row texts ("Today", "1 drink · 2.0 std", "Bottle", "std"). The same texts pass in the
-  list variants and the calendar AX5 variant; suspected artifact of the `UICalendarView` relayout.
-- `test_historySearch_active_ax5_hasNoAuditIssues`: `contrast` on "Check the spelling or try a
-  new search." (already `dpSecondaryText`); suspected position under the keyboard at AX5.
-Also unverified: VoiceOver reads calendar decorations as SF Symbol names ("Small circle badge,
-filled"), not the risk level.
+**Current state** (2026-12-10): since 13-13 the title is smaller than the description at regular text
+sizes (`.font(nil)` in `HistorySearchResultsQueryView`), and
+`test_historySearch_active_standard_hasNoAuditIssues` is red on `contrast`. Two fixes cleared the contrast
+finding but added `dynamicType` findings in both variants, and were reverted (13-TRIAGE.md, "V4 regression").
 
-**To resolve**: Accessibility Inspector / device check of both screens; fix at the source if
-real, else an owner decision. Device checks from plan 0045 ("Device check (owner)"): swipe feel,
+**To resolve**: owner decides on a third attempt (lead: one font at every size and a darker icon) or
+another layout.
+
+## History device checks (plan 0045)
+
+VoiceOver reads calendar decorations as SF Symbol names ("Small circle badge, filled"), not the risk
+level (unverified on a device). The two audit findings once listed here were closed in 13-13 and 13-14.
+
+**To resolve**: device checks from plan 0045 ("Device check (owner)"): swipe feel,
 VoiceOver row actions (manual actions kept; never doubled), decorated days, calendar paging and
 Today, search drawer and edge effect, row-build cost while scrolling many pages.
 
@@ -436,27 +437,6 @@ classes. Still unrun: the rest of the list below.
 `WeeklySummaryTapUITests`, `SettingsUITests`, `OnboardingAuthorityUITests`, the four audit
 classes (Dashboard, Insights, History, Settings), `DashboardUITests`, `InsightsUITests`,
 `HistoryInteractionUITests`; expected green except the audit baseline above.
-
-## Settings AX5 picker-label audit exemption (plan 0043, owner deferred 2026-11-21)
-
-**Question**: Accept the exemption in `SettingsDynamicTypeUITests` for
-`dynamicType` / `textClipped` on the five Preferences picker labels
-("Appearance", "Volume Unit", "Alcohol Unit", "Strength Step", "Currency"; renamed by
-plan 0049) and
-`none#type=nil` at AX5?
-
-**Current state** (2026-11-20): at accessibility sizes those pickers use the
-system `.navigationLink` style (plan 0043 D0043-4). The audit reports the two
-types on their system-drawn labels although the render shows nothing clipped
-("Appearance" on one line, values wrapped). Same shape as D11-28 (system Form
-controls on Add Drink step 2). Content controls, so the round-21 policy does
-not cover them. `SettingsAccessibilityAuditUITests` passes without it.
-
-**Owner, 2026-11-21**: deferred to a larger test pass, decided together with
-the device check of the AX5 pickers.
-
-**To resolve**: owner accepts it (record a decision id) or picks another AX
-layout; then remove this entry.
 
 ## Increase Contrast variants for the accent and risk colours (plan 0042)
 

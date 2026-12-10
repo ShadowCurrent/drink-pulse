@@ -5,7 +5,7 @@ milestone_name: Reliability Hardening
 current_phase: 13
 current_phase_name: UI-test stabilization
 status: executing
-stopped_at: Completed 13-13-PLAN.md
+stopped_at: Completed 13-14-PLAN.md
 last_updated: "2026-12-09T20:40:00.000Z"
 last_activity: 2026-12-10
 last_activity_desc: Phase 13 execution started
@@ -14,7 +14,7 @@ progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 21
-  completed_plans: 19
+  completed_plans: 20
   percent: 0
 ---
 
@@ -30,9 +30,9 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 13 (UI-test stabilization) — EXECUTING
-Plan: 14 of 15
+Plan: 15 of 15
 Status: Ready to execute
-Last activity: 2026-12-10 — 13-13 product fixes for V1, V3 (partial) and V4; D13-05 recorded
+Last activity: 2026-12-10 — 13-14 counted exemptions, D13-01/04/05 in code, D11-31 narrowed on History (D13-06)
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -213,6 +213,9 @@ Recent decisions affecting future work:
 - [Phase 13]: D13-05 (owner, 13-13, amends V1 variant-b): keep the app rows; 13-14 exempts `dynamicType` and `textClipped` on `Volume` on EditDrinkAccessibilityAuditUITests.test_editDrink_ax5_hasNoAuditIssues() only, counted and logged; cause is the rows/wheels swap at accessibility sizes. D11-28 on Add Drink step 2 stays needed
 - [Phase 13]: 13-13 V3 (owner): AnyLayout day header and `std` in `.caption` shipped, no Dynamic Type cap on the calendar; test_historyCalendar_standard_hasNoAuditIssues() stays red on 4 row texts; 13-14 gets the unverified proposal to audit after scrolling the row to the top
 - [Phase 13]: 13-13 V4 (owner): at accessibility sizes the no-results state has no icon and the title "No Results" without the query; audit 3/3
+- [Phase 13]: D13-06 (owner, 13-14, D-12): D11-31 stays on the History list audits (6/2/2 ignored) and is removed from the History calendar and search audits (0 ignored)
+- [Phase 13]: 13-14 V3 (owner): test_historyCalendar_standard_hasNoAuditIssues() audits `dynamicType` in a second pass after logging 8 beers and scrolling the rows to the top, no exemption; 3/3
+- [Phase 13]: 13-14 V4 regression, OPEN: test_historySearch_active_standard_hasNoAuditIssues() is red on `contrast` `No Results for “zz”` since 13-13 (`.font(nil)` on the title); two fixes failed and were reverted
 
 ### Pending Todos
 
@@ -327,7 +330,7 @@ Items acknowledged and deferred at milestone close, most recent first.
 ## Session Continuity
 
 Last session: 2026-12-09T17:42:36.424Z
-Stopped at: Completed 13-13-PLAN.md
+Stopped at: Completed 13-14-PLAN.md
 Resume file: None
 
 ## Operator Next Steps

@@ -6532,3 +6532,27 @@ warnings. Still red by decision: `test_editDrink_ax5_hasNoAuditIssues`, `test_hi
 The unit tests, coverage and the full suite were not run; the full suite is proposed to the owner.
 
 Nothing pushed.
+
+## 2026-12-10 15:25 — Phase 13 plan 13-14: counted audit exemptions, D11-31 narrowed
+
+**What changed (UI tests only):**
+- Every finding that passes through `exemptSystemControl` is counted in a kept attachment. `AccessibilityAuditKey` and
+  `AuditLaunch` have their own files.
+- Owner exemptions in code, one audit method each: D13-01 (Settings AX5), D13-04 (Settings scrolling AX5, replaces
+  D0043-4) and D13-05 (Edit Drink AX5).
+- D13-06 (owner): D11-31 stays on the History list audits and is gone from the History calendar and search audits,
+  where it ignored nothing.
+- The History calendar standard audit is green. It checks `dynamicType` after logging 8 beers and scrolling the rows to
+  the top, because the growing calendar otherwise pushes the row off the screen.
+
+**Regression found, still open:** since 13-13 the History search no-results title is smaller than its description at
+regular text sizes, and `test_historySearch_active_standard_hasNoAuditIssues` is red on `contrast`. 13-13 did not run
+that method.
+
+**Rejected alternatives:** two `Text`s in an `if`/`else`, and `.title2.bold()` instead of `nil` for the title. Both
+cleared the contrast finding but added `dynamicType` findings, so they were reverted.
+
+**Verification:** the three exempted methods 3/3, HistoryAccessibilityAuditUITests 3 x 7/7, History search AX5 3/3, Add
+Drink audit class 6/6. The unit tests, coverage and the full suite were not run; the full suite is proposed to the owner.
+
+Nothing pushed.

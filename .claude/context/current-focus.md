@@ -2,13 +2,15 @@
 
 _Update this file at the end of every session._
 
-## Status: v1.5 Phase 13 in progress, 13 of 15 plans done (2026-12-10)
+## Status: v1.5 Phase 13 in progress, 14 of 15 plans done (2026-12-10)
 
-**2026-12-10:** 13-13 shipped the product fixes for the visual audit defects (local commits, nothing pushed).
-Two audit methods stay red by owner decision until 13-14: Edit Drink AX5 (`Volume`, exemption D13-05)
-and History calendar standard (4 row texts).
+**2026-12-10:** 13-14 put the owner's audit exemptions in code (D13-01, D13-04, D13-05), counts every
+system-control exemption, removed D11-31 from the History calendar and search audits (D13-06) and made
+the History calendar standard audit green. Test code only; local commits, nothing pushed.
 
-- **Next:** 13-14 (exemptions D13-01 to D13-05, the V3 remainder), then 13-15 (phase close).
+- **Open:** `test_historySearch_active_standard_hasNoAuditIssues` is red since 13-13 (no-results title too
+  small at regular sizes). Two fixes were reverted; see open-questions.
+- **Next:** owner decision on that regression, then 13-15 (phase close).
 
 ## Historical: v1.5 Phase 12 executed, pending verification (2026-12-07)
 
