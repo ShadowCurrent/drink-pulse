@@ -81,4 +81,4 @@ All are available on the deployment target (the app builds for iOS 27.0 without 
 ## Full suite
 
 Not started. Proposed to the owner and recommended: more than three test classes are affected and the History row and
-header are shared. Decision: pending.
+header are shared. Decision (owner, 2026-12-10): later, not after this plan.
