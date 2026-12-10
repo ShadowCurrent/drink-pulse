@@ -381,3 +381,172 @@ review; it compiles with zero warnings under Swift 6, so the earlier isolation r
 | AddDrinkDragIndicatorUITests | r2 | Passed (1 passed) | waiter version | `13-10-AddDrinkDragIndicatorUITests-class-r2.json` |
 | AddDrinkFlowUITests | r2 | Failed (8 passed, 1 failed) | `test_addDrinkSheet_showsDragIndicator_onBothSteps`: step-2 wait had `timeout: 1`; the waiter evaluated the predicate once, while the "Beer" bar was briefly unresolved (existence retries in the activity log); defect of this change, not a baseline failure | `13-10-AddDrinkFlowUITests-class-r2.json` |
 | AddDrinkFlowUITests | r3 | Passed (9 passed) | step-2 wait uses the default 5 s | `13-10-AddDrinkFlowUITests-class-r3.json` |
+
+## Visual defect decisions (D-09)
+
+Plan 13-12, 2026-12-10 (Thursday), iPhone 18 Pro, iOS 27.2, English launch helper (post-helper). V-ids follow
+the list in `### Visual defects for plan 13-12` above (the ledger order, not the plan's example order: the plan's
+"V1 Edit Drink dark Price" is V8 here). Post-helper single runs: `build/p13/summaries/evidence/13-12-<Class>.<method>-posthelper.json`.
+Elimination experiments: `…-exp-<name>.json` in the same folder (local, uncommitted source changes, each reverted
+before the next run). Renders and screenshots: `build/p13/previews/` (local only).
+
+Evidence method:
+
+- Issue element, frame and description: a temporary, uncommitted probe inside `assertNoAuditIssues` attached a
+  screenshot, `app.debugDescription` and, per issue, `auditType`, element key, element frame, `compactDescription`
+  and `detailedDescription` (attachments only; no pass/fail change). Exported with `xcresulttool export attachments`
+  to `build/p13/attach/13-12-<name>/`. Removed before commit.
+- MCP gap: `DeviceInteractionStartWorkspaceSession` opened a session, but `DeviceInteractionSynthesize` answered
+  "Session not found" for it (the session asks for a separate device-interaction subagent); the session was closed
+  with `DeviceInteractionEndSession`. Screenshots and hierarchies therefore come from the probe above (XCUITest
+  `app.screenshot()` and `app.debugDescription`), as the plan's fallback allows.
+- Contrast: WCAG 2 ratio from saved PNG pixels (`python3 -I`, zlib PNG decode; background = most frequent pixel
+  in the box, foreground = the pixel farthest from it in luminance), run only on files under `build/p13/`.
+  The peak-pixel method gives an upper bound for anti-aliased text.
+- Apple sources (Xcode MCP `DocumentationSearch`): `XCUIAccessibilityAuditType` (audit types `contrast`,
+  `dynamicType`, `textClipped`); `XCUIAccessibilityAuditIssue` (`compactDescription`, `detailedDescription`);
+  HIG Accessibility > Vision (contrast: up to 17 pt 4.5:1, 18 pt and larger 3:1, bold 3:1; check light and dark);
+  HIG Typography > Supporting Dynamic Type (adapt layout at large sizes, keep truncation minimal);
+  SwiftUI `NavigationLinkPickerStyle` / `PickerStyle.navigationLink` ("In navigation stacks, prefer the default
+  menu style"); Accessibility > Testing system accessibility features (contrast calculator in Accessibility
+  Inspector). `TextField(_:text:prompt:)` and `UICalendarView` pages were not needed (V8 not reproduced; the V3
+  experiment moved `UICalendarView` without effect).
+
+### V1 — Edit Drink ax5 dynamicType + textClipped (Volume)
+
+- Issue keys: `screen=Edit Drink variant=ax5 type=dynamicType element=Volume`; `… type=textClipped element=Volume`.
+  Element: `StaticText` (type 48) `Volume`, frame `{36, 732.7, 168.3, 183.7}`, the label node of the system
+  `.navigationLink` Picker row (`Button 'Volume', value: Bottle · 500 ml`). Descriptions: "User will not be able
+  to change the font size of this SwiftUI.AccessibilityNode"; "Text of this SwiftUI.AccessibilityNode may be
+  clipped at larger Dynamic Type sizes."
+- Post-helper: Failed, same two issues (`evidence/13-12-EditDrinkAccessibilityAuditUITests.test_editDrink_ax5_hasNoAuditIssues-posthelper.json`).
+- Measured: nothing clipped. AX5 render `V1-current-ax5.png` shows Volume, Strength, Amount labels on one line
+  and the values wrapped; simulator screenshots `V1-sim-ax5-editdrink.png` (launch), `-scrolled.png`,
+  `-midscroll.png`. System value ink `#7f7f83` on `#ffffff` = 3.99:1 (large text at AX5, above 3:1).
+- Experiments (all reverted): `.pickerStyle(.menu)` at AX5 (`-exp-menu.json`): same two issues; explicit label
+  `Text(…).font(.body)` (`-exp-bodylabel.json`): same two issues; audit after a full swipe (`-exp-scrolled.json`)
+  and after a partial drag with the row fully on screen at y 231.7 (`-exp-midscroll.json`): Volume still flagged.
+  So the flag follows the system Picker row node, not the viewport edge, the picker style or the label font.
+- Owner: the visible text is app-owned (`addDrink.volume`), but the flagged node and its layout are drawn by the
+  system Picker (same family as D11-28 on Add Drink step 2).
+- Options:
+  - **exemption-d13** (D-10): on `EditDrinkAccessibilityAuditUITests.test_editDrink_ax5_hasNoAuditIssues()` only,
+    exempt `dynamicType` on `Volume` and `textClipped` on `Volume` (one type + one key per entry, counted and
+    logged, like D11-28). Evidence: `V1-current-ax5.png`, `V1-sim-ax5-editdrink-midscroll.png`.
+  - **variant-b** (D-09 product): at accessibility sizes replace the three system Picker rows in
+    `DrinkServingSection` with app rows (`NavigationLink` to an option list; label `Text` in `.body`, value `Text`
+    in `Color.dpSecondaryText`). Render `V1-B-rows-ax5.png`; value ink `#57575d` on `#ffffff` = 7.18:1. Shared with
+    Add Drink step 2, so D11-28 could be retired there too. Audit effect not verified in this plan (13-13 verifies;
+    it is a new component, larger change).
+- decision: pending
+
+### V2 — Settings contrast on none#type=nil (standard, dark, ax5)
+
+- Issue key (13-02, Polish baseline): `screen=Settings variant=<standard|dark|ax5> type=contrast element=none#type=nil`.
+- Post-helper: standard **Passed**, dark **Passed**, ax5 **Failed** (`evidence/13-12-SettingsAccessibilityAuditUITests.test_settings_<variant>_hasNoAuditIssues-posthelper.json`).
+  Under the English helper the standard/dark finding has an element: `contrast` on `Weekly Summary`
+  (`StaticText`, frame `{36, 821.2, 132.3, 20.3}`), behind the tab bar (bar at y 791), so D11-29
+  (`ignoreTabBarOccludedContent`) ignores it. Standard/dark are locale-dependent (red Polish, green English); no
+  decision needed for them.
+- ax5 (still red): one `contrast` issue, no element ("Contrast failed for SwiftUI.AccessibilityNode").
+  Screenshot `V2-sim-settings-ax5.png`: the tab bar glass overlaps the Guideline row values.
+  Elimination (`-exp-tabbarhidden.json`): with the tab bar hidden on the Settings tab (local change in
+  `TabBarVisibility.hidesTabBar`), the audit reports **0 issues**. Cause: the system tab bar glass over content
+  (system-owned, identity-less). Visible text on screen: Sex value `#8a8a8e` on `#ffffff` = 3.44:1 (AX5 large text,
+  above 3:1; system menu-picker ink), section headers `#636369` on `#e6eaf4` = 4.96:1, labels 21:1.
+- Options:
+  - **exemption-d13** (D-10): on `SettingsAccessibilityAuditUITests.test_settings_ax5_hasNoAuditIssues()` only,
+    turn on the existing key-scoped opt-in `ignoreTabBarElementlessContrast` (`contrast` + `none#type=nil`, only
+    while the real tab bar is shown; counted and logged). Evidence: `-exp-tabbarhidden.json`, `V2-sim-settings-ax5.png`.
+  - No product variant: the element is the system tab bar glass; nothing app-owned was found.
+- decision: pending
+
+### V3 — History calendar standard dynamicType (day header and row texts)
+
+- Issue keys post-helper (6 app-owned SwiftUI nodes, more than the 3 under the Polish baseline):
+  `Today` `{36, 653, 48, 20.3}`, `1 drink · 2.0 std` `{241, 653, 125, 20.3}`, `Bottle` `{84, 698.3, 45, 20.3}`,
+  `2.0` `{322, 698.8, 26.3, 20.3}`, `std` `{331.7, 721.2, 16.7, 13.3}`, `500 ml · 5.0% · 12:00 PM`
+  `{84, 720.7, 140.3, 14.3}`; all "User will not be able to change the font size of this SwiftUI.AccessibilityNode".
+  32 more `dynamicType` issues on `UILabel` (`UICalendarView` day cells and month header) stay exempted as before.
+- Post-helper: Failed (`evidence/13-12-HistoryAccessibilityAuditUITests.test_historyCalendar_standard_hasNoAuditIssues-posthelper.json`).
+- Measured: the same `HistoryDayHeader` and `HistoryEventRow` use text styles (`.subheadline`, `.footnote`, …),
+  scale at AX5 (render `V3-current-ax5.png`: "Today" header at AX5 size), pass in list mode and pass in
+  `test_historyCalendar_ax5_hasNoAuditIssues()` (13-01 inventory). Screenshot `V3-sim-historycalendar-standard.png`.
+- Experiments (reverted): calendar section removed (`-exp-nocalendar.json`): not usable, the test requires the
+  calendar; `DecoratedCalendar` moved out of the `List` into a `VStack` above it (`-exp-calendaroutside.json`,
+  screenshot `V3-exp-calendaroutside-standard.png`): same 5+ issues. Cause not localized; leads left:
+  the `.animation(…, value: selectedDay)` on the calendar-mode `List`, and the calendar-mode toolbar/selection
+  state. App-owned with identity: no exemption may be offered (UIT-02 prohibition).
+- Options:
+  - **variant-a** (D-09 product): plan 13-13 continues the localization (time-boxed elimination on the two leads)
+    and fixes at the source; no visible design change expected (the texts already scale).
+  - **variant-b**: the owner runs Accessibility Inspector's audit on the calendar day detail in the simulator first,
+    to confirm the finding outside XCUITest; then 13-13 fixes as in variant-a.
+- decision: pending
+
+### V4 — History search ax5 contrast (no-results description)
+
+- Issue key: `screen=HistorySearch variant=ax5 type=contrast element=Check the spelling or try a new search.`;
+  element frame `{19.8, 557, 362.3, 195.7}`, "Contrast failed for SwiftUI.AccessibilityNode". Also present and
+  already handled: `textClipped` on `history.search.field` (native search field) and three
+  `sufficientElementDescription` issues on keyboard `TUIPredictionViewCell`s.
+- Post-helper: Failed (`evidence/13-12-HistorySearchAccessibilityAuditUITests.test_historySearch_active_ax5_hasNoAuditIssues-posthelper.json`).
+- Measured: the keyboard (top at y ≈ 546, prediction bar row) covers the description. Screenshot
+  `V4-sim-historysearch-ax5.png`: description seen through the keyboard glass `#c2c4cb` on `#dfe0e8` = 1.32:1.
+  The same text uncovered on the Frost tint: render `V4-A-top-ax5.png`, `#58585e` on `#e6eaf4` = 5.87:1. Cause: the
+  centered `ContentUnavailableView` on the UIKit-hosted results page (ADR-0015) does not move above the keyboard.
+  App-owned element with identity: product fix only.
+- Options:
+  - **variant-a**: top-anchored, scrollable empty state (`ScrollView` + `.defaultScrollAnchor(.top)` around the
+    `ContentUnavailableView`, small top padding), so title and description sit under the search bar, above the
+    keyboard. Render `V4-A-top-ax5.png` (current centered render: `V4-current-ax5.png`). 5.87:1.
+  - **variant-b**: keep the centered layout and make the results page keyboard-aware (the hosting view honors the
+    keyboard safe area; fix inside the ADR-0015 UIKit area). No preview render possible (no keyboard in previews);
+    13-13 would verify by screenshot.
+- decision: pending
+
+### V5 — Today dark over limit, element-less contrast under D11-31 (D-12)
+
+- Ignored issue: `contrast`, no element, "Contrast nearly passed" / "Contrast is not high enough for
+  SwiftUI.AccessibilityNode unless font size is larger" (between 3:1 and 4.5:1 for small text).
+- Post-helper: Passed, only through the D11-31 opt-in (`evidence/13-12-DashboardOverLimitAccessibilityAuditUITests.test_home_dark_overLimit_hasNoAuditIssues-posthelper.json`).
+- Experiments (reverted): tab bar hidden on Today plus the tab tap skipped (`-exp-tabbarhidden.json`): **still
+  1 contrast issue** (test fails) — the tab bar is **not** the cause on this screen, against the D11-31 premise.
+  "Daily limit" rule caption removed (`-exp-nocaption.json`): still present. Over-limit captions
+  (`LimitGaugeRow`, "… over the limit", red `#ff544d` on `#1f232a` = 4.98:1 peak) recolored (`-exp-captionprimary.json`):
+  still present. Screenshots `V5-sim-today-dark-overlimit.png`, `V5-sim-today-dark-overlimit-tabbarhidden.png`.
+  Remaining leads (over-limit only, element-less): the "This Week" bar annotations and bars, the hero gauge.
+  Cause not localized.
+- Options:
+  - **narrow** (D-12): remove `ignoreTabBarElementlessContrast` from this method in 13-14 and localize/fix the
+    app element in 13-13 (the evidence shows app content, not the tab bar).
+  - **keep**: D11-31 stays on this method for now, recorded with this evidence as a known gap.
+- decision: pending
+
+### V6 — Insights element-less contrast under D11-31 (D-12)
+
+- Post-helper: standard Passed with 5 ignored element-less `contrast` issues, dark Passed with 1
+  (`evidence/13-12-InsightsAccessibilityAuditUITests.test_insights_<standard|dark>_hasNoAuditIssues-posthelper.json`).
+- Elimination (`evidence/13-12-InsightsAccessibilityAuditUITests.test_insights_standard_hasNoAuditIssues-exp-tabbarhidden.json`):
+  with the tab bar hidden on Insights, **0 contrast issues**. Cause: the system tab bar glass; D11-31 holds here.
+- Options: **keep** D11-31 on Insights (record as a D13 outcome); **narrow** is not supported by the evidence.
+- decision: pending
+
+### V7 — Settings AX5 Preferences pickers, D0043-4 (D-11)
+
+- Post-helper: `SettingsDynamicTypeUITests/test_settingsPreferences_atAX5_hasNoClippedOrFixedSizeText()` Passed
+  (`evidence/13-12-SettingsDynamicTypeUITests.test_settingsPreferences_atAX5_hasNoClippedOrFixedSizeText-posthelper.json`).
+  Across 6 audited pages only page 2 reported issues: two `textClipped` on `none#type=nil`, both exempted. **None
+  of the five keyed picker labels** (`Appearance`, `Volume Unit`, `Alcohol Unit`, `Strength Step`, `Currency`) was
+  reported. Screenshot `V7-sim-settings-ax5-page2.png`: nothing clipped in the visible rows; the only cut text sits
+  under the tab bar glass and the navigation bar (scroll position).
+- Options:
+  - **exemption-d13 narrowed** (D-10): replace D0043-4 with one entry, `textClipped` on `none#type=nil`, on this
+    method only; drop the five label keys and `dynamicType` (no longer reported).
+  - **accept D0043-4 as is** under a new D13 id (five labels + `none#type=nil`, `dynamicType` and `textClipped`).
+- decision: pending
+
+### V8 — Edit Drink dark Price contrast (watch)
+
+- Post-helper: Passed, no issue (`evidence/13-12-EditDrinkAccessibilityAuditUITests.test_editDrink_dark_hasNoAuditIssues-posthelper.json`).
+  Still not reproduced (3 runs 2026-12-08 + 1 run 2026-12-10). No variant, no decision; the row stays a watch row.
