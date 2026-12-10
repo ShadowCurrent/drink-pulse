@@ -10,15 +10,6 @@ final class SettingsDynamicTypeUITests: XCTestCase {
         continueAfterFailure = true
     }
 
-    /// Provisional, plan 0043 (pending owner decision, same shape as D11-28): at AX5 the
-    /// Preferences pickers use the system `.navigationLink` style (D0043-4). The audit reports
-    /// `dynamicType` / `textClipped` on their system-drawn labels even where nothing clips
-    /// (preview evidence: "Appearance" on one line, values wrapped). Only these labels and
-    /// the unlabelled system element, only these two types; every other finding still fails.
-    private static let preferencePickerKeys: Set<String> = [
-        "Appearance", "Volume Unit", "Alcohol Unit", "Strength Step", "Currency", "none#type=nil",
-    ]
-
     private func launchAndOpenSettingsAtAX5() {
         app = XCUIApplication.dpMake()
         app.launchArguments += AuditLaunch.arguments(
@@ -40,7 +31,7 @@ final class SettingsDynamicTypeUITests: XCTestCase {
             screen: "Settings",
             variant: "ax5",
             maxPages: 6,
-            exemptElementKeys: Self.preferencePickerKeys
+            exemptSystemControl: SettingsAuditExemptions.elementlessTextClipped // D13-04
         )
     }
 

@@ -12,6 +12,10 @@ import XCTest
 /// launch viewport that is the reminder row and its caption at the default size, and the
 /// Preferences header and the first Preferences row at AX5. Each ignored issue is still recorded as
 /// a warning with its key and frame, and the count is recorded per variant.
+///
+/// The AX5 method has one more exception, D13-01 (owner, 2026-12-10): a `contrast` issue without an
+/// element, only while the tab bar is shown (the D11-31 opt-in). With the tab bar hidden the audit
+/// reports no issue, so the source is the system tab bar glass (V2 in 13-TRIAGE.md).
 @MainActor
 final class SettingsAccessibilityAuditUITests: XCTestCase {
 
@@ -59,7 +63,8 @@ final class SettingsAccessibilityAuditUITests: XCTestCase {
             return
         }
         try assertNoAuditIssues(
-            in: app, types: .all, screen: "Settings", variant: "ax5", ignoreTabBarOccludedContent: true
+            in: app, types: .all, screen: "Settings", variant: "ax5", ignoreTabBarOccludedContent: true,
+            ignoreTabBarElementlessContrast: true // D13-01; D11-31 kept (13-12, 2026-12-10): V2, 0 issues without tab bar
         )
     }
 }

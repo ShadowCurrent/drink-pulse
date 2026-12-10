@@ -1,7 +1,8 @@
 import XCTest
 
 /// Ungated accessibility audit of Edit Drink, pushed inside History (plan 0047, Task 6): the
-/// launch viewport with every audit type, standard, dark and AX5. Every reported issue fails.
+/// launch viewport with every audit type, standard, dark and AX5. Every reported issue fails, except
+/// D13-05 on the AX5 method (see `servingRowSwap`).
 @MainActor
 final class EditDrinkAccessibilityAuditUITests: XCTestCase {
 
@@ -34,6 +35,17 @@ final class EditDrinkAccessibilityAuditUITests: XCTestCase {
         return shown ? app : nil
     }
 
+    /// Owner decision D13-05 (2026-12-10, plan 13-13): `dynamicType` and `textClipped` on `Volume`, on
+    /// the AX5 method only, recorded as a warning and counted. The audit changes the text size, and
+    /// `DrinkServingSection` swaps its rows for wheels below the accessibility sizes; with one control
+    /// at every size the audit reports nothing (V1 in 13-TRIAGE.md). Every other finding still fails.
+    private static func servingRowSwap(_ issue: XCUIAccessibilityAuditIssue) -> String? {
+        guard issue.auditType == .dynamicType || issue.auditType == .textClipped,
+              AccessibilityAuditKey.elementKey(for: issue.element) == "Volume"
+        else { return nil }
+        return "D13-05 serving rows/wheels swap on Volume"
+    }
+
     func test_editDrink_standard_hasNoAuditIssues() throws {
         guard let app = launchAndOpenEdit(contentSizeCategory: nil) else { return }
         try assertNoAuditIssues(in: app, types: .all, screen: "Edit Drink", variant: "standard",
@@ -49,6 +61,7 @@ final class EditDrinkAccessibilityAuditUITests: XCTestCase {
     func test_editDrink_ax5_hasNoAuditIssues() throws {
         guard let app = launchAndOpenEdit(contentSizeCategory: AuditLaunch.ax5Category) else { return }
         try assertNoAuditIssues(in: app, types: .all, screen: "Edit Drink", variant: "ax5",
-                                ignoreTabBarOccludedContent: true)
+                                ignoreTabBarOccludedContent: true,
+                                exemptSystemControl: Self.servingRowSwap)
     }
 }
