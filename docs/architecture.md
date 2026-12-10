@@ -401,6 +401,12 @@ Decided in [ADR-0013](decisions/0013-accessibility-motion-and-adaptive-layout.md
 - `DesignSystem/DPAdaptiveStack.swift` and the `DynamicTypeSize.isAccessibilitySize` rule: side by side at regular
   sizes, stacked at accessibility sizes (`AnyLayout`), `ScaledMetric` for fixed sizes, wrapping instead of one-line
   limits, never a `dynamicTypeSize` range cap.
+- UI-test launch helper (Phase 13, UIT-03): every UI test launches through `XCUIApplication.dpMake(locale:)`
+  (`drinkpulseUITests/Features/Shell/UITestLaunch.swift`), which pins one `-AppleLanguages` / `-AppleLocale` pair,
+  English US by default (`UITestLocale.english`); `dpSetLocale(_:)` replaces the pair, never adds a second one. The
+  helper adds no appearance argument. Runner-side date math uses `UITestCalendar.app` (gregorian, `en_US`, Sunday
+  week start), never `Calendar.current`. `PolishLocaleUITests` runs a small suite under `UITestLocale.polish`
+  (`(pl)` / `pl_PL`); system UI (save panel, alerts) is matched by identifier or position, never by a localized label.
 - Audit tests: ungated per-screen classes (`*AccessibilityAuditUITests`) and the gated full class
   `AccessibilityAuditUITests` (`DP_RUN_A11Y_AUDIT`, opt-in).
 - Audit policy for the native UI port (plan 0040, round 21, owner 2026-11-20):

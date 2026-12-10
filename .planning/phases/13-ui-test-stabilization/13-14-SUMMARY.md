@@ -87,3 +87,6 @@ The test target builds for iOS 27.0 without availability checks.
 ## Full suite
 
 Not started. Proposed to the owner; decision pending.
+
+Owner decision (2026-12-10, at the 13-15 checkpoint): one full suite for the whole phase, run by the owner in a new
+session after 13-15. The result is recorded in 13-15-SUMMARY.md.

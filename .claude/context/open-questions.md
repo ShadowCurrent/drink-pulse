@@ -226,37 +226,19 @@ cycle; a material instead of glass is clean 20 of 20, and the Dashboard `GlassEf
 (`revert-container-only`, 2026-11-13) removed the `553ea58` container; it fixes neither symptom. Nothing is
 device-confirmed, and the flicker was never measured.
 
-**Phase 09 closure (plan 09-10, 2026-11-13)**: Phase 09 closed with this as the D1 exception; MOD-02 is complete with the exception recorded. This entry stays open on purpose. Also still open: empty-data behavior on the device (never measured), the adjacency and ordering assumptions (unchecked), and a full `RunAllTests` run to confirm the two skipped harness tests stay skipped (only `GetTestList` confirmed it).
+**Phase 09 closure (plan 09-10, 2026-11-13)**: Phase 09 closed with this as the D1 exception; MOD-02 is complete with the exception recorded. This entry stays open on purpose. Also still open: empty-data behavior on the device (never measured), the adjacency and ordering assumptions (unchecked). (The skipped-harness check is moot since 13-15 removed the guard.)
 
 **Status**: Deferred by the owner on 2026-11-13 out of Phase 09 to the pending todo
 `.planning/todos/pending/2026-09-18-diagnose-dashboard-flash-after-sheet-dismissal.md` (resume recipe inside).
 Evidence round kept for resumption: worktree `/Users/fempter/Developer/drinkpulse-diag/work`, standalone
 `/Users/fempter/Developer/drinkpulse-diag/minimal-repro`, and all `diag/09-flash-*` and `diag/09-crash-r2-*`
-branches (the `v1`, `v3`, `v4` worktrees were removed after their diffs were recorded). Two harness tests are
-skipped in the scheme until this is resolved. Still open: H1 to H6, crash candidates G1 to G6 (never measured),
+branches (the `v1`, `v3`, `v4` worktrees were removed after their diffs were recorded). The two harness tests were skipped until plan 13-15 (see the update below). Still open: H1 to H6, crash candidates G1 to G6 (never measured),
 the video flicker metric, the unsubmitted Apple Feedback draft, and owner-device confirmation.
 
-## History edit UI tests fail on their own
-
-**Question**: Why do `HistoryInteractionUITests/test_editCustomNameAndNotes_persist` and
-`test_editCategoryChange_persists` fail on the iOS 27.2 simulator?
-
-**Current state**: Found at the plan 09-08 scoped gate (2026-11-13). Both fail deterministically, also on retry and
-with the `GlassEffectContainer` put back, so they are pre-existing and unrelated to the Dashboard. Waived by name
-for Phase 09 by the owner; tracked in `.planning/todos/pending/2026-11-13-history-edit-uitests-failing.md`.
-
-**To resolve**: Diagnose and fix the edit flow or the tests (for example `/gsd-debug`), then confirm the History UI
-suite is green.
-
-Phase 11 full run (2026-11-15): passed (ledger DL-T02, DL-T03, observation DL-O02). The two tests had failed in the
-Phase 11 scoped run G3 (2026-11-14); the entry stays open because the result differs between runs.
-
-Plan 0047 (2026-11-23): both passed in the History / Edit batch with Edit pushed inside History
-(Save through `drinkForm.confirm`, type row by identifier). One more clean run at the next
-full-suite checkpoint (end of step 8) can close this entry and its todo.
-
-Plan 0048 (2026-11-25): the owner skipped the step 8 full suite (D0048-15), so this entry stays
-open until the next full run.
+**Update 2026-12-10 (plan 13-15)**: the two sheet-mode harness tests are no longer gated. Each passed 5 of 5
+isolated runs by explicit id on the iPhone 18 Pro simulator (iOS 27.2) without the crash, so the
+`DP_RUN_FLASH_HARNESS` guard was removed; they now run in the normal suite. The flicker itself is still not
+diagnosed, and the Phase 18 re-evaluation stays deferred.
 
 ## Deferred Phase 09 code-review findings
 
@@ -303,18 +285,6 @@ all calculation changes.
   `RunAllTests` at the next natural checkpoint (milestone close / release build); scoped
   classes of the plan were green.
 
-## Plan 0049 flaky tests (2026-11-25)
-
-**Question**: Are two tests that failed intermittently in the plan 0049 gate runs real problems?
-
-**Current state**: `ExportUITests` (system save panel not shown within 8 s after the tap; 2/2,
-0/2, 1/2 across runs) and `SettingsAccessibilityAuditUITests.test_settings_dark_hasNoAuditIssues`
-(`dynamicType` on "Strength Step" once, green on rerun). Owner decisions on the other plan 0049
-follow-ups (2026-11-25): Title Case outside the `VOICE.md` table stays as is; the weekly hints
-stay (the notification shows no exact number); no device check for now.
-
-**To resolve**: watch both in the next full run; then delete this entry.
-
 ## Plan 0048 follow-ups for the owner (2026-11-25)
 
 **Question**: Device checks left open by plan 0048 (onboarding and first run).
@@ -355,10 +325,8 @@ stay (the notification shows no exact number); no device check for now.
   List label icon produced element-less `textClipped` / `dynamicType` audit findings at AX5.
 - `AuditSearchField` exempts `textClipped` on the native search field placeholder on Add Drink,
   extending the owner's History decision (plan 0045) to the second search field.
-- `HistoryAccessibilityAuditUITests.test_historyCalendar_standard_hasNoAuditIssues` fails with
-  `dynamicType` on the selected day's rows ("Today", "1 drink · 2.0 std", row texts). It fails
-  the same way at `d6fbfad` (before Edit was pushed), so it predates plan 0047's History
-  change; not diagnosed.
+- Resolved in Phase 13 (13-13, 13-14): the History calendar standard audit `dynamicType` on the
+  day rows; the audit is green with the rows scrolled to the top.
 - `DashboardOverLimitAccessibilityAuditUITests.test_home_dark_overLimit_hasNoAuditIssues`:
   `contrast` on `today.status` recurred (plan 0046 saw it stop); the Today screen is not
   changed in plan 0047.
@@ -380,8 +348,9 @@ checkpoint (moved from step 11 by plan 0051, D0051-4).
   (`DesignSystem/DPPercent.swift`): nearest whole percent, ties to even, guarded so the number
   agrees with the risk state; display only, no calculation change.
 - Element-less `contrast` findings on Insights (standard 4, dark 1) and Today dark over limit (1)
-  are ignored under D11-31; bisection did not localize them (not the chart axes, the navigator
-  centre or its buttons). Check with Accessibility Inspector on a device.
+  are ignored under D11-31. Settled in Phase 13 (owner, 2026-12-10): D13-03 keeps D11-31 on
+  Insights (tab bar glass confirmed); D13-02 keeps it on Today dark over limit as a known gap
+  (app content, not localized). A device check with Accessibility Inspector is still welcome.
 - `RunSomeTests` / `GetTestList` kept listing deleted tests (`greetingText`,
   `effectiveRiskLevel`) as "Passed" from a stale index (tooling, not app code).
 
@@ -404,6 +373,24 @@ the keyboard suggestion slots (13-TRIAGE.md, "V4 regression"). Neither cause is 
 
 **To resolve**: for the slots, read the keyboard frame when a finding is reported, not once before the audit.
 For `dynamicType`, collect another failing recording if it comes back.
+
+**Update 2026-12-10 (plan 13-15 sweep)**: the standard variant failed once too, with `dynamicType` on the same two
+texts (title and description), after several hours of runs on one simulator boot. After a simulator restart the class
+passed 2/2. Recording: `build/p13/attach/13-15-HistorySearch-all/` (local only). See also "Audit `dynamicType` false
+positives after long simulator sessions".
+
+## Audit `dynamicType` false positives after long simulator sessions (13-15)
+
+**Question**: Why do audits report `dynamicType` at the default text size on screens whose code did not change?
+
+**Current state** (2026-12-10, closeout sweep of plan 13-15): `SettingsAccessibilityAuditUITests` standard failed 2 of 2
+class runs on `dynamicType` `Strength Step`, and the History search standard audit failed once on its two no-results
+texts. The same classes were green earlier that day. After a simulator restart (no erase) both passed (Settings after
+one runner disconnect). `Strength Step` was seen once before (plan 0049, dark, green on rerun). Cause not proven. Lead:
+the audit reads a frame while it changes the text size, more often on a long-running simulator boot.
+
+**To resolve**: if it recurs, restart the simulator before audit gates, or record a failing run with the hierarchy at
+the moment of the finding. Evidence: 13-TRIAGE.md, "Red sweep runs".
 
 ## History device checks (plan 0045)
 
@@ -606,5 +593,8 @@ The full UI run for audit M10 (parallel, then each failing test re-run alone) le
 - Fail alone too, NOT pinned by an earlier record: `SettingsAccessibilityAuditUITests` (all 3 variants, `contrast` on `none#type=nil`; also fails on dbec0ecd, before the batch, so not caused by M1), `AddDrinkTypeListUITests.test_step1_showsSections_andNoRecent_whenNoHistory` ("Recent must be hidden when there is no history"), `EditDrinkAccessibilityAuditUITests` dark (`contrast` on Price) and ax5 (`dynamicType`/`textClipped` on Volume). The last two were not checked on a pre-batch commit; the batch did not touch Add Drink or Edit Drink.
 
 Owner decision 2026-12-05: the serial failures above join audit item L3 (`.planning/AUDIT-BACKLOG-2026-11-30.md`).
+
+**Update 2026-12-10 (Phase 13)**: the serial failures above are fixed or exempted by owner decision (13-TRIAGE.md);
+all their classes passed in the plan 13-15 closeout sweep.
 
 **To resolve**: whether parallel UI tests are retried after the parallel-only failures are understood.

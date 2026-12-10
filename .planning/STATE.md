@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 13
 current_phase_name: UI-test stabilization
 status: executing
-stopped_at: Completed 13-14-PLAN.md
-last_updated: "2026-12-09T20:40:00.000Z"
+stopped_at: Completed 13-15-PLAN.md
+last_updated: "2026-12-10T22:45:00.000Z"
 last_activity: 2026-12-10
-last_activity_desc: Phase 13 execution started
+last_activity_desc: Phase 13 all 15 plans executed; full suite pending (owner, new session)
 state_head: 1ca047c359cfdd2f884eca2d26fa315a9c7dd469
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 21
-  completed_plans: 20
+  completed_plans: 21
   percent: 0
 ---
 
@@ -30,9 +30,9 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 13 (UI-test stabilization) — EXECUTING
-Plan: 15 of 15
-Status: Ready to execute
-Last activity: 2026-12-10 — 13-14 counted exemptions, D13-01/04/05 in code, D11-31 narrowed on History (D13-06)
+Plan: 15 of 15 (all executed)
+Status: Executed; full suite pending (owner runs it in a new session), then GSD verify
+Last activity: 2026-12-10 — 13-15 D1 harness un-gated (5/5 per method), closeout sweep 14/14 classes green
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -216,18 +216,17 @@ Recent decisions affecting future work:
 - [Phase 13]: D13-06 (owner, 13-14, D-12): D11-31 stays on the History list audits (6/2/2 ignored) and is removed from the History calendar and search audits (0 ignored)
 - [Phase 13]: 13-14 V3 (owner): test_historyCalendar_standard_hasNoAuditIssues() audits `dynamicType` in a second pass after logging 8 beers and scrolling the rows to the top, no exemption; 3/3
 - [Phase 13]: 13-14 V4 regression, fixed: the History search no-results title uses `.title2.bold()` at every size; class 3/3, standard 12/12, ax5 15/16 (one unexplained `dynamicType` failure, see open-questions)
+- [Phase 13]: 13-15 D1: both SheetDismissTabSwitchUITests sheet methods 5/5 by explicit id, no crash; guard, helper and guard doc text removed (un-gated)
+- [Phase 13]: 13-15 sweep: 14/14 classes green on their newest run; Settings standard (`dynamicType` Strength Step, 2 runs) and History search standard (`dynamicType` no-results texts, 1 run) red before a simulator restart (owner), green after; cause not proven (open-questions)
+- [Phase 13]: 13-15 full suite (owner, 2026-12-10): run in a new owner-started session; result not yet recorded
 
 ### Pending Todos
 
 - [2026-08-27] [general] Add practical History list filtering — [todo file](.planning/todos/pending/2026-08-27-add-practical-history-list-filtering.md) — Needs Prefer native SwiftUI controls: `.searchable` for case- and.
 - [2026-08-27] [general] Scope name autocomplete by drink category and ABV — [todo file](.planning/todos/pending/2026-08-27-scope-name-autocomplete-by-drink-category-and-abv.md)
 - [2026-09-18] [general] Diagnose Dashboard flash after sheet dismissal — [todo file](.planning/todos/pending/2026-09-18-diagnose-dashboard-flash-after-sheet-dismissal.md)
-- [2026-11-13] [testing] Stabilize flaky Export dismiss UI test (save panel did not present) — [todo file](.planning/todos/pending/2026-11-13-export-dismiss-uitest-flaky.md)
-- [2026-11-13] [testing] Diagnose failing History edit UI tests (name/notes and category change) — [todo file](.planning/todos/pending/2026-11-13-history-edit-uitests-failing.md)
 - [2026-11-13] [general] Triage deferred Phase 09 code-review findings (WR-01 to WR-04, IN-01 to IN-04) — [todo file](.planning/todos/pending/2026-11-13-triage-deferred-phase-09-review-findings.md)
-- [2026-11-22] [testing] Decide Settings AX5 picker audit exemption — [todo file](.planning/todos/pending/2026-11-22-decide-settings-ax5-picker-audit-exemption.md)
 - [2026-11-22] [testing] Finish plan 0044 scoped gate run — [todo file](.planning/todos/pending/2026-11-22-finish-plan-0044-scoped-gate-run.md)
-- [2026-11-22] [testing] Localize element-less contrast and History audit findings — [todo file](.planning/todos/pending/2026-11-22-localize-element-less-contrast-and-history-audit-findings.md)
 - [2026-11-22] [ui] Name secondary ink and add Increase Contrast variants — [todo file](.planning/todos/pending/2026-11-22-name-secondary-ink-and-add-increase-contrast-variants.md)
 - [2026-11-22] [testing] Pin missing Today / Insights review tests — [todo file](.planning/todos/pending/2026-11-22-pin-missing-today-insights-review-tests.md)
 - [2026-11-22] [general] Remove dead Today / Insights code and keys — [todo file](.planning/todos/pending/2026-11-22-remove-dead-today-insights-code-and-keys.md)
@@ -329,11 +328,13 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-09T17:42:36.424Z
-Stopped at: Completed 13-14-PLAN.md
+Last session: 2026-12-10T22:45:00.000Z
+Stopped at: Completed 13-15-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
 
+- Phase 13: run the full suite in a new session (owner decision 2026-12-10), record it in 13-15-SUMMARY.md, then GSD verify Phase 13
+- Then Phase 14 (store recovery safety net)
 - Discuss Phase 12 with /gsd-discuss-phase 12 (owner decision D1 on read-only probes first), then /gsd-plan-phase 12
 - A3-1 (`#Index` on `consumptionDate`) is now Phase 17 as `SchemaV6` + `MigrationStage`, strictly after Phases 14 and 15

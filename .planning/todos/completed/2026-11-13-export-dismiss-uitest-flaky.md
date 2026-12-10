@@ -33,3 +33,7 @@ save panel, a separate system process whose presentation time varies on the simu
 Check how the test waits for the save panel (timeout and the element it queries). Match the
 panel by a stable identifier or element type, never by a localized label (the simulator system
 locale is Polish). Raise the wait if needed, then confirm stability with several consecutive runs.
+
+## Resolution
+
+Resolved 2026-12-10 in Phase 13 (13-11): the test waits up to 20 s for the picker bar by identifier (folder-browser variant of the save panel); 5/5 isolated, class green in the 13-15 closeout sweep.

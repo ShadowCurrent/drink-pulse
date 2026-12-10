@@ -2,15 +2,23 @@
 
 _Update this file at the end of every session._
 
-## Status: v1.5 Phase 13 in progress, 14 of 15 plans done (2026-12-10)
+## Status: v1.5 Phase 13 executed, 15 of 15 plans; full suite pending (2026-12-10)
 
-**2026-12-10:** 13-14 put the owner's audit exemptions in code (D13-01, D13-04, D13-05), counts every
-system-control exemption, removed D11-31 from the History calendar and search audits (D13-06) and made
-the History calendar standard audit green. It also fixed the History search no-results title, which was
-too small since 13-13 (the only product change). Local commits, nothing pushed.
+**2026-12-10:** 13-15 closed the phase work. The D1 harness tests in `SheetDismissTabSwitchUITests` passed 5 of 5
+isolated runs per method without the old simulator crash, so their guard is gone and they run in the normal suite. The
+closeout sweep ran 14 classes; all are green on their newest run. Two audit classes (Settings standard, History search
+standard) failed on `dynamicType` before a simulator restart and passed after it. All Phase 13 todos are closed. Local
+commits, nothing pushed.
 
-- **Open:** the History search AX5 audit fails rarely (1 of 16 runs); see open-questions.
-- **Next:** 13-15 (phase close); the owner decides on the full suite.
+- **Open:** audit `dynamicType` false positives after long simulator sessions, and the rare History search AX5 failure
+  (open-questions).
+- **Next:** the owner runs the full suite in a new session (decision 2026-12-10) and records it in 13-15-SUMMARY.md;
+  then GSD verify Phase 13, then Phase 14 (store recovery safety net).
+
+## Historical: v1.5 Phase 13, 13-14 (2026-12-10)
+
+13-14 put the owner's audit exemptions in code (D13-01, D13-04, D13-05), counted every system-control exemption,
+removed D11-31 from the History calendar and search audits (D13-06) and fixed the History search no-results title.
 
 ## Historical: v1.5 Phase 12 executed, pending verification (2026-12-07)
 

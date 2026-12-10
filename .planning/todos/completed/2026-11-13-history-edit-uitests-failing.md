@@ -49,3 +49,7 @@ isolation on HEAD and on an earlier commit to find when they started failing
 (`git bisect` over the History and Edit files), then decide whether the app or the
 test is wrong. If the app is wrong, add a failing regression test first, per the
 project testing rules. Consult Apple documentation and Xcode MCP first.
+
+## Resolution
+
+Resolved 2026-12-10 in Phase 13 (13-11): name/notes not reproduced (5/5); category change was an app crash in the wheel pickers, fixed with `.id(category)` on `DrinkServingSection`; HistoryInteractionUITests 18/18 in the 13-15 closeout sweep.

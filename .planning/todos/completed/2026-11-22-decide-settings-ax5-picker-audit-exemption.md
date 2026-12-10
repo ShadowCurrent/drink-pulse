@@ -17,3 +17,7 @@ nothing clipped; same shape as D11-28. Owner deferred it to the device check (20
 
 Owner accepts (decision id) or picks another AX layout after the AX5 device check; then remove
 the open-questions entry.
+
+## Resolution
+
+Resolved 2026-12-10 in Phase 13 (13-12, 13-14): owner decision D13-04 replaces D0043-4 and exempts only element-less `textClipped` in the SettingsDynamicTypeUITests AX5 audit; class green in the 13-15 closeout sweep.

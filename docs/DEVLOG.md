@@ -6572,3 +6572,25 @@ HistorySearchUITests 10/10. Build without warnings. The unit tests, coverage and
 slots. Neither cause is proven (open-questions).
 
 Nothing pushed.
+
+## 2026-12-10 23:15 — Phase 13 plan 13-15: D1 harness un-gated, closeout sweep
+
+**What changed:**
+- The two sheet-mode tests in `SheetDismissTabSwitchUITests` are no longer gated by `DP_RUN_FLASH_HARNESS`. Each passed
+  5 of 5 isolated runs by explicit id on the iPhone 18 Pro simulator (iOS 27.2) without the Phase 09 crash (D-03, D-17).
+- Closeout sweep over the 14 triaged classes: all green on their newest run. No skip was added since ca0b1830 and the
+  scheme has no skipped tests; the five remaining conditional skips are environment checks (13-TRIAGE.md).
+- `docs/architecture.md` describes the launch helper (`dpMake`, `UITestLocale`, `UITestCalendar`) and the Polish
+  suite. Four Phase 13 todos moved to completed.
+
+**Key decisions (Phase 13):** English US launch helper for every UI test (D-13, D-16); 5 of 5 for timing rows and the
+D1 methods (D-17); owner exemptions D13-01 to D13-06. Rejected: an `en_DE` default, skipping tests in the scheme, and
+retries to green.
+
+**Sweep stops (owner):** Settings standard failed twice on `dynamicType` `Strength Step` and History search standard
+once on its no-results texts, with no code change since their green runs that day. After a simulator restart both
+passed. Cause not proven (open-questions).
+
+**Full suite:** proposed (recommended). Owner decision 2026-12-10: the owner runs it in a new session; not started here.
+
+Nothing pushed.

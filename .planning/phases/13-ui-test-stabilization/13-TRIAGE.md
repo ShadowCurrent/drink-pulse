@@ -674,3 +674,62 @@ D11-31 kept: Insights standard and dark (D13-03, V6)
 D11-31 kept: History list (D13-06; 6 ignored in standard, 2 in dark, 2 in ax5)
 D11-31 narrowed: History calendar (D13-06; 0 ignored); class 3/3, `13-14-HistoryAccessibilityAuditUITests-narrow-r1.json` to `-r3.json`
 D11-31 narrowed: History search (D13-06; 0 ignored); ax5 3/3; standard was red only on the V4 regression key until the title fix, then class 3/3 (`-titlefix-r10` to `-r12`). The software keyboard was off screen in class r1 (seen in the probe right after it) and on screen in class r2 and the ax5 series
+
+## Closeout sweep
+
+Plan 13-15, 2026-12-10 (Thursday), iPhone 18 Pro, iOS 27.2, content size large. One `RunSomeTests` call per class
+(Xcode MCP), destination set to iPhone 18 Pro before every call. Summaries in `build/p13/summaries/`. The pass gate
+(`13-runs-gate.sh --class latest`) passes for all 14 classes. Red runs are kept below; none was repeated without the
+owner's decision.
+
+| class | result (newest run) | tests | summary file |
+|-------|---------------------|-------|--------------|
+| AddDrinkTypeListUITests | Passed | 5/5 | `13-15-AddDrinkTypeListUITests-class-r1.json` |
+| HistoryInteractionUITests | Passed | 18/18 | `13-15-HistoryInteractionUITests-class-r1.json` |
+| ExportUITests | Passed | 5/5 | `13-15-ExportUITests-class-r1.json` |
+| HistoryUnitDisplayUITests | Passed | 1/1 | `13-15-HistoryUnitDisplayUITests-class-r1.json` |
+| EditDrinkAccessibilityAuditUITests | Passed | 3/3 | `13-15-EditDrinkAccessibilityAuditUITests-class-r1.json` |
+| SettingsAccessibilityAuditUITests | Passed (r4; r1 to r3 red, see below) | 3/3 | `13-15-SettingsAccessibilityAuditUITests-class-r4.json` |
+| SettingsDynamicTypeUITests | Passed | 2/2 | `13-15-SettingsDynamicTypeUITests-class-r1.json` |
+| HistoryAccessibilityAuditUITests | Passed | 7/7 | `13-15-HistoryAccessibilityAuditUITests-class-r1.json` |
+| HistorySearchAccessibilityAuditUITests | Passed (r2; r1 red, see below) | 2/2 | `13-15-HistorySearchAccessibilityAuditUITests-class-r2.json` |
+| DashboardAccessibilityAuditUITests | Passed | 3/3 | `13-15-DashboardAccessibilityAuditUITests-class-r1.json` |
+| DashboardOverLimitAccessibilityAuditUITests | Passed | 1/1 | `13-15-DashboardOverLimitAccessibilityAuditUITests-class-r1.json` |
+| InsightsAccessibilityAuditUITests | Passed | 4/4 | `13-15-InsightsAccessibilityAuditUITests-class-r1.json` |
+| PolishLocaleUITests | Passed | 5/5 | `13-15-PolishLocaleUITests-class-r1.json` |
+| UITestLaunchTests | Passed | 3/3 | `13-15-UITestLaunchTests-class-r1.json` |
+
+### Red sweep runs (owner decisions at each stop)
+
+| run | time | failing test | finding |
+|-----|------|--------------|---------|
+| Settings class r1 | 21:48 | `SettingsAccessibilityAuditUITests/test_settings_standard_hasNoAuditIssues()` | `screen=Settings variant=standard type=dynamicType element=Strength Step`; dark and ax5 passed; no failure screenshot (manifest only) |
+| Settings class r2 | 21:51 | same | same key (owner: repeat the class once, openly) |
+| HistorySearch class r1 | 22:01 | `HistorySearchAccessibilityAuditUITests/test_historySearch_active_standard_hasNoAuditIssues()` | `type=dynamicType` on `No Results for “zz”` and on `Check the spelling or try a new search.`; ax5 passed; recording `build/p13/attach/13-15-HistorySearch-all/904B1870-0AFD-4E59-A6A1-D83591AE70D0.mp4` |
+| (owner) | 22:10 | — | simulator restarted (shutdown and boot, no erase); content size large, appearance light afterwards |
+| Settings class r3 | 22:14 | `test_settings_standard_hasNoAuditIssues()` | `Lost connection to testmanagerd` (runner, first test after the restart; no audit verdict) |
+| HistorySearch class r2 | 22:18 | — | Passed 2/2 |
+| Settings class r4 | 22:23 | — | Passed 3/3 (owner: one more open run) |
+
+Both red keys were `dynamicType` at the default size on screens whose code did not change since the green 13-14 runs
+of the same day (Settings 13:36, History search 19:55); only `HistorySearchResultsQueryView` (title font) and the D1
+harness changed in between. After the simulator restart both classes passed. Cause not proven; lead: the audit reads a
+frame while the text size changes, more often after several hours of runs on one simulator boot (the 13-14 AX5 failure
+showed text one frame off its final position). The `Strength Step` key was seen once before (plan 0049, dark variant).
+Tracked in open-questions ("Audit `dynamicType` false positives after long simulator sessions").
+
+## No-skip check (success criterion 2)
+
+- `git diff ca0b1830 -- drinkpulseUITests > build/p13/13-15-uitests.diff`: 0 added lines with `XCTSkip`.
+- `drinkpulse.xcodeproj/xcshareddata/xcschemes/drinkpulse.xcscheme`: 0 `SkippedTests` nodes.
+- The D1 guard `skipUnlessFlashHarnessEnabled()` was removed (Task 1), so the skip sites went from 6 to 5.
+
+## Existing conditional skips
+
+| file | condition | owner / reason | verdict |
+|------|-----------|----------------|---------|
+| `ShellNavigationUITests` | `XCUIVoiceOverService` fails to start (`throw XCTSkip`) | VoiceOver service unavailable on the host | kept: environment-conditional, not a blanket skip |
+| `ReduceMotionDashboardUITests` (2 sites) | `XCTSkipIf(UIAccessibility.isReduceMotionEnabled)` | device has Reduce Motion on; the test drives it through a launch argument | kept: environment-conditional, not a blanket skip |
+| `ReduceMotionHistoryUITests` | `XCTSkipIf(UIAccessibility.isReduceMotionEnabled)` | same as above | kept: environment-conditional, not a blanket skip |
+| `AccessibilityAuditUITests` | `XCTSkipUnless` on `DP_RUN_A11Y_AUDIT` | D11-26: gated full audit class, opt-in | kept: environment-conditional, not a blanket skip |
+| `SheetDismissTabSwitchUITests` | removed in 13-15 | D1 guard, un-gated after 5/5 per method | removed |

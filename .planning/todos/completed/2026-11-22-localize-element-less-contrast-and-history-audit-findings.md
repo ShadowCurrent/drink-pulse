@@ -25,3 +25,7 @@ Audit findings are ignored or unexplained:
 Accessibility Inspector on device / simulator for each; fix at the source if real, else an
 owner decision with an id. Narrow D11-31 back if the cause is found. Source: open-questions
 "Plan 0046 open items", "History audit findings after the port (plan 0045)".
+
+## Resolution
+
+Resolved 2026-12-10 in Phase 13 (13-12 to 13-14, owner decisions D13-02, D13-03, D13-06): D11-31 kept on Insights and Today over limit, removed from History calendar and search; History calendar and search audits fixed at the source; all audit classes green in the 13-15 closeout sweep.
