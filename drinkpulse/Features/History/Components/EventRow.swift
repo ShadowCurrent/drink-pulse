@@ -54,8 +54,9 @@ struct EventRow: View {
                 Text(strings.amount)
                     .monospacedDigit()
                     .font(.body.weight(.medium))
+                // Not `.caption2`: the audit reports `dynamicType` on it (13-13, V3).
                 Text(strings.unitLabel)
-                    .font(.caption2)
+                    .font(.caption)
                     .foregroundStyle(Color.dpSecondaryText)
             }
         }

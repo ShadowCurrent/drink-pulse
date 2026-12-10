@@ -47,9 +47,6 @@
         }
       }
     },
-    "%lld×" : {
-
-    },
     "^[%lld day](inflect: true)" : {
 
     },
@@ -858,6 +855,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check the spelling or try a new search."
+          }
+        }
+      }
+    },
+    "history.search.noResults.shortTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Results"
           }
         }
       }

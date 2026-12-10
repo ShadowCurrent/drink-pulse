@@ -1,11 +1,20 @@
 import SwiftUI
 
-/// Section header of one History day: title leading, "N drinks · total" trailing; stacks when
-/// the line no longer fits (large Dynamic Type) via `ViewThatFits` (plan 0045, D0045-2).
+/// Section header of one History day: title leading, "N drinks · total" trailing; stacked at
+/// accessibility sizes. `AnyLayout` keeps both texts' identity across sizes, where `ViewThatFits`
+/// swapped them and the audit reported `dynamicType` on both (13-13, V3).
 struct HistoryDayHeader: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     let title: String
     let total: HistoryDayTotal
     let unitContext: RowUnitContext
+
+    private var layout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+    }
 
     private var totalText: Text {
         let amount = unitContext.alcoholUnit.formattedValue(total.massGrams, guideline: unitContext.guideline)
@@ -15,16 +24,13 @@ struct HistoryDayHeader: View {
     }
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(title)
+        layout {
+            Text(title)
+            if !dynamicTypeSize.isAccessibilitySize {
                 Spacer(minLength: 8)
-                totalText.monospacedDigit()
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                totalText.monospacedDigit()
-            }
+            totalText.monospacedDigit()
+                .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
         }
         // The system grey fails contrast on the Frost tint (open question "Contrast-safe
         // secondary ink").
@@ -53,6 +59,18 @@ private let previewUnits = RowUnitContext(alcoholUnit: .standardDrinks, guidelin
         }
     }
     .listStyle(.insetGrouped)
+}
+
+#Preview("Header · XXXL") {
+    List {
+        Section {
+            Text(verbatim: "Row")
+        } header: {
+            HistoryDayHeader(title: "Wednesday, Nov 18", total: previewTotal, unitContext: previewUnits)
+        }
+    }
+    .listStyle(.insetGrouped)
+    .dynamicTypeSize(.xxxLarge)
 }
 
 #Preview("Header · AX5") {

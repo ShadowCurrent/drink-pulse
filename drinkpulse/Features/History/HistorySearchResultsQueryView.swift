@@ -6,6 +6,7 @@ import SwiftData
 struct HistorySearchResultsQueryView: View {
     @Query private var events: [ConsumptionEvent]
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var sections: [DaySection] = []
 
     private let filter: HistorySearchFilter
@@ -33,12 +34,14 @@ struct HistorySearchResultsQueryView: View {
         Group {
             if events.isEmpty {
                 // A ScrollView, not a List overlay, so the empty state can
-                // grow with Dynamic Type instead of clipping (audit).
+                // grow with Dynamic Type instead of clipping (audit). Anchored to the top:
+                // the page does not move above the keyboard (13-13, V4).
                 ScrollView {
                     emptyState
                         .frame(maxWidth: .infinity)
-                        .padding(.top, 48)
+                        .padding(.top, dynamicTypeSize.isAccessibilitySize ? 8 : 48)
                 }
+                .defaultScrollAnchor(.top)
                 .brandBackground()
             } else {
                 resultsList
@@ -74,27 +77,38 @@ struct HistorySearchResultsQueryView: View {
         .brandListBackground()
     }
 
-    /// App-owned copy of `ContentUnavailableView.search(text:)`: the system description's grey
-    /// fails contrast on the Frost tint at AX5 (plan 0045 Task 6), so the description uses the
-    /// contrast-safe secondary ink.
     @ViewBuilder
     private var emptyState: some View {
         switch filter.emptyState {
         case .noMatches:
-            ContentUnavailableView {
-                Label(String(localized: "history.search.noResults.title \(filter.query)"),
-                      systemImage: "magnifyingglass")
-            } description: {
-                Text(String(localized: "history.search.noResults.description"))
-                    .foregroundStyle(Color.dpSecondaryText)
-            }
+            emptyState(title: String(localized: "history.search.noResults.title \(filter.query)"),
+                       description: String(localized: "history.search.noResults.description"))
         case .unnamedHasNoName:
-            ContentUnavailableView {
-                Label(String(localized: "history.search.unnamed.title"), systemImage: "magnifyingglass")
-            } description: {
-                Text(String(localized: "history.search.unnamed.description"))
-                    .foregroundStyle(Color.dpSecondaryText)
+            emptyState(title: String(localized: "history.search.unnamed.title"),
+                       description: String(localized: "history.search.unnamed.description"))
+        }
+    }
+
+    /// App-owned copy of `ContentUnavailableView.search(text:)`: the system description's grey
+    /// fails contrast on the Frost tint at AX5 (plan 0045 Task 6), so the description uses the
+    /// contrast-safe secondary ink.
+    ///
+    /// At accessibility sizes the icon goes and the title drops the query (the search field shows
+    /// it), so the description stays above the keyboard (13-13, V4). The description keeps its
+    /// text style: the audit reports `dynamicType` on a style that changes with the size.
+    private func emptyState(title: String, description: String) -> some View {
+        let isCompact = dynamicTypeSize.isAccessibilitySize
+        return ContentUnavailableView {
+            Label {
+                Text(isCompact ? String(localized: "history.search.noResults.shortTitle") : title)
+                    .font(isCompact ? .headline : nil)
+            } icon: {
+                if !isCompact {
+                    Image(systemName: "magnifyingglass")
+                }
             }
+        } description: {
+            Text(description).foregroundStyle(Color.dpSecondaryText)
         }
     }
 
@@ -123,5 +137,26 @@ struct HistorySearchResultsQueryView: View {
         )
     }
     .modelContainer(HistorySearchPreviewData.container())
+}
+
+#Preview("No results") {
+    NavigationStack {
+        HistorySearchResultsQueryView(
+            filter: HistorySearchFilter(text: "zz", scope: .all),
+            vm: HistoryViewModel(), profile: nil
+        )
+    }
+    .modelContainer(HistorySearchPreviewData.container())
+}
+
+#Preview("No results AX5") {
+    NavigationStack {
+        HistorySearchResultsQueryView(
+            filter: HistorySearchFilter(text: "zz", scope: .all),
+            vm: HistoryViewModel(), profile: nil
+        )
+    }
+    .modelContainer(HistorySearchPreviewData.container())
+    .dynamicTypeSize(.accessibility5)
 }
 #endif

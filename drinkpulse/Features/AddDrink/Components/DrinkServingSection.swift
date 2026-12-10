@@ -3,8 +3,8 @@ import SwiftUI
 /// Volume, strength and count, shared by Add Drink step 2 and Edit Drink (plan 0047).
 ///
 /// Three `.wheel` pickers side by side (SwiftUI has no multi-component picker). At
-/// accessibility sizes the wheels cannot show their values, so the same pickers become
-/// `.navigationLink` rows with visible labels.
+/// accessibility sizes the wheels cannot show their values, so `ServingOptionRow`s with visible
+/// labels take their place (13-13, V1).
 struct DrinkServingSection: View {
     @Binding var volumeMl: Double
     @Binding var abv: Double
@@ -21,12 +21,7 @@ struct DrinkServingSection: View {
     var body: some View {
         Section {
             if dynamicTypeSize.isAccessibilitySize {
-                Group {
-                    volumePicker
-                    strengthPicker
-                    countPicker
-                }
-                .pickerStyle(.navigationLink)
+                servingRows
             } else {
                 HStack(spacing: 0) {
                     volumePicker.frame(maxWidth: .infinity)
@@ -57,6 +52,29 @@ struct DrinkServingSection: View {
         .brandRowBackground()
     }
 
+    @ViewBuilder
+    private var servingRows: some View {
+        ServingOptionRow(
+            title: String(localized: "addDrink.volume"),
+            options: volumeOptions.map { ServingOption(value: $0.volumeMl, label: $0.label(in: unitSystem)) },
+            selection: $volumeMl
+        )
+        ServingOptionRow(
+            title: String(localized: "addDrink.strength"),
+            options: abvValues.map { ServingOption(value: $0, label: Self.strengthLabel($0)) },
+            selection: $abv
+        )
+        ServingOptionRow(
+            title: String(localized: "addDrink.amount"),
+            options: Self.counts.map { ServingOption(value: $0, label: Self.countLabel($0)) },
+            selection: $count
+        )
+    }
+
+    private static let counts = 1...10
+    private static func strengthLabel(_ abv: Double) -> String { String(format: "%.1f%%", abv * 100) }
+    private static func countLabel(_ count: Int) -> String { "\(count)×" }
+
     // Wheel rows do not inherit the container font, so each row sets `.callout`.
     private var volumePicker: some View {
         Picker(String(localized: "addDrink.volume"), selection: $volumeMl) {
@@ -69,15 +87,15 @@ struct DrinkServingSection: View {
     private var strengthPicker: some View {
         Picker(String(localized: "addDrink.strength"), selection: $abv) {
             ForEach(abvValues, id: \.self) { value in
-                Text(String(format: "%.1f%%", value * 100)).font(.callout).tag(value)
+                Text(Self.strengthLabel(value)).font(.callout).tag(value)
             }
         }
     }
 
     private var countPicker: some View {
         Picker(String(localized: "addDrink.amount"), selection: $count) {
-            ForEach(1...10, id: \.self) { n in
-                Text("\(n)×").font(.callout).tag(n)
+            ForEach(Self.counts, id: \.self) { n in
+                Text(Self.countLabel(n)).font(.callout).tag(n)
             }
         }
     }
