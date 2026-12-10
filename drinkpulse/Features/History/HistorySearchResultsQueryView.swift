@@ -94,14 +94,15 @@ struct HistorySearchResultsQueryView: View {
     /// contrast-safe secondary ink.
     ///
     /// At accessibility sizes the icon goes and the title drops the query (the search field shows
-    /// it), so the description stays above the keyboard (13-13, V4). The description keeps its
-    /// text style: the audit reports `dynamicType` on a style that changes with the size.
+    /// it), so the description stays above the keyboard (13-13, V4). Title and description keep one
+    /// text style at every size: the audit reports `dynamicType` on a style that changes with the
+    /// size. The title needs a large style: the audit checks it together with the grey icon (13-14).
     private func emptyState(title: String, description: String) -> some View {
         let isCompact = dynamicTypeSize.isAccessibilitySize
         return ContentUnavailableView {
             Label {
                 Text(isCompact ? String(localized: "history.search.noResults.shortTitle") : title)
-                    .font(isCompact ? .headline : nil)
+                    .font(.title2.bold())
             } icon: {
                 if !isCompact {
                     Image(systemName: "magnifyingglass")
