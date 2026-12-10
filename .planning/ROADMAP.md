@@ -115,7 +115,7 @@ Plans:
   3. Audit findings classified as deterministic defects are fixed in the product UI (for example contrast or AX5 clipping), not muted in the test.
   4. No UI test matches system UI (save panels, share sheets, system alerts) by a localized label; all match by identifier or position.
 **Owner decisions (discuss-phase)**: approval of each narrowed exemption (UIT-02); C9 confirmed by owner order (L3 before recovery UI).
-**Plans**: 11/15 plans executed (sequential: one Xcode MCP session, one simulator, one shared triage ledger; run thresholds enforced by `13-runs-gate.sh`)
+**Plans**: 12/15 plans executed (sequential: one Xcode MCP session, one simulator, one shared triage ledger; run thresholds enforced by `13-runs-gate.sh`)
 
 Plans:
 **Wave 1**
@@ -152,7 +152,7 @@ Plans:
 - [x] 13-11-PLAN.md — Functional fixes: AddDrinkTypeList seed, leaked defaults reset (D-06), Export bounded wait (D-15), History edit tests (D-08 path) (wave 11)
 
 **Wave 12** *(blocked on Wave 11 completion)*
-- [ ] 13-12-PLAN.md — Visual defect diagnosis with rendered variants; owner decision per defect, D13-xx exemptions, D-11/D-12 (wave 12, checkpoint)
+- [x] 13-12-PLAN.md — Visual defect diagnosis with rendered variants; owner decision per defect, D13-xx exemptions, D-11/D-12 (wave 12, checkpoint)
 
 **Wave 13** *(blocked on Wave 12 completion)*
 - [ ] 13-13-PLAN.md — Owner-chosen product fixes for visual defects, audits 3/3 (wave 13)
@@ -238,7 +238,7 @@ Plans:
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 12. Test foundation and error characterization | v1.5 | 6/6 | In Progress | - |
-| 13. UI-test stabilization | v1.5 | 11/15 | In Progress | - |
+| 13. UI-test stabilization | v1.5 | 12/15 | In Progress | - |
 | 14. Store recovery hardening: safety net | v1.5 | 0/TBD | Not started | - |
 | 15. Store recovery: restore and surfacing | v1.5 | 0/TBD | Not started | - |
 | 16. Apple Health write reliability | v1.5 | 0/TBD | Not started | - |

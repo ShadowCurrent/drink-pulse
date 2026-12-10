@@ -30,9 +30,9 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 13 (UI-test stabilization) — EXECUTING
-Plan: 12 of 15
+Plan: 13 of 15
 Status: Ready to execute
-Last activity: 2026-12-09 — Phase 13 execution started
+Last activity: 2026-12-10 — 13-12 visual defect decisions recorded (D13-01..D13-04)
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -205,6 +205,11 @@ Recent decisions affecting future work:
 - [Phase 13]: 13-10: PolishLocaleUITests (5 tests) 3/3 under (pl)/pl_PL; Add Drink cancel label is English under (pl) but now matched by position; UIT-03 audit: 0 system controls matched by label; dot decimals under pl_PL deferred to the locale-formatting todo
 - [Phase 13]: 13-11: AddDrinkTypeList step 1 uses the empty dataset; DEBUG defaults reset also clears dp_color_scheme, dp_reminder_hour/minute, dp_pending_add_drink (no exclusions); Export dismiss waits for the picker bar (folder-browser variant, not timing); app fix: .id(category) on the Edit Drink serving wheels ends the Beer to Wine crash (branch c); all rows 5/5, HistoryInteraction class 18/18
 - [Phase 13]: 13-08/13-09: run together inline (token budget); all 82 UI-test launch sites use dpMake(); WeeklySummaryTap, DuplicateEditPersistence, HistoryDaySections, EditVolumeIntegrity green under en_US with no test change
+- [Phase 13]: D13-01 (owner, option exemption-d13 at the 13-12 checkpoint): Settings ax5 `contrast` on `none#type=nil` exempted through the existing `ignoreTabBarElementlessContrast` opt-in on test_settings_ax5_hasNoAuditIssues() only, logged and counted; evidence: tab bar hidden gives 0 issues (13-12 exp-tabbarhidden), build/p13/previews/V2-sim-settings-ax5.png
+- [Phase 13]: D13-02 (owner, D-12 keep at the 13-12 checkpoint): D11-31 stays on Today dark over limit as a known gap; the element-less contrast persists with the tab bar hidden, so it is app content, not localized after 3 eliminations (V5 in 13-TRIAGE.md)
+- [Phase 13]: D13-03 (owner, D-12 keep at the 13-12 checkpoint): D11-31 stays on the Insights audit methods; tab bar hidden gives 0 contrast issues (tab-bar glass confirmed)
+- [Phase 13]: D13-04 (owner, D-11 narrowed exemption at the 13-12 checkpoint): replaces D0043-4; SettingsDynamicTypeUITests AX5 audit exempts only `textClipped` on `none#type=nil` (the five picker label keys and `dynamicType` are no longer reported post-helper); evidence build/p13/previews/V7-sim-settings-ax5-page2.png
+- [Phase 13]: 13-12: product variants chosen per defect: V1 app rows in DrinkServingSection at AX sizes (variant-b), V3 localize and fix in 13-13 (variant-a), V4 top-anchored no-results state (variant-a); V8 Price contrast still not reproduced
 
 ### Pending Todos
 

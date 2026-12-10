@@ -438,7 +438,7 @@ Evidence method:
     in `Color.dpSecondaryText`). Render `V1-B-rows-ax5.png`; value ink `#57575d` on `#ffffff` = 7.18:1. Shared with
     Add Drink step 2, so D11-28 could be retired there too. Audit effect not verified in this plan (13-13 verifies;
     it is a new component, larger change).
-- decision: pending
+- decision: variant-b (owner, 2026-12-10): app rows at accessibility sizes in `DrinkServingSection` (render `V1-B-rows-ax5.png`); implemented and audit-verified in 13-13; if it clears Add Drink step 2 too, 13-13 proposes retiring D11-28 there. No exemption.
 
 ### V2 — Settings contrast on none#type=nil (standard, dark, ax5)
 
@@ -459,7 +459,7 @@ Evidence method:
     turn on the existing key-scoped opt-in `ignoreTabBarElementlessContrast` (`contrast` + `none#type=nil`, only
     while the real tab bar is shown; counted and logged). Evidence: `-exp-tabbarhidden.json`, `V2-sim-settings-ax5.png`.
   - No product variant: the element is the system tab bar glass; nothing app-owned was found.
-- decision: pending
+- decision: exemption-d13 (owner, 2026-12-10): D13-01, `ignoreTabBarElementlessContrast` on `test_settings_ax5_hasNoAuditIssues()` only (`contrast` + `none#type=nil`, tab bar shown), counted and logged; implemented in 13-14. Standard/dark need nothing (green post-helper).
 
 ### V3 — History calendar standard dynamicType (day header and row texts)
 
@@ -482,7 +482,7 @@ Evidence method:
     and fixes at the source; no visible design change expected (the texts already scale).
   - **variant-b**: the owner runs Accessibility Inspector's audit on the calendar day detail in the simulator first,
     to confirm the finding outside XCUITest; then 13-13 fixes as in variant-a.
-- decision: pending
+- decision: variant-a (owner, 2026-12-10): 13-13 localizes (time-boxed) and fixes at the source; no exemption.
 
 ### V4 — History search ax5 contrast (no-results description)
 
@@ -503,7 +503,7 @@ Evidence method:
   - **variant-b**: keep the centered layout and make the results page keyboard-aware (the hosting view honors the
     keyboard safe area; fix inside the ADR-0015 UIKit area). No preview render possible (no keyboard in previews);
     13-13 would verify by screenshot.
-- decision: pending
+- decision: variant-a (owner, 2026-12-10): top-anchored scrollable empty state (render `V4-A-top-ax5.png`, 5.87:1); implemented in 13-13.
 
 ### V5 — Today dark over limit, element-less contrast under D11-31 (D-12)
 
@@ -521,7 +521,7 @@ Evidence method:
   - **narrow** (D-12): remove `ignoreTabBarElementlessContrast` from this method in 13-14 and localize/fix the
     app element in 13-13 (the evidence shows app content, not the tab bar).
   - **keep**: D11-31 stays on this method for now, recorded with this evidence as a known gap.
-- decision: pending
+- decision: keep (owner, 2026-12-10): D13-02, D11-31 stays on `test_home_dark_overLimit_hasNoAuditIssues()` as a known gap; the evidence shows app content, not the tab bar, so the finding is not a tab-bar artifact here.
 
 ### V6 — Insights element-less contrast under D11-31 (D-12)
 
@@ -530,7 +530,7 @@ Evidence method:
 - Elimination (`evidence/13-12-InsightsAccessibilityAuditUITests.test_insights_standard_hasNoAuditIssues-exp-tabbarhidden.json`):
   with the tab bar hidden on Insights, **0 contrast issues**. Cause: the system tab bar glass; D11-31 holds here.
 - Options: **keep** D11-31 on Insights (record as a D13 outcome); **narrow** is not supported by the evidence.
-- decision: pending
+- decision: keep (owner, 2026-12-10): D13-03, D11-31 stays on the Insights audit methods; tab-bar cause confirmed by elimination.
 
 ### V7 — Settings AX5 Preferences pickers, D0043-4 (D-11)
 
@@ -544,7 +544,7 @@ Evidence method:
   - **exemption-d13 narrowed** (D-10): replace D0043-4 with one entry, `textClipped` on `none#type=nil`, on this
     method only; drop the five label keys and `dynamicType` (no longer reported).
   - **accept D0043-4 as is** under a new D13 id (five labels + `none#type=nil`, `dynamicType` and `textClipped`).
-- decision: pending
+- decision: exemption-d13 narrowed (owner, 2026-12-10): D13-04 replaces D0043-4 with one entry, `textClipped` on `none#type=nil`, on `test_settingsPreferences_atAX5_hasNoClippedOrFixedSizeText()` only; implemented in 13-14.
 
 ### V8 — Edit Drink dark Price contrast (watch)
 
