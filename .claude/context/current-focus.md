@@ -6,11 +6,11 @@ _Update this file at the end of every session._
 
 **2026-12-10:** 13-14 put the owner's audit exemptions in code (D13-01, D13-04, D13-05), counts every
 system-control exemption, removed D11-31 from the History calendar and search audits (D13-06) and made
-the History calendar standard audit green. Test code only; local commits, nothing pushed.
+the History calendar standard audit green. It also fixed the History search no-results title, which was
+too small since 13-13 (the only product change). Local commits, nothing pushed.
 
-- **Open:** `test_historySearch_active_standard_hasNoAuditIssues` is red since 13-13 (no-results title too
-  small at regular sizes). Two fixes were reverted; see open-questions.
-- **Next:** owner decision on that regression, then 13-15 (phase close).
+- **Open:** the History search AX5 audit fails rarely (1 of 16 runs); see open-questions.
+- **Next:** 13-15 (phase close); the owner decides on the full suite.
 
 ## Historical: v1.5 Phase 12 executed, pending verification (2026-12-07)
 

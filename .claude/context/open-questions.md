@@ -394,17 +394,16 @@ checkpoint (moved from step 11 by plan 0051, D0051-4).
 
 **To resolve**: owner device pass (larger test pass).
 
-## History search no-results title at regular sizes (13-14)
+## History search AX5 audit: rare failures (13-14)
 
-**Question**: How should the no-results title get its system size back without a new audit finding?
+**Question**: Why does `test_historySearch_active_ax5_hasNoAuditIssues` fail now and then?
 
-**Current state** (2026-12-10): since 13-13 the title is smaller than the description at regular text
-sizes (`.font(nil)` in `HistorySearchResultsQueryView`), and
-`test_historySearch_active_standard_hasNoAuditIssues` is red on `contrast`. Two fixes cleared the contrast
-finding but added `dynamicType` findings in both variants, and were reverted (13-TRIAGE.md, "V4 regression").
+**Current state** (2026-12-10): 15 of 16 runs passed after the title fix. The one failure was `dynamicType` on
+the no-results title and description. The code before the fix failed 1 of 8 runs on a different finding,
+the keyboard suggestion slots (13-TRIAGE.md, "V4 regression"). Neither cause is proven.
 
-**To resolve**: owner decides on a third attempt (lead: one font at every size and a darker icon) or
-another layout.
+**To resolve**: for the slots, read the keyboard frame when a finding is reported, not once before the audit.
+For `dynamicType`, collect another failing recording if it comes back.
 
 ## History device checks (plan 0045)
 

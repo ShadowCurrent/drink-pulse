@@ -215,7 +215,7 @@ Recent decisions affecting future work:
 - [Phase 13]: 13-13 V4 (owner): at accessibility sizes the no-results state has no icon and the title "No Results" without the query; audit 3/3
 - [Phase 13]: D13-06 (owner, 13-14, D-12): D11-31 stays on the History list audits (6/2/2 ignored) and is removed from the History calendar and search audits (0 ignored)
 - [Phase 13]: 13-14 V3 (owner): test_historyCalendar_standard_hasNoAuditIssues() audits `dynamicType` in a second pass after logging 8 beers and scrolling the rows to the top, no exemption; 3/3
-- [Phase 13]: 13-14 V4 regression, OPEN: test_historySearch_active_standard_hasNoAuditIssues() is red on `contrast` `No Results for “zz”` since 13-13 (`.font(nil)` on the title); two fixes failed and were reverted
+- [Phase 13]: 13-14 V4 regression, fixed: the History search no-results title uses `.title2.bold()` at every size; class 3/3, standard 12/12, ax5 15/16 (one unexplained `dynamicType` failure, see open-questions)
 
 ### Pending Todos
 

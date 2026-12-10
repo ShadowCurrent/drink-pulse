@@ -17,6 +17,7 @@ key-files:
     - drinkpulseUITests/Features/Shell/AuditLaunch.swift
     - drinkpulseUITests/Features/Settings/SettingsAuditExemptions.swift
   modified:
+    - drinkpulse/Features/History/HistorySearchResultsQueryView.swift
     - drinkpulseUITests/Features/Shell/AccessibilityAuditSupport.swift
     - drinkpulseUITests/Features/Settings/SettingsAccessibilityAuditUITests.swift
     - drinkpulseUITests/Features/Settings/SettingsDynamicTypeUITests.swift
@@ -31,8 +32,8 @@ metrics:
 
 # 13-14 Summary — counted exemptions and narrowed D11-31
 
-All planned audits are green. One regression from 13-13 was found and is **still red**:
-`HistorySearchAccessibilityAuditUITests/test_historySearch_active_standard_hasNoAuditIssues()`.
+All planned audits are green. One regression from 13-13 was found and fixed: the History search no-results title. The
+History search AX5 audit still fails rarely (1 of 16 runs, cause not proven).
 
 | Item | Result |
 |------|--------|
@@ -41,13 +42,17 @@ All planned audits are green. One regression from 13-13 was found and is **still
 | V3 History calendar standard | Green; class HistoryAccessibilityAuditUITests 3 x 7/7 |
 | D11-31 (owner, D13-06) | Kept on the History list, Insights and Today over limit; removed from History calendar and search |
 | History search AX5 without D11-31 | 3/3 |
-| History search standard | **Red**, `contrast` on `No Results for “zz”` (regression from 13-13) |
+| History search standard | Was red on `contrast` `No Results for “zz”` (regression from 13-13); fixed, class 3/3 |
 
-## Open regression
+## Title regression, fixed
 
-13-13 set `.font(nil)` on the no-results title at regular sizes. The title lost its system style and is smaller than
-the description. Two fixes cleared the contrast finding but added `dynamicType` findings in both variants. Both were
-reverted under the limit agreed with the owner, so product code is unchanged. Details: 13-TRIAGE.md, "V4 regression".
+13-13 set `.font(nil)` on the no-results title at regular sizes, so the title was smaller than the description. The audit
+checks the title together with the grey icon and needs more contrast for small text. The title now uses `.title2.bold()`
+at every size. Two earlier fixes changed the style or the view at the accessibility threshold, added `dynamicType`
+findings and were reverted.
+
+With the fix: standard 12/12, AX5 15/16, HistorySearchUITests 10/10, build without warnings. The AX5 failure and a
+different one in the old code are in 13-TRIAGE.md, "V4 regression".
 
 ## Deviations
 
@@ -57,7 +62,8 @@ reverted under the limit agreed with the owner, so product code is unchanged. De
 - `test_historyCalendar_standard_hasNoAuditIssues()` changed (owner, after three experiments). The 13-13 proposal alone
   did not work, because one row does not make the screen scroll. The test now logs 8 beers first. It no longer audits
   `dynamicType` on the calendar itself, where all 32 findings were exempted.
-- The History search class has no `-narrow-` series, because its standard method is red. The AX5 method has its own 3/3.
+- The History search class series is named `-titlefix-`, not `-narrow-`; r10 to r12 are the counted runs.
+- Product code changed in one file, `HistorySearchResultsQueryView.swift`. The owner asked for the title fix.
 - The V3 3/3 comes from three class runs, not from isolated method runs.
 - The known-failure check for the Task 1 class run used the four keys of 13-13, not the older keys in the ledger row.
 
@@ -66,7 +72,7 @@ reverted under the limit agreed with the owner, so product code is unchanged. De
 - Insights and Today over limit: only a comment changed, so these classes were built but not run.
 - The gated `AccessibilityAuditUITests` was not run. It does not have the D13-01 opt-in, so its Settings AX5 case
   probably fails.
-- Unit tests and coverage: no production code changed.
+- Unit tests and coverage: the only production change is one font in a SwiftUI view.
 
 ## Apple sources (Xcode MCP `DocumentationSearch`)
 
@@ -74,6 +80,7 @@ reverted under the limit agreed with the owner, so product code is unchanged. De
 - `XCTAttachment.lifetime`: `keepAlways` keeps an attachment when the test passes. `XCTIssueReference.Severity`: an
   issue with error severity fails the test.
 - `View.font(_:)`: the page does not say what `nil` does; the effect was seen in the simulator.
+- HIG Typography, iOS text sizes: at Large, Title 2 is 22 pt and Headline is 17 pt.
 
 The test target builds for iOS 27.0 without availability checks.
 

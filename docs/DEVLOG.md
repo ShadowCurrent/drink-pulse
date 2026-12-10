@@ -6556,3 +6556,19 @@ cleared the contrast finding but added `dynamicType` findings, so they were reve
 Drink audit class 6/6. The unit tests, coverage and the full suite were not run; the full suite is proposed to the owner.
 
 Nothing pushed.
+
+## 2026-12-10 19:55 — History search no-results title fixed (13-14 follow-up)
+
+**What changed:** the no-results title uses `.title2.bold()` at every text size. It is larger than the description again,
+and `test_historySearch_active_standard_hasNoAuditIssues` is green. This closes the regression in the 15:25 entry.
+
+**Why it works:** the audit checks the title together with the grey icon, and large text needs less contrast. One style at
+every size avoids the `dynamicType` findings of the two reverted fixes.
+
+**Verification:** History search audit class 3/3 with the keyboard on screen; over all runs standard 12/12 and AX5 15/16.
+HistorySearchUITests 10/10. Build without warnings. The unit tests, coverage and the full suite were not run.
+
+**Open question:** the AX5 audit failed once on `dynamicType`, and once in 8 runs of the old code on keyboard suggestion
+slots. Neither cause is proven (open-questions).
+
+Nothing pushed.
