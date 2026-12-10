@@ -48,7 +48,7 @@ final class InsightsAccessibilityAuditUITests: XCTestCase {
         try assertNoAuditIssues(
             in: app, types: .all, screen: "Insights", variant: "standard",
             ignoreTabBarOccludedContent: true,
-            ignoreTabBarElementlessContrast: true, // D11-31 (plan 0046 Task 7)
+            ignoreTabBarElementlessContrast: true, // D11-31 kept (13-12, 2026-12-10): D13-03, V6, 0 issues without tab bar
             exemptChartDayMarkHitRegionsOf: Self.areaChartLabel
         )
     }
@@ -58,7 +58,7 @@ final class InsightsAccessibilityAuditUITests: XCTestCase {
         try assertNoAuditIssues(
             in: app, types: .all, screen: "Insights", variant: "dark",
             ignoreTabBarOccludedContent: true,
-            ignoreTabBarElementlessContrast: true, // D11-31 (plan 0046 Task 7)
+            ignoreTabBarElementlessContrast: true, // D11-31 kept (13-12, 2026-12-10): D13-03, V6, 0 issues without tab bar
             exemptChartDayMarkHitRegionsOf: Self.areaChartLabel
         )
     }

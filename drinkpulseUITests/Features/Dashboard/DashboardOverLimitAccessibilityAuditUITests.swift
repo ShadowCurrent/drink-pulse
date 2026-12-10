@@ -33,7 +33,7 @@ final class DashboardOverLimitAccessibilityAuditUITests: XCTestCase {
 
         try assertNoAuditIssues(
             in: app, types: .all, screen: UITestTabs.today, variant: "dark-overLimit", ignoreTabBarOccludedContent: true,
-            ignoreTabBarElementlessContrast: true // D11-31 (plan 0046 Task 7)
+            ignoreTabBarElementlessContrast: true // D11-31 kept (13-12, 2026-12-10): D13-02, V5, known gap
         )
     }
 

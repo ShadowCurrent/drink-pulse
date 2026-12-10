@@ -5,8 +5,8 @@ import XCTest
 /// `HistoryAccessibilityAuditUITests` audits the idle screen only. These tests
 /// focus the native search field (plan 0045) and type a query, so the Cancel button,
 /// the clear button, the scope bar and the no-matches empty state are audited
-/// too, at the default size and at AX5. Same opt-in as the idle audit: the
-/// element-less tab-bar glass `contrast` artifact is not evaluated (D11-31).
+/// too, at the default size and at AX5. The D11-31 opt-in of the list audit is not
+/// used here: no element-less `contrast` issue is reported (13-14).
 @MainActor
 final class HistorySearchAccessibilityAuditUITests: XCTestCase {
 
@@ -42,7 +42,6 @@ final class HistorySearchAccessibilityAuditUITests: XCTestCase {
         guard let app = launchWithActiveSearch(contentSizeCategory: nil) else { return }
         try assertNoAuditIssues(in: app, types: .all, screen: "HistorySearch", variant: "standard",
                                 ignoreTabBarOccludedContent: true,
-                                ignoreTabBarElementlessContrast: true,
                                 exemptSystemControl: HistoryAuditSystemControls.exemption(in: app))
     }
 
@@ -50,7 +49,6 @@ final class HistorySearchAccessibilityAuditUITests: XCTestCase {
         guard let app = launchWithActiveSearch(contentSizeCategory: AuditLaunch.ax5Category) else { return }
         try assertNoAuditIssues(in: app, types: .all, screen: "HistorySearch", variant: "ax5",
                                 ignoreTabBarOccludedContent: true,
-                                ignoreTabBarElementlessContrast: true,
                                 exemptSystemControl: HistoryAuditSystemControls.exemption(in: app))
     }
 }
