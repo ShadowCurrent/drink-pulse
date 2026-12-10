@@ -106,6 +106,8 @@ before save.
   one bounded sleep in ExportUITests (the existing poll) and no sleep in HistoryInteractionUITests. No
   `XCTSkip` was added. The MCP build has 0 warnings. The file-size check prints nothing. The tree is clean
   after the commits, which are local only and not pushed.
-- Not run: SheetDismissTabSwitchUITests (D1) and the DP_RUN_A11Y_AUDIT tests. Also not run: other Edit Drink UI
-  classes (EditDrinkPushUITests, EditVolumeIntegrityUITests) against the `.id(category)` change, which is
-  proposed for the owner (scoped-run rule: one UI class per scoped run).
+- Not run: SheetDismissTabSwitchUITests (D1) and the DP_RUN_A11Y_AUDIT tests. 
+- Follow-up (2026-12-10, owner asked to close the gaps): the other Edit Drink UI classes were run against the
+  `.id(category)` change, one class per run. EditVolumeIntegrityUITests 1/1 and EditDrinkPushUITests 6/6
+  (summaries `13-11-EditVolumeIntegrityUITests-class-r1.json` and `13-11-EditDrinkPushUITests-class-r1.json`;
+  both class gates PASS). A DEVLOG entry for the crash fix was added.

@@ -6480,3 +6480,30 @@ frozen snapshot only matters on insert, and frozen snapshots serve only as migra
 the freeze rule without failing the golden-hash test.
 
 Nothing pushed.
+
+## 2026-12-10 08:15 — Phase 13 plan 13-11: Edit Drink type-change crash fixed
+
+**What changed:** on a fresh launch, changing a logged drink's type in Edit Drink (for example Beer
+to Wine) could crash the app. The crash was in SwiftUI's wheel picker. The volume and ABV option
+lists change length when the type changes, and the wheels were compared with the old rows. The fix
+adds `.id(category)` to `DrinkServingSection` in `EditEventView.swift`, so the wheels are rebuilt when
+the type changes. The save path is unchanged: `touch()`, `HealthWriteHooks.update` and the schema
+are not affected. Data was never at risk, because the crash happened before save.
+
+**Official source (Xcode MCP `DocumentationSearch`):** `View.id(_:)`. When the id value changes, the
+view's identity and its state are reset. It is available on all supported iOS versions, including
+iOS 27.
+
+**Rejected alternative:** clamping the picker selections in the save code. The defect is in the form's
+pickers, not in the save.
+
+**Same plan:** the test seed now resets the leaked `colorScheme`, `reminderHour`, `reminderMinute` and
+`pendingAddDrink` defaults (DEBUG only, behind `-dp_uitest`). The export dismiss test waits for the
+picker bar, which also covers the folder-browser variant. The no-history step 1 test now launches
+with the empty dataset.
+
+**Verification:** `test_editCategoryChange_persists` 5/5, HistoryInteractionUITests 18/18,
+EditDrinkPushUITests 6/6 and EditVolumeIntegrityUITests 1/1 on the iPhone 18 Pro simulator
+(iOS 27.2). The full suite was not run; it is proposed for the phase close (13-15).
+
+Nothing pushed.
