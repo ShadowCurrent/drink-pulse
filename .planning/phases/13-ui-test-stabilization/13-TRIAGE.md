@@ -94,12 +94,12 @@ No audit method outside D-01 turned red in the inventory.
 | SheetDismissTabSwitchUITests/test_sheetCancelThenTabSwitch_cycle_staysNavigable_recordsFrameDeltas() | — | — | — | pending | D1 simulator crash (gated by `skipUnlessFlashHarnessEnabled()`) | gated: triage in plan 13-15 at 5 of 5 (D-17) | — | — |
 | SheetDismissTabSwitchUITests/test_sheetCancelThenTabSwitch_emptyStore_recordsFrameDeltas() | — | — | — | pending | D1 simulator crash (gated by `skipUnlessFlashHarnessEnabled()`) | gated: triage in plan 13-15 at 5 of 5 (D-17) | — | — |
 | EditDrinkAccessibilityAuditUITests/test_editDrink_dark_hasNoAuditIssues() | P (2026-12-08 Tue) | P (2026-12-08 Tue) | P (2026-12-08 Tue) | not reproduced | No issue in 3 runs (green in the class inventory too). The D-01 "Price contrast in dark" finding did not appear under the Polish baseline on this date. Lead kept, unconfirmed (A3): the Price `TextField` placeholder in `PriceCurrencySection` on `brandRowBackground` | not reproduced (keep the row; if it recurs, read the audit element first, then D-09 checkpoint) | — | iPhone 18 Pro, Passed x3, `build/p13/summaries/13-02-EditDrinkAccessibilityAuditUITests.test_editDrink_dark_hasNoAuditIssues-r1.json` to `-r3.json` |
-| EditDrinkAccessibilityAuditUITests/test_editDrink_ax5_hasNoAuditIssues() | F (2026-12-08 Tue) | F (2026-12-08 Tue) | F (2026-12-08 Tue) | deterministic defect (product) | Same two issues in all three runs (`test-details`, line 51): `screen=Edit Drink variant=ax5 type=dynamicType element=Volume`; `screen=Edit Drink variant=ax5 type=textClipped element=Volume`. D11-29 log: `ignored=0 tabBarFound=false`. No failure screenshot attached (`--only-failures` export: manifest only). Lead: the Volume picker of the shared `DrinkServingSection`, which at AX5 renders as a system Form picker row (`.navigationLink`); Add Drink step 2 AX5 already exempts the same key under D11-28, Edit Drink passes no exemption | exemption candidate (D-10): system-rendered Form picker row, D11-28 family on a second screen; alternative product fix (D-09): change the AX5 layout of `DrinkServingSection`. Owner decides at the D-09 checkpoint | — | iPhone 18 Pro, Failed x3, `build/p13/summaries/13-02-EditDrinkAccessibilityAuditUITests.test_editDrink_ax5_hasNoAuditIssues-r1.json` to `-r3.json`; attachments `build/p13/attach/EditDrinkAccessibilityAuditUITests.test_editDrink_ax5_hasNoAuditIssues-r1` to `-r3` (manifest only) |
+| EditDrinkAccessibilityAuditUITests/test_editDrink_ax5_hasNoAuditIssues() | F (2026-12-08 Tue) | F (2026-12-08 Tue) | F (2026-12-08 Tue) | deterministic defect (product) | Same two issues in all three runs (`test-details`, line 51): `screen=Edit Drink variant=ax5 type=dynamicType element=Volume`; `screen=Edit Drink variant=ax5 type=textClipped element=Volume`. D11-29 log: `ignored=0 tabBarFound=false`. No failure screenshot attached (`--only-failures` export: manifest only). Lead: the Volume picker of the shared `DrinkServingSection`, which at AX5 renders as a system Form picker row (`.navigationLink`); Add Drink step 2 AX5 already exempts the same key under D11-28, Edit Drink passes no exemption | exemption candidate (D-10): system-rendered Form picker row, D11-28 family on a second screen; alternative product fix (D-09): change the AX5 layout of `DrinkServingSection`. Owner decides at the D-09 checkpoint | still red by owner decision (13-13): app rows shipped, same two keys; exemption D13-05 goes to 13-14 (`evidence/13-13-EditDrinkAccessibilityAuditUITests.ax5-final.json`) | iPhone 18 Pro, Failed x3, `build/p13/summaries/13-02-EditDrinkAccessibilityAuditUITests.test_editDrink_ax5_hasNoAuditIssues-r1.json` to `-r3.json`; attachments `build/p13/attach/EditDrinkAccessibilityAuditUITests.test_editDrink_ax5_hasNoAuditIssues-r1` to `-r3` (manifest only) |
 | SettingsAccessibilityAuditUITests/test_settings_standard_hasNoAuditIssues() | F (2026-12-08 Tue) | F (2026-12-08 Tue) | F (2026-12-08 Tue) | deterministic defect (product) | Same single issue in all three runs (line 45): `screen=Settings variant=standard type=contrast element=none#type=nil`. D11-29 log: `ignored=0 tabBarFound=true`. The method passes only `ignoreTabBarOccludedContent` and does not opt into `ignoreTabBarElementlessContrast` (D11-31). No failure screenshot attached. Lead: an element-less contrast somewhere on Settings with the tab bar shown; the owning control is not known yet | product fix (D-09): localize the element first (swap one control at a time, as plan 0048 did for onboarding); exemption candidate (D-10) only if localization shows a system-owned element | — | iPhone 18 Pro, Failed x3, `build/p13/summaries/13-02-SettingsAccessibilityAuditUITests.test_settings_standard_hasNoAuditIssues-r1.json` to `-r3.json`; attachments `build/p13/attach/SettingsAccessibilityAuditUITests.test_settings_standard_hasNoAuditIssues-r1` to `-r3` (manifest only) |
 | SettingsAccessibilityAuditUITests/test_settings_dark_hasNoAuditIssues() | F (2026-12-08 Tue) | F (2026-12-08 Tue) | F (2026-12-08 Tue) | deterministic defect (product) | Same single issue in all three runs (line 52): `screen=Settings variant=dark type=contrast element=none#type=nil`. D11-29 log: `ignored=0 tabBarFound=true`. No D11-31 opt-in. No failure screenshot attached. Same lead as the standard variant | product fix (D-09): same localization as the standard variant (one defect, V2) | — | iPhone 18 Pro, Failed x3, `build/p13/summaries/13-02-SettingsAccessibilityAuditUITests.test_settings_dark_hasNoAuditIssues-r1.json` to `-r3.json`; attachments `build/p13/attach/SettingsAccessibilityAuditUITests.test_settings_dark_hasNoAuditIssues-r1` to `-r3` (manifest only) |
 | SettingsAccessibilityAuditUITests/test_settings_ax5_hasNoAuditIssues() | F (2026-12-08 Tue) | F (2026-12-08 Tue) | F (2026-12-08 Tue) | deterministic defect (product) | Same single issue in all three runs (line 61): `screen=Settings variant=ax5 type=contrast element=none#type=nil`. D11-29 log: `ignored=0 tabBarFound=true`. No D11-31 opt-in; no `dynamicType`/`textClipped` issue on the Preferences pickers in this class (the D0043-4 keys are exempted only in `SettingsDynamicTypeUITests`). No failure screenshot attached | product fix (D-09): same localization as the standard variant (one defect, V2) | — | iPhone 18 Pro, Failed x3, `build/p13/summaries/13-02-SettingsAccessibilityAuditUITests.test_settings_ax5_hasNoAuditIssues-r1.json` to `-r3.json`; attachments `build/p13/attach/SettingsAccessibilityAuditUITests.test_settings_ax5_hasNoAuditIssues-r1` to `-r3` (manifest only) |
-| HistoryAccessibilityAuditUITests/test_historyCalendar_standard_hasNoAuditIssues() | F (2026-12-08 Tue) | F (2026-12-08 Tue) | F (2026-12-08 Tue) | deterministic defect (product) | Same three issues in all three runs (line 94): `screen=HistoryCalendar variant=standard type=dynamicType element=Today`; `… type=dynamicType element=std`; `… type=dynamicType element=<selected-day summary text: drink count and std total>`. D11-29 and D11-31 logs: `ignored=0 tabBarFound=true`. 32 further `dynamicType` issues per run (the 31 day cells and the month header) are exempted as `UICalendarView day cell` and logged. No failure screenshot attached. Lead: the app-owned texts of the calendar-mode day detail (day header and summary row) use a fixed or non-scaling font | product fix (D-09): app-owned texts; make them scale with Dynamic Type | — | iPhone 18 Pro, Failed x3, `build/p13/summaries/13-02-HistoryAccessibilityAuditUITests.test_historyCalendar_standard_hasNoAuditIssues-r1.json` to `-r3.json`; attachments `build/p13/attach/HistoryAccessibilityAuditUITests.test_historyCalendar_standard_hasNoAuditIssues-r1` to `-r3` (manifest only) |
-| HistorySearchAccessibilityAuditUITests/test_historySearch_active_ax5_hasNoAuditIssues() | F (2026-12-08 Tue) | F (2026-12-08 Tue) | F (2026-12-08 Tue) | deterministic defect (product) | Same single issue in all three runs (line 51): `screen=HistorySearch variant=ax5 type=contrast element=Check the spelling or try a new search.` D11-29 and D11-31 logs: `ignored=0 tabBarFound=true`; one `textClipped` on `history.search.field` is exempted as native search field text. No failure screenshot attached. Lead: the description of the app-owned no-results `ContentUnavailableView` in `HistorySearchResultsQueryView` (`history.search.noResults.description`), which already sets `Color.dpSecondaryText`; at AX5 the rendered contrast is still too low (style override or ink on the Frost tint, unconfirmed) | product fix (D-09): app-owned element | — | iPhone 18 Pro, Failed x3, `build/p13/summaries/13-02-HistorySearchAccessibilityAuditUITests.test_historySearch_active_ax5_hasNoAuditIssues-r1.json` to `-r3.json`; attachments `build/p13/attach/HistorySearchAccessibilityAuditUITests.test_historySearch_active_ax5_hasNoAuditIssues-r1` to `-r3` (manifest only) |
+| HistoryAccessibilityAuditUITests/test_historyCalendar_standard_hasNoAuditIssues() | F (2026-12-08 Tue) | F (2026-12-08 Tue) | F (2026-12-08 Tue) | deterministic defect (product) | Same three issues in all three runs (line 94): `screen=HistoryCalendar variant=standard type=dynamicType element=Today`; `… type=dynamicType element=std`; `… type=dynamicType element=<selected-day summary text: drink count and std total>`. D11-29 and D11-31 logs: `ignored=0 tabBarFound=true`. 32 further `dynamicType` issues per run (the 31 day cells and the month header) are exempted as `UICalendarView day cell` and logged. No failure screenshot attached. Lead: the app-owned texts of the calendar-mode day detail (day header and summary row) use a fixed or non-scaling font | product fix (D-09): app-owned texts; make them scale with Dynamic Type | partial fix (13-13): day header keys gone, still red on the 4 row texts by owner decision; rest goes to 13-14 (`evidence/13-13-HistoryCalendar.standard-postfix.json`) | iPhone 18 Pro, Failed x3, `build/p13/summaries/13-02-HistoryAccessibilityAuditUITests.test_historyCalendar_standard_hasNoAuditIssues-r1.json` to `-r3.json`; attachments `build/p13/attach/HistoryAccessibilityAuditUITests.test_historyCalendar_standard_hasNoAuditIssues-r1` to `-r3` (manifest only) |
+| HistorySearchAccessibilityAuditUITests/test_historySearch_active_ax5_hasNoAuditIssues() | F (2026-12-08 Tue) | F (2026-12-08 Tue) | F (2026-12-08 Tue) | deterministic defect (product) | Same single issue in all three runs (line 51): `screen=HistorySearch variant=ax5 type=contrast element=Check the spelling or try a new search.` D11-29 and D11-31 logs: `ignored=0 tabBarFound=true`; one `textClipped` on `history.search.field` is exempted as native search field text. No failure screenshot attached. Lead: the description of the app-owned no-results `ContentUnavailableView` in `HistorySearchResultsQueryView` (`history.search.noResults.description`), which already sets `Color.dpSecondaryText`; at AX5 the rendered contrast is still too low (style override or ink on the Frost tint, unconfirmed) | product fix (D-09): app-owned element | 3/3 isolated (r1 to r3 Passed, 2026-12-10; `13-13-HistorySearchAccessibilityAuditUITests.test_historySearch_active_ax5_hasNoAuditIssues-r1.json` to `-r3.json`) | iPhone 18 Pro, Failed x3, `build/p13/summaries/13-02-HistorySearchAccessibilityAuditUITests.test_historySearch_active_ax5_hasNoAuditIssues-r1.json` to `-r3.json`; attachments `build/p13/attach/HistorySearchAccessibilityAuditUITests.test_historySearch_active_ax5_hasNoAuditIssues-r1` to `-r3` (manifest only) |
 | DashboardAccessibilityAuditUITests/test_home_dark_hasNoAuditIssues() | P (2026-12-08 Tue) | P (2026-12-08 Tue) | P (2026-12-08 Tue) | not reproduced | No issue in 3 runs. The method does not opt into D11-31, so no element-less contrast was found on Today dark (not over limit) | not reproduced (keep the row) | — | iPhone 18 Pro, Passed x3, `build/p13/summaries/13-02-DashboardAccessibilityAuditUITests.test_home_dark_hasNoAuditIssues-r1.json` to `-r3.json` |
 | DashboardOverLimitAccessibilityAuditUITests/test_home_dark_overLimit_hasNoAuditIssues() | P (2026-12-08 Tue) | P (2026-12-08 Tue) | P (2026-12-08 Tue) | not reproduced | Passed 3 of 3, but only through the D11-31 opt-in: every run logs `Accessibility audit ignored count (D11-31 / DL-O21): screen=Today variant=dark-overLimit ignored=1 tabBarFound=true` and the ignored issue `type=contrast element=none#type=nil` (tab bar shown). Without the opt-in this would be the same element-less contrast family as Settings | D-12 narrowing candidate: localize the element-less contrast on Today over limit; if fixed at the source, remove `ignoreTabBarElementlessContrast` from this method | — | iPhone 18 Pro, Passed x3, `build/p13/summaries/13-02-DashboardOverLimitAccessibilityAuditUITests.test_home_dark_overLimit_hasNoAuditIssues-r1.json` to `-r3.json` |
 
@@ -439,6 +439,18 @@ Evidence method:
     Add Drink step 2, so D11-28 could be retired there too. Audit effect not verified in this plan (13-13 verifies;
     it is a new component, larger change).
 - decision: variant-b (owner, 2026-12-10): app rows at accessibility sizes in `DrinkServingSection` (render `V1-B-rows-ax5.png`); implemented and audit-verified in 13-13; if it clears Add Drink step 2 too, 13-13 proposes retiring D11-28 there. No exemption.
+- 13-13 result (2026-12-10): `ServingOptionRow` / `ServingOptionList` implemented; the audit still reports the same
+  two keys (`evidence/13-13-…ax5-final.json`). With one control at every size the method passes, for app rows
+  (`-exp-rowsalways2`) and for system pickers (`-exp-systempickeralways2`). So the trigger is the rows/wheels swap
+  at `isAccessibilitySize` while the audit changes the text size, not the system Picker row as 13-12 concluded.
+- **amended decision (owner, 2026-12-10, 13-13): keep the app rows and add exemption D13-05 in 13-14**: `dynamicType`
+  and `textClipped` on `Volume`, `test_editDrink_ax5_hasNoAuditIssues()` only. The gain of the rows is value ink
+  7.18:1 instead of 3.99:1.
+- D11-28 on Add Drink step 2 AX5 is **still needed**: `Volume`, `Strength`, `Amount` and `none#type=nil` are still
+  reported (`evidence/13-13-…step2-ax5-singletext.json`). No retirement proposed. With title and value as two texts
+  the audit also reported the value texts (`Standard · 150 ml`, `12.5%`), outside D11-28 (`-D11-28-check`,
+  `-valuehidden`, `-singlenode`: Failed). The row therefore draws both in one `Text` named by the title, so D11-28
+  covers the value too, as it did with the system row.
 
 ### V2 — Settings contrast on none#type=nil (standard, dark, ax5)
 
@@ -483,6 +495,24 @@ Evidence method:
   - **variant-b**: the owner runs Accessibility Inspector's audit on the calendar day detail in the simulator first,
     to confirm the finding outside XCUITest; then 13-13 fixes as in variant-a.
 - decision: variant-a (owner, 2026-12-10): 13-13 localizes (time-boxed) and fixes at the source; no exemption.
+- 13-13 experiments (8, the owner extended the limit of 4; single runs, `evidence/13-13-HistoryCalendar.standard-*`):
+
+  | exp | change | result |
+  |-----|--------|--------|
+  | 1 | calendar height fixed at 456 | Failed, 6 texts |
+  | 2 | placeholder instead of `UICalendarView` | Failed, 3 (`Today`, `1 drink · 2.0 std`, `std`) |
+  | 3 | day section above the calendar | Failed, same 3 |
+  | 4 | no `.animation` / `.overlay` / `.toolbar` | Failed, 6 |
+  | 5 | `AnyLayout` day header | Failed, 4 row texts |
+  | 6 | 5 + `std` in `.caption` + day section on top | Passed |
+  | 7 | 5 + `.caption` + calendar capped at `.large` | Passed, 39 exempted `UILabel` issues (was 32) |
+  | 8 | as 7, cap `.xxxLarge` | Failed, 4 row texts |
+
+  Reading: `ViewThatFits` in the header caused the two header findings, `.caption2` the `std` finding with the row on
+  top. The row texts are reported when the growing calendar above pushes the row off screen (inferred from 6 to 8).
+- **amended decision (owner, 2026-12-10, 13-13):** ship the `AnyLayout` header and `std` in `.caption`; the calendar
+  keeps growing with the text size (no cap). The method stays red on `Bottle`, `2.0`, `500 ml · 5.0% · 12:00 PM` and
+  `std` (`-postfix`). Proposal for 13-14, not verified: audit `dynamicType` after scrolling the row to the top.
 
 ### V4 — History search ax5 contrast (no-results description)
 
@@ -504,6 +534,12 @@ Evidence method:
     keyboard safe area; fix inside the ADR-0015 UIKit area). No preview render possible (no keyboard in previews);
     13-13 would verify by screenshot.
 - decision: variant-a (owner, 2026-12-10): top-anchored scrollable empty state (render `V4-A-top-ax5.png`, 5.87:1); implemented in 13-13.
+- 13-13 result: variant-a as rendered still failed (`evidence/13-13-HistorySearch.ax5-variant-a-try1.json`): the
+  description spans y 517 to 713 and the keyboard starts at 546. A smaller description only at accessibility sizes
+  failed with `dynamicType`, because its text style changes with the size.
+- **amended decision (owner, 2026-12-10, 13-13):** at accessibility sizes no icon and the short title "No Results" in
+  `.headline`; the description keeps its style; top-anchored and scrollable. Standard sizes keep icon and full title.
+  3/3 Passed; screenshot `V4-sim-final-ax5.png` shows the description above the keyboard.
 
 ### V5 — Today dark over limit, element-less contrast under D11-31 (D-12)
 
@@ -550,3 +586,28 @@ Evidence method:
 
 - Post-helper: Passed, no issue (`evidence/13-12-EditDrinkAccessibilityAuditUITests.test_editDrink_dark_hasNoAuditIssues-posthelper.json`).
   Still not reproduced (3 runs 2026-12-08 + 1 run 2026-12-10). No variant, no decision; the row stays a watch row.
+
+## Product-fix regression (13-13)
+
+iPhone 18 Pro, iOS 27.2, 2026-12-10, one class per run, after the last view change. Files:
+`build/p13/summaries/13-13-<Class>-regress-r1.json`.
+
+| class | result |
+|-------|--------|
+| DrinkServingRowsUITests (new) | Passed 2/2 |
+| VolumeServingUITests | Passed 2/2 |
+| AddDrinkFlowUITests | Passed 9/9 |
+| EditVolumeIntegrityUITests | Passed 1/1 |
+| HistoryDaySectionsUITests | Passed 4/4 |
+| HistoryInteractionUITests | Passed 18/18 |
+| HistoryDynamicTypeUITests | Passed 1/1 |
+| HistorySearchUITests | Passed 10/10 |
+| AddDrinkAccessibilityAuditUITests (`-auditregress-r1`) | Passed 6/6 |
+
+Not run: CurrencyUITests and SettingsUITests (`PriceCurrencySection` and Settings did not change); the remaining
+History audit methods (list mode, calendar dark and AX5, search standard), which also render the changed header and
+row. 13-14 or 13-15 should run them.
+
+Simulator state: the global content size was found at `accessibility-extra-extra-extra-large` (cause unknown) and was
+set to `large` with `xcrun simctl ui booted content_size large`. Three experiment runs made before that are kept as
+`…-INVALID-simsize.json` and were repeated. The size was `large` after every later run.

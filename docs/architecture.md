@@ -91,6 +91,9 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   reported `dynamicType` on every text inside them (it measures the alternative that is not
   shown). Adaptive layouts branch on `dynamicTypeSize.isAccessibilitySize` instead (HStack /
   VStack, two-column `Grid` / one column).
+- **Keep a text's identity and text style across sizes** (13-13): the audit changes the text size while
+  it runs and can report `dynamicType` on a text that is replaced or changes style at the
+  accessibility threshold. Prefer `AnyLayout` over an `if`/`else` of two stacks (`HistoryDayHeader`).
 - **Charts** (plan 0046): series identity is the slot in the period (`ChartPoint.slot`,
   `Chart { ForEach(data, id: \.slot) }`), so period changes morph the marks. Swift Charts morphs
   only when the mark count is unchanged, so the Insights area chart pads its series to a constant
@@ -311,8 +314,8 @@ fails; quick 261205-fjy)
   `ForEach` of sections), `.searchable(.navigationBarDrawer(displayMode: .automatic))`,
   `ContentUnavailableView.search` when nothing matches, and a `Button(role: .cancel)`. Step 2
   `DrinkDetailInputView(preset:prefill:dismissSheet:)` takes an optional `DrinkPrefill` from a
-  Recent row. Step 2 and Edit share `DrinkServingSection` (wheels; `.navigationLink` pickers at
-  accessibility sizes), `DrinkServingOptions` (servings, kept "Current" volume, strength grid)
+  Recent row. Step 2 and Edit share `DrinkServingSection` (wheels; at accessibility sizes
+  `ServingOptionRow`s that push a `ServingOptionList`, value in `Color.dpSecondaryText`, 13-13), `DrinkServingOptions` (servings, kept "Current" volume, strength grid)
   and `PureAlcoholRow` (display-unit figure, numeric-text roll, none under Reduce Motion).
   Both confirm with `Button(role: .confirm)` (identifier `drinkForm.confirm`); there is no
   custom sheet-action bar (`SheetActionsModifier` is gone). Row labels use explicit primary
@@ -326,7 +329,9 @@ fails; quick 261205-fjy)
   no mirror state): `HistoryHeaderState` is written by the bar items and read by the page. History
   List search is a native `UISearchController` with the All / Named / Unnamed scope bar and a
   results controller shown only while a filter is active; it is attached only on List with at
-  least one event. The calendar mode has no search.
+  least one event. The calendar mode has no search. The no-results state is top-anchored and
+  scrollable; at accessibility sizes it drops the icon and the query from the title, so the
+  description stays above the keyboard (13-13).
   Edit Drink is pushed on History's stack (plan 0047): rows push `EditEventRoute(uuid:)`
   (the event's stable `uuid`; a fresh event's `persistentModelID` is temporary and changes on
   save), resolved by `EditEventDestination` with a live `@Query` on the `uuid` ("Drink
@@ -335,7 +340,7 @@ fails; quick 261205-fjy)
   its type list through the History navigator (a UIKit push; Save, Log Again and Delete pop).
 - History container (plan 0045): an inset-grouped `List` with one `Section` per day; the header
   (`HistoryDayHeader`) shows the day title and "N drinks · total" (Σ `quantity`, display-unit
-  mass) in a `ViewThatFits`. The list pages by count: its `@Query`
+  mass) in an `AnyLayout`, stacked at accessibility sizes (13-13). The list pages by count: its `@Query`
   uses a `FetchDescriptor` with `fetchLimit` = page limit + 1 (newest first), and each sentinel
   load grows the limit by `HistoryViewModel.listPageSize` (50). When more events exist, the oldest
   fetched day is held back until the next page (`HistoryViewModel.listPage`), so no shown day is

@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 13
 current_phase_name: UI-test stabilization
 status: executing
-stopped_at: Completed 13-11-PLAN.md
+stopped_at: Completed 13-13-PLAN.md
 last_updated: "2026-12-09T20:40:00.000Z"
-last_activity: 2026-12-09
+last_activity: 2026-12-10
 last_activity_desc: Phase 13 execution started
 state_head: 1ca047c359cfdd2f884eca2d26fa315a9c7dd469
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 21
-  completed_plans: 17
+  completed_plans: 19
   percent: 0
 ---
 
@@ -30,9 +30,9 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 13 (UI-test stabilization) — EXECUTING
-Plan: 13 of 15
+Plan: 14 of 15
 Status: Ready to execute
-Last activity: 2026-12-10 — 13-12 visual defect decisions recorded (D13-01..D13-04)
+Last activity: 2026-12-10 — 13-13 product fixes for V1, V3 (partial) and V4; D13-05 recorded
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -210,6 +210,9 @@ Recent decisions affecting future work:
 - [Phase 13]: D13-03 (owner, D-12 keep at the 13-12 checkpoint): D11-31 stays on the Insights audit methods; tab bar hidden gives 0 contrast issues (tab-bar glass confirmed)
 - [Phase 13]: D13-04 (owner, D-11 narrowed exemption at the 13-12 checkpoint): replaces D0043-4; SettingsDynamicTypeUITests AX5 audit exempts only `textClipped` on `none#type=nil` (the five picker label keys and `dynamicType` are no longer reported post-helper); evidence build/p13/previews/V7-sim-settings-ax5-page2.png
 - [Phase 13]: 13-12: product variants chosen per defect: V1 app rows in DrinkServingSection at AX sizes (variant-b), V3 localize and fix in 13-13 (variant-a), V4 top-anchored no-results state (variant-a); V8 Price contrast still not reproduced
+- [Phase 13]: D13-05 (owner, 13-13, amends V1 variant-b): keep the app rows; 13-14 exempts `dynamicType` and `textClipped` on `Volume` on EditDrinkAccessibilityAuditUITests.test_editDrink_ax5_hasNoAuditIssues() only, counted and logged; cause is the rows/wheels swap at accessibility sizes. D11-28 on Add Drink step 2 stays needed
+- [Phase 13]: 13-13 V3 (owner): AnyLayout day header and `std` in `.caption` shipped, no Dynamic Type cap on the calendar; test_historyCalendar_standard_hasNoAuditIssues() stays red on 4 row texts; 13-14 gets the unverified proposal to audit after scrolling the row to the top
+- [Phase 13]: 13-13 V4 (owner): at accessibility sizes the no-results state has no icon and the title "No Results" without the query; audit 3/3
 
 ### Pending Todos
 
@@ -324,7 +327,7 @@ Items acknowledged and deferred at milestone close, most recent first.
 ## Session Continuity
 
 Last session: 2026-12-09T17:42:36.424Z
-Stopped at: Completed 13-07-PLAN.md
+Stopped at: Completed 13-13-PLAN.md
 Resume file: None
 
 ## Operator Next Steps

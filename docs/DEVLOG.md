@@ -6507,3 +6507,28 @@ EditDrinkPushUITests 6/6 and EditVolumeIntegrityUITests 1/1 on the iPhone 18 Pro
 (iOS 27.2). The full suite was not run; it is proposed for the phase close (13-15).
 
 Nothing pushed.
+
+## 2026-12-10 12:19 — Phase 13 plan 13-13: visual audit fixes in Add/Edit Drink and History
+
+**What changed for users:**
+- Add Drink step 2 and Edit Drink at accessibility text sizes: Volume, Strength and Amount are the app's own rows
+  that open an option list. The value has more contrast (7.18:1, was 3.99:1).
+- History day header: title and total keep one line at standard sizes (a long total wraps) and stack at accessibility
+  sizes. The unit label in drink rows is 12 pt instead of 11 pt at the default size.
+- History search without results: the text starts at the top. At accessibility sizes the icon is gone and the title is
+  "No Results", so the hint is no longer behind the keyboard.
+
+**Why the audits failed:** the audit changes the text size while it runs. It reported texts that were swapped
+(`ViewThatFits`, rows/wheels) or changed text style at the accessibility threshold.
+
+**Owner decisions:** keep the rows although the Edit Drink AX5 audit stays red, with exemption D13-05 in 13-14; ship
+the History header and label now and leave the four calendar row texts to 13-14; short title for the empty state.
+
+**Rejected alternatives:** rows at every size (loses the wheels); a Dynamic Type cap on the calendar (the calendar
+would stop growing with the text); a smaller description at accessibility sizes (the audit reports the style change).
+
+**Verification:** search AX5 audit 3/3; eight functional UI classes 47/47; Add Drink audit class 6/6; build without
+warnings. Still red by decision: `test_editDrink_ax5_hasNoAuditIssues`, `test_historyCalendar_standard_hasNoAuditIssues`.
+The unit tests, coverage and the full suite were not run; the full suite is proposed to the owner.
+
+Nothing pushed.

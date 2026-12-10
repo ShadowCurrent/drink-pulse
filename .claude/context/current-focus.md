@@ -2,7 +2,15 @@
 
 _Update this file at the end of every session._
 
-## Status: v1.5 Phase 12 executed, pending verification (2026-12-07)
+## Status: v1.5 Phase 13 in progress, 13 of 15 plans done (2026-12-10)
+
+**2026-12-10:** 13-13 shipped the product fixes for the visual audit defects (local commits, nothing pushed).
+Two audit methods stay red by owner decision until 13-14: Edit Drink AX5 (`Volume`, exemption D13-05)
+and History calendar standard (4 row texts).
+
+- **Next:** 13-14 (exemptions D13-01 to D13-05, the V3 remainder), then 13-15 (phase close).
+
+## Historical: v1.5 Phase 12 executed, pending verification (2026-12-07)
 
 **2026-12-07:** milestone v1.5 (Reliability Hardening), branch `gsd/v1.5-reliability-hardening`.
 Phase 12 (test foundation and error characterization) has all six plans executed; the GSD
