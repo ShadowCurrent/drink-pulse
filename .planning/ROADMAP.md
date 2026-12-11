@@ -191,7 +191,7 @@ Plans:
 - [ ] 14-04-PLAN.md — Store-open coordinator: pending detection, preflight, backup, journal, probe-decided rollback with evidence, per-build blocking; makeContainer routed (wave 2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 14-05-PLAN.md — Real-file end-to-end and REC-16 disk-usage proofs, ADR-0017, requirement and roadmap amendments, living docs, device checklist, full-suite proposal (wave 3)
+- [ ] 14-05-PLAN.md — Real-file end-to-end (unchanged and changed failed migrations) and REC-16 disk-usage proofs, owner approval of the amendment wording, ADR-0017, requirement and roadmap amendments, living docs, device checklist, full-suite proposal (wave 3)
 **UI hint**: yes
 
 ### Phase 15: Store recovery: restore and surfacing

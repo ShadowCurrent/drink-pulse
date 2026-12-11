@@ -294,10 +294,13 @@ Read-only probe reuse (already in repo, moves to production unchanged): `StoreMe
 
 ## Open Questions
 
-1. **Owner inputs still missing (blocking for UI plan, not for the rest):** (a) App Store support email address (D-12), (b) the numeric App Store ID / product URL for "Check for update" (nothing in the repo contains `apps.apple.com` [VERIFIED: grep this session], so the app may not have a store page yet), (c) approval of the REQUIREMENTS/ROADMAP edits (REC-01 text still reads "offers to set the store aside" at REQUIREMENTS.md:22 [VERIFIED]). Plan both values behind one `SupportLinks` enum with tests on URL validity; if the ID is not available, ship the constant clearly marked and gate the plan's final task on a `checkpoint:human-verify`.
-2. **Failed-migration error/state shape** (Pitfall 2): characterize with one throwing-stage test in plan 14-04/05.
-3. **Locked-device behaviour on a real device** (`unreadable` row UNVERIFIED): needs one owner device check at phase end (simulator-only rule otherwise); not blocking.
-4. **Where `Z_METADATA` digest is read after success:** reading post-open with a read-only connection while the live container is open was measured safe (sizes unchanged) [VERIFIED: StoreProbeCharacterizationTests `liveContainer_probeSeesWalRows_andChangesNoFile`], so reading after init is fine.
+1. **Owner inputs:**
+   - (a) App Store support email address (D-12). (RESOLVED, owner 2026-12-11: placeholder constant in `SupportLinks`; the owner supplies the real address at the `checkpoint:human-verify` that ends plan 14-03; "later" keeps a tracked release blocker.)
+   - (b) Numeric App Store ID for "Check for update". (RESOLVED, owner 2026-12-11: no ID yet; the button shows only when an App Store ID constant is set, otherwise the newer-store variant shows text only; both states tested in 14-03; recorded as a REC-15 amendment.)
+   - (c) Approval of the REQUIREMENTS/ROADMAP edits (REC-01 text still reads "offers to set the store aside" at REQUIREMENTS.md:22 [VERIFIED]). OPEN: the exact wording is approved at the `checkpoint:human-verify` in plan 14-05 Task 3, before any edit to those files.
+2. **Failed-migration error/state shape** (Pitfall 2). (RESOLVED in planning: pinned by the throwing-stage end-to-end tests in plan 14-05 Task 1 and mirrored in 12-ERROR-SHAPES.md; the coordinator never keys on it. REC-05 evidence rule: an unchanged live set gets the marker only, a changed set is kept as evidence and the backup is restored.)
+3. **Locked-device behaviour on a real device** (`unreadable` row UNVERIFIED). (RESOLVED in planning: owner device check in plan 14-05 Task 5; simulator uses the forced hook.)
+4. **Where `Z_METADATA` digest is read after success.** (RESOLVED: reading post-open with a read-only connection while the live container is open was measured safe (sizes unchanged) [VERIFIED: StoreProbeCharacterizationTests `liveContainer_probeSeesWalRows_andChangesNoFile`], so reading after init is fine.)
 
 ## Environment Availability
 
