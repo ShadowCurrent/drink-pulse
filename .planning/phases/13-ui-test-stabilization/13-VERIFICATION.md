@@ -1,52 +1,44 @@
 ---
 phase: 13-ui-test-stabilization
-verified: 2026-12-11T05:50:00Z
-status: human_needed
-score: 2/4 success criteria verified; 2 uncertain pending owner decision
+verified: 2026-12-11T19:30:00Z
+status: passed
+score: 4/4 must-haves verified (UIT-01, UIT-02, UIT-03); 4 warnings recorded, none blocking
 behavior_unverified: 0
 overrides_applied: 0
-covered_files: [".planning/phases/13-ui-test-stabilization/13-01-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-01-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-02-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-02-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-03-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-03-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-04-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-04-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-05-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-05-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-06-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-06-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-07-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-07-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-08-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-08-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-09-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-09-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-10-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-10-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-11-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-11-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-12-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-12-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-13-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-13-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-14-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-14-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-15-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-15-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-TRIAGE.md", ".planning/phases/13-ui-test-stabilization/13-runs-gate.sh", "drinkpulse/Features/AddDrink/Components/DrinkServingSection.swift", "drinkpulse/Features/AddDrink/Components/ServingOptionList.swift", "drinkpulse/Features/AddDrink/Components/ServingOptionRow.swift", "drinkpulse/Features/History/EditEventView.swift", "drinkpulse/Features/History/HistorySearchResultsQueryView.swift", "drinkpulse/UITestSeed.swift", "drinkpulseUITests/Features/AddDrink/AddDrinkTypeListUITests.swift", "drinkpulseUITests/Features/History/EditDrinkAccessibilityAuditUITests.swift", "drinkpulseUITests/Features/Settings/SettingsAuditExemptions.swift", "drinkpulseUITests/Features/Shell/AccessibilityAuditSupport.swift", "drinkpulseUITests/Features/Shell/PolishLocaleUITests.swift", "drinkpulseUITests/Features/Shell/UITestLaunch.swift", "drinkpulseUITests/Features/Shell/UITestLaunchTests.swift"]
-covered_digest: "v4:sha256:b7b5b141de15f7f06f6fb43b9ddaafa5a9de1d4375608f34cf30f452b45ee561"
+re_verification:
+  previous_status: human_needed
+  previous_score: 2/4 truths verified, 2 uncertain pending owner decision
+  gaps_closed:
+    - "Settings standard closeout flake (W1 / H1): owner decision D13-07 (2026-12-11), narrowed exemption, class 3/3 after change"
+    - "History search standard closeout flake (H1b): owner decision D13-08 (2026-12-11), narrowed exemption, class 2/2 after change"
+    - "Settings standard/dark isolation evidence (H2): owner accepted one post-helper isolated run plus class runs; ledger rows reclassified to locale-dependent (V2)"
+    - "Today dark over limit known gap (H4 / W3): owner confirmed D13-02 as a known gap, follow-up todo opened"
+    - "D11-31 ignore scope (H3): owner accepted the scope"
+    - "Test-side fixes as UIT-02 fixed path (H5): owner accepted"
+    - "English app-owned label matches (H6): owner accepted under AGENTS.md"
+    - "Judgment-tier prohibition on fixture labels (H7): owner reviewed, seeded test data, no personal data"
+  gaps_remaining: []
+  regressions: []
+covered_files: [".planning/phases/13-ui-test-stabilization/13-01-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-01-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-02-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-02-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-03-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-03-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-04-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-04-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-05-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-05-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-06-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-06-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-07-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-07-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-08-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-08-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-09-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-09-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-10-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-10-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-11-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-11-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-12-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-12-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-13-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-13-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-14-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-14-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-15-PLAN.md", ".planning/phases/13-ui-test-stabilization/13-15-SUMMARY.md", ".planning/phases/13-ui-test-stabilization/13-REVIEW.md", ".planning/phases/13-ui-test-stabilization/13-TRIAGE.md", ".planning/phases/13-ui-test-stabilization/13-UAT.md", ".planning/phases/13-ui-test-stabilization/13-runs-gate.sh", "drinkpulse/Features/AddDrink/Components/DrinkServingSection.swift", "drinkpulse/Features/AddDrink/Components/ServingOptionList.swift", "drinkpulse/Features/AddDrink/Components/ServingOptionRow.swift", "drinkpulse/Features/History/EditEventView.swift", "drinkpulse/Features/History/HistorySearchResultsQueryView.swift", "drinkpulse/UITestSeed.swift", "drinkpulseUITests/Features/AddDrink/AddDrinkTypeListUITests.swift", "drinkpulseUITests/Features/History/EditDrinkAccessibilityAuditUITests.swift", "drinkpulseUITests/Features/History/HistorySearchAccessibilityAuditUITests.swift", "drinkpulseUITests/Features/Settings/SettingsAccessibilityAuditUITests.swift", "drinkpulseUITests/Features/Settings/SettingsAuditExemptions.swift", "drinkpulseUITests/Features/Shell/AccessibilityAuditSupport.swift", "drinkpulseUITests/Features/Shell/PolishLocaleUITests.swift", "drinkpulseUITests/Features/Shell/UITestLaunch.swift", "drinkpulseUITests/Features/Shell/UITestLaunchTests.swift"]
+covered_digest: "v4:sha256:b9648f1cb7883a8c0d0567e018c53921517b00d5e226228734103073903c0295"
 gaps: []
 deferred: []
 advisory: []
 coincidental_reliance_items: []
 behavior_unverified_items: []
-human_verification:
-  - test: "Settings standard audit flake (closeout sweep): decide the classification and whether a 3-of-3 isolated series is required"
-    expected: "Owner chooses: (a) run SettingsAccessibilityAuditUITests/test_settings_standard_hasNoAuditIssues() 3x in isolation and classify it as timing, or (b) accept the 13-15 evidence and record the open question as the classification"
-    why_human: "13-15 closeout: class run r1 and r2 failed on dynamicType at Strength Step, r3 lost the runner, r4 passed. Cause not proven (open-questions). UIT-01 requires every failing or flaky L3 test to be classified; no isolated series exists for this flake"
-  - test: "History search standard audit flake (closeout sweep r1)"
-    expected: "Owner confirms the same handling as the Settings flake (classify, or accept as open with the restart workaround)"
-    why_human: "13-15 red sweep r1 failed on dynamicType for the no-results texts; r2 passed after a simulator restart. Not classified in the ledger, only in open-questions"
-  - test: "Settings standard and dark isolation evidence"
-    expected: "Owner accepts one isolated post-helper run (13-12 posthelper) plus green class runs as sufficient, or asks for 3 of 3 isolated runs before the gate is trusted"
-    why_human: "13-02 showed 3 of 3 red on these methods at baseline. Post-helper the methods went green in a single isolated run (13-12) and in class runs (13-14 r1, 13-15 r4). Legend threshold for a deterministic fix is 3 of 3, and the ledger row still says 'deterministic defect (product)' while the V2 decision says 'locale-dependent'. The ledger row needs a reclassification either way"
-  - test: "Today dark over limit: app-content contrast kept under D11-31 (D13-02)"
-    expected: "Owner confirms the known-gap decision, or opens a follow-up todo to localize the element-less contrast on Today over limit"
-    why_human: "13-12 experiments showed the element-less contrast persists with the tab bar hidden, so it is app content, not a tab-bar artifact. Roadmap SC3 says audit defects are fixed in the product, not muted. The owner kept the ignore flag on 2026-12-10"
-  - test: "Scope of the D11-31 ignore predicate versus D-10"
-    expected: "Owner confirms that element-less contrast ignored while the tab bar is shown (Insights D13-03, History list D13-06, Today D13-02, Settings ax5 D13-01) is an accepted scope for the exemptions"
-    why_human: "CONTEXT D-10 says exemptions are scoped to one auditType plus one element key. The D11-31 predicate matches every element-less contrast issue while the tab bar is on screen. Owner decisions are recorded in STATE.md; the scope question is not"
-  - test: "Test-side fixes as the UIT-02 path"
-    expected: "Owner confirms that the two test-side fixes (AddDrinkTypeList empty dataset precondition, Export dismiss waits for the picker bar) count as the 'fixed' path for those deterministic or test-defect rows"
-    why_human: "UIT-02 names two paths: product fix, or narrowed exemption with owner approval. These two rows were fixed in the test, not the product and not an exemption. Both keep their assertions and pass 5 of 5 isolated, so this is interpretive"
-  - test: "Settings and History list en_US side effects and the Polish suite (confirmation of the English helper boundary)"
-    expected: "Owner accepts that PolishLocaleUITests is the only Polish-locale coverage and that English app-owned labels (Done, OK, Cancel, Continue, Back, Delete, Settings, Today) remain matched by label, per AGENTS.md"
-    why_human: "UIT-03 forbids localized-label matching of system UI. The remaining label matches are app-owned English strings and are compliant under AGENTS.md. Confirmation is requested because the UIT-03 audit classifies them by source, not by a fixed rule"
-  - test: "Unverified judgment-tier prohibitions (13-01 privacy and transparency)"
-    expected: "Owner reviews the ledger for personal data. The 13-13 and 13-14 sections quote seeded fixture labels (Bottle, 2.0, std, 500 ml · 5.0% · 12:00 PM); the 13-02 convention replaced those with descriptions"
-    why_human: "Judgment-tier prohibition: the fixture values are seeded test data, not user data, so no PII leaked. The convention drifted and the reviewer should confirm that"
+human_verification: []
 ---
 
 # Phase 13: UI-test stabilization Verification Report
 
 **Phase Goal:** The UI-test gate is trustworthy before the recovery screens get their own UI tests: every L3 failing or flaky test is classified, deterministic defects are fixed in the product or exempted narrowly with owner approval, and no test depends on the simulator's Polish system locale.
 **Verified:** 2026-12-11
-**Status:** human_needed
-**Re-verification:** No (initial verification)
+**Status:** passed
+**Re-verification:** Yes — after commit 08fc201b (narrowed D13-07/D13-08 exemptions, UAT owner decisions) and the incremental review bdc71c5d
 
-Verifier did not run builds or tests (project rule: agents never start a full-suite run). Evidence is the owner's full-suite run of 2026-12-10/11 recorded in 13-15-SUMMARY.md (commit 611520f6: 1557 passed, 0 failed, 16 skipped, iPhone 18 Pro, iOS 27.2), the ledger 13-TRIAGE.md, STATE.md decisions, and direct inspection of the code. Result-bundle summaries live in `build/p13/` (git-ignored, local); the verifier confirmed they exist (201 files, including `evidence/13-15-fullsuite.json`) but did not re-parse them.
+Verifier did not build, did not run tests, and did not start a full-suite run (project rule). Evidence is: the owner's full-suite run of 2026-12-10/11 recorded in 13-15-SUMMARY.md (1557 passed, 0 failed, 16 skipped, iPhone 18 Pro, iOS 27.2; the 16 skips are the `DP_RUN_A11Y_AUDIT`-gated audits, D11-26); the ledger 13-TRIAGE.md; the owner UAT in 13-UAT.md (8/8 passed, 2026-12-11); the incremental review 13-REVIEW.md; and direct code inspection of the working tree.
+
+The prior report (initial verification, status human_needed) is superseded. Its eight human items are all resolved by the owner's UAT decisions, so the status is `passed`.
 
 ## Goal Achievement
 
@@ -54,93 +46,96 @@ Verifier did not run builds or tests (project rule: agents never start a full-su
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | Each L3-listed UI test run 3 times in isolation; classification recorded | VERIFIED (warning W1) | 13-TRIAGE.md Inventory (10 audit classes, one run each, 2026-12-08) and Triage table cover every L3 item from `.planning/AUDIT-BACKLOG-2026-11-30.md` L3: HistoryInteraction x2 + DL-T07, Export dismiss, History calendar, Today dark, Settings x3, AddDrinkTypeList, EditDrink dark and ax5. Rows carry three run results, class, root cause and xcresult ref. Also covered: HistoryUnitDisplay, DL-T01 (removed 2370b520, verified absent in code), DL-T02..T07 (mapped in 11-DEBT-LEDGER), D1 SheetDismiss x2. Warning W1: closeout sweep flakes (see W1) were not classified |
-| 2 | Every listed test passes in isolation, or has a narrowed exemption owner-approved; no blanket skip | UNCERTAIN (human items H2, H3, H4, H5) | Exemptions D13-01 (Settings ax5 D11-31 on `none#type=nil`), D13-04 (Settings AX5 textClipped, page 2 only), D13-05 (EditDrink ax5 Volume dynamicType/textClipped) exist in code with doc comments and each has an owner decision line in 13-TRIAGE.md and STATE.md. Standard and dark Settings audits show one isolated post-helper run each (13-12) plus class passes, below the 3-of-3 threshold. No blanket skip: `git diff ca0b1830 -- drinkpulseUITests` adds 0 `XCTSkip` lines; shared scheme has 0 `SkippedTests` nodes; the only remaining XCTSkip sites are 5 environment-conditional ones (VoiceOver, Reduce Motion, D11-26 gated audit) recorded in 13-TRIAGE.md. D1 guard removed (grep `DP_RUN_FLASH_HARNESS` = 0 hits), both D1 methods 5/5 isolated |
-| 3 | Audit defects classified deterministic are fixed in the product UI, not muted in the test | VERIFIED (warning W3) | Product code present: `EditEventView.swift:138` `.id(category)` (HistoryInteraction type-change crash, branch c); `ServingOptionRow.swift` / `ServingOptionList.swift` (Edit Drink and Add Drink serving rows at AX sizes, V1 variant-b); `HistorySearchResultsQueryView.swift:105` `.font(.title2.bold())` (V4 ax5 contrast); History calendar header `AnyLayout` and `std` caption per 13-13 decision. Residual exemptions D13-05 (V1) and D13-04 (V7) are owner-approved. Warning W3: V5 app-content contrast kept under D11-31 (H4) |
-| 4 | No UI test matches system UI by a localized label; all by identifier or position | VERIFIED | Greps on `drinkpulseUITests`: bare `XCUIApplication(` outside `UITestLaunch.swift` = 0; `dpMake(` = 85 call sites; `-AppleLocale en_US`/`-AppleLanguages (en)` pair in `UITestLaunch.swift`; `dpSetLocale` replaces pairs. Remaining label queries (`Done`, `OK`, `Cancel`, `Continue`, `Back`, `Delete`, `Settings`, `Today`) all target app-owned `String(localized:)` English strings (per 13-10 UIT-03 audit table). No Polish literals outside `PolishLocaleUITests`. Out-of-process system UI (DOCPicker, document bar) matched by identifier, Save by position. Info I1 on VoiceOver utterance check |
+| 1 | Each L3 test run 3 times in isolation; classification recorded | VERIFIED | 13-TRIAGE.md Inventory (10 audit classes, 2026-12-08) and Triage table cover every L3 item in `.planning/AUDIT-BACKLOG-2026-11-30.md` (HistoryInteractionUITests, ExportUITests, History calendar, Today dark, SettingsAccessibilityAuditUITests x3, AddDrinkTypeListUITests, EditDrinkAccessibilityAuditUITests dark and ax5). Rows carry three run results, class, root cause, and xcresult reference. Closeout flakes (Settings standard, History search standard) are now classified by owner decision D13-07 / D13-08 ("intermittent"); see W1 |
+| 2 | Each listed test passes in isolation, or has a narrowed owner-approved exemption; no blanket skip | VERIFIED (owner-accepted caveats, see W2) | Exemptions in code: D13-01 (Settings ax5, D11-31 on `none#type=nil`, `SettingsAccessibilityAuditUITests.swift:72`), D13-04 (Settings AX5 element-less `textClipped`, `SettingsDynamicTypeUITests.swift:34`), D13-05 (EditDrink ax5 Volume, `dynamicType` and `textClipped` only), D13-07 (`SettingsAuditExemptions.strengthStepDynamicTypeFlake`, Settings standard and dark only, key `Strength Step`), D13-08 (`HistorySearchAccessibilityAuditUITests.noResultsDynamicTypeFlake`, History search standard only, two no-results keys). Each has an owner decision line in 13-TRIAGE.md "Owner decisions at the phase UAT" and in STATE.md. Scoped runs after D13-07/08: Settings 3/3 and History search 2/2 green. No blanket skip: `git diff ca0b1830 -- drinkpulseUITests` adds 0 `XCTSkip` lines; 0 `SkippedTests` nodes in the shared scheme; 5 remaining `XCTSkip` sites are environment-conditional (VoiceOver start, Reduce Motion x3, D11-26 gate), recorded in 13-TRIAGE.md. D1 guard removed (`DP_RUN_FLASH_HARNESS` = 0 hits) and both D1 methods 5/5 isolated (13-15) |
+| 3 | Audit defects classified deterministic are fixed in the product UI, not muted in the test | VERIFIED (warning W3) | Product code present: `drinkpulse/Features/History/EditEventView.swift:138` `.id(category)` (HistoryInteraction type-change crash); `drinkpulse/Features/AddDrink/Components/ServingOptionRow.swift` and `ServingOptionList.swift` (AX-size serving rows, V1); `drinkpulse/Features/History/HistorySearchResultsQueryView.swift:105` `.font(.title2.bold())` (V4 ax5 contrast); History calendar header and `std` caption per 13-13. Two test-side fixes (AddDrinkTypeList empty-dataset precondition; Export dismiss waits for picker bar) are accepted by the owner as the "fixed" path (UAT 6). Today dark over limit (V5) is a known gap under D11-31, confirmed by the owner (UAT 4), with a follow-up todo (W3) |
+| 4 | No UI test matches system UI by a localized label; all by identifier or position | VERIFIED | `dpMake(` = 85 call sites in `drinkpulseUITests`; bare `XCUIApplication(` outside `UITestLaunch.swift` = 0; `UITestLaunch.swift` defines `english` (`-AppleLanguages (en)`, `-AppleLocale en_US`) as default and `polish` only for `PolishLocaleUITests`; `dpSetLocale` replaces pairs; no `pl_PL` literal outside the helper and its behavior test. Remaining label queries target app-owned English `String(localized:)` strings (13-10 UIT-03 audit). Owner accepted the English-label boundary (UAT 7). See I1 |
 
-**Score:** 2/4 truths verified (T1 with warning, T3 with warning); 2 uncertain pending owner decision (T2 and the W1 part of T1 are pending human decisions; T4 verified).
-
-Note on counting: T1 is counted as verified because the three-run classification exists for every listed test. W1 is a new flake observed after classification and stays open.
+**Score:** 4/4 truths verified. Truths 2 and 3 carry owner-accepted caveats recorded as warnings below; none is a FAILED truth.
 
 ### Requirements coverage
 
+All three requirement IDs declared in PLAN frontmatter (13-01 through 13-15) were cross-referenced against `.planning/REQUIREMENTS.md`. REQUIREMENTS.md maps exactly UIT-01, UIT-02, UIT-03 to Phase 13; no orphaned IDs.
+
 | Requirement | Source plans | Description | Status | Evidence |
 |-------------|--------------|-------------|--------|----------|
-| UIT-01 | 13-01, 13-02, 13-03, 13-11, 13-15 | Every L3 failing or flaky test run 3x in isolation and classified | SATISFIED with warning W1 | 13-TRIAGE.md Legend, Inventory, Triage; boundary rule applied per row; `not reproduced` rows kept with evidence; DL-T mapping complete |
-| UIT-02 | 13-11, 13-12, 13-13, 13-14, 13-15 | Deterministic failures fixed in product or narrowed owner-approved exemption; listed tests pass in isolation | NEEDS HUMAN (H2, H3, H4, H5) | Product fixes present; exemptions D13-01/04/05 owner-approved; D11-31 kept on Today/Insights/History list with owner decisions; isolation evidence thin for Settings standard and dark |
-| UIT-03 | 13-03, 13-04, 13-05, 13-06, 13-07, 13-08, 13-09, 13-10, 13-15 | UI tests match system UI by identifier or position, never by localized label | SATISFIED | 85 `dpMake` sites, 0 bare launches; 13-10 UIT-03 audit tables; Polish suite PolishLocaleUITests 5/5 (13-15) |
+| UIT-01 | 13-01, 13-02, 13-03, 13-11, 13-15 | Every L3 failing or flaky test run 3x in isolation and classified | SATISFIED | 13-TRIAGE.md Legend, Inventory, Triage; boundary rule applied per row; "not reproduced" rows kept with evidence; DL-T mapping complete. Closeout flakes classified by owner (W1) |
+| UIT-02 | 13-11, 13-12, 13-13, 13-14, 13-15 | Deterministic failures fixed in product or narrowed owner-approved exemption; listed tests pass in isolation | SATISFIED (owner-accepted, W2) | Product fixes present (T3); exemptions D13-01/04/05/07/08 owner-approved and narrowed by audit type and element key; Today dark kept under D11-31 by owner decision (UAT 4, 5); Settings standard/dark accepted on one isolated post-helper run plus class runs (UAT 3) |
+| UIT-03 | 13-03, 13-04, 13-05, 13-06, 13-07, 13-08, 13-09, 13-10, 13-15 | UI tests match system UI by identifier or position, never by localized label | SATISFIED | 85 `dpMake` sites, 0 bare launches; 13-10 UIT-03 audit tables; `PolishLocaleUITests` runs with an explicit Polish launch argument, not the system locale (13-15: 5/5) |
 
-All three requirement IDs (UIT-01, UIT-02, UIT-03) appear in plan frontmatter and are accounted for. No orphaned requirements: REQUIREMENTS.md maps only UIT-01..03 to Phase 13.
+### Owner decisions at phase UAT (2026-12-11) mapped to prior human items
+
+| Prior item | UAT | Decision | Verdict |
+|------------|-----|----------|---------|
+| H1 / W1 Settings standard flake | 1 | D13-07: narrowed exemption (`dynamicType` on `Strength Step`, standard and dark); classified intermittent | Resolved (owner) |
+| H1b History search standard flake | 2 | D13-08: narrowed exemption (`dynamicType` on two no-results texts, standard only); classified intermittent | Resolved (owner) |
+| H2 Settings standard/dark isolation | 3 | One isolated post-helper run plus class runs accepted; rows reclassified to locale-dependent (V2) | Resolved (owner) |
+| H3 D11-31 ignore scope vs D-10 | 5 | Element-less contrast ignored while the tab bar is shown is accepted scope | Resolved (owner) |
+| H4 / W3 Today dark over limit | 4 | D13-02 known gap; follow-up todo `2026-12-11-localize-today-dark-over-limit-elementless-contrast.md` | Resolved (owner), product fix deferred |
+| H5 Test-side fixes as UIT-02 path | 6 | Accepted as the fixed path | Resolved (owner) |
+| H6 English label matches | 7 | Accepted under AGENTS.md | Resolved (owner) |
+| H7 Judgment-tier prohibition (fixture labels) | 8 | Seeded test fixtures, not personal data | Resolved (owner) |
+
+Verified against the ledger: 13-TRIAGE.md line 98-99 carries the Settings standard and dark rows as "locale-dependent (V2; owner reclassified 2026-12-11, UAT test 3)". Ledger lines 61, 73-74 (Inventory and Confirmed audit rows) still show the 2026-12-08 baseline text; that is a historical record, not an error.
 
 ### Required artifacts (spot-checked)
 
 | Artifact | Expected | Status | Details |
 |----------|----------|--------|---------|
-| `.planning/phases/13-ui-test-stabilization/13-TRIAGE.md` | D-05 ledger with Baseline, Legend, Inventory, Triage, decisions | VERIFIED | 735 lines; all sections present; no `build/` content embedded |
-| `drinkpulseUITests/Features/Shell/UITestLaunch.swift` | `dpMake(locale:)`, `dpSetLocale(_:)` | VERIFIED | Both present; English default pair; no `-dp_color_scheme` |
-| `drinkpulseUITests/Features/Shell/UITestLaunchTests.swift` | Behavior tests of the locale argument pair | VERIFIED (deviation accepted) | XCTest, not Swift Testing. Swift Testing build failed with `_Testing_Unavailable` module alias; fallback evidence in 13-03-SUMMARY (build log saved). Plan allowed this fallback |
-| `drinkpulseUITests/Features/Shell/UITestCalendar.swift` | en_US gregorian calendar for week math | VERIFIED | Referenced by Insights tests |
-| `drinkpulse/Features/History/EditEventView.swift` | `.id(category)` on DrinkServingSection | VERIFIED | Line 138 |
-| `drinkpulse/Features/AddDrink/Components/ServingOptionRow.swift`, `ServingOptionList.swift` | AX-size rows for serving picker (V1) | VERIFIED | Present; 13-REVIEW WR-01 notes a blank-value edge (advisory) |
-| `drinkpulse/Features/History/HistorySearchResultsQueryView.swift` | `.title2.bold()` title (V4 fix) | VERIFIED | Line 105 |
-| `drinkpulseUITests/Features/Settings/SettingsAuditExemptions.swift` | D13-04 narrowed exemption | VERIFIED | One auditType plus element nil, page-scoped by the calling test |
-| `drinkpulseUITests/Features/History/EditDrinkAccessibilityAuditUITests.swift` | D13-05 on AX5 only | VERIFIED | `servingRowSwap` scoped to `Volume`, dynamicType and textClipped only |
-| `drinkpulseUITests/Features/Dashboard/DashboardOverLimitAccessibilityAuditUITests.swift` | D11-31 kept (D13-02) | VERIFIED | Known-gap comment present |
+| `.planning/phases/13-ui-test-stabilization/13-TRIAGE.md` | Classification ledger with owner decisions | VERIFIED | Sections: Baseline, Legend, Inventory, Triage, Helper migration, Polish-locale suite, UIT-03 audit, Visual defect decisions, 13-14 results, Closeout sweep, No-skip check, Existing conditional skips, Owner decisions at the phase UAT |
+| `drinkpulseUITests/Features/Settings/SettingsAuditExemptions.swift` | D13-04 and D13-07 narrowed rules | VERIFIED (W2) | 2 rules: `elementlessTextClipped` (type + nil element), `strengthStepDynamicTypeFlake` (type + key `Strength Step`). Predicates are fail-safe: any other finding still fails |
+| `drinkpulseUITests/Features/History/HistorySearchAccessibilityAuditUITests.swift` | D13-08 on standard method only | VERIFIED | `noResultsDynamicTypeFlake` attached only to `test_historySearch_active_standard`, composed after `systemControls`; AX5 method has no such rule |
+| `drinkpulseUITests/Features/Settings/SettingsAccessibilityAuditUITests.swift` | D13-07 on standard and dark; D13-01 on AX5 | VERIFIED | Lines 54 and 62 (D13-07); line 72 (D13-01) |
+| `drinkpulseUITests/Features/Shell/UITestLaunch.swift` | `dpMake(locale:)`, `dpSetLocale(_:)`, English default | VERIFIED | Lines 11, 25, 37-45 |
+| `drinkpulse/Features/History/EditEventView.swift` | `.id(category)` on DrinkServingSection | VERIFIED | Line 138 with comment on crash cause |
+| `drinkpulse/Features/History/HistorySearchResultsQueryView.swift` | `.title2.bold()` title | VERIFIED | Line 105 |
+| `drinkpulse/Features/AddDrink/Components/ServingOptionRow.swift`, `ServingOptionList.swift` | AX-size serving rows | VERIFIED | Present; WR-01 open (W4) |
 | `.planning/phases/13-ui-test-stabilization/13-runs-gate.sh` | Run-threshold gate | VERIFIED (presence) | Not executed by verifier |
 
 ### Key link verification
 
 | From | To | Via | Status | Details |
 |------|----|-----|--------|---------|
-| TRIAGE rows | test files | row ids `Class/method()` | WIRED | Ids match test names (checked EditDrink, Settings, AddDrinkTypeList, Export) |
-| Launch sites (85) | `UITestLaunch.swift` | `XCUIApplication.dpMake()` | WIRED | 0 bare `XCUIApplication(` outside helper |
-| D13-xx exemptions | STATE.md Decisions | D13-01..D13-06 lines | WIRED | All six IDs present in STATE.md with owner and date |
-| SheetDismiss D1 methods | scheme | no `SkippedTests` node | WIRED | 0 nodes in shared scheme |
+| Settings standard/dark methods | `SettingsAuditExemptions.strengthStepDynamicTypeFlake` | `exemptSystemControl:` | WIRED | Lines 54, 62 |
+| Settings AX5 scrolling audit (`SettingsDynamicTypeUITests`) | `SettingsAuditExemptions.elementlessTextClipped` | `exemptSystemControl:` | WIRED | `SettingsDynamicTypeUITests.swift:34`, `maxPages: 6` (see W2: not page-scoped) |
+| History search standard | `noResultsDynamicTypeFlake` | `systemControls($0) ?? ...` | WIRED | Line 62 |
+| Launch sites (85) | `UITestLaunch.swift` | `dpMake()` | WIRED | 0 bare `XCUIApplication(` outside helper |
+| D13-xx exemptions | STATE.md / 13-TRIAGE.md decisions | decision IDs | WIRED | D13-01..D13-08 present |
+| SheetDismiss D1 methods | shared scheme | no `SkippedTests` node | WIRED | 0 nodes |
 
 ### Data-flow / behavior
 
-Not applicable: test-infrastructure phase. Behavioral spot-checks skipped (verifier must not run tests; full-suite evidence is the owner's 13-15 run). Probe execution: none declared for this phase.
+Not applicable: test-infrastructure phase. Behavioral spot-checks were not run by the verifier (no test runs; full-suite evidence is the owner's 13-15 run). Probe execution: none declared for this phase.
 
-### Anti-patterns
+### Anti-patterns and checks
 
-| File | Pattern | Severity | Impact |
-|------|---------|----------|--------|
-| `drinkpulseUITests/Features/AddDrink/AddDrinkFlowUITests.swift:157`, `drinkpulseUITests/Features/Onboarding/OnboardingHealthStepUITests.swift:46` | Leftover `print` debug output | Info (13-REVIEW IN-05) | Test code only; AGENTS.md forbids `print` in production code. Not a debt marker |
-| `drinkpulseUITests/*` (16 files) | Fixed `usleep`/`Thread.sleep` | Info (13-REVIEW IN-05) | Timing waits are the flake class this phase targets; several remain. Not a gap for the phase goal; a follow-up |
-| `drinkpulse/Features/AddDrink/Components/ServingOptionRow.swift` | Blank value when selection not in options | Warning (13-REVIEW WR-01, advisory) | Product code added in this phase; review says edge case only |
-| `drinkpulseUITests/Features/Settings/SettingsAuditExemptions.swift` | Exemption has no count bound | Warning (13-REVIEW WR-02, advisory) | Owner has not decided; see H3/D-10 scope item |
-| Debt markers (`TBD`, `FIXME`, `XXX`) | in phase-modified files | none | Grep found 0 debt markers (`XXX` hits are `XXXL` font size names) |
-| File size | any Swift file over 300 lines | none | `find ... | awk '$1 > 300'` returns only the total line |
+| Check | Result |
+|-------|--------|
+| `XCTSkip` added since `ca0b1830` in `drinkpulseUITests` | 0 added lines |
+| `SkippedTests` in shared scheme | 0 |
+| `DP_RUN_FLASH_HARNESS` remaining | 0 |
+| Bare `XCUIApplication(` outside helper | 0 |
+| Swift files over 300 lines (`drinkpulse`, `drinkpulseTests`, `drinkpulseUITests`) | 0 (find/awk returned only the total line) |
+| Debt markers (`TBD`, `FIXME`, `XXX`) in phase Swift and TRIAGE files | 0 (`XXX` hits are `XXXL` font names). `ROADMAP.md` "Plans: TBD" lines are placeholders for unplanned future phases, not debt markers |
+| `print` in phase test files | Info IN-05 (`AddDrinkFlowUITests.swift:157`, `OnboardingHealthStepUITests.swift:46`); test code only |
 
-### Human verification required
+## Warnings and info (not blocking)
 
-Each item is listed in the frontmatter `human_verification` block with the full detail. Summary:
-
-1. **H1 / W1 Settings standard flake (closeout).** Class r1 and r2 red on `dynamicType` at `Strength Step`; r4 green after a simulator restart. No 3-of-3 isolated series; cause unproven. Decide: classify it (timing, after an isolated series) or accept the open question.
-2. **H1b History search standard flake (closeout r1).** Same handling.
-3. **H2 Settings standard and dark isolation.** One isolated post-helper run each plus class passes. Accept, or require 3 of 3. Also reclassify the ledger row (it says "deterministic defect (product)" but the V2 decision is locale-dependent and no product change was made).
-4. **H3 Scope of D11-31 versus D-10.** Element-less contrast ignored while the tab bar is shown is broader than "one auditType plus one element key". Owner to accept the scope.
-5. **H4 / W3 Today dark over limit (D13-02).** App-content contrast masked by the ignore flag. Owner to accept the known gap or open a todo.
-6. **H5 Test-side fixes.** AddDrinkTypeList precondition and Export dismiss wait are test-side. Owner to confirm they count as the UIT-02 "fixed" path.
-7. **H6 English label matches.** Owner to confirm app-owned English labels stay matched by label under AGENTS.md.
-8. **H7 Prohibition review (judgment tier).** Fixture labels quoted in 13-TRIAGE.md 13-13/13-14 sections drift from the 13-02 convention. Seeded test data, not personal data.
-
-## Warnings and info (not blocking the verdict)
-
-- **W1** Closeout flakes (Settings standard, History search standard) are recorded in open-questions with "cause not proven". Not classified in the ledger as timing, order-dependent, or locale-dependent. Linked to H1, H1b.
-- **W2** Ledger inconsistency: Settings standard and dark rows labelled "deterministic defect (product)" while the V2 decision and 13-12 say locale-dependent. Linked to H2.
-- **W3** V5 masked app-content contrast (see H4).
-- **I1** `ShellNavigationUITests` lines 184 to 187 match the VoiceOver utterance `localizedCaseInsensitiveContains("Cancel")`. The 13-10 audit calls this "not a query". It is a match on a system-provided localized string. It passes only because `dpMake()` forces `(en)`, so it is not Polish-dependent. Consider matching the focused element's identifier instead.
-- **I2** REQUIREMENTS.md still shows UIT-01..03 as unchecked and "Pending"; ROADMAP Phase 13 header is unchecked while its plans are 15/15. Update on phase close (not done here; verifier does not commit).
-- **I3** 13-REVIEW (0 critical, 2 warnings, 5 info) is advisory. Dispositions in 13-REVIEW-DISPOSITION.md are all `open`. WR-01 is product code and WR-02 is test code; both are listed in the anti-patterns table.
-- **I4** UITestLaunchTests is XCTest by documented necessity (Testing module unavailable in UI test target). Accepted deviation from the AGENTS.md Swift Testing preference.
+- **W1: closeout flake classification label.** Owner D13-07 and D13-08 classify the two closeout flakes as "intermittent (timing not proven)". The UIT-01 vocabulary is deterministic defect, crash, timing, order-dependent, locale-dependent, not reproduced. "Intermittent" maps to timing by the legend (1 or 2 of 3 passes), but the timing threshold (5 of 5 after a fix) was not met and no fix was made. The owner accepted this as the classification. Recommend the ledger row name the class as "timing (exempted, owner D13-07/D13-08)" so the UIT-01 vocabulary is literal.
+- **W2: exemption scope wider than the recorded wording for D13-04.** The Settings AX5 scrolling audit runs `maxPages: 6`, and `elementlessTextClipped` exempts every element-less `textClipped` on any page it visits. The D13-04 decision text (13-TRIAGE, 13-12) describes page 2 as the evidence, and the review WR-02 (open in 13-REVIEW-DISPOSITION.md) asks for page or count scoping. The prior report wrongly stated this exemption was "page-scoped by the calling test"; it is not. The rule is still narrow by audit type and by nil element. Owner decision needed only if the owner wants page scoping (WR-02 fix). Also covers the D11-31 predicate scope (UAT 5, accepted).
+- **W3: Today dark over limit (V5) known gap.** App-content contrast on the element-less issue is masked by the D11-31 flag (D13-02). Owner confirmed it as a known gap on 2026-12-11 (UAT 4) and opened a follow-up todo. The phase goal line "deterministic defects are fixed in the product" is met only by that owner decision, not by a product fix. Tracked in `.claude/context/open-questions.md` and the todo.
+- **W4: ServingOptionRow blank value (13-REVIEW WR-01, open).** `currentLabel` returns `""` when the selection is not in `options`, so the first AX frame of Add Drink can render an empty value line and an empty VoiceOver value. Product code added in this phase. Edge case, not a must-have failure; disposition open. Recommend a visible localized fallback in a follow-up.
+- **I1: VoiceOver utterance match.** `ShellNavigationUITests` (about lines 184-187) matches the VoiceOver utterance `localizedCaseInsensitiveContains("Cancel")`. The string is a system-provided utterance, so it is not Polish-dependent while the helper forces `(en)`. Consider matching the focused element's identifier instead.
+- **I2: IN-01 / IN-02 (13-REVIEW, info).** D13-07/D13-08 matching is not yet proven by a run where the flake actually reached the exemption (both classes passed without the flake). The keys are the app-owned English strings and fail safe: a key mismatch makes the flake a red failure, not a silent pass. Check the "Exempted system-control audit" warning on the next occurrence. IN-02 is a maintenance coupling on the `"zz"` query text.
+- **I3: ROADMAP and REQUIREMENTS not updated.** REQUIREMENTS.md still shows UIT-01..03 as `[ ]` and "Pending"; ROADMAP Phase 13 header is unchecked. Update on phase close (verifier does not commit).
+- **I4: XCTest for UITestLaunchTests.** Accepted deviation from the Swift Testing preference: the Testing module was unavailable in the UI test target (13-03-SUMMARY). Plan allowed this fallback.
+- **I5: Sleeps and print (13-REVIEW IN-05, open).** Several fixed `usleep`/`Thread.sleep` remain in UI tests (timing is the flake class this phase targets) and two debug `print` calls. Follow-up, not a phase-goal gap.
 
 ## Gaps Summary
 
-No FAILED truth. No must-have is missing from the code. The phase's infrastructure goals (helper, classification ledger, product fixes for the app-owned defects, owner-approved exemptions, no skipped D1 tests, no bare launches, no localized system-UI queries) are present in the codebase and recorded. Open items are owner decisions about thin isolation evidence for two Settings methods, two closeout flakes that were not classified, one app-content contrast finding kept under an ignore flag, and interpretation of the exemption scope. Those decisions gate the `passed` status, so the phase is `human_needed` rather than `passed`.
+No FAILED truth, no missing or stub artifact, no unwired key link, no blocker anti-pattern. The UAT owner decisions of 2026-12-11 resolve all eight prior human-verification items, so the status is `passed`. Warnings W1 to W4 are recorded for the owner and the next phase; none of them changes a truth from VERIFIED to FAILED.
 
 ---
 
-_Verified: 2026-12-11T05:50:00Z_
+_Verified: 2026-12-11T19:30:00Z_
 _Verifier: Claude (gsd-verifier)_
