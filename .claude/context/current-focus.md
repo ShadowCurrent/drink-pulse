@@ -2,7 +2,14 @@
 
 _Update this file at the end of every session._
 
-## Status: v1.5 Phase 13 executed, 15 of 15 plans; full suite pending (2026-12-10)
+## Status: v1.5 Phase 13 executed, 15 of 15 plans; full suite green (2026-12-11)
+
+**2026-12-11:** the owner-approved full suite passed in one run on the iPhone 18 Pro simulator (iOS 27.2): 1573 tests
+(MCP count), 1557 passed, 0 failed, 16 skipped (the opt-in accessibility audit, D11-26). Recorded in 13-15-SUMMARY.md.
+
+- **Next:** GSD verify Phase 13, then Phase 14 (store recovery safety net).
+
+## Historical: v1.5 Phase 13, 13-15 (2026-12-10)
 
 **2026-12-10:** 13-15 closed the phase work. The D1 harness tests in `SheetDismissTabSwitchUITests` passed 5 of 5
 isolated runs per method without the old simulator crash, so their guard is gone and they run in the normal suite. The

@@ -7,8 +7,8 @@ current_phase_name: UI-test stabilization
 status: executing
 stopped_at: Completed 13-15-PLAN.md
 last_updated: "2026-12-10T22:45:00.000Z"
-last_activity: 2026-12-10
-last_activity_desc: Phase 13 all 15 plans executed; full suite pending (owner, new session)
+last_activity: 2026-12-11
+last_activity_desc: Phase 13 all 15 plans executed; full suite green; next GSD verify
 state_head: 1ca047c359cfdd2f884eca2d26fa315a9c7dd469
 progress:
   total_phases: 7
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 
 Phase: 13 (UI-test stabilization) — EXECUTING
 Plan: 15 of 15 (all executed)
-Status: Executed; full suite pending (owner runs it in a new session), then GSD verify
+Status: Executed; full suite green (2026-12-11); next GSD verify
 Last activity: 2026-12-10 — 13-15 D1 harness un-gated (5/5 per method), closeout sweep 14/14 classes green
 
 Progress: [░░░░░░░░░░] 0%
@@ -218,7 +218,7 @@ Recent decisions affecting future work:
 - [Phase 13]: 13-14 V4 regression, fixed: the History search no-results title uses `.title2.bold()` at every size; class 3/3, standard 12/12, ax5 15/16 (one unexplained `dynamicType` failure, see open-questions)
 - [Phase 13]: 13-15 D1: both SheetDismissTabSwitchUITests sheet methods 5/5 by explicit id, no crash; guard, helper and guard doc text removed (un-gated)
 - [Phase 13]: 13-15 sweep: 14/14 classes green on their newest run; Settings standard (`dynamicType` Strength Step, 2 runs) and History search standard (`dynamicType` no-results texts, 1 run) red before a simulator restart (owner), green after; cause not proven (open-questions)
-- [Phase 13]: 13-15 full suite (owner, 2026-12-10): run in a new owner-started session; result not yet recorded
+- [Phase 13]: 13-15 full suite (owner, 2026-12-10): RunAllTests on iPhone 18 Pro (iOS 27.2) Passed, 1573 tests (MCP count), 1557 passed, 0 failed, 16 skipped (opt-in a11y audit, D11-26); no re-run
 
 ### Pending Todos
 

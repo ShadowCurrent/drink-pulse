@@ -80,6 +80,13 @@ Proposed to the owner with the recommendation "full suite" (the launch-helper mi
 the D1 harness now runs in the normal suite). Owner decision 2026-12-10: run the full suite in a new session that the
 owner starts. Not started by the agent. Result: pending, to be appended here by that session.
 
+**Result (2026-12-10 23:20 to 2026-12-11 01:03, owner-approved session):** one `RunAllTests` run through Xcode MCP on
+the iPhone 18 Pro simulator (iOS 27.2), restarted before the run (no erase), content size `large`. Result `Passed`:
+1573 tests by MCP count (1369 in the xcresult summary, which folds parameterized arguments), 1557 passed (1353),
+0 failed, 16 skipped, 0 expected failures. The 16 skips are the `AccessibilityAuditUITests` methods, which run only with
+`DP_RUN_A11Y_AUDIT=1` (D11-26). Duration 6146 s. No re-run. The `dynamicType` false positives did not occur.
+Evidence: `build/p13/summaries/evidence/13-15-fullsuite.json` (local).
+
 ## Living docs audit
 
 README.md, `.planning/PROJECT.md` and `docs/domain.md`: no change needed (test-only plan, no feature, scope or domain

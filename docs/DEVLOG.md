@@ -6594,3 +6594,20 @@ passed. Cause not proven (open-questions).
 **Full suite:** proposed (recommended). Owner decision 2026-12-10: the owner runs it in a new session; not started here.
 
 Nothing pushed.
+
+## 2026-12-11 01:10 — Phase 13 full suite (owner-approved)
+
+**What changed:** no code. One `RunAllTests` run through Xcode MCP on the iPhone 18 Pro simulator (iOS 27.2), restarted
+before the run without erase, content size `large`. Result recorded in 13-15-SUMMARY.md, STATE.md, ROADMAP.md and
+current-focus.
+
+**Result:** Passed. 1573 tests by MCP count (1369 in the xcresult summary, which folds parameterized arguments),
+1557 passed, 0 failed, 16 skipped, 0 expected failures, 6146 s. The 16 skips are `AccessibilityAuditUITests`, opt-in
+through `DP_RUN_A11Y_AUDIT=1` (D11-26). The D1 harness ran in the normal suite and passed. No re-run.
+
+**Open question:** the `dynamicType` false positives (Settings "Strength Step", History search no-results) did not occur
+on a freshly restarted simulator; the open-questions entry stays, since the cause is not proven.
+
+**Next:** GSD verify Phase 13.
+
+Nothing pushed.
