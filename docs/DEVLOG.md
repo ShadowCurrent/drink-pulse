@@ -6636,3 +6636,15 @@ recommended (test-only change in two audit classes, both run green); owner decid
 **Next:** `/gsd-verify-work 13` to close the phase.
 
 Nothing pushed.
+
+## 2026-12-11 18:40 — Phase 13 verify-work and transition
+
+- `/gsd-verify-work 13`: the UAT was already complete (8/8 passed, no change). The verification report was stale
+  after 08fc201b (narrowed D13-07/D13-08 exemptions), so the owner chose to refresh it.
+- Incremental code review (5 files since ebb02cce, quick depth): 0 critical, 0 warning, 2 info (IN-01: no run yet
+  proves the exemption keys match; IN-02: the D13-08 key repeats the query and the copy, fails safe). Disposition ledger
+  keeps the earlier open items (WR-01, WR-02).
+- Regression gate: no test command is configured, so no tests ran; the full suite was green earlier the same day.
+- Re-verification passed (UIT-01, UIT-02, UIT-03). Verifier warnings: "intermittent" is not UIT-01 ledger vocabulary;
+  D13-04 covers every page of `SettingsDynamicTypeUITests`, not only page 2 (WR-02 still open).
+- Phase 13 marked complete in ROADMAP, STATE and REQUIREMENTS. Next: Phase 14 (store recovery safety net).

@@ -44,9 +44,9 @@ Requirements for this milestone. Each maps to a roadmap phase.
 
 ### UI tests
 
-- [ ] **UIT-01**: Every failing or flaky UI test listed in audit item L3 is run three times in isolation and classified (deterministic defect, order-dependent, locale-dependent or timing)
-- [ ] **UIT-02**: Deterministic failures are fixed in the product, or covered by a narrowed exemption with a stated reason approved by the owner; the listed tests pass in isolation
-- [ ] **UIT-03**: UI tests match system UI by identifier or position, never by a localized label
+- [x] **UIT-01**: Every failing or flaky UI test listed in audit item L3 is run three times in isolation and classified (deterministic defect, order-dependent, locale-dependent or timing)
+- [x] **UIT-02**: Deterministic failures are fixed in the product, or covered by a narrowed exemption with a stated reason approved by the owner; the listed tests pass in isolation
+- [x] **UIT-03**: UI tests match system UI by identifier or position, never by a localized label
 
 ### Schema index
 
@@ -88,9 +88,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FOUND-02 | Phase 12 | Complete |
 | FOUND-03 | Phase 12 | Complete |
 | FOUND-04 | Phase 12 | Complete |
-| UIT-01 | Phase 13 | Pending |
-| UIT-02 | Phase 13 | Pending |
-| UIT-03 | Phase 13 | Pending |
+| UIT-01 | Phase 13 | Complete |
+| UIT-02 | Phase 13 | Complete |
+| UIT-03 | Phase 13 | Complete |
 | REC-01 | Phase 14 | Pending |
 | REC-02 | Phase 14 | Pending |
 | REC-03 | Phase 14 | Pending |

@@ -2,7 +2,16 @@
 
 _Update this file at the end of every session._
 
-## Status: v1.5 Phase 13 executed, 15 of 15 plans; full suite green (2026-12-11)
+## Status: v1.5 Phase 13 complete; next Phase 14 (2026-12-11)
+
+**2026-12-11:** Phase 13 (UI-test stabilization) closed. UAT 8/8 passed (owner decisions D13-07, D13-08, D13-02 known
+gap). Incremental code review of 08fc201b: 0 critical, 0 warning, 2 info. Re-verification passed (UIT-01..03); ROADMAP,
+STATE and REQUIREMENTS marked complete. Open review items stay in 13-REVIEW-DISPOSITION.md (WR-01 blank serving value,
+WR-02 D13-04 page scope). The regression gate ran no tests (no test command configured; full suite was green earlier).
+
+- **Next:** `/gsd-discuss-phase 14` (store recovery safety net).
+
+## Historical: v1.5 Phase 13 executed, 15 of 15 plans; full suite green (2026-12-11)
 
 **2026-12-11:** the owner-approved full suite passed in one run on the iPhone 18 Pro simulator (iOS 27.2): 1573 tests
 (MCP count), 1557 passed, 0 failed, 16 skipped (the opt-in accessibility audit, D11-26). Recorded in 13-15-SUMMARY.md.

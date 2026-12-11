@@ -71,7 +71,7 @@ Full detail: `.planning/milestones/v1.4-ROADMAP.md`
 **Research:** `.planning/research/SUMMARY.md`. Owner decisions D1–D15 and contradictions C1–C15 are resolved in each phase's discuss-phase, not in this roadmap. Each phase below lists the decisions it must settle before planning.
 
 - [x] **Phase 12: Test foundation and error characterization** - Store-failure fixtures, measured iOS 27.2 error shapes, golden schema hashes and migration-plan tests (completed 2026-12-11)
-- [ ] **Phase 13: UI-test stabilization** - Every failing or flaky L3 UI test classified and fixed or exempted with a stated reason; system UI matched by identifier
+- [x] **Phase 13: UI-test stabilization** - Every failing or flaky L3 UI test classified and fixed or exempted with a stated reason; system UI matched by identifier (completed 2026-12-11)
 - [ ] **Phase 14: Store recovery hardening: safety net** - No automatic move-aside; classifier, pre-migration backup with rollback, persistent recovery state, retry and disk policy, blocking screen
 - [ ] **Phase 15: Store recovery: restore and surfacing** - Recovery notice, snapshot preview, merge restore, export, OBS-C empty state, profile consistency, Delete All Data cleanup
 - [ ] **Phase 16: Apple Health write reliability** - Save failures caught and logged by category, interleaved update/remove proven safe, explicit removal of all DrinkPulse samples
@@ -115,7 +115,7 @@ Plans:
   3. Audit findings classified as deterministic defects are fixed in the product UI (for example contrast or AX5 clipping), not muted in the test.
   4. No UI test matches system UI (save panels, share sheets, system alerts) by a localized label; all match by identifier or position.
 **Owner decisions (discuss-phase)**: approval of each narrowed exemption (UIT-02); C9 confirmed by owner order (L3 before recovery UI).
-**Plans**: 15/15 plans executed; full suite green 2026-12-11 (1557 passed, 0 failed, 16 opt-in skips) (sequential: one Xcode MCP session, one simulator, one shared triage ledger; run thresholds enforced by `13-runs-gate.sh`)
+**Plans**: 15/15 plans complete; full suite green 2026-12-11 (1557 passed, 0 failed, 16 opt-in skips) (sequential: one Xcode MCP session, one simulator, one shared triage ledger; run thresholds enforced by `13-runs-gate.sh`)
 
 Plans:
 **Wave 1**
@@ -238,7 +238,7 @@ Plans:
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
 | 12. Test foundation and error characterization | v1.5 | 6/6 | Complete    | 2026-12-11 |
-| 13. UI-test stabilization | v1.5 | 15/15 | Executed, full suite green; verify pending | - |
+| 13. UI-test stabilization | v1.5 | 15/15 | Complete    | 2026-12-11 |
 | 14. Store recovery hardening: safety net | v1.5 | 0/TBD | Not started | - |
 | 15. Store recovery: restore and surfacing | v1.5 | 0/TBD | Not started | - |
 | 16. Apple Health write reliability | v1.5 | 0/TBD | Not started | - |

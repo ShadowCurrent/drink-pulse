@@ -360,7 +360,7 @@ Milestone v1.5 Reliability Hardening (scoped requirements in
 
 - [ ] Store recovery hardening (audit L1)
 - [ ] `HealthWriteHooks` save error handling (audit L2)
-- [ ] Failing and flaky UI tests (audit L3)
+- [x] Failing and flaky UI tests (audit L3) — Phase 13 (UIT-01..03; 2026-12-11)
 - [ ] Dashboard flash after Add Drink dismissal (audit L4, D1)
 - [ ] A3-1 — `#Index` on `ConsumptionEvent.consumptionDate` as a new
       `SchemaV6` + `MigrationStage` (`SchemaV5` is already used by quick
@@ -512,4 +512,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-06 after starting milestone v1.5*
+*Last updated: 2026-12-11 after Phase 13*

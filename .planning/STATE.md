@@ -2,46 +2,46 @@
 gsd_state_version: "1.0"
 milestone: v1.5
 milestone_name: Reliability Hardening
-current_phase: 13
-current_phase_name: UI-test stabilization
-status: verifying
-stopped_at: Phase 12 complete, ready to verify Phase 13
-last_updated: "2026-12-11T13:29:57.979Z"
+current_phase: 14
+current_phase_name: "Store recovery hardening: safety net"
+status: planning
+stopped_at: Phase 13 complete, ready to plan Phase 14
+last_updated: "2026-12-11T17:10:50.933Z"
 last_activity: 2026-12-11
-last_activity_desc: Phase 12 complete, transitioned to Phase 13
-state_head: 5dd6acdeb36875307da083d076ad9b7fc1b36634
+last_activity_desc: Phase 13 complete, transitioned to Phase 14
+state_head: a64b5e0c9abc4f9d32ada08ce20b9fbe325f35f2
 progress:
   total_phases: 7
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 21
   completed_plans: 21
-  percent: 14
+  percent: 29
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-06)
+See: .planning/PROJECT.md (updated 2026-12-11)
 
 **Core value:** Every logged drink and every guideline comparison stays accurate and private — on-device by default, with no account ever required.
-**Current focus:** Phase 13 — UI-test stabilization
+**Current focus:** Phase 14 — Store recovery hardening: safety net
 
 ## Current Position
 
-Phase: 13 — UI-test stabilization
-Plan: 15
-Status: Phase complete — ready for verification
-Last activity: 2026-12-11 — Phase 12 complete, transitioned to Phase 13
+Phase: 14 — Store recovery hardening: safety net
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-11 — Phase 13 complete, transitioned to Phase 14
 
-Progress: [█░░░░░░░░░] 14%
+Progress: [███░░░░░░░] 29%
 
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 70 (GSD-tracked; 36 pre-GSD plans exist under docs/plans/)
+- Total plans completed: 85 (GSD-tracked; 36 pre-GSD plans exist under docs/plans/)
 - Average duration: N/A
 - Total execution time: N/A
 
@@ -61,6 +61,7 @@ Progress: [█░░░░░░░░░] 14%
 | 10 | 14 | - | - |
 | 11 | 24 | - | - |
 | 12 | 6 | - | - |
+| 13 | 15 | - | - |
 
 **Recent Trend:**
 
@@ -332,8 +333,8 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-10T22:45:00.000Z
-Stopped at: Phase 12 complete, ready to verify Phase 13
+Last session: 2026-12-11T18:40:00.000Z
+Stopped at: Phase 13 complete, ready to plan Phase 14
 Resume file: None
 
 ## Operator Next Steps
