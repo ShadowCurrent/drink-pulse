@@ -179,7 +179,19 @@ Plans:
   4. The blocking screen offers "Check for update" (App Store page through `openURL`), "Email the developer" (`mailto:` with diagnostics that contain no personal or health data) and "Share Diagnostic Details"; the app itself makes no network request.
   5. Each failure class has its documented retry policy, and a test proves peak disk usage during migration and repeated retries stays within the agreed bound (one backup per source version, only the latest failed copy).
 **Owner decisions (discuss-phase)**: D1 (probes; the newer-store guard is weaker without them, C4/C14), D2 (settled by REC-01: always ask first), D3 (recovery folders in device backups), D6 (retention rule), D8 (settled by REC-04: no migration without a backup), D9 (set-aside action for `unknown` failures), REC-16 retry policy per class and the 2–3× free-space factor; C13 (locked-device and disk-full shapes unverified, default "do not move").
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+**Wave 1**
+- [ ] 14-01-PLAN.md — Diagnose, never move: typed StartupError, read-only probes and D-02 classifier, move-aside and trim removed (tracer: newer store -> cannot-open, files untouched) (wave 1)
+- [ ] 14-02-PLAN.md — State file with journal and failure marker, build identity, verified single-latest backup and restore, export copy, retention rule, free-space bound (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 14-03-PLAN.md — Functional blocking screen: diagnostics text, screen model, ContainerLoader retry policy, pure-renderer view, Debug hooks and wiring UI tests; owner checkpoints for copy address and support email (wave 2)
+- [ ] 14-04-PLAN.md — Store-open coordinator: pending detection, preflight, backup, journal, probe-decided rollback with evidence, per-build blocking; makeContainer routed (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 14-05-PLAN.md — Real-file end-to-end and REC-16 disk-usage proofs, ADR-0017, requirement and roadmap amendments, living docs, device checklist, full-suite proposal (wave 3)
 **UI hint**: yes
 
 ### Phase 15: Store recovery: restore and surfacing

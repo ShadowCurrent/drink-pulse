@@ -210,6 +210,7 @@ Not in this phase:
 
   Afterwards the `corruptFile` variant gains "Restore automatic backup from <date>". Needs a new requirement (REC-17) and `/gsd-phase` insert. This protects against corruption, in-place schema amendment and failed migration alike.
 - **Salvaging readable rows from a corrupt SQLite file** (SQLite-level recovery): a future requirement. Removed from REC-01 by D-14.
+- **StartupErrorView visual design and copy polish** (owner scope change at plan time, 2026-12-11): later phase; the owner designs it in a separate UI project. Phase 14 ships a functional-only blocking screen (plain SwiftUI, standard layout, short plain English copy, every D-09..D-14 action wired). The view takes a value-type screen model and an event closure from the logic layer, so the redesign touches only the view. No requirement ID is dropped.
 
 ### Pending owner actions (before planning)
 1. Provide the App Store support email address (D-12).
