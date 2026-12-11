@@ -3,6 +3,14 @@ phase: 13
 review: 13-REVIEW.md
 titles: json
 findings:
+  - id: IN-01
+    severity: info
+    disposition: open
+    title: "Exemption matching not proven by any run after the change"
+  - id: IN-02
+    severity: info
+    disposition: open
+    title: "Query text and curly quotes duplicated in the D13-08 key set"
   - id: WR-01
     severity: warning
     disposition: open
@@ -11,14 +19,6 @@ findings:
     severity: warning
     disposition: open
     title: "D13-04 exemption has no upper bound and no screen/page scope"
-  - id: IN-01
-    severity: info
-    disposition: open
-    title: "Compact empty state uses the generic \"No Results\" title for the unnamed-filter case"
-  - id: IN-02
-    severity: info
-    disposition: open
-    title: "Stale comment about `.navigationLink` picker"
   - id: IN-03
     severity: info
     disposition: open
@@ -33,20 +33,20 @@ findings:
     title: "Debug `print` and fixed sleeps in UI tests"
 open: 7
 total: 7
-recorded: 2026-12-11T05:47:13.764Z
+recorded: 2026-12-11T17:08:35.075Z
 ---
 
 # Phase 13: Code Review Disposition
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | - |
-| WR-02 | warning | open | - |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
-| IN-03 | info | open | - |
-| IN-04 | info | open | - |
-| IN-05 | info | open | - |
+| WR-01 | warning | open | - (not in the current review) |
+| WR-02 | warning | open | - (not in the current review) |
+| IN-03 | info | open | - (not in the current review) |
+| IN-04 | info | open | - (not in the current review) |
+| IN-05 | info | open | - (not in the current review) |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
 Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.
