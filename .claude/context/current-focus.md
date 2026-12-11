@@ -7,7 +7,9 @@ _Update this file at the end of every session._
 **2026-12-11:** the owner-approved full suite passed in one run on the iPhone 18 Pro simulator (iOS 27.2): 1573 tests
 (MCP count), 1557 passed, 0 failed, 16 skipped (the opt-in accessibility audit, D11-26). Recorded in 13-15-SUMMARY.md.
 
-- **Next:** GSD verify Phase 13, then Phase 14 (store recovery safety net).
+- **Next:** in a new session, `/gsd-execute-phase 13`: all 15 plans have a SUMMARY, so it routes straight to
+  verification (`13-VERIFICATION.md`, then ROADMAP/STATE complete); `/gsd-verify-work 13` if `human_needed`. Ask the
+  owner before the regression gate runs any tests (full suite already green). Then Phase 14 (store recovery safety net).
 
 ## Historical: v1.5 Phase 13, 13-15 (2026-12-10)
 
