@@ -6647,4 +6647,4 @@ Nothing pushed.
 - Regression gate: no test command is configured, so no tests ran; the full suite was green earlier the same day.
 - Re-verification passed (UIT-01, UIT-02, UIT-03). Verifier warnings: "intermittent" is not UIT-01 ledger vocabulary;
   D13-04 covers every page of `SettingsDynamicTypeUITests`, not only page 2 (WR-02 still open).
-- Phase 13 marked complete in ROADMAP, STATE and REQUIREMENTS. Next: Phase 14 (store recovery safety net).
+- Phase 13 marked complete in ROADMAP, STATE and REQUIREMENTS. Next: `/gsd-plan-phase 14` (context already gathered).

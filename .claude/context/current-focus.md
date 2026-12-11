@@ -9,7 +9,7 @@ gap). Incremental code review of 08fc201b: 0 critical, 0 warning, 2 info. Re-ver
 STATE and REQUIREMENTS marked complete. Open review items stay in 13-REVIEW-DISPOSITION.md (WR-01 blank serving value,
 WR-02 D13-04 page scope). The regression gate ran no tests (no test command configured; full suite was green earlier).
 
-- **Next:** `/gsd-discuss-phase 14` (store recovery safety net).
+- **Next:** `/gsd-plan-phase 14` (store recovery safety net; 14-CONTEXT.md already exists).
 
 ## Historical: v1.5 Phase 13 executed, 15 of 15 plans; full suite green (2026-12-11)
 
