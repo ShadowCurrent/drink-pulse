@@ -70,7 +70,7 @@ Full detail: `.planning/milestones/v1.4-ROADMAP.md`
 
 **Research:** `.planning/research/SUMMARY.md`. Owner decisions D1–D15 and contradictions C1–C15 are resolved in each phase's discuss-phase, not in this roadmap. Each phase below lists the decisions it must settle before planning.
 
-- [ ] **Phase 12: Test foundation and error characterization** - Store-failure fixtures, measured iOS 27.2 error shapes, golden schema hashes and migration-plan tests
+- [x] **Phase 12: Test foundation and error characterization** - Store-failure fixtures, measured iOS 27.2 error shapes, golden schema hashes and migration-plan tests (completed 2026-12-11)
 - [ ] **Phase 13: UI-test stabilization** - Every failing or flaky L3 UI test classified and fixed or exempted with a stated reason; system UI matched by identifier
 - [ ] **Phase 14: Store recovery hardening: safety net** - No automatic move-aside; classifier, pre-migration backup with rollback, persistent recovery state, retry and disk policy, blocking screen
 - [ ] **Phase 15: Store recovery: restore and surfacing** - Recovery notice, snapshot preview, merge restore, export, OBS-C empty state, profile consistency, Delete All Data cleanup
@@ -90,7 +90,7 @@ Full detail: `.planning/milestones/v1.4-ROADMAP.md`
   3. Amending any frozen `SchemaVn` in place makes the golden-hash test fail, and its failure message tells an OS-caused hash change apart from an amendment.
   4. Migration-plan tests fail if version identifiers repeat or do not increase, and a fixture from every shipped schema version migrates to the latest version with every stored property intact.
 **Owner decisions (discuss-phase)**: D-01 (store facts come only from read-only `import SQLite3` probes and the public SwiftData `Schema` API; no Core Data type in production or in tests; resolves research D1 per Phase 14 D-01 and AGENTS.md "no CoreData"); C3 (re-pin host-only evidence on the simulator).
-**Plans**: 6/6 plans executed
+**Plans**: 6/6 plans complete
 
 Plans:
 **Wave 1**
@@ -237,7 +237,7 @@ Plans:
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
-| 12. Test foundation and error characterization | v1.5 | 6/6 | In Progress | - |
+| 12. Test foundation and error characterization | v1.5 | 6/6 | Complete    | 2026-12-11 |
 | 13. UI-test stabilization | v1.5 | 15/15 | Executed, full suite green; verify pending | - |
 | 14. Store recovery hardening: safety net | v1.5 | 0/TBD | Not started | - |
 | 15. Store recovery: restore and surfacing | v1.5 | 0/TBD | Not started | - |
