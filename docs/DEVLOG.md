@@ -6611,3 +6611,28 @@ on a freshly restarted simulator; the open-questions entry stays, since the caus
 **Next:** GSD verify Phase 13.
 
 Nothing pushed.
+
+## 2026-12-11 18:10 — Phase 13 UAT: owner decisions on the five deferred items
+
+**What changed:** two narrowed audit exemptions in UI tests, no product code.
+- D13-07: `SettingsAuditExemptions.strengthStepDynamicTypeFlake` exempts `dynamicType` on `Strength Step` in the
+  Settings standard and dark audits.
+- D13-08: `HistorySearchAccessibilityAuditUITests.noResultsDynamicTypeFlake` exempts `dynamicType` on the two
+  no-results texts in the History search standard audit, composed with the existing system-control exemption.
+Each exempted finding is still recorded as a warning and counted. Decisions recorded in 13-UAT.md (8/8), 13-TRIAGE.md,
+STATE.md and open-questions; follow-up todo for D13-02.
+
+**Key decisions:** the owner asked to accept the flakes and disable the tests; a whole-test `XCTSkip` was rejected in
+favour of type-and-key exemptions, because success criterion 2 forbids blanket skips and the rest of each audit keeps
+running. D13-02 stays a known gap (todo opened). Settings standard/dark rows reclassified as locale-dependent (V2).
+The AddDrinkTypeList and Export test-side fixes count as the UIT-02 fixed path.
+
+**Verification:** build for testing clean (Xcode MCP). Scoped runs on iPhone 18 Pro (iOS 27.2):
+`SettingsAccessibilityAuditUITests` 3/3, `HistorySearchAccessibilityAuditUITests` 2/2. Full suite: not proposed as
+recommended (test-only change in two audit classes, both run green); owner decides.
+
+**Open question:** cause of the `dynamicType` false positives (open-questions).
+
+**Next:** `/gsd-verify-work 13` to close the phase.
+
+Nothing pushed.

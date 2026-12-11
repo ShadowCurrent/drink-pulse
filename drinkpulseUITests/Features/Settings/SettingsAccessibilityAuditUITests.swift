@@ -16,6 +16,9 @@ import XCTest
 /// The AX5 method has one more exception, D13-01 (owner, 2026-12-10): a `contrast` issue without an
 /// element, only while the tab bar is shown (the D11-31 opt-in). With the tab bar hidden the audit
 /// reports no issue, so the source is the system tab bar glass (V2 in 13-TRIAGE.md).
+///
+/// The standard and dark methods carry D13-07 (owner, 2026-12-11): an intermittent `dynamicType`
+/// on `Strength Step` is recorded as a warning (see `SettingsAuditExemptions`).
 @MainActor
 final class SettingsAccessibilityAuditUITests: XCTestCase {
 
@@ -47,14 +50,16 @@ final class SettingsAccessibilityAuditUITests: XCTestCase {
     func test_settings_standard_hasNoAuditIssues() throws {
         guard let app = launchAndOpenSettings(appearance: .light, contentSizeCategory: nil) else { return }
         try assertNoAuditIssues(
-            in: app, types: .all, screen: "Settings", variant: "standard", ignoreTabBarOccludedContent: true
+            in: app, types: .all, screen: "Settings", variant: "standard", ignoreTabBarOccludedContent: true,
+            exemptSystemControl: SettingsAuditExemptions.strengthStepDynamicTypeFlake // D13-07
         )
     }
 
     func test_settings_dark_hasNoAuditIssues() throws {
         guard let app = launchAndOpenSettings(appearance: .dark, contentSizeCategory: nil) else { return }
         try assertNoAuditIssues(
-            in: app, types: .all, screen: "Settings", variant: "dark", ignoreTabBarOccludedContent: true
+            in: app, types: .all, screen: "Settings", variant: "dark", ignoreTabBarOccludedContent: true,
+            exemptSystemControl: SettingsAuditExemptions.strengthStepDynamicTypeFlake // D13-07
         )
     }
 

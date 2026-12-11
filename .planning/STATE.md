@@ -220,6 +220,9 @@ Recent decisions affecting future work:
 - [Phase 13]: 13-15 D1: both SheetDismissTabSwitchUITests sheet methods 5/5 by explicit id, no crash; guard, helper and guard doc text removed (un-gated)
 - [Phase 13]: 13-15 sweep: 14/14 classes green on their newest run; Settings standard (`dynamicType` Strength Step, 2 runs) and History search standard (`dynamicType` no-results texts, 1 run) red before a simulator restart (owner), green after; cause not proven (open-questions)
 - [Phase 13]: 13-15 full suite (owner, 2026-12-10): RunAllTests on iPhone 18 Pro (iOS 27.2) Passed, 1573 tests (MCP count), 1557 passed, 0 failed, 16 skipped (opt-in a11y audit, D11-26); no re-run
+- [Phase 13]: D13-07 (owner, phase UAT 2026-12-11): narrowed exemption on SettingsAccessibilityAuditUITests standard and dark, `dynamicType` on `Strength Step` only, logged and counted; intermittent (isolated 2/3 on 2026-12-11); whole-test skip rejected (success criterion 2)
+- [Phase 13]: D13-08 (owner, phase UAT 2026-12-11): narrowed exemption on HistorySearchAccessibilityAuditUITests standard, `dynamicType` on the two no-results texts only, logged and counted; intermittent; AX5 unchanged
+- [Phase 13]: phase UAT (owner, 2026-12-11): Settings standard/dark evidence accepted and reclassified locale-dependent (V2); D13-02 confirmed as a known gap with a follow-up todo; the AddDrinkTypeList and Export test-side fixes accepted as the UIT-02 fixed path; UAT 8/8
 
 ### Pending Todos
 

@@ -12,4 +12,17 @@ enum SettingsAuditExemptions {
         guard issue.auditType == .textClipped, issue.element == nil else { return nil }
         return "D13-04 element-less textClipped on Settings at AX5"
     }
+
+    /// Owner decision D13-07 (2026-12-11, phase 13 UAT): an intermittent `dynamicType` on the
+    /// `Strength Step` picker label at the default size, recorded as a warning and counted instead of
+    /// failing. The audit passed and failed in isolation on unchanged code (2 of 3 isolated runs green
+    /// on 2026-12-11); the lead is a frame read while the audit changes the text size. Only this type
+    /// on this key is exempt: every other finding, including `dynamicType` on any other picker label,
+    /// still fails.
+    static func strengthStepDynamicTypeFlake(_ issue: XCUIAccessibilityAuditIssue) -> String? {
+        guard issue.auditType == .dynamicType,
+              AccessibilityAuditKey.elementKey(for: issue.element) == "Strength Step"
+        else { return nil }
+        return "D13-07 intermittent dynamicType on Strength Step"
+    }
 }

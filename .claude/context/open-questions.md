@@ -392,6 +392,11 @@ the audit reads a frame while it changes the text size, more often on a long-run
 **To resolve**: if it recurs, restart the simulator before audit gates, or record a failing run with the hierarchy at
 the moment of the finding. Evidence: 13-TRIAGE.md, "Red sweep runs".
 
+**Update** (2026-12-11, phase 13 UAT): the Settings flake reproduced in isolation (pass, fail, pass), so it is not
+order-dependent. The owner chose narrowed exemptions D13-07 (Settings standard and dark, `dynamicType` on
+`Strength Step`) and D13-08 (History search standard, `dynamicType` on the no-results texts); each exempted finding is
+logged as a warning and counted. The cause is still open: if found, fix it and remove both exemptions.
+
 ## History device checks (plan 0045)
 
 VoiceOver reads calendar decorations as SF Symbol names ("Small circle badge, filled"), not the risk
