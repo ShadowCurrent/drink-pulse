@@ -6648,3 +6648,37 @@ Nothing pushed.
 - Re-verification passed (UIT-01, UIT-02, UIT-03). Verifier warnings: "intermittent" is not UIT-01 ledger vocabulary;
   D13-04 covers every page of `SettingsDynamicTypeUITests`, not only page 2 (WR-02 still open).
 - Phase 13 marked complete in ROADMAP, STATE and REQUIREMENTS. Next: `/gsd-plan-phase 14` (context already gathered).
+
+## 2026-12-12 09:30 — Phase 14 plan 14-01: diagnose-only store open
+
+**What changed:** a failed store open no longer moves, renames or deletes any store file. `StoreBootstrap.makeContainer`
+reads protected-data availability, runs read-only probes (`StoreProbe`: header, `PRAGMA quick_check`, `Z_METADATA`
+digest through `StoreMetadataReader`, now in the app target), reads availability again, classifies with
+`StoreDiagnosis.classify(openError:report:)` (D-02) and throws a typed `StartupError` (variant, privacy-safe
+`StartupDiagnostics`, store URL, D-06 retry policy). `makeContainerReportingRecovery`, `maxRecoveredStores` and
+`trimRecoveredStores` are removed (D-14, D-17, REC-11); `recoverStore` stays only as the evidence mover for 14-04 and
+never deletes older folders. New `Services/ProtectedDataService.swift` (the one UIKit import outside the ADR areas,
+owner-approved API use, A8). Migration tests open through `openContainer`. Commits 0cb31331, 483abc5a, 4622531c,
+aa896b93 (docs).
+
+**Key decisions / deviations:**
+- After a failed open the main file and `-wal` are byte-identical, but the `-shm` has different bytes at the same size:
+  SQLite rewrites its WAL index inside the `ModelContainer` open attempt, before app code runs; it holds no data. The
+  file-untouched assertion compares `-shm` by size only. Later plans (14-02 backup verify, 14-04 rollback "restored
+  byte-identical") should use the same rule.
+- Protected data unavailable before the probes skips them entirely; unavailable at either reading classifies `locked`.
+- `SystemProtectedData` uses the iOS 26 message API (`addObserver(of:for:using:)`, `.protectedDataDidBecomeAvailable`);
+  the classic-notification fallback was not needed.
+- `SchemaComparison` does not compare digests yet (the Phase 12 golden digests could serve as the known list later).
+- Rejected: asserting `-shm` bytes (impossible to guarantee), adding a test-only knob to suppress the open.
+
+**Verification:** TDD red then green per task (red evidence in 14-01-SUMMARY.md). Scoped Xcode MCP runs on iPhone 18
+Pro (iOS 27.2): 18/18, 41/41, 36/36; all three `<automated>` CLI commands `** TEST SUCCEEDED **`; build for testing
+0 warnings; no Swift file over 300 lines. Full suite not run; proposed (unit-only `drinkpulseTests` now, full suite at
+14-05); owner decides.
+
+**Open:** `SystemProtectedData` unverified on a locked physical device.
+
+**Next:** 14-02 inline in a new session.
+
+Nothing pushed.

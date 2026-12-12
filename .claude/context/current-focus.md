@@ -2,7 +2,18 @@
 
 _Update this file at the end of every session._
 
-## Status: v1.5 Phase 13 complete; next Phase 14 (2026-12-11)
+## Status: v1.5 Phase 14 executing, 14-01 of 5 done (2026-12-12)
+
+**2026-12-12:** 14-01 (diagnose-only store open) done. A failed open now throws a typed `StartupError` classified from
+read-only probes (`StoreProbe` + `StoreDiagnosis`, D-02); no store file is moved, renamed or deleted; the automatic
+move-aside and the count-based trim of `RecoveredStores` are gone. `ProtectedDataService` added. Scoped tests green,
+0 warnings, local commits only. Note for 14-02/14-04: the `-shm` changes bytes on any open attempt (SQLite WAL index),
+so "byte-identical" checks compare main + `-wal` by bytes and `-shm` by size.
+
+- **Next:** execute 14-02 inline in a new session (GSD plan, no superpowers skills).
+- **Open:** `SystemProtectedData` on a locked device; full-suite decision (proposed: unit-only now, full at 14-05).
+
+## Historical: v1.5 Phase 13 complete; next Phase 14 (2026-12-11)
 
 **2026-12-11:** Phase 13 (UI-test stabilization) closed. UAT 8/8 passed (owner decisions D13-07, D13-08, D13-02 known
 gap). Incremental code review of 08fc201b: 0 critical, 0 warning, 2 info. Re-verification passed (UIT-01..03); ROADMAP,
