@@ -26,7 +26,7 @@ struct StoreBootstrapTests {
         let schema = Schema([ConsumptionEvent.self, DrinkTemplate.self, UserProfile.self])
         let config = ModelConfiguration(schema: schema, url: url)
 
-        let container = try StoreBootstrap.makeContainer(schema: schema, configuration: config)
+        let container = try StoreBootstrap.makeTestContainer(schema: schema, configuration: config)
         _ = container.mainContext
     }
 
@@ -40,7 +40,7 @@ struct StoreBootstrapTests {
             let rootCount = StoreOpenFailureTests.recoveryRootEntryCount()
             let schema = MigrationFixtures.liveSchema()
             let error = #expect(throws: StartupError.self) {
-                try StoreBootstrap.makeContainer(
+                try StoreBootstrap.makeTestContainer(
                     schema: schema,
                     configuration: ModelConfiguration(schema: schema, url: fixture.storeURL),
                     protectedData: FakeProtectedData(available: true)

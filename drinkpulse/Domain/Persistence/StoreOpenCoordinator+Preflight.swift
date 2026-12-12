@@ -74,8 +74,9 @@ extension StoreOpenCoordinator {
         state = next
     }
 
-    /// Out of space -> `lowSpace`; a copy that fails verification on a live store with corruption
-    /// evidence -> `corruptFile`; anything else -> `unknown`. The store is not opened (REC-04).
+    /// Out of space -> `lowSpace`; a copy that fails verification -> the 14-01 classification of
+    /// the live store (corruption evidence -> `corruptFile`); anything else -> `unknown`. The store is
+    /// not opened (REC-04).
     private func backupFailed(_ error: BackupError, reason: StoreState.PendingReason, state: StoreState) -> StartupError {
         var diagnostics = StartupDiagnostics.empty
         diagnostics.schemaComparison = StartupDiagnostics.SchemaComparison(pendingReason: reason)
@@ -84,11 +85,9 @@ extension StoreOpenCoordinator {
         case .copyFailed(outOfSpace: true):
             return failure(.lowSpace(neededMB: neededMB()), diagnostics, state: state)
         case .verifyFailed:
-            let report = env.probe(env.storeURL)
-            diagnostics.probe = StartupDiagnostics.ProbeSummary(report: report)
-            let diagnosis = StoreDiagnosis.classify(openError: .other, report: report)
-            if case .corrupt = diagnosis { return failure(diagnosis, diagnostics, state: state) }
-            return failure(.unknown, diagnostics, state: state)
+            // The live store is probed with the same protected-data guard as a failed open, so a
+            // locked device is never read as corruption (Pitfall 5).
+            return classify(kind: .other, state: state)
         default:
             return failure(.unknown, diagnostics, state: state)
         }

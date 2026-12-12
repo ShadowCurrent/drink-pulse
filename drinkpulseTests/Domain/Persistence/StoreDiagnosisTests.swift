@@ -14,7 +14,7 @@ struct StoreDiagnosisTests {
     static func open(_ storeURL: URL, protectedData: FakeProtectedData) -> StartupError? {
         let schema = MigrationFixtures.liveSchema()
         do {
-            _ = try StoreBootstrap.makeContainer(
+            _ = try StoreBootstrap.makeTestContainer(
                 schema: schema,
                 configuration: ModelConfiguration(schema: schema, url: storeURL),
                 protectedData: protectedData
@@ -48,11 +48,12 @@ struct StoreDiagnosisTests {
 
     @Test func garbage_protectedDataLostAfterProbes_isLocked_notCorrupt() throws {
         try StoreFailureFixture.with(.garbage) { fixture in
-            let fake = FakeProtectedData(readings: [true, false])
+            let fake = FakeProtectedData(readings: [true, true, false])
             let error = Self.open(fixture.storeURL, protectedData: fake)
             #expect(error?.diagnostics.diagnosis == .locked)
             #expect(error?.variant == .deviceLocked)
-            #expect(fake.readCount == 2)
+            // 14-04: one reading at pipeline start, then before and after the probes.
+            #expect(fake.readCount == 3)
         }
     }
 

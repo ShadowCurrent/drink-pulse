@@ -19,6 +19,14 @@ struct StoreOpenFailureTests {
             #expect(error?.diagnostics.diagnosis == .cannotOpenWithThisVersion(.unknownDataStoreSchema))
             #expect(try Self.storeBytes(of: fixture.storeURL) == before)
             #expect(Self.recoveryRootEntryCount() == rootCountBefore)
+            // Plan 14-04: the pipeline journalled the open, then cleared the journal with no
+            // failure marker, because a newer store is left byte-identical (REC-01, REC-02).
+            guard case .loaded(let state) = StoreStateFile.load(at: StoreStateFile.url(forStore: fixture.storeURL)) else {
+                Issue.record("no state file"); return
+            }
+            #expect(state.journal == nil)
+            #expect(state.failure == nil)
+            #expect(!FileManager.default.fileExists(atPath: StoreBootstrap.testRoots(for: fixture.storeURL).recovery.path))
         }
     }
 
@@ -39,8 +47,11 @@ struct StoreOpenFailureTests {
     static func openError(_ storeURL: URL) -> StartupError? {
         let schema = MigrationFixtures.liveSchema()
         do {
+            let roots = StoreBootstrap.testRoots(for: storeURL)
             _ = try StoreBootstrap.makeContainer(
-                schema: schema, configuration: ModelConfiguration(schema: schema, url: storeURL)
+                schema: schema, configuration: ModelConfiguration(schema: schema, url: storeURL),
+                protectedData: FakeProtectedData(available: true),
+                backupRoot: roots.backup, recoveryRoot: roots.recovery
             )
             return nil
         } catch {

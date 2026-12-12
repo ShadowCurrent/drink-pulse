@@ -32,7 +32,7 @@ struct MigrationTests {
         }
 
         do {
-            let container = try StoreBootstrap.makeContainer(schema: schema, configuration: config)
+            let container = try StoreBootstrap.makeTestContainer(schema: schema, configuration: config)
             let context = container.mainContext
 
             let profile = UserProfile(
@@ -60,7 +60,7 @@ struct MigrationTests {
             try context.save()
         }
 
-        let reopened = try StoreBootstrap.makeContainer(schema: schema, configuration: config)
+        let reopened = try StoreBootstrap.makeTestContainer(schema: schema, configuration: config)
         let context = reopened.mainContext
 
         let profiles = try context.fetch(FetchDescriptor<UserProfile>())
@@ -127,7 +127,7 @@ struct MigrationTests {
 
         let v2Schema = makeSchema()
         let v2Config = ModelConfiguration(schema: v2Schema, url: url)
-        let reopened = try StoreBootstrap.makeContainer(schema: v2Schema, configuration: v2Config)
+        let reopened = try StoreBootstrap.makeTestContainer(schema: v2Schema, configuration: v2Config)
         let context = reopened.mainContext
 
         let events = try context.fetch(FetchDescriptor<ConsumptionEvent>())
@@ -185,7 +185,7 @@ struct MigrationTests {
 
         let v3Schema = makeSchema()
         let v3Config = ModelConfiguration(schema: v3Schema, url: url)
-        let reopened = try StoreBootstrap.makeContainer(schema: v3Schema, configuration: v3Config)
+        let reopened = try StoreBootstrap.makeTestContainer(schema: v3Schema, configuration: v3Config)
         let context = reopened.mainContext
 
         let events = try context.fetch(FetchDescriptor<ConsumptionEvent>())
@@ -238,7 +238,7 @@ struct MigrationTests {
 
         let v4Schema = makeSchema()
         let v4Config = ModelConfiguration(schema: v4Schema, url: url)
-        let reopened = try StoreBootstrap.makeContainer(schema: v4Schema, configuration: v4Config)
+        let reopened = try StoreBootstrap.makeTestContainer(schema: v4Schema, configuration: v4Config)
         let context = reopened.mainContext
 
         let events = try context.fetch(FetchDescriptor<ConsumptionEvent>())

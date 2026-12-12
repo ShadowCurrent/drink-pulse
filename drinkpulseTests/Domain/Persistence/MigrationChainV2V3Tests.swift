@@ -117,7 +117,7 @@ struct MigrationChainV2V3Tests {
 
         let schema = MigrationFixtures.liveSchema()
         let error = #expect(throws: StartupError.self) {
-            try StoreBootstrap.makeContainer(
+            try StoreBootstrap.makeTestContainer(
                 schema: schema, configuration: ModelConfiguration(schema: schema, url: url),
                 protectedData: FakeProtectedData(available: true)
             )

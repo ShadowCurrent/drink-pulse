@@ -24,41 +24,25 @@ struct StoreBootstrap {
         try ModelContainer(for: schema, migrationPlan: MigrationPlan.self, configurations: [configuration])
     }
 
-    /// Opens the store. On failure the error is classified from read-only probes into a typed
-    /// `StartupError`; no store file is moved, renamed or deleted (Phase 14, D-14, D-02).
-    /// Probes run only after the open failed; protected-data availability is read immediately
-    /// before and immediately after them, and a false reading at either point means `locked`.
+    /// Opens the store through the safety-net pipeline (`StoreOpenCoordinator`, plan 14-04):
+    /// pending-migration backup and journal before the open, probe-decided handling of a failed
+    /// open. Throws only `StartupError`. Tests pass temporary roots so nothing is written into
+    /// the host app's Application Support.
     @MainActor
     static func makeContainer(
         schema: Schema,
         configuration: ModelConfiguration,
-        protectedData: any ProtectedDataProviding = SystemProtectedData()
+        protectedData: any ProtectedDataProviding = SystemProtectedData(),
+        backupRoot: URL = PreMigrationBackup.defaultRoot(),
+        recoveryRoot: URL? = nil
     ) throws -> ModelContainer {
-        do {
-            return try openContainer(schema: schema, configuration: configuration)
-        } catch {
-            let kind = OpenErrorKind(error)
-            let before = protectedData.isAvailable
-            var report = before ? StoreProbe.run(storeURL: configuration.url) : nil
-            let after = protectedData.isAvailable
-            if report != nil {
-                report?.protectedDataBefore = before
-                report?.protectedDataAfter = after
-            } else {
-                report = .notProbed(protectedDataBefore: before, protectedDataAfter: after)
-            }
-            let diagnosis = StoreDiagnosis.classify(openError: kind, report: report)
-            var diagnostics = StartupDiagnostics(openError: kind)
-            if let report {
-                diagnostics.probe = StartupDiagnostics.ProbeSummary(report: report)
-                diagnostics.schemaComparison = StartupDiagnostics.SchemaComparison(
-                    metadata: report.metadata, openError: kind
-                )
-            }
-            // Constant case names only: no path, no size, no error description (C11, REC-15).
-            log.error("Store open failed — open error: \(kind.caseName, privacy: .public), diagnosis: \(diagnosis.caseName, privacy: .public)")
-            throw StartupError(diagnosis: diagnosis, diagnostics: diagnostics, storeURL: configuration.url)
-        }
+        let environment = StoreOpenEnvironment.production(
+            schema: schema, configuration: configuration, protectedData: protectedData,
+            backupRoot: backupRoot,
+            recoveryRoot: recoveryRoot ?? defaultRecoveryRoot() ?? URL.applicationSupportDirectory
+                .appendingPathComponent("RecoveredStores", isDirectory: true)
+        )
+        return try StoreOpenCoordinator(env: environment).open()
     }
 
     // MARK: - Internal (nonisolated — FileManager only)
@@ -132,9 +116,7 @@ struct StoreBootstrap {
 
     /// The main store file, its WAL and its shared-memory file, in move order.
     nonisolated static func storeFiles(of storeURL: URL) -> [URL] {
-        ["", "-wal", "-shm"].map { suffix in
-            storeURL.deletingPathExtension().appendingPathExtension(storeURL.pathExtension + suffix)
-        }
+        StoreFileSet(storeURL: storeURL).allURLs
     }
 
     /// Undoes a partial move-aside after a `moveItem` call threw. Returns whether the rollback was

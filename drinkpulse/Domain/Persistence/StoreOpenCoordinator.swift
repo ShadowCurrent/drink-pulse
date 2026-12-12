@@ -15,7 +15,11 @@ struct StoreOpenCoordinator {
         guard env.isProtectedDataAvailable() else {
             // Nothing is read or written while protected data is unavailable (Pitfall 6).
             log.error("Store open deferred — protected data unavailable")
-            throw failure(.locked, state: nil)
+            var diagnostics = StartupDiagnostics.empty
+            diagnostics.probe = StartupDiagnostics.ProbeSummary(
+                report: .notProbed(protectedDataBefore: false, protectedDataAfter: false)
+            )
+            throw failure(.locked, diagnostics, state: nil)
         }
         let load = StoreStateFile.load(at: env.stateURL)
         var state = if case .loaded(let loaded) = load { loaded } else { StoreState() }
@@ -70,7 +74,10 @@ struct StoreOpenCoordinator {
 
     /// 14-01 classification: protected data read before and after the probes.
     func classify(_ error: any Error, state: StoreState?) -> StartupError {
-        let kind = OpenErrorKind(error)
+        classify(kind: OpenErrorKind(error), state: state)
+    }
+
+    func classify(kind: OpenErrorKind, state: StoreState?) -> StartupError {
         let before = env.isProtectedDataAvailable()
         var report = before ? env.probe(env.storeURL) : nil
         let after = env.isProtectedDataAvailable()
