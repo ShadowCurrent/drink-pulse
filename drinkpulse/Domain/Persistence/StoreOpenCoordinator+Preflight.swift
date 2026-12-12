@@ -8,13 +8,14 @@ private nonisolated let log = Logger(subsystem: "com.drinkpulse.app", category: 
 extension StoreOpenCoordinator {
 
     /// D-07/D-08: `migrationFailed` blocks the same build without any file action; `outOfSpace`
-    /// allows one retry per build, recorded before the open.
-    func checkBlocks(_ state: inout StoreState) throws(StartupError) {
-        guard let marker = state.failure else { return }
+    /// allows one retry per build. Returns true when this launch uses that retry; it is recorded
+    /// only once the preflight passed, still before the open (final review I3).
+    func checkBlocks(_ state: StoreState) throws(StartupError) -> Bool {
+        guard let marker = state.failure else { return false }
         let sameBuild = marker.build == env.build
         switch marker.kind {
         case .migrationFailed:
-            guard sameBuild else { return } // A new build retries with the existing backup.
+            guard sameBuild else { return false } // A new build retries with the existing backup.
             log.error("Store open blocked — migration failed on this build")
             throw failure(.cannotOpenWithThisVersion(.migrationFailed), state: state)
         case .outOfSpace:
@@ -22,22 +23,28 @@ extension StoreOpenCoordinator {
                 log.error("Store open blocked — out-of-space retry used on this build")
                 throw failure(.lowSpace(neededMB: neededMB()), state: state)
             }
-            var next = state
-            next.failure?.build = env.build
-            next.failure?.outOfSpaceRetriesUsed = sameBuild ? marker.outOfSpaceRetriesUsed + 1 : 1
-            try saveOrStop(next)
-            state = next
+            return true
         }
+    }
+
+    /// Counts the out-of-space retry for this build (in memory; the caller saves it).
+    func recordRetry(_ state: inout StoreState) {
+        guard let marker = state.failure else { return }
+        state.failure?.outOfSpaceRetriesUsed = marker.build == env.build ? marker.outOfSpaceRetriesUsed + 1 : 1
+        state.failure?.build = env.build
     }
 
     /// D-04, REC-04: a pending migration on an existing store is preceded by the preflight, a
     /// verified backup and the journal. Without a store, or with nothing pending, nothing happens.
-    func prepareMigration(load: StoreStateFile.LoadResult, state: inout StoreState) throws(StartupError) {
-        guard env.ops.exists(env.storeURL) else { return }
+    /// Returns whether the out-of-space retry was recorded with the journal.
+    func prepareMigration(
+        load: StoreStateFile.LoadResult, state: inout StoreState, recordingRetry: Bool
+    ) throws(StartupError) -> Bool {
+        guard env.ops.exists(env.storeURL) else { return false }
         let digest = env.readDigest(env.storeURL)
         guard let reason = StoreState.pendingReason(
             load: load, storeExists: true, currentAppSchema: env.currentAppSchema, fileDigest: digest
-        ) else { return }
+        ) else { return false }
         log.info("Store migration pending — reason: \(String(describing: reason), privacy: .public)")
 
         let set = env.fileSet
@@ -65,6 +72,7 @@ extension StoreOpenCoordinator {
             throw backupFailed(error, reason: reason, state: state)
         }
         var next = state
+        if recordingRetry { recordRetry(&next) }
         next.lastBackup = record
         next.journal = MigrationJournal(
             phase: .opening, fromSchema: record.fromSchema, fromDigest: digest,
@@ -72,6 +80,7 @@ extension StoreOpenCoordinator {
         )
         try saveOrStop(next)
         state = next
+        return recordingRetry
     }
 
     /// Out of space -> `lowSpace`; a copy that fails verification -> the 14-01 classification of

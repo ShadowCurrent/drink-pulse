@@ -22,6 +22,13 @@ struct StoreOpenCoordinatorFailureTests {
         harness.backupRoot.appendingPathComponent("SchemaV4").appendingPathComponent(harness.storeURL.lastPathComponent)
     }
 
+    /// The next process: a fresh rollback gate, so a pending restore runs.
+    static func relaunch(_ harness: StoreOpenHarness) -> StartupError? {
+        harness.gate = RollbackGate()
+        harness.openBehavior = .real
+        return harness.launchError()
+    }
+
     static func liveMatchesBackup(_ harness: StoreOpenHarness) throws -> Bool {
         try Data(contentsOf: harness.storeURL) == Data(contentsOf: backupMain(harness))
     }
@@ -91,10 +98,20 @@ struct StoreOpenCoordinatorFailureTests {
             let evidence = harness.recoveryRoot.appendingPathComponent(name)
             #expect(RecoveryManifest.read(in: evidence) == RecoveryManifest(kind: .evidence, createdBuild: harness.build))
             #expect(harness.exists(evidence.appendingPathComponent(harness.storeURL.lastPathComponent)))
+            // Final review I2: the failed container may still hold SQLite handles that delete the
+            // live `-wal` by name on close, so this process only moves; the restore waits.
+            #expect(!harness.exists(harness.storeURL))
+            #expect(harness.loadState()?.journal?.phase == .rollingBack(evidenceFolderName: name))
+            let marker = FailureMarker(kind: .migrationFailed, build: harness.build, evidenceFolderName: name, outOfSpaceRetriesUsed: 0)
+            #expect(harness.loadState()?.failure == marker)
+
+            let next = try #require(Self.relaunch(harness))
+            #expect(next.diagnostics.diagnosis == .cannotOpenWithThisVersion(.migrationFailed))
             #expect(try Self.liveMatchesBackup(harness))
+            #expect(harness.folders(in: harness.recoveryRoot) == [name])
             let state = try #require(harness.loadState())
             #expect(state.journal == nil)
-            #expect(state.failure == FailureMarker(kind: .migrationFailed, build: harness.build, evidenceFolderName: name, outOfSpaceRetriesUsed: 0))
+            #expect(state.failure == marker)
         }
     }
 
@@ -104,6 +121,8 @@ struct StoreOpenCoordinatorFailureTests {
             harness.availableAfterOpen = 1_000_000
             let error = try #require(harness.launchError())
             guard case .lowSpace = error.variant else { Issue.record("expected lowSpace, got \(error.variant)"); return }
+            #expect(harness.loadState()?.failure?.kind == .outOfSpace)
+            guard case .lowSpace = Self.relaunch(harness)?.variant else { Issue.record("expected lowSpace after restore"); return }
             #expect(harness.loadState()?.failure?.kind == .outOfSpace)
             #expect(try Self.liveMatchesBackup(harness))
         }
@@ -129,13 +148,14 @@ struct StoreOpenCoordinatorFailureTests {
     @Test func changed_restoreCopyFails_returnsFailedFilesToLive_andKeepsManifest() throws {
         try Self.pendingHarness { harness in
             harness.openBehavior = .mutateThenFail
+            _ = harness.launchError() // moves the failed set; the restore runs in the next process
             let liveDirectory = harness.directory.standardizedFileURL
             let live = StoreFileOps.live
             harness.ops.copy = { from, to in
                 if to.deletingLastPathComponent().standardizedFileURL == liveDirectory { throw InjectedOpenError() }
                 try live.copy(from, to)
             }
-            let error = try #require(harness.launchError())
+            let error = try #require(Self.relaunch(harness))
             #expect(error.diagnostics.diagnosis == .cannotOpenWithThisVersion(.migrationFailed))
             #expect(harness.exists(harness.storeURL))
             #expect(try !Self.liveMatchesBackup(harness)) // the failed (mutated) file is back
@@ -143,6 +163,7 @@ struct StoreOpenCoordinatorFailureTests {
             let evidence = harness.recoveryRoot.appendingPathComponent(name)
             #expect(harness.exists(evidence.appendingPathComponent(RecoveryManifest.fileName)))
             #expect(harness.loadState()?.failure?.kind == .migrationFailed)
+            #expect(harness.loadState()?.journal?.phase == .rollingBack(evidenceFolderName: name))
         }
     }
 
@@ -174,6 +195,12 @@ struct StoreOpenCoordinatorFailureTests {
             #expect(harness.loadState()?.failure == nil)
             #expect(!harness.exists(harness.recoveryRoot))
             #expect(try StoreOpenFailureTests.storeBytes(of: harness.storeURL) == before)
+            // Final review I1: the marker now names the current schema, so the next launch does
+            // not back up the migrated store over the pre-migration backup.
+            #expect(harness.loadState()?.schemaMarker?.appSchema == "SchemaV5")
+            harness.openBehavior = .real
+            guard case .success = harness.launch() else { Issue.record("reopen failed"); return }
+            #expect(!harness.exists(harness.backupRoot))
         }
     }
 
@@ -182,15 +209,11 @@ struct StoreOpenCoordinatorFailureTests {
             harness.openBehavior = .mutateThenFail
             _ = harness.launchError()
             let folders = harness.folders(in: harness.recoveryRoot)
-            var state = try #require(harness.loadState())
-            state.failure = nil
-            state.journal = MigrationJournal(phase: .opening, fromSchema: "SchemaV4", fromDigest: "old",
-                                             build: harness.build, backupFolderName: "SchemaV4")
-            try harness.saveState(state)
+            let journal = harness.loadState()?.journal
             _ = harness.launchError() // same process: the harness keeps its gate
             #expect(harness.folders(in: harness.recoveryRoot) == folders)
-            #expect(harness.loadState()?.journal?.phase == .opening)
-            #expect(try !Self.liveMatchesBackup(harness))
+            #expect(harness.loadState()?.journal == journal)
+            #expect(!harness.exists(harness.storeURL))
         }
     }
 }

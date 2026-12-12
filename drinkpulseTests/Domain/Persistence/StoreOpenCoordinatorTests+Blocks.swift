@@ -53,6 +53,19 @@ extension StoreOpenCoordinatorTests {
         }
     }
 
+    /// Final review I3: a preflight that is still short does not use up the build's one retry.
+    @Test func outOfSpaceMarker_preflightStillShort_keepsTheRetry() throws {
+        try StoreOpenHarness.with { harness in
+            try harness.seed()
+            try harness.saveState(StoreState(failure: Self.failure(.outOfSpace, build: harness.build, retries: 0)))
+            harness.available = 10_000_000
+            let error = try #require(harness.launchError())
+            guard case .lowSpace = error.variant else { Issue.record("expected lowSpace, got \(error.variant)"); return }
+            #expect(harness.loadState()?.failure?.outOfSpaceRetriesUsed == 0)
+            #expect(harness.openCalls == 0)
+        }
+    }
+
     @Test func outOfSpaceMarker_retryUsed_throwsLowSpace_withoutOpening() throws {
         try StoreOpenHarness.with { harness in
             try harness.seed()

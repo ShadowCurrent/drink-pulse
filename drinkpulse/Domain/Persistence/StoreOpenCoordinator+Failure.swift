@@ -20,6 +20,9 @@ extension StoreOpenCoordinator {
         // save failed last launch), so this failure is not a failed migration.
         if let live = env.readDigest(env.storeURL), let current = env.currentSchemaDigest(), live == current {
             log.error("Journal-active open failed on a migrated store — journal cleared, no rollback")
+            // The marker names the current schema, so the next launch does not back up the
+            // migrated store over the pre-migration backup (D-18, final review I1).
+            cleared.schemaMarker = SchemaMarker(appSchema: env.currentAppSchema, fileDigest: live)
             saveLoggingFailure(cleared)
             return classify(error, state: cleared)
         }
@@ -47,7 +50,7 @@ extension StoreOpenCoordinator {
                 return classify(error, state: cleared)
             case .loadIssueModelContainer, .unknownSchema, .other:
                 var next = cleared
-                next.failure = StoreRollback(env: env).marker(evidenceFolderName: nil, previous: state.failure)
+                next.failure = StoreRollback(env: env).marker(evidenceFolderName: nil, previous: state.failure, record: record)
                 saveLoggingFailure(next)
                 return markerFailure(next, openError: kind)
             }
@@ -55,7 +58,9 @@ extension StoreOpenCoordinator {
 
         var next = state
         do {
-            try StoreRollback(env: env).run(journal: journal, state: &next)
+            // The restore waits for the next process: the failed container may still hold SQLite
+            // handles that delete the live `-wal` by name when they close (final review I2).
+            try StoreRollback(env: env).run(journal: journal, state: &next, restoreNow: false)
         } catch .stateSaveFailed {
             let locked = !env.isProtectedDataAvailable()
             return failure(locked ? .locked : .unknown, StartupDiagnostics(openError: kind), state: next)
@@ -72,7 +77,7 @@ extension StoreOpenCoordinator {
             log.error("Rollback pending but already run in this process — no file action")
         } else {
             do {
-                try StoreRollback(env: env).run(journal: journal, state: &next)
+                try StoreRollback(env: env).run(journal: journal, state: &next, restoreNow: true)
             } catch .stateSaveFailed {
                 let locked = !env.isProtectedDataAvailable()
                 return failure(locked ? .locked : .unknown, state: next)

@@ -27,9 +27,16 @@ struct StoreOpenCoordinator {
         if let journal = state.journal, case .rollingBack = journal.phase {
             throw resumeRollback(journal: journal, state: state)
         }
-        try checkBlocks(&state)
+        let usesRetry = try checkBlocks(state)
+        var retryRecorded = false
         if state.journal == nil {
-            try prepareMigration(load: load, state: &state)
+            retryRecorded = try prepareMigration(load: load, state: &state, recordingRetry: usesRetry)
+        }
+        if usesRetry, !retryRecorded {
+            var next = state
+            recordRetry(&next)
+            try saveOrStop(next)
+            state = next
         }
         let container: ModelContainer
         do {

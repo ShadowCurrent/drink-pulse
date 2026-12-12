@@ -489,16 +489,23 @@ the test targets carried it).
   rename/`creationDate` change; the fix was to freeze the shipped V2 and add V3 +
   `v2ToV3`. For the next divergence, freeze V5, add `SchemaV6`, and add a
   `v5ToV6` `MigrationStage`; do not edit any shipped snapshot in place.
-- **No automatic move-aside (Phase 14, D-14)**: an open failure is classified from read-only
-  probes into a typed `StartupError`; no store file is moved, renamed or deleted. Recovery
-  folders are never trimmed by count (REC-11). `makeContainer` opens through the plain
-  `openContainer(schema:configuration:)`; on failure it reads protected-data availability before
-  and after `StoreProbe.run` (SQLite read-only, no Core Data type) and throws
-  `StartupError(diagnosis: StoreDiagnosis.classify(openError:report:), ...)`. Migration tests use
-  `openContainer` directly. `recoverStore(at:recoveryRoot:moveItem:)` and its all-or-nothing
-  rollback (pinned by `StoreBootstrapTests+Rollback`) remain only as the evidence mover for the
-  failed-migration rollback (plan 14-04); no production open path calls it. The full section
-  rewrite is plan 14-05.
+- **Store-open safety net (Phase 14, plans 14-01, 14-02, 14-04)**: `makeContainer` runs
+  `StoreOpenCoordinator` with `StoreOpenEnvironment.production(...)` (every seam injected; tests pass
+  private backup and recovery roots). Order: protected-data check (nothing read or written while
+  locked), state load (`StoreStateFile`), resume of a `rollingBack` journal, failure-marker block
+  checks (`migrationFailed` blocks the same build; `outOfSpace` allows one retry per build), pending
+  check (`StoreState.pendingReason`, digest via `QuiescentStoreReader`), free-space preflight
+  (`StoragePreflight`), verified single-latest backup (`PreMigrationBackup`), journal write, then the
+  plain `openContainer`. Success writes the schema marker and clears the journal and any failure marker
+  in one save, then prunes evidence from other builds (`RecoveryRetention`). A failed open without a
+  journal is only classified (14-01 rules, protected data read before and after `StoreProbe.run`); with
+  a journal the decision comes from the files: a live set byte-identical to the backup is never moved
+  (newer store: report only; other error: failure marker), a changed set is rolled back by
+  `StoreRollback` (evidence folder with manifest `evidence`, restore, marker), resumable after a kill at
+  every step and at most once per process (`RollbackGate`). A store already at the current schema digest
+  (`CurrentSchemaDigest`, read from a scratch store) is never rolled back. `recoverStore` moves files
+  only for that rollback; nothing else moves, renames or deletes a store file, and recovery folders are
+  never trimmed by count (REC-11). The full section rewrite is plan 14-05.
 - `clearRecoveredStores(root:)` is called by "Delete all data" only after the delete was saved,
   so a failed delete never discards the recovery snapshots.
 - `drinkpulseApp.swift` builds a `ContainerLoader` whose open closure delegates to

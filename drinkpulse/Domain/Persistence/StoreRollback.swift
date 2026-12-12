@@ -21,9 +21,11 @@ struct StoreRollback {
         case restoreFailed
     }
 
-    /// Runs or resumes the rollback named by `journal`. On success `state` holds the failure
-    /// marker and no journal, saved in one write.
-    func run(journal: MigrationJournal, state: inout StoreState) throws(RollbackError) {
+    /// Runs or resumes the rollback named by `journal`. With `restoreNow` false (the process whose
+    /// open just failed) it stops after the evidence move: the marker is saved and the journal
+    /// stays `rollingBack`, so the next process restores before any container exists. With
+    /// `restoreNow` true, on success `state` holds the marker and no journal, saved in one write.
+    func run(journal: MigrationJournal, state: inout StoreState, restoreNow: Bool) throws(RollbackError) {
         env.rollbackGate.didRollBack = true
         let name: String
         if case .rollingBack(let existing) = journal.phase {
@@ -57,20 +59,26 @@ struct StoreRollback {
         writeManifestIfMissing(in: evidence)
 
         var next = state
+        guard restoreNow || restored else {
+            next.failure = marker(evidenceFolderName: name, previous: state.failure, record: record)
+            save(next) // The journal on disk already says rollingBack; a failed save loses nothing.
+            state = next
+            log.error("Rollback moved the failed set — restore deferred to the next launch")
+            return
+        }
         if !restored {
             do {
                 try env.backup.restore(record, to: env.fileSet)
             } catch {
                 log.error("Rollback restore failed — \(String(describing: error), privacy: .public)")
                 moveBack(from: evidence)
-                next.failure = marker(evidenceFolderName: name, previous: state.failure)
+                next.failure = marker(evidenceFolderName: name, previous: state.failure, record: record)
                 save(next) // Marker recorded, journal kept: the next process retries the restore.
                 state = next
                 throw .restoreFailed
             }
         }
-        // Measured on the restored set, which is the S of the next migration attempt.
-        next.failure = marker(evidenceFolderName: name, previous: state.failure)
+        next.failure = marker(evidenceFolderName: name, previous: state.failure, record: record)
         next.journal = nil
         try saveOrThrow(next)
         state = next
@@ -128,10 +136,12 @@ struct StoreRollback {
         }
     }
 
-    /// D-07: `outOfSpace` when free space is below the D-05 bound for the restored store, else
-    /// `migrationFailed`. A retry count already used on this build is kept.
-    func marker(evidenceFolderName: String?, previous: FailureMarker?) -> FailureMarker {
-        let storeBytes = env.fileSet.totalBytes(using: env.ops)
+    /// D-07: `outOfSpace` when free space is below the D-05 bound for the restored store (S
+    /// measured on the backup, which the restore copies), else `migrationFailed`. A retry count
+    /// already used on this build is kept.
+    func marker(evidenceFolderName: String?, previous: FailureMarker?, record: BackupRecord) -> FailureMarker {
+        let backupMain = env.backup.folder(record.folderName).appendingPathComponent(env.storeURL.lastPathComponent)
+        let storeBytes = StoreFileSet(storeURL: backupMain).totalBytes(using: env.ops)
         let available = env.capacity.availableForImportantUsage(at: env.storeURL.deletingLastPathComponent())
         let low = available.map { $0 < StoragePreflight.requiredBytes(storeBytes: storeBytes) } ?? false
         let retries = previous?.build == env.build ? previous?.outOfSpaceRetriesUsed ?? 0 : 0

@@ -9,7 +9,7 @@ import Testing
 extension StoreOpenCoordinatorFailureTests {
 
     enum KillPoint: String, CaseIterable, Sendable {
-        case afterRollingBackSave, afterEvidenceMove, afterRestoreCopy
+        case afterRollingBackSave, afterMainMovedOnly, afterEvidenceMove, afterPartialRestore, afterRestoreCopy
     }
 
     static let evidenceName = "kill-evidence"
@@ -32,14 +32,17 @@ extension StoreOpenCoordinatorFailureTests {
 
         let evidence = harness.recoveryRoot.appendingPathComponent(evidenceName, isDirectory: true)
         try FileManager.default.createDirectory(at: evidence, withIntermediateDirectories: true)
-        for url in harness.set.allURLs where harness.exists(url) {
+        let moved = point == .afterMainMovedOnly ? [harness.storeURL] : harness.set.allURLs
+        for url in moved where harness.exists(url) {
             try FileManager.default.moveItem(at: url, to: evidence.appendingPathComponent(url.lastPathComponent))
         }
-        guard point == .afterRestoreCopy else { return }
+        guard point == .afterRestoreCopy || point == .afterPartialRestore else { return }
 
         try RecoveryManifest(kind: .evidence, createdBuild: harness.build).write(to: evidence)
         let backup = harness.backupRoot.appendingPathComponent("SchemaV4")
-        for url in harness.set.allURLs {
+        // A partial restore copied the main file only (the kill hit before the sidecars).
+        let restored = point == .afterPartialRestore ? [harness.storeURL] : harness.set.allURLs
+        for url in restored {
             let source = backup.appendingPathComponent(url.lastPathComponent)
             if harness.exists(source) { try FileManager.default.copyItem(at: source, to: url) }
         }
@@ -50,6 +53,7 @@ extension StoreOpenCoordinatorFailureTests {
         try Self.pendingHarness { harness in
             try Self.prepareFailedMigration(harness)
             #expect(try !Self.liveMatchesBackup(harness))
+            let failedNames = harness.set.allURLs.filter(harness.exists).map(\.lastPathComponent)
             try Self.simulateKill(at: point, harness)
 
             let error = try #require(harness.launchError())
@@ -59,6 +63,9 @@ extension StoreOpenCoordinatorFailureTests {
             let evidence = harness.recoveryRoot.appendingPathComponent(Self.evidenceName)
             #expect(harness.exists(evidence.appendingPathComponent(harness.storeURL.lastPathComponent)))
             #expect(RecoveryManifest.read(in: evidence).kind == .evidence)
+            for name in failedNames {
+                #expect(harness.exists(evidence.appendingPathComponent(name)), "failed \(name) kept as evidence")
+            }
             #expect(harness.loadState()?.journal == nil)
             #expect(harness.loadState()?.failure?.evidenceFolderName == Self.evidenceName)
 
