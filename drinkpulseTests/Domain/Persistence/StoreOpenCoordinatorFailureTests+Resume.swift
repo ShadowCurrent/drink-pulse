@@ -1,0 +1,72 @@
+import Foundation
+import Testing
+@testable import drinkpulse
+
+/// Plan 14-04 Task 2, edge REC-05/concurrency: a process killed at each rollback step leaves a
+/// state the next launch finishes exactly once. Each kill point is rebuilt on disk as the killed
+/// process would leave it (a throwing seam would run the in-process cleanup a kill never runs),
+/// then a fresh coordinator with a fresh rollback gate (a new process) launches.
+extension StoreOpenCoordinatorFailureTests {
+
+    enum KillPoint: String, CaseIterable, Sendable {
+        case afterRollingBackSave, afterEvidenceMove, afterRestoreCopy
+    }
+
+    static let evidenceName = "kill-evidence"
+
+    /// Leaves a mutated live store with an `.opening` journal and the `SchemaV4` backup: the
+    /// state right before the rollback starts. A used gate makes that launch skip the rollback.
+    static func prepareFailedMigration(_ harness: StoreOpenHarness) throws {
+        harness.openBehavior = .mutateThenFail
+        harness.gate.didRollBack = true
+        _ = harness.launchError()
+        harness.gate = RollbackGate()
+        harness.openBehavior = .real
+    }
+
+    static func simulateKill(at point: KillPoint, _ harness: StoreOpenHarness) throws {
+        var state = try #require(harness.loadState())
+        state.journal?.phase = .rollingBack(evidenceFolderName: evidenceName)
+        try harness.saveState(state)
+        guard point != .afterRollingBackSave else { return }
+
+        let evidence = harness.recoveryRoot.appendingPathComponent(evidenceName, isDirectory: true)
+        try FileManager.default.createDirectory(at: evidence, withIntermediateDirectories: true)
+        for url in harness.set.allURLs where harness.exists(url) {
+            try FileManager.default.moveItem(at: url, to: evidence.appendingPathComponent(url.lastPathComponent))
+        }
+        guard point == .afterRestoreCopy else { return }
+
+        try RecoveryManifest(kind: .evidence, createdBuild: harness.build).write(to: evidence)
+        let backup = harness.backupRoot.appendingPathComponent("SchemaV4")
+        for url in harness.set.allURLs {
+            let source = backup.appendingPathComponent(url.lastPathComponent)
+            if harness.exists(source) { try FileManager.default.copyItem(at: source, to: url) }
+        }
+    }
+
+    @Test(arguments: KillPoint.allCases)
+    func killDuringRollback_nextLaunchFinishesItExactlyOnce(point: KillPoint) throws {
+        try Self.pendingHarness { harness in
+            try Self.prepareFailedMigration(harness)
+            #expect(try !Self.liveMatchesBackup(harness))
+            try Self.simulateKill(at: point, harness)
+
+            let error = try #require(harness.launchError())
+            #expect(error.diagnostics.diagnosis == .cannotOpenWithThisVersion(.migrationFailed))
+            #expect(try Self.liveMatchesBackup(harness))
+            #expect(harness.folders(in: harness.recoveryRoot) == [Self.evidenceName])
+            let evidence = harness.recoveryRoot.appendingPathComponent(Self.evidenceName)
+            #expect(harness.exists(evidence.appendingPathComponent(harness.storeURL.lastPathComponent)))
+            #expect(RecoveryManifest.read(in: evidence).kind == .evidence)
+            #expect(harness.loadState()?.journal == nil)
+            #expect(harness.loadState()?.failure?.evidenceFolderName == Self.evidenceName)
+
+            // A further launch of the same build is blocked and touches nothing.
+            harness.gate = RollbackGate()
+            let snapshot = harness.snapshot()
+            _ = harness.launchError()
+            #expect(harness.snapshot() == snapshot)
+        }
+    }
+}

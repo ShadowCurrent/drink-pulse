@@ -1,0 +1,161 @@
+import Foundation
+import OSLog
+
+private nonisolated let log = Logger(subsystem: "com.drinkpulse.app", category: "persistence")
+
+/// The resumable failed-migration rollback (REC-05, REC-06, research Pattern 3, Pitfall 1):
+/// journal `rollingBack` -> remove older evidence -> move the live set into the evidence folder
+/// -> manifest -> restore the backup and verify -> failure marker with the journal cleared. Each
+/// step is skipped when the files show it already happened, so a launch after a kill at any
+/// point finishes the rollback exactly once.
+struct StoreRollback {
+    let env: StoreOpenEnvironment
+
+    enum RollbackError: Error, Equatable {
+        /// The state file could not be written; no file was moved after the failed write.
+        case stateSaveFailed
+        /// The live set could not be moved into the evidence folder; it stays at the live paths.
+        case moveFailed
+        /// The backup could not be restored; the failed files are back at the live paths, the
+        /// journal stays `rollingBack` so the next process retries, and the marker is recorded.
+        case restoreFailed
+    }
+
+    /// Runs or resumes the rollback named by `journal`. On success `state` holds the failure
+    /// marker and no journal, saved in one write.
+    func run(journal: MigrationJournal, state: inout StoreState) throws(RollbackError) {
+        env.rollbackGate.didRollBack = true
+        let name: String
+        if case .rollingBack(let existing) = journal.phase {
+            name = existing
+        } else {
+            name = Self.evidenceFolderName(now: env.now())
+            var next = state
+            next.journal?.phase = .rollingBack(evidenceFolderName: name)
+            try saveOrThrow(next)
+            state = next
+        }
+        let record = BackupRecord(
+            folderName: journal.backupFolderName, fromSchema: journal.fromSchema, fromDigest: journal.fromDigest
+        )
+        let evidence = env.recoveryRoot.appendingPathComponent(name, isDirectory: true)
+        removeOlderEvidence(keeping: name)
+
+        var restored = false
+        if env.ops.exists(evidence.appendingPathComponent(env.storeURL.lastPathComponent)) {
+            restored = resumeAfterMove(into: evidence, record: record)
+        } else {
+            do {
+                try StoreBootstrap.recoverStore(
+                    at: env.storeURL, recoveryRoot: env.recoveryRoot, folderName: name, moveItem: env.ops.move
+                )
+            } catch {
+                log.error("Rollback evidence move failed")
+                throw .moveFailed
+            }
+        }
+        writeManifestIfMissing(in: evidence)
+
+        var next = state
+        if !restored {
+            do {
+                try env.backup.restore(record, to: env.fileSet)
+            } catch {
+                log.error("Rollback restore failed — \(String(describing: error), privacy: .public)")
+                moveBack(from: evidence)
+                next.failure = marker(evidenceFolderName: name, previous: state.failure)
+                save(next) // Marker recorded, journal kept: the next process retries the restore.
+                state = next
+                throw .restoreFailed
+            }
+        }
+        // Measured on the restored set, which is the S of the next migration attempt.
+        next.failure = marker(evidenceFolderName: name, previous: state.failure)
+        next.journal = nil
+        try saveOrThrow(next)
+        state = next
+        log.error("Rollback finished — marker: \(next.failure?.kind.rawValue ?? "none", privacy: .public)")
+    }
+
+    /// The evidence folder already holds the failed main file. Moves any failed sidecar still at
+    /// a live path into it; then reports whether the live set is already the restored backup.
+    /// A partial restore is removed (the backup still holds every file) so it can run again.
+    private func resumeAfterMove(into evidence: URL, record: BackupRecord) -> Bool {
+        let set = env.fileSet
+        if !env.ops.exists(env.storeURL) {
+            for url in set.allURLs where env.ops.exists(url) {
+                let target = evidence.appendingPathComponent(url.lastPathComponent)
+                guard !env.ops.exists(target) else { continue }
+                do { try env.ops.move(url, target) } catch { log.error("Rollback sidecar move failed") }
+            }
+            return false
+        }
+        if env.backup.isIdentical(record, to: set) { return true }
+        for url in set.allURLs where env.ops.exists(url) {
+            do { try env.ops.remove(url) } catch { log.error("Partial restore removal failed") }
+        }
+        return false
+    }
+
+    /// Puts the failed files back at the live paths after a failed restore. The restore removed
+    /// its own copies, so the live paths are free.
+    private func moveBack(from evidence: URL) {
+        for url in env.fileSet.allURLs {
+            let source = evidence.appendingPathComponent(url.lastPathComponent)
+            guard env.ops.exists(source), !env.ops.exists(url) else { continue }
+            do { try env.ops.move(source, url) } catch { log.fault("Failed store file could not be moved back") }
+        }
+    }
+
+    /// Only-latest evidence (D-16): removes other folders whose manifest says `evidence`. A
+    /// folder without a readable manifest reads as a snapshot and is never touched (REC-11).
+    private func removeOlderEvidence(keeping name: String) {
+        guard let names = try? env.ops.listDirectory(env.recoveryRoot) else { return } // No root yet.
+        for other in names where other != name {
+            let folder = env.recoveryRoot.appendingPathComponent(other, isDirectory: true)
+            guard RecoveryManifest.read(in: folder).kind == .evidence else { continue }
+            do { try env.ops.remove(folder) } catch { log.error("Older evidence removal failed") }
+        }
+    }
+
+    private func writeManifestIfMissing(in evidence: URL) {
+        guard !env.ops.exists(evidence.appendingPathComponent(RecoveryManifest.fileName)) else { return }
+        do {
+            try RecoveryManifest(kind: .evidence, createdBuild: env.build).write(to: evidence)
+        } catch {
+            // Not fatal: without a manifest the folder reads as a snapshot and is kept (REC-11).
+            log.error("Evidence manifest write failed")
+        }
+    }
+
+    /// D-07: `outOfSpace` when free space is below the D-05 bound for the restored store, else
+    /// `migrationFailed`. A retry count already used on this build is kept.
+    func marker(evidenceFolderName: String?, previous: FailureMarker?) -> FailureMarker {
+        let storeBytes = env.fileSet.totalBytes(using: env.ops)
+        let available = env.capacity.availableForImportantUsage(at: env.storeURL.deletingLastPathComponent())
+        let low = available.map { $0 < StoragePreflight.requiredBytes(storeBytes: storeBytes) } ?? false
+        let retries = previous?.build == env.build ? previous?.outOfSpaceRetriesUsed ?? 0 : 0
+        return FailureMarker(
+            kind: low ? .outOfSpace : .migrationFailed, build: env.build,
+            evidenceFolderName: evidenceFolderName, outOfSpaceRetriesUsed: retries
+        )
+    }
+
+    static func evidenceFolderName(now: Date) -> String {
+        let timestamp = ISO8601DateFormatter().string(from: now).replacingOccurrences(of: ":", with: "-")
+        return "\(timestamp)-evidence-\(PreMigrationBackup.shortID())"
+    }
+
+    private func saveOrThrow(_ state: StoreState) throws(RollbackError) {
+        do {
+            try StoreOpenCoordinator(env: env).save(state)
+        } catch {
+            log.error("Rollback state save failed")
+            throw .stateSaveFailed
+        }
+    }
+
+    private func save(_ state: StoreState) {
+        do { try StoreOpenCoordinator(env: env).save(state) } catch { log.error("Rollback state save failed") }
+    }
+}

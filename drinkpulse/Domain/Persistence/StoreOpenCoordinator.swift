@@ -20,6 +20,9 @@ struct StoreOpenCoordinator {
         let load = StoreStateFile.load(at: env.stateURL)
         var state = if case .loaded(let loaded) = load { loaded } else { StoreState() }
 
+        if let journal = state.journal, case .rollingBack = journal.phase {
+            throw resumeRollback(journal: journal, state: state)
+        }
         try checkBlocks(&state)
         if state.journal == nil {
             try prepareMigration(load: load, state: &state)
@@ -56,9 +59,13 @@ struct StoreOpenCoordinator {
 
     // MARK: - Failure
 
-    /// An open failure is classified from read-only probes (14-01 rules); no file action.
+    /// Without a journal an open failure is classified from read-only probes (14-01 rules) and
+    /// no file is touched; with one, `journalFailure` decides from the files.
     func openFailed(_ error: any Error, state: StoreState) -> StartupError {
-        classify(error, state: state)
+        if let journal = state.journal {
+            return journalFailure(error, journal: journal, state: state)
+        }
+        return classify(error, state: state)
     }
 
     /// 14-01 classification: protected data read before and after the probes.

@@ -23,7 +23,14 @@ final class StoreOpenHarness {
     let backupRoot: URL
     let recoveryRoot: URL
     var build = BuildIdentity(bundleVersion: "7", executableModifiedMillis: 1_000)
-    var available: Int64? = 100_000_000_000
+    /// Free space the capacity seam reports; read at every call.
+    var available: Int64? {
+        get { capacity.value }
+        set { capacity.value = newValue }
+    }
+    /// When set, the open closure switches `available` to this value before it returns or throws.
+    var availableAfterOpen: Int64?
+    let capacity = MutableCapacity(100_000_000_000)
     /// Protected-data readings in order; the last one repeats.
     var protectedData: [Bool] = [true]
     var openBehavior: OpenBehavior = .real
@@ -71,7 +78,7 @@ final class StoreOpenHarness {
             backup: PreMigrationBackup(root: backupRoot, ops: ops, verifyCopy: verifyCopy),
             recoveryRoot: recoveryRoot,
             ops: ops,
-            capacity: FakeStorageCapacity(available: available),
+            capacity: capacity,
             isProtectedDataAvailable: { [unowned self] in nextProtectedReading() },
             probe: { StoreProbe.run(storeURL: $0) },
             readDigest: { QuiescentStoreReader.digest(at: $0) },
@@ -132,6 +139,7 @@ final class StoreOpenHarness {
     private func performOpen() throws -> ModelContainer {
         openCalls += 1
         stateSeenByOpen.append(loadState())
+        if let availableAfterOpen { available = availableAfterOpen }
         switch openBehavior {
         case .real:
             let schema = MigrationFixtures.liveSchema()
@@ -149,4 +157,19 @@ final class StoreOpenHarness {
             throw InjectedOpenError()
         }
     }
+}
+
+/// A free-space reading tests can change between pipeline steps.
+final class MutableCapacity: StorageCapacityProviding, @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: Int64?
+
+    init(_ value: Int64?) { stored = value }
+
+    var value: Int64? {
+        get { lock.withLock { stored } }
+        set { lock.withLock { stored = newValue } }
+    }
+
+    func availableForImportantUsage(at url: URL) -> Int64? { value }
 }

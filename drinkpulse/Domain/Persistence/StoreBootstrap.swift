@@ -68,10 +68,10 @@ struct StoreBootstrap {
             .appendingPathComponent("RecoveredStores", isDirectory: true)
     }
 
-    /// Moves the store's file set into a new snapshot folder under `recoveryRoot` and returns
-    /// that folder. No production open path calls it (Phase 14, D-14): it is kept as the
-    /// evidence mover for the failed-migration rollback (plan 14-04). It never deletes an older
-    /// snapshot folder (REC-11, D-17).
+    /// Moves the store's file set into a snapshot folder under `recoveryRoot` and returns that
+    /// folder. Only the failed-migration rollback calls it (`StoreRollback`, plan 14-04), with a
+    /// `folderName` already recorded in the journal; without one a timestamped name is made. It
+    /// never deletes an older snapshot folder (REC-11, D-17).
     ///
     /// `moveItem` defaults to `FileManager.moveItem(at:to:)`; tests inject a failing mover to
     /// exercise the rollback paths, which cannot be reproduced reliably with real file permissions.
@@ -79,6 +79,7 @@ struct StoreBootstrap {
     nonisolated static func recoverStore(
         at storeURL: URL,
         recoveryRoot: URL? = nil,
+        folderName: String? = nil,
         moveItem: (URL, URL) throws -> Void = { try FileManager.default.moveItem(at: $0, to: $1) }
     ) throws -> URL {
         let fm = FileManager.default
@@ -92,7 +93,7 @@ struct StoreBootstrap {
         let timestamp = ISO8601DateFormatter().string(from: Date())
             .replacingOccurrences(of: ":", with: "-")
         let destination = recoveryRoot.appendingPathComponent(
-            "\(timestamp)-\(UUID().uuidString.prefix(8))", isDirectory: true
+            folderName ?? "\(timestamp)-\(UUID().uuidString.prefix(8))", isDirectory: true
         )
         try fm.createDirectory(at: destination, withIntermediateDirectories: true)
 
