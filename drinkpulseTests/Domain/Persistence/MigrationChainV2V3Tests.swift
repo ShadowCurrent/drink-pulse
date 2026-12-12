@@ -6,12 +6,10 @@ import SwiftData
 @MainActor
 struct MigrationChainV2V3Tests {
 
-    private func open(_ url: URL, recoveryRoot: URL? = nil) throws -> (container: ModelContainer, didRecover: Bool) {
+    private func open(_ url: URL) throws -> ModelContainer {
         let schema = MigrationFixtures.liveSchema()
         let config = ModelConfiguration(schema: schema, url: url)
-        return try StoreBootstrap.makeContainerReportingRecovery(
-            schema: schema, configuration: config, recoveryRoot: recoveryRoot
-        )
+        return try StoreBootstrap.openContainer(schema: schema, configuration: config)
     }
 
     private func event(withUUID uuid: UUID, in context: ModelContext) throws -> ConsumptionEvent {
@@ -57,9 +55,9 @@ struct MigrationChainV2V3Tests {
         defer { MigrationFixtures.removeStoreFiles(at: url) }
         let seeded = try MigrationFixtures.seedV2Store(at: url)
 
-        let (container, didRecover) = try open(url)
+        let container = try open(url)
 
-        #expect(!didRecover)
+        #expect(FileManager.default.fileExists(atPath: url.path)) // opened in place, no move-aside
         #expect(FileManager.default.fileExists(atPath: url.path))
         try expectMigrated(container.mainContext, matches: seeded)
         // V2 had no creationDate: v2ToV3 derives it from consumptionDate.
@@ -74,9 +72,9 @@ struct MigrationChainV2V3Tests {
         // Guard against a vacuous check: the seed must differ from the derived value.
         #expect(seeded.linked.creationDate != seeded.linked.consumptionDate)
 
-        let (container, didRecover) = try open(url)
+        let container = try open(url)
 
-        #expect(!didRecover)
+        #expect(FileManager.default.fileExists(atPath: url.path)) // opened in place, no move-aside
         #expect(FileManager.default.fileExists(atPath: url.path))
         try expectMigrated(container.mainContext, matches: seeded)
     }
@@ -92,8 +90,8 @@ struct MigrationChainV2V3Tests {
         let v3 = try MigrationFixtures.seedV3Store(at: v3URL)
 
         for (url, seeded) in [(v2URL, v2), (v3URL, v3)] {
-            let (container, didRecover) = try open(url)
-            #expect(!didRecover)
+            let container = try open(url)
+            #expect(FileManager.default.fileExists(atPath: url.path)) // opened in place, no move-aside
             let profiles = try container.mainContext.fetch(FetchDescriptor<UserProfile>())
             let profile = try #require(profiles.first)
             #expect(profiles.count == 1)
@@ -103,34 +101,28 @@ struct MigrationChainV2V3Tests {
         }
     }
 
-    // R-01 seam-level evidence. A real process kill during a migration cannot be
-    // reproduced on demand, so this simulates the state an interrupted write can
-    // leave behind (an unreadable store file) and proves the seam reports recovery
-    // and that a usable store replaces it. It also proves didRecover can be true,
-    // so the `!didRecover` assertions elsewhere cannot pass vacuously.
-    @Test func corruptedStore_reportsRecoveryAndOpensFresh() throws {
+    // R-01 seam-level evidence, Phase 14 (D-14). A real process kill during a migration cannot
+    // be reproduced on demand, so this simulates the state an interrupted write can leave behind
+    // (an overwritten header) and proves the open reports it as a typed error and leaves the
+    // damaged bytes where they are: no move-aside, no fresh store.
+    @Test func corruptedStore_throwsCorruptFile_andLeavesOverwrittenBytesUnchanged() throws {
         let url = MigrationFixtures.makeTempStoreURL()
-        // Recovery snapshots go to a private temp root, never the real Application Support.
-        let recoveryRoot = FileManager.default.temporaryDirectory
-            .appendingPathComponent("RecoveredStores-\(UUID().uuidString)", isDirectory: true)
-        defer {
-            MigrationFixtures.removeStoreFiles(at: url)
-            try? FileManager.default.removeItem(at: recoveryRoot)
-        }
+        defer { MigrationFixtures.removeStoreFiles(at: url) }
         _ = try MigrationFixtures.seedV3Store(at: url)
 
         let handle = try FileHandle(forWritingTo: url)
         try handle.write(contentsOf: Data(repeating: 0x5A, count: 100))
         try handle.close()
+        let damaged = try Data(contentsOf: url)
 
-        let (container, didRecover) = try open(url, recoveryRoot: recoveryRoot)
-
-        #expect(didRecover)
-        #expect(try FileManager.default.contentsOfDirectory(atPath: recoveryRoot.path).count == 1)
-        let context = container.mainContext
-        #expect(try context.fetchCount(FetchDescriptor<ConsumptionEvent>()) == 0)
-        context.insert(ConsumptionEvent(volumeMl: 330, abv: 0.05, category: .beer, icon: "🍺"))
-        try context.save()
-        #expect(try context.fetchCount(FetchDescriptor<ConsumptionEvent>()) == 1)
+        let schema = MigrationFixtures.liveSchema()
+        let error = #expect(throws: StartupError.self) {
+            try StoreBootstrap.makeContainer(
+                schema: schema, configuration: ModelConfiguration(schema: schema, url: url),
+                protectedData: FakeProtectedData(available: true)
+            )
+        }
+        #expect(error?.variant == .corruptFile)
+        #expect(try Data(contentsOf: url) == damaged)
     }
 }

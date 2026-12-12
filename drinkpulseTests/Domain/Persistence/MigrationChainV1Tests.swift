@@ -8,10 +8,10 @@ import SwiftData
 @MainActor
 struct MigrationChainV1Tests {
 
-    private func open(_ url: URL) throws -> (container: ModelContainer, didRecover: Bool) {
+    private func open(_ url: URL) throws -> ModelContainer {
         let schema = MigrationFixtures.liveSchema()
         let config = ModelConfiguration(schema: schema, url: url)
-        return try StoreBootstrap.makeContainerReportingRecovery(schema: schema, configuration: config)
+        return try StoreBootstrap.openContainer(schema: schema, configuration: config)
     }
 
     private func sortedEvents(_ context: ModelContext) throws -> [ConsumptionEvent] {
@@ -25,9 +25,9 @@ struct MigrationChainV1Tests {
         defer { MigrationFixtures.removeStoreFiles(at: url) }
         _ = try MigrationFixtures.seedV1Store(at: url)
 
-        let (container, didRecover) = try open(url)
+        let container = try open(url)
 
-        #expect(!didRecover)
+        #expect(FileManager.default.fileExists(atPath: url.path)) // opened in place, no move-aside
         #expect(FileManager.default.fileExists(atPath: url.path))
         let context = container.mainContext
         #expect(try context.fetchCount(FetchDescriptor<ConsumptionEvent>()) == 2)
@@ -40,9 +40,9 @@ struct MigrationChainV1Tests {
         defer { MigrationFixtures.removeStoreFiles(at: url) }
         let seeded = try MigrationFixtures.seedV1Store(at: url)
 
-        let (container, didRecover) = try open(url)
+        let container = try open(url)
 
-        #expect(!didRecover)
+        #expect(FileManager.default.fileExists(atPath: url.path)) // opened in place, no move-aside
         #expect(FileManager.default.fileExists(atPath: url.path))
         let events = try sortedEvents(container.mainContext)
         try #require(events.count == 2)
@@ -71,10 +71,10 @@ struct MigrationChainV1Tests {
         let seeded = try MigrationFixtures.seedV1Store(at: url)
 
         let windowStart = Date.now.addingTimeInterval(-1)
-        let (container, didRecover) = try open(url)
+        let container = try open(url)
         let windowEnd = Date.now.addingTimeInterval(1)
 
-        #expect(!didRecover)
+        #expect(FileManager.default.fileExists(atPath: url.path)) // opened in place, no move-aside
         #expect(FileManager.default.fileExists(atPath: url.path))
         let context = container.mainContext
         let templates = try context.fetch(FetchDescriptor<DrinkTemplate>())
@@ -102,14 +102,13 @@ struct MigrationChainV1Tests {
 
         let first: StoreSnapshot
         do {
-            let (container, didRecover) = try open(url)
-            #expect(!didRecover)
+            let container = try open(url)
+            #expect(FileManager.default.fileExists(atPath: url.path)) // opened in place, no move-aside
             first = try StoreSnapshot.take(from: container.mainContext)
         }
 
-        let (reopened, didRecoverSecond) = try open(url)
+        let reopened = try open(url)
 
-        #expect(!didRecoverSecond)
         #expect(FileManager.default.fileExists(atPath: url.path))
         let second = try StoreSnapshot.take(from: reopened.mainContext)
         #expect(second == first)

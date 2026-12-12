@@ -18,10 +18,8 @@ struct MigrationSweepTests {
     private func migrateAndSweep(_ url: URL) throws -> SweepResult {
         let schema = MigrationFixtures.liveSchema()
         let config = ModelConfiguration(schema: schema, url: url)
-        let (container, didRecover) = try StoreBootstrap.makeContainerReportingRecovery(
-            schema: schema, configuration: config
-        )
-        #expect(!didRecover)
+        let container = try StoreBootstrap.openContainer(schema: schema, configuration: config)
+        #expect(FileManager.default.fileExists(atPath: url.path)) // opened in place, no move-aside
         let context = container.mainContext
         let migrated = try StoreSnapshot.take(from: context)
 

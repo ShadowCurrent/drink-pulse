@@ -15,13 +15,12 @@ struct MigrationPropertyCoverageTests {
         let seeded = try MigrationFixtures.seedV5Store(at: url)
 
         let liveSchema = MigrationFixtures.liveSchema()
-        let (container, didRecover) = try StoreBootstrap.makeContainerReportingRecovery(
-            schema: liveSchema, configuration: MigrationFixtures.liveConfiguration(at: url),
-            recoveryRoot: nil
+        let container = try StoreBootstrap.openContainer(
+            schema: liveSchema, configuration: MigrationFixtures.liveConfiguration(at: url)
         )
         let context = container.mainContext
 
-        #expect(!didRecover)
+        #expect(FileManager.default.fileExists(atPath: url.path)) // opened in place, no move-aside
         #expect(try context.fetchCount(FetchDescriptor<ConsumptionEvent>()) == 2)
         #expect(try context.fetchCount(FetchDescriptor<DrinkTemplate>()) == 1)
         #expect(try context.fetchCount(FetchDescriptor<UserProfile>()) == 1)

@@ -14,12 +14,12 @@ struct MigrationV4ToV5Tests {
         let seeded = try MigrationFixtures.seedV4Store(at: url)
 
         let schema = MigrationFixtures.liveSchema()
-        let (container, didRecover) = try StoreBootstrap.makeContainerReportingRecovery(
-            schema: schema, configuration: MigrationFixtures.liveConfiguration(at: url), recoveryRoot: nil
+        let container = try StoreBootstrap.openContainer(
+            schema: schema, configuration: MigrationFixtures.liveConfiguration(at: url)
         )
         let context = container.mainContext
 
-        #expect(!didRecover)
+        #expect(FileManager.default.fileExists(atPath: url.path)) // opened in place, no move-aside
         #expect(try context.fetchCount(FetchDescriptor<ConsumptionEvent>()) == 2)
         #expect(try context.fetchCount(FetchDescriptor<DrinkTemplate>()) == 1)
         #expect(try context.fetchCount(FetchDescriptor<UserProfile>()) == 1)

@@ -6,8 +6,6 @@ private nonisolated let log = Logger(subsystem: "com.drinkpulse.app", category: 
 
 struct StoreBootstrap {
 
-    nonisolated static let maxRecoveredStores = 3
-
     enum RecoveryError: Error {
         /// The Application Support directory could not be resolved, so no snapshot location exists.
         case recoveryLocationUnavailable
@@ -63,33 +61,6 @@ struct StoreBootstrap {
         }
     }
 
-    /// Same open-and-recover flow as `makeContainer`, but also reports whether the
-    /// non-destructive recovery branch ran. Migration tests use it so a silent
-    /// move-aside can never pass as a successful migration.
-    ///
-    /// `recoveryRoot` defaults to `Application Support/RecoveredStores`; tests inject a temp
-    /// directory so recovery never touches the real snapshot folder.
-    @MainActor
-    static func makeContainerReportingRecovery(
-        schema: Schema,
-        configuration: ModelConfiguration,
-        recoveryRoot: URL? = nil
-    ) throws -> (container: ModelContainer, didRecover: Bool) {
-        do {
-            let container = try ModelContainer(for: schema, migrationPlan: MigrationPlan.self, configurations: [configuration])
-            return (container, false)
-        } catch {
-            // Domain and code are error categories, not user data. Logged before recovery so a
-            // recovery failure cannot hide the root cause.
-            let openError = error as NSError
-            log.error("Store open failed — attempting non-destructive recovery; domain: \(openError.domain, privacy: .public), code: \(openError.code, privacy: .public)")
-            try recoverStore(at: configuration.url, recoveryRoot: recoveryRoot)
-            let container = try ModelContainer(for: schema, migrationPlan: MigrationPlan.self, configurations: [configuration])
-            log.info("Recovery complete — fresh container is open")
-            return (container, true)
-        }
-    }
-
     // MARK: - Internal (nonisolated — FileManager only)
 
     nonisolated static func defaultRecoveryRoot() -> URL? {
@@ -97,13 +68,19 @@ struct StoreBootstrap {
             .appendingPathComponent("RecoveredStores", isDirectory: true)
     }
 
+    /// Moves the store's file set into a new snapshot folder under `recoveryRoot` and returns
+    /// that folder. No production open path calls it (Phase 14, D-14): it is kept as the
+    /// evidence mover for the failed-migration rollback (plan 14-04). It never deletes an older
+    /// snapshot folder (REC-11, D-17).
+    ///
     /// `moveItem` defaults to `FileManager.moveItem(at:to:)`; tests inject a failing mover to
     /// exercise the rollback paths, which cannot be reproduced reliably with real file permissions.
+    @discardableResult
     nonisolated static func recoverStore(
         at storeURL: URL,
         recoveryRoot: URL? = nil,
         moveItem: (URL, URL) throws -> Void = { try FileManager.default.moveItem(at: $0, to: $1) }
-    ) throws {
+    ) throws -> URL {
         let fm = FileManager.default
         guard let recoveryRoot = recoveryRoot ?? defaultRecoveryRoot() else {
             throw RecoveryError.recoveryLocationUnavailable
@@ -144,7 +121,7 @@ struct StoreBootstrap {
         }
 
         log.error("Store files moved to RecoveredStores snapshot — category: recovery")
-        trimRecoveredStores(in: recoveryRoot)
+        return destination
     }
 
     nonisolated static func clearRecoveredStores(root: URL? = nil) {
@@ -152,10 +129,8 @@ struct StoreBootstrap {
         try? FileManager.default.removeItem(at: root)
     }
 
-    // MARK: - Private
-
     /// The main store file, its WAL and its shared-memory file, in move order.
-    nonisolated private static func storeFiles(of storeURL: URL) -> [URL] {
+    nonisolated static func storeFiles(of storeURL: URL) -> [URL] {
         ["", "-wal", "-shm"].map { suffix in
             storeURL.deletingPathExtension().appendingPathExtension(storeURL.pathExtension + suffix)
         }
@@ -194,24 +169,5 @@ struct StoreBootstrap {
             }
         }
         return true
-    }
-
-    nonisolated private static func trimRecoveredStores(in root: URL) {
-        let fm = FileManager.default
-        guard let entries = try? fm.contentsOfDirectory(
-            at: root,
-            includingPropertiesForKeys: [.contentModificationDateKey],
-            options: .skipsHiddenFiles
-        ) else { return }
-        let sorted = entries.sorted { a, b in
-            let dateA = (try? a.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
-            let dateB = (try? b.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
-            return dateA < dateB
-        }
-        if sorted.count > maxRecoveredStores {
-            for old in sorted.dropLast(maxRecoveredStores) {
-                try? fm.removeItem(at: old)
-            }
-        }
     }
 }

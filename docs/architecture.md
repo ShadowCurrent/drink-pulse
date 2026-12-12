@@ -480,34 +480,16 @@ the test targets carried it).
   rename/`creationDate` change; the fix was to freeze the shipped V2 and add V3 +
   `v2ToV3`. For the next divergence, freeze V5, add `SchemaV6`, and add a
   `v5ToV6` `MigrationStage`; do not edit any shipped snapshot in place.
-- **Non-destructive recovery**: if `ModelContainer.init` fails **for any
-  reason**, the existing `.sqlite` / `-wal` / `-shm` files are **moved** (not
-  deleted) to a uniquely named (timestamp plus random suffix) folder in
-  `Application Support/RecoveredStores/`. The move is all-or-nothing:
-  if any of the three files cannot be moved, the ones already moved are put back and the
-  error propagates. If a put-back itself fails, the rollback is incomplete: it moves
-  every store file still at the store location into the snapshot folder and keeps that folder.
-  The guarantee holds for every failure and is pinned by `StoreBootstrapTests+Rollback`:
-  nothing is deleted, and each store file is either at the store location or in the
-  snapshot. After a complete rollback all files are at the store location; after an
-  incomplete one the store location holds only files whose own move into the snapshot
-  failed. This is best effort: a file whose move keeps failing cannot be handled, and the
-  failure is logged. A fresh container is then created. At most 3 snapshots are
-  retained; older ones are trimmed. With the migration plan in place, `RecoveredStores/` recovery is
-  the **last resort** — it is no longer the schema-evolution mechanism, and
-  should not fire on a *planned* schema change. The trigger is
-  **not** limited to genuine corruption: the open error is not classified, so a
-  transient fault (disk full, file protection while the device is locked, an I/O
-  error) also moves the store aside and shows an empty app. Narrowing the trigger
-  to the observed unreadable-store and unknown-model-version errors, and telling
-  the user when recovery ran, is an open follow-up (see
-  `.claude/context/open-questions.md`).
-- **Recovery-reporting seam**: `StoreBootstrap` exposes an internal
-  `makeContainerReportingRecovery` variant that returns the container together
-  with whether recovery fired. `makeContainer` delegates to it unchanged, so the
-  production and test paths share one open, recover and reopen body. Migration
-  tests open legacy V1, V2 and V3 stores through it and assert no recovery
-  happened, which proves a migration was not silently masked by a move-aside.
+- **No automatic move-aside (Phase 14, D-14)**: an open failure is classified from read-only
+  probes into a typed `StartupError`; no store file is moved, renamed or deleted. Recovery
+  folders are never trimmed by count (REC-11). `makeContainer` opens through the plain
+  `openContainer(schema:configuration:)`; on failure it reads protected-data availability before
+  and after `StoreProbe.run` (SQLite read-only, no Core Data type) and throws
+  `StartupError(diagnosis: StoreDiagnosis.classify(openError:report:), ...)`. Migration tests use
+  `openContainer` directly. `recoverStore(at:recoveryRoot:moveItem:)` and its all-or-nothing
+  rollback (pinned by `StoreBootstrapTests+Rollback`) remain only as the evidence mover for the
+  failed-migration rollback (plan 14-04); no production open path calls it. The full section
+  rewrite is plan 14-05.
 - `clearRecoveredStores(root:)` is called by "Delete all data" only after the delete was saved,
   so a failed delete never discards the recovery snapshots.
 - `drinkpulseApp.swift` delegates to `StoreBootstrap.makeContainer` (`@MainActor`),

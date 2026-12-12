@@ -11,10 +11,10 @@ import SwiftData
 @MainActor
 struct MigrationPropertyCoverageLegacyTests {
 
-    private func openUnderPlan(_ url: URL) throws -> (container: ModelContainer, didRecover: Bool) {
-        try StoreBootstrap.makeContainerReportingRecovery(
+    private func openUnderPlan(_ url: URL) throws -> ModelContainer {
+        try StoreBootstrap.openContainer(
             schema: MigrationFixtures.liveSchema(),
-            configuration: MigrationFixtures.liveConfiguration(at: url), recoveryRoot: nil
+            configuration: MigrationFixtures.liveConfiguration(at: url)
         )
     }
 
@@ -24,10 +24,10 @@ struct MigrationPropertyCoverageLegacyTests {
         let seeded = try MigrationFixtures.seedV1Store(at: url)
 
         let windowStart = Date.now.addingTimeInterval(-1)
-        let (container, didRecover) = try openUnderPlan(url)
+        let container = try openUnderPlan(url)
         let window = windowStart...Date.now.addingTimeInterval(1)
 
-        #expect(!didRecover)
+        #expect(FileManager.default.fileExists(atPath: url.path)) // opened in place, no move-aside
         let ledger = try Self.assertMigratedStore(container.mainContext, .v1(seeded, stampedWithin: window))
         Self.expectComplete(ledger, .v1, liveSchema: MigrationFixtures.liveSchema())
     }
@@ -39,9 +39,9 @@ struct MigrationPropertyCoverageLegacyTests {
         // v2ToV3 derives creationDate from consumptionDate; the expectation carries that.
         #expect(seeded.linked.creationDate == seeded.linked.consumptionDate)
 
-        let (container, didRecover) = try openUnderPlan(url)
+        let container = try openUnderPlan(url)
 
-        #expect(!didRecover)
+        #expect(FileManager.default.fileExists(atPath: url.path)) // opened in place, no move-aside
         let ledger = try Self.assertMigratedStore(container.mainContext, .legacy(seeded))
         Self.expectComplete(ledger, .v2, liveSchema: MigrationFixtures.liveSchema())
     }
@@ -51,9 +51,9 @@ struct MigrationPropertyCoverageLegacyTests {
         defer { MigrationFixtures.removeStoreFiles(at: url) }
         let seeded = try MigrationFixtures.seedV3Store(at: url)
 
-        let (container, didRecover) = try openUnderPlan(url)
+        let container = try openUnderPlan(url)
 
-        #expect(!didRecover)
+        #expect(FileManager.default.fileExists(atPath: url.path)) // opened in place, no move-aside
         let ledger = try Self.assertMigratedStore(container.mainContext, .legacy(seeded))
         Self.expectComplete(ledger, .v3, liveSchema: MigrationFixtures.liveSchema())
     }
@@ -63,9 +63,9 @@ struct MigrationPropertyCoverageLegacyTests {
         defer { MigrationFixtures.removeStoreFiles(at: url) }
         let seeded = try MigrationFixtures.seedV4Store(at: url)
 
-        let (container, didRecover) = try openUnderPlan(url)
+        let container = try openUnderPlan(url)
 
-        #expect(!didRecover)
+        #expect(FileManager.default.fileExists(atPath: url.path)) // opened in place, no move-aside
         let ledger = try Self.assertMigratedStore(container.mainContext, .v4(seeded))
         Self.expectComplete(ledger, .v4, liveSchema: MigrationFixtures.liveSchema())
     }

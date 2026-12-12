@@ -30,25 +30,25 @@ struct StoreBootstrapTests {
         _ = container.mainContext
     }
 
-    // MARK: - Recovery path
+    // MARK: - Open failure (Phase 14, D-14)
 
     /// G3. The unreadable store comes from `StoreFailureFixture.with(.unreadable)`, which also
-    /// restores permissions and removes the store afterwards. Phase 14 (D-14) rewrites the
-    /// asserted behaviour; this keeps today's assertions.
-    @Test func makeContainer_unreadableStore_recoversAndReturnsFreshContainer() throws {
-        let recoveryRoot = makeTempRecoveryRoot()
-        // Ignorable: a leftover temp recovery folder holds only synthetic fixture data.
-        defer { try? FileManager.default.removeItem(at: recoveryRoot) }
-
+    /// restores permissions and removes the store afterwards. Since Phase 14 an open failure is
+    /// reported, never moved aside.
+    @Test func makeContainer_unreadableStore_throwsUnknown_andLeavesFilesInPlace() throws {
         try StoreFailureFixture.with(.unreadable) { fixture in
+            let rootCount = StoreOpenFailureTests.recoveryRootEntryCount()
             let schema = MigrationFixtures.liveSchema()
-            let recovered = try StoreBootstrap.makeContainerReportingRecovery(
-                schema: schema,
-                configuration: ModelConfiguration(schema: schema, url: fixture.storeURL),
-                recoveryRoot: recoveryRoot
-            )
-            #expect(recovered.didRecover)
-            _ = recovered.container.mainContext
+            let error = #expect(throws: StartupError.self) {
+                try StoreBootstrap.makeContainer(
+                    schema: schema,
+                    configuration: ModelConfiguration(schema: schema, url: fixture.storeURL),
+                    protectedData: FakeProtectedData(available: true)
+                )
+            }
+            #expect(error?.variant == .unknown)
+            #expect(FileManager.default.fileExists(atPath: fixture.storeURL.path))
+            #expect(StoreOpenFailureTests.recoveryRootEntryCount() == rootCount)
         }
     }
 
@@ -98,40 +98,22 @@ struct StoreBootstrapTests {
         #expect(!fm.fileExists(atPath: url.path))
     }
 
-    // MARK: - Trimming
+    // MARK: - No count-based trim (REC-11, D-17)
 
-    @Test func recoverStore_keepsAtMostMaxSnapshots() throws {
+    @Test func recoverStore_neverDeletesOlderFolders() throws {
         let fm = FileManager.default
         let recoveryRoot = makeTempRecoveryRoot()
         defer { try? fm.removeItem(at: recoveryRoot) }
 
-        let overLimit = StoreBootstrap.maxRecoveredStores + 2
-        var seededNames: [String] = []
-        for i in 0..<overLimit {
-            let name = "2020-01-0\(i)T00-00-00Z"
-            seededNames.append(name)
-            let snapDir = recoveryRoot.appendingPathComponent(name, isDirectory: true)
-            try fm.createDirectory(at: snapDir, withIntermediateDirectories: true)
-            try "x".write(to: snapDir.appendingPathComponent("store.sqlite"),
-                          atomically: true, encoding: .utf8)
-            Thread.sleep(forTimeInterval: 0.01)
+        var created: [URL] = []
+        for _ in 0..<4 {
+            let url = makeTempStoreURL()
+            try "fake".write(to: url, atomically: true, encoding: .utf8)
+            created.append(try StoreBootstrap.recoverStore(at: url, recoveryRoot: recoveryRoot))
         }
 
-        let url = makeTempStoreURL()
-        try "fake".write(to: url, atomically: true, encoding: .utf8)
-        try StoreBootstrap.recoverStore(at: url, recoveryRoot: recoveryRoot)
-
-        let afterContents = try fm.contentsOfDirectory(atPath: recoveryRoot.path)
-        #expect(afterContents.count == StoreBootstrap.maxRecoveredStores)
-
-        // The snapshot just created (the one entry that was not seeded) must survive, and the
-        // oldest seeded snapshots are the ones trimmed. Its name is random, so it is found by
-        // elimination rather than by name.
-        let newSnapshots = afterContents.filter { !seededNames.contains($0) }
-        #expect(newSnapshots.count == 1)
-        let keptSeeded = Set(afterContents).intersection(seededNames)
-        let expectedKept = Set(seededNames.suffix(StoreBootstrap.maxRecoveredStores - 1))
-        #expect(keptSeeded == expectedKept)
+        #expect(try fm.contentsOfDirectory(atPath: recoveryRoot.path).count == 4)
+        #expect(created.allSatisfy { fm.fileExists(atPath: $0.path) })
     }
 
     // MARK: - Clear
