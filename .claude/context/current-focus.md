@@ -2,7 +2,20 @@
 
 _Update this file at the end of every session._
 
-## Status: v1.5 Phase 14 executing, 14-01 of 5 done (2026-12-12)
+## Status: v1.5 Phase 14 executing, 14-02 of 5 done (2026-12-12)
+
+**2026-12-12:** 14-02 (disk-side recovery mechanics) done: state file with journal and failure marker, build identity,
+verified single-latest pre-migration backup with all-or-nothing restore, export copies, recovery manifest and
+retention rule, free-space preflight. Units only, not wired yet (14-04). Scoped tests 59/59, 0 warnings, local commits.
+Run as a one-off superpowers experiment (token comparison with 14-01).
+
+- **Note for 14-04:** the production `verifyCopy` must handle a backup copy without `-wal`/`-shm`: a read-only
+  `quick_check` fails on it.
+- **Next:** execute 14-03 inline in a new session (GSD plan, no superpowers skills).
+- **Open:** `SystemProtectedData` on a locked device; protection class on copies (device only, 14-05); full-suite
+  decision (proposed: unit-only now, full at 14-05).
+
+## Historical: v1.5 Phase 14, 14-01 (2026-12-12)
 
 **2026-12-12:** 14-01 (diagnose-only store open) done. A failed open now throws a typed `StartupError` classified from
 read-only probes (`StoreProbe` + `StoreDiagnosis`, D-02); no store file is moved, renamed or deleted; the automatic

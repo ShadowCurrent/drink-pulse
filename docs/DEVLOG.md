@@ -6682,3 +6682,36 @@ Pro (iOS 27.2): 18/18, 41/41, 36/36; all three `<automated>` CLI commands `** TE
 **Next:** 14-02 inline in a new session.
 
 Nothing pushed.
+
+## 2026-12-12 09:58 — Phase 14 plan 14-02: disk-side recovery mechanics
+
+**What changed:** new injectable units in `Domain/Persistence/` for the 14-04 open coordinator, none wired into the
+app yet: `StoreState` + `StoreStateFile` (atomic JSON next to the store: schema marker, migration journal, failure
+marker, last backup; unreadable or newer format loads as `unreadable`, never destructive), `StoreState.pendingReason`
+(D-04 without hardcoded digests), `BuildIdentity` (CFBundleVersion + executable mtime in ms), `StoreFileSet` +
+`StoreFileOps` (file-operation seam), `PreMigrationBackup` (verified single-latest backup: `.incoming` copy, size check,
+injected verify, swap, then remove the old folder; all-or-nothing restore; `isIdentical` REC-05 rule),
+`StoreCopyExport` (temporary per-file export copies), `RecoveryManifest` + `RecoveryRetention` (REC-11),
+`StoragePreflight` (max(3S, 50 MB), REC-16), `FileProtection`, and `Services/StorageCapacityService.swift`.
+Commits 51ab2236, ff16a645, 98bf9bb6, d71e079c.
+
+**Key decisions / deviations:**
+- `isIdentical` compares main and `-wal` by presence and bytes and ignores `-shm` (SQLite rewrites it on every open).
+- `restore` is all-or-nothing: a failed call removes the files it restored, so 14-04's rollback finds free live paths
+  (found in the final self-review, fixed test-first).
+- Finding for 14-04: a read-only `quick_check` cannot open a WAL-store copy without `-wal`/`-shm` (cleanly closed
+  store), so the production `verifyCopy` must handle sidecar-less copies (e.g. open the copy read-write).
+- The protection class on copies is not testable on the simulator (it reports none); device check in 14-05.
+- Execution mode experiment: run with `superpowers:executing-plans` + `superpowers:test-driven-development` (no
+  subagents) to compare token cost with 14-01 (no skills). The memory rule (no skills) stays unchanged.
+- Rejected: byte-comparing `-shm` in `isIdentical`; a simulator test for the protection class (cannot fail for the
+  right reason).
+
+**Verification:** TDD red then green per task (red evidence in 14-02-SUMMARY.md). Scoped Xcode MCP runs on iPhone 18
+Pro (iOS 27.2): 16/16, 23/23, 19/19, then all five suites 59/59 after the fix; three `<automated>` CLI commands
+`** TEST SUCCEEDED **`; build for testing 0 warnings; no Swift file over 300 lines. Full suite not run; proposed to the
+owner (unit-only `drinkpulseTests` now, full suite at 14-05); owner decides.
+
+**Next:** 14-03 inline in a new session.
+
+Nothing pushed.

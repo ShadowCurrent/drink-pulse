@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 14
 current_phase_name: "Store recovery hardening: safety net"
 status: executing
-stopped_at: Completed 14-01-PLAN.md
-last_updated: "2026-12-12T08:28:40.287Z"
+stopped_at: Completed 14-02-PLAN.md
+last_updated: "2026-12-12T08:56:45.525Z"
 last_activity: 2026-12-12
 last_activity_desc: Completed 14-01 (diagnose-only store open)
-state_head: 4622531c068ce10438a0b85b5ab754f4af6bbe72
+state_head: d71e079c5d4504b5ef9894f16b79d68869827c25
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 26
-  completed_plans: 22
+  completed_plans: 23
   percent: 29
 ---
 
@@ -30,8 +30,8 @@ See: .planning/PROJECT.md (updated 2026-12-11)
 ## Current Position
 
 Phase: 14 (Store recovery hardening: safety net) — EXECUTING
-Plan: 2 of 5 (14-01 complete)
-Status: Executing
+Plan: 3 of 5 (14-01, 14-02 complete)
+Status: Ready to execute
 Last activity: 2026-12-12 — Completed 14-01 (diagnose-only store open)
 
 Progress: [███░░░░░░░] 29%
@@ -117,6 +117,7 @@ Progress: [███░░░░░░░] 29%
 | Phase 13 P08 | inline | 2 tasks | 14 files |
 | Phase 13 P09 | inline | 2 tasks | 14 files |
 | Phase 14 P01 | 10min | 3 tasks | 21 files |
+| Phase 14 P02 | 13min | 3 tasks | 18 files |
 
 ## Accumulated Context
 
@@ -228,6 +229,7 @@ Recent decisions affecting future work:
 - [Phase 14]: Failed open leaves main + -wal byte-identical; -shm compared by size only (SQLite rewrites the WAL index during the ModelContainer open attempt)
 - [Phase 14]: Protected data unavailable before the probes skips them; unavailable at either reading classifies locked
 - [Phase 14]: SystemProtectedData uses the iOS 26 NotificationCenter message API; classic-notification fallback not needed
+- [Phase 14]: 14-02: isIdentical ignores -shm; restore is all-or-nothing; 14-04 verifyCopy must handle sidecar-less WAL copies (read-only quick_check fails)
 
 ### Pending Todos
 
@@ -337,13 +339,13 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-12T08:28:40.203Z
-Stopped at: Completed 14-01-PLAN.md
+Last session: 2026-12-12T08:56:45.439Z
+Stopped at: Completed 14-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
 
-- Phase 14: 14-01 done (2026-12-12); next execute 14-02 inline in a new session
+- Phase 14: 14-01 and 14-02 done (2026-12-12); next execute 14-03 inline in a new session
 - Phase 13: run the full suite in a new session (owner decision 2026-12-10), record it in 13-15-SUMMARY.md, then GSD verify Phase 13
 - Then Phase 14 (store recovery safety net)
 - Discuss Phase 12 with /gsd-discuss-phase 12 (owner decision D1 on read-only probes first), then /gsd-plan-phase 12
