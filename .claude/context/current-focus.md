@@ -2,7 +2,20 @@
 
 _Update this file at the end of every session._
 
-## Status: v1.5 Phase 14 executing, 14-03 of 5 done (2026-12-12)
+## Status: v1.5 Phase 14 executing, 14-04 of 5 done (2026-12-12)
+
+**2026-12-12:** 14-04 (store-open coordinator) done. `makeContainer` runs `StoreOpenCoordinator`: backup and journal
+before a migration, probe-decided failure handling, resumable `StoreRollback` (evidence kept, restore in the next
+process, build blocked), one out-of-space retry per build counted after the preflight. New `QuiescentStoreReader`
+and `CurrentSchemaDigest`. Final review by a fresh reviewer subagent: 4 Important fixed test-first, 7 minors deferred
+(14-04-SUMMARY.md). Scoped tests green, 0 warnings, local commits.
+
+- **Next:** execute 14-05 inline in a new session (end-to-end failed migrations, REC-16 disk proof, ADR-0017, living
+  docs, device checklist, full-suite proposal).
+- **Open:** real App Store support address (release blocker, 14-05 records it); whether a custom last stage's
+  `didMigrate` runs after the metadata commit (completed-migration guard); device checks; full-suite decision.
+
+## Historical: v1.5 Phase 14, 14-03 (2026-12-12)
 
 **2026-12-12:** 14-03 (functional blocking screen and retry policy) done. `ContainerLoader` owns the store open
 (one-shot, single-flight) and the D-06 retries; `StartupErrorView` renders a `StartupErrorScreenModel` with every

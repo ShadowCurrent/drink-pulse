@@ -158,33 +158,21 @@ container; recheck the manifest if that source changes.
 
 Phase 11 (2026-11-16): Listed in the Phase 11 debt ledger as DL-M01; not resolved in Phase 11.
 
-## Store recovery fires on any ModelContainer open error
+## Store recovery: what is left after Phase 14 plans 14-01 to 14-04 (updated 2026-12-12)
 
-**Question**: Should `StoreBootstrap.makeContainerReportingRecovery` move the store aside only
-for unreadable-store and unknown-model-version errors, and should the user be told when
-recovery ran?
+**Resolved:** no open error moves the store aside any more (14-01); a failed open shows a typed
+blocking screen (14-03); a pending migration is preceded by a verified backup and a journal, and a
+failed migration is rolled back from that backup with the failed files kept as evidence and the
+build blocked (14-04). Recovery folders are never trimmed by count.
 
-**Current state**: Found in the Phase 10 code review (WR-01, left open by the WR-04 fix). Any
-error from `ModelContainer.init` triggers the non-destructive move into `RecoveredStores/`,
-including transient faults (disk full, file protection while the device is locked, an I/O
-error). The user then sees an empty app with no notice, and after three recoveries the oldest
-snapshot is trimmed. `docs/architecture.md` now states this behavior instead of claiming
-"genuine corruption only".
-
-**To resolve**: Product decision on the user-facing notice, then an allowlist of recovery
-triggers (observed signature: `NSCocoaErrorDomain` 259 with underlying `NSSQLiteErrorDomain`
-26, plus the unknown-model-version error), checked against Apple's `SwiftDataError` and
-`CocoaError` documentation through Xcode MCP. Everything else should rethrow to the existing
-`.failed` retry screen.
-
-**Owner requirement (2026-11-26)**: a shipped build with a migration or open bug must not
-strand user data. Recovery needs a way back: tell the user recovery ran, and let a later
-(fixed) build re-open and re-migrate the newest `RecoveredStores/` snapshot to restore the
-data (automatically on launch or from Settings). Nothing restores a snapshot today; the only
-code that touches it is "Delete All Data" (`StoreBootstrap.clearRecoveredStores()`). Also:
-recovery leaves `dp_onboarding_done` true with no profile, which lands in OBS-C. To be
-planned together with profile robustness (missing / duplicate / invalid profile, OBS-C) as
-its own plan, separate from the Debug-only Developer menu.
+**Still open:**
+- Restoring a pre-v1.5 `RecoveredStores/` snapshot from the app (Phase 15) and the onboarding /
+  missing-profile case (OBS-C).
+- Completed-migration guard vs a custom last stage: if `didMigrate` of a `.custom` final stage runs
+  after the store metadata already carries the new schema, a throw there would look like a completed
+  migration and would not be rolled back. Pin the order in plan 14-05; if it holds, the guard must
+  not apply when the last stage is custom.
+- Seven deferred minors from the 14-04 final review (14-04-SUMMARY.md, "Deferred minors").
 
 ## Weekly summary natural delivery not yet observed on device
 

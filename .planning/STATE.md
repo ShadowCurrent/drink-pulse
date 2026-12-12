@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 14
 current_phase_name: "Store recovery hardening: safety net"
 status: executing
-stopped_at: Completed 14-03-PLAN.md
-last_updated: "2026-12-12T10:21:54.789Z"
+stopped_at: Completed 14-04-PLAN.md
+last_updated: "2026-12-12T19:31:41.492Z"
 last_activity: 2026-12-12
 last_activity_desc: Completed 14-01 (diagnose-only store open)
-state_head: 65a63d247bd7c13108c23064dad93c9df37f5af3
+state_head: 7034d946fc9fb9b4bb1d717cb71384fd38a67598
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 26
-  completed_plans: 24
+  completed_plans: 25
   percent: 29
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-11)
 ## Current Position
 
 Phase: 14 (Store recovery hardening: safety net) — EXECUTING
-Plan: 4 of 5 (14-01, 14-02 complete)
+Plan: 5 of 5 (14-01, 14-02 complete)
 Status: Ready to execute
 Last activity: 2026-12-12 — Completed 14-01 (diagnose-only store open)
 
@@ -119,6 +119,7 @@ Progress: [███░░░░░░░] 29%
 | Phase 14 P01 | 10min | 3 tasks | 21 files |
 | Phase 14 P02 | 13min | 3 tasks | 18 files |
 | Phase 14 P03 | 65min | 5 tasks | 17 files |
+| Phase 14 P04 | 75min | 3 tasks | 26 files |
 
 ## Accumulated Context
 
@@ -234,6 +235,9 @@ Recent decisions affecting future work:
 - [Phase 14]: 14-03: Copy address uses UIPasteboard behind PasteboardWriting (owner option a, 2026-12-12)
 - [Phase 14]: 14-03: Support address deferred (owner: later); placeholder support@example.invalid stays, 14-05 records the release blocker
 - [Phase 14]: 14-03: ContainerLoader initial load is one-shot and ignores unchanged scene phases, so re-fired launch modifiers cannot re-open a locked store or auto-retry low space
+- [Phase 14]: 14-04: pending digest and backup verify read sidecar-less stores read-only via SQLite immutable=1 only when the -wal is absent or empty (QuiescentStoreReader)
+- [Phase 14]: 14-04: failed-migration rollback moves the failed set into evidence in the failing process and restores the backup in the next process (lingering-handle -wal hazard)
+- [Phase 14]: 14-04: completed-migration guard compares the live digest with a scratch-store current-schema digest and writes the current marker; success clears any failure marker; out-of-space retry counted only after the preflight passes
 
 ### Pending Todos
 
@@ -343,8 +347,8 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-12T10:21:46.633Z
-Stopped at: Completed 14-03-PLAN.md
+Last session: 2026-12-12T19:31:34.669Z
+Stopped at: Completed 14-04-PLAN.md
 Resume file: None
 
 ## Operator Next Steps

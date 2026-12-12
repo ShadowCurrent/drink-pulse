@@ -6747,3 +6747,40 @@ fix), StartupErrorUITests 6/6, StartupErrorVariantsUITests 5/5; every `<automate
 **Next:** 14-04 (open coordinator) inline in a new session.
 
 Nothing pushed.
+
+## 2026-12-12 20:35 — v1.5 Phase 14, plan 14-04: store-open coordinator
+
+**Owner decision recorded for 14-03:** the full test suite was skipped for 14-03 (owner's choice when it was
+proposed); only the scoped runs listed in 14-03-SUMMARY.md were run.
+
+**What changed:** the store open is now the safety net. `StoreBootstrap.makeContainer` runs `StoreOpenCoordinator`
+(`+Preflight`, `+Failure`) with `StoreOpenEnvironment.production`: protected-data check, state load, resume of a
+`rollingBack` journal, failure-marker blocks, pending check, free-space preflight, verified single-latest backup,
+journal, open. Success writes the schema marker and clears the journal and any failure marker in one save, then
+prunes evidence from other builds. A failed open with a journal is decided from the files: an unchanged set is never
+moved (newer store: report; other error: marker), a changed set is rolled back by `StoreRollback` (evidence folder
+with manifest, restore in the next process, marker), resumable after a kill at every step, at most once per process.
+New `QuiescentStoreReader` (reads sidecar-less stores read-only via SQLite `immutable=1`, only when the `-wal` is
+absent or empty) and `CurrentSchemaDigest` (current-schema digest from a scratch store, for the completed-migration
+guard). Store tests now open with private roots (`makeTestContainer`). Commits 7c4857a9, 46c5fc09, b9eb875d, 7034d946.
+
+**Key decisions:**
+- Final review (one fresh superpowers reviewer subagent): 0 Critical, 4 Important, 7 Minor. Fixed test-first: the
+  completed-migration guard now writes the current marker (else the next launch replaced the good backup); the
+  restore is deferred to the next process (a lingering handle of the failed container could delete the restored
+  `-wal` by name); the out-of-space retry is counted only after the preflight passes; kill points for a partial move
+  and a partial restore. Minors deferred (14-04-SUMMARY.md).
+- Rejected: waiting for a 14-05 measurement of the `-wal` hazard (restore deferral is cheap and removes it); a digest
+  table for the current schema (no hardcoded digests, Pattern 5); scripted throwing seams for the kill simulation
+  (they run cleanup a real kill never runs).
+- Behaviour to know: after a failed migration the live store is absent until the next launch restores it; the screen
+  is the same blocked `migrationFailed`.
+
+**Verification:** TDD red then green per task (evidence in 14-04-SUMMARY.md). Scoped runs on iPhone 18 Pro (iOS 27.2)
+via Xcode MCP; final scoped CLI run 94 tests in 10 suites passed; every `<automated>` command `** TEST SUCCEEDED **`;
+no compiler warnings; no Swift file over 300 lines. Full suite not run; proposed to the owner.
+
+**Open:** 14-05 (REC-16 disk proof incl. backup + evidence across one launch, throwing-stage error shape, custom last
+stage `didMigrate` vs the completed-migration guard, device checks, ADR-0017, living docs); full-suite decision.
+
+Nothing pushed.
