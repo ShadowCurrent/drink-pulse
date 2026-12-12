@@ -83,7 +83,11 @@ nonisolated enum StoreProbe {
     }
 
     static func quickCheck(_ url: URL) -> QuickCheckResult {
-        let result = StoreMetadataReader.probe(at: url, sql: "PRAGMA quick_check")
+        quickCheckResult(StoreMetadataReader.probe(at: url, sql: "PRAGMA quick_check"))
+    }
+
+    /// Maps one `PRAGMA quick_check` probe to a result (shared with `QuiescentStoreReader`).
+    static func quickCheckResult(_ result: StoreMetadataReader.ProbeResult) -> QuickCheckResult {
         guard result.openRC == SQLITE_OK else { return .cannotRun(rc: result.openRC) }
         guard let prepareRC = result.prepareRC else { return .cannotRun(rc: result.openRC) }
         switch prepareRC {
