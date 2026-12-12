@@ -50,14 +50,6 @@ enum UITestSeed {
         return args[idx + 1].uppercased() == "YES"
     }()
 
-    static let forceStoreFailure: Bool = {
-        let args = ProcessInfo.processInfo.arguments
-        guard let idx = args.firstIndex(of: "-dp_uitest_force_store_failure"),
-              args.indices.contains(idx + 1)
-        else { return false }
-        return args[idx + 1].uppercased() == "YES"
-    }()
-
     /// Test hook: makes the Data section export fetch throw (audit S1).
     static let forceExportFetchFailure: Bool = {
         guard isActive else { return false }
@@ -93,12 +85,11 @@ enum UITestSeed {
 
     // MARK: - Container
 
-    struct UITestForcedStoreFailure: Error {}
-
+    /// Throws the forced startup error (see `UITestSeed+StoreFailure.swift`) when one is set.
     @MainActor
     static func makeContainer(schema: Schema) throws -> ModelContainer {
-        if forceStoreFailure {
-            throw UITestForcedStoreFailure()
+        if let forcedStartupError {
+            throw forcedStartupError
         }
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         return try ModelContainer(for: schema, migrationPlan: MigrationPlan.self, configurations: [config])
@@ -282,14 +273,12 @@ enum UITestSeed {
     static let forceExportFetchFailure = false
     static let forceUnreadableCSVImport = false
 
-    struct UITestForcedStoreFailure: Error {}
-
     nonisolated static func resetTransientDefaults() {}
 
     /// Unreachable in Release: callers check `isActive` first.
     @MainActor
     static func makeContainer(schema: Schema) throws -> ModelContainer {
-        throw UITestForcedStoreFailure()
+        throw StartupError(diagnosis: .unknown, diagnostics: .empty, storeURL: nil)
     }
 
     @MainActor

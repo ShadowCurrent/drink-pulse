@@ -1,45 +1,75 @@
 import SwiftUI
 
+/// The blocking screen shown when the store cannot be opened (Phase 14, REC-15). A pure
+/// renderer: every decision lives in `StartupErrorScreenModel` and `ContainerLoader`, so a
+/// later redesign touches only this file (owner scope change 2026-12-11).
 struct StartupErrorView: View {
-    let error: StartupError
-    let isRetrying: Bool
-    let onRetry: () -> Void
+    let model: StartupErrorScreenModel
+    let onEvent: @MainActor (StartupErrorEvent) -> Void
+
+    @Environment(\.openURL) private var openURL
+    @State private var isExporting = false
 
     var body: some View {
-        ContentUnavailableView {
-            Label(String(localized: "startup.error.title"), systemImage: "exclamationmark.triangle")
-        } description: {
-            Text(String(localized: "startup.error.body"))
-        } actions: {
-            Button(action: onRetry) {
-                if isRetrying {
-                    ProgressView()
-                } else {
-                    Text(String(localized: "startup.error.retry"))
+        ScrollView {
+            ContentUnavailableView {
+                Label(model.title, systemImage: "exclamationmark.triangle")
+            } description: {
+                VStack(spacing: 8) {
+                    Text(model.message)
+                    if model.showsStillCouldntOpen {
+                        Text(StartupErrorScreenModel.stillCouldntOpenText)
+                    }
+                    if let address = model.supportAddressText {
+                        Text(address).textSelection(.enabled)
+                    }
+                }
+            } actions: {
+                if let primary = model.primaryAction {
+                    control(for: primary).buttonStyle(.borderedProminent)
+                }
+                ForEach(model.secondaryActions, id: \.self) { action in
+                    control(for: action).buttonStyle(.bordered)
                 }
             }
-            .buttonStyle(.borderedProminent)
-            .disabled(isRetrying)
-            .accessibilityLabel(String(localized: "startup.error.retry.accessibilityLabel"))
-            .accessibilityValue(isRetrying ? String(localized: "startup.error.retry.inProgress") : "")
-
-            Text(error.diagnosticSummary)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-            ShareLink(item: error.diagnosticSummary) {
-                Text(String(localized: "startup.error.contact"))
-            }
-            .buttonStyle(.bordered)
-            .accessibilityLabel(String(localized: "startup.error.contact.accessibilityLabel"))
+        }
+        .fileExporter(isPresented: $isExporting, items: model.exportItems) { _ in
+            onEvent(.exportFinished)
+        } onCancellation: {
+            onEvent(.exportFinished)
         }
     }
-}
 
-#Preview {
-    StartupErrorView(error: StartupError(diagnosis: .unknown, diagnostics: .empty, storeURL: nil), isRetrying: false, onRetry: {})
-}
-
-#Preview("Retrying") {
-    StartupErrorView(error: StartupError(diagnosis: .unknown, diagnostics: .empty, storeURL: nil), isRetrying: true, onRetry: {})
+    @ViewBuilder
+    private func control(for action: StartupErrorAction) -> some View {
+        switch action {
+        case .retry:
+            Button { onEvent(.retry) } label: {
+                if model.isRetrying { ProgressView() } else { Text(action.title) }
+            }
+            .disabled(model.isRetrying)
+            .accessibilityLabel(action.accessibilityLabel)
+            .accessibilityValue(model.isRetrying ? StartupErrorScreenModel.retryInProgressText : "")
+        case .shareDiagnostics:
+            ShareLink(item: model.diagnosticsText) { Text(action.title) }
+                .accessibilityLabel(action.accessibilityLabel)
+        case .emailDeveloper:
+            Button(action.title) {
+                guard let url = model.mailURL else { return }
+                openURL(url) { accepted in onEvent(.mailHandoff(accepted: accepted)) }
+            }
+            .accessibilityLabel(action.accessibilityLabel)
+        case .checkForUpdate:
+            Button(action.title) {
+                if let url = model.updateURL { openURL(url) }
+            }
+            .accessibilityLabel(action.accessibilityLabel)
+        case .saveCopy:
+            Button(action.title) { isExporting = true }
+                .accessibilityLabel(action.accessibilityLabel)
+        case .copyAddress:
+            Button(action.title) { onEvent(.copyAddress) }
+                .accessibilityLabel(action.accessibilityLabel)
+        }
+    }
 }

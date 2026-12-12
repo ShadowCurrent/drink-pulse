@@ -2735,6 +2735,28 @@
         }
       }
     },
+    "startup.error.cannotOpen.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data is safe and unchanged. Update DrinkPulse; the app tries again after the update. If no update is available, email the developer."
+          }
+        }
+      }
+    },
+    "startup.error.cannotOpen.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version can't open your data"
+          }
+        }
+      }
+    },
     "startup.error.contact" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2753,6 +2775,138 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Share diagnostic details for troubleshooting"
+          }
+        }
+      }
+    },
+    "startup.error.copyAddress" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Address"
+          }
+        }
+      }
+    },
+    "startup.error.copyAddress.accessibilityLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy the support email address"
+          }
+        }
+      }
+    },
+    "startup.error.corrupt.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was changed. Save a copy to Files, then email the developer."
+          }
+        }
+      }
+    },
+    "startup.error.corrupt.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data file is damaged"
+          }
+        }
+      }
+    },
+    "startup.error.email" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email the Developer"
+          }
+        }
+      }
+    },
+    "startup.error.email.accessibilityLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email the developer with diagnostic details"
+          }
+        }
+      }
+    },
+    "startup.error.locked.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data opens after you unlock your iPhone."
+          }
+        }
+      }
+    },
+    "startup.error.locked.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock your iPhone"
+          }
+        }
+      }
+    },
+    "startup.error.lowSpace.body %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free up about %lld MB in Settings > General > iPhone Storage, then return to the app."
+          }
+        }
+      }
+    },
+    "startup.error.lowSpace.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough storage"
+          }
+        }
+      }
+    },
+    "startup.error.mail.subject" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DrinkPulse can't open its data"
+          }
+        }
+      }
+    },
+    "startup.error.mailUnavailable %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No mail app is set up. Write to %@."
           }
         }
       }
@@ -2790,6 +2944,39 @@
         }
       }
     },
+    "startup.error.saveCopy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save a Copy to Files"
+          }
+        }
+      }
+    },
+    "startup.error.saveCopy.accessibilityLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save a copy of your data file to Files"
+          }
+        }
+      }
+    },
+    "startup.error.stillCouldntOpen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still couldn't open your data."
+          }
+        }
+      }
+    },
     "startup.error.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2797,6 +2984,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't Load Your Data"
+          }
+        }
+      }
+    },
+    "startup.error.update" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for Update"
+          }
+        }
+      }
+    },
+    "startup.error.update.accessibilityLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the App Store for an update"
           }
         }
       }

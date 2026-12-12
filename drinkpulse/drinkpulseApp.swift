@@ -33,13 +33,25 @@ struct drinkpulseApp: App {
         Self.assignNotificationDelegate(notificationHandler)
         let assignMs = start.duration(to: clock.now).milliseconds
         startupLog.notice("Notification delegate assigned in \(assignMs, privacy: .public) ms")
+
+        let protectedData = SystemProtectedData()
+        var links = SupportLinks.production
+        if let appStoreID = UITestSeed.appStoreIDOverride { links.appStoreID = appStoreID }
+        _loader = State(initialValue: ContainerLoader(
+            open: Self.makeOpen(schema: schema, protectedData: protectedData),
+            protectedData: protectedData,
+            links: links,
+            app: AppInfo.current(),
+            pasteboard: SystemPasteboard(),
+            announce: { AccessibilityNotification.Announcement($0).post() }
+        ))
     }
 
     static func assignNotificationDelegate(_ handler: NotificationActionHandler) {
         UNUserNotificationCenter.current().delegate = handler
     }
-    @State private var containerState: ContainerLoadState = .loading
-    @State private var isRetrying = false
+    @State private var loader: ContainerLoader
+    @Environment(\.scenePhase) private var scenePhase
 
     private var preferredColorScheme: ColorScheme? {
         switch colorSchemeRaw {
@@ -52,7 +64,7 @@ struct drinkpulseApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                switch containerState {
+                switch loader.state {
                 case .loading:
                     Color(.systemBackground).ignoresSafeArea()
                 case .ready(let container):
@@ -60,51 +72,45 @@ struct drinkpulseApp: App {
                     RootShellView()
                         .modelContainer(container)
                 case .failed(let error):
-                    StartupErrorView(error: error, isRetrying: isRetrying, onRetry: retryContainerLoad)
+                    StartupErrorView(model: loader.screenModel(for: error), onEvent: loader.handle)
+                        .uiTestOpenURLOverride()
                 }
             }
             .preferredColorScheme(preferredColorScheme)
             .environment(\.healthService, healthService)
-            .task { await loadContainerIfNeeded() }
-        }
-    }
-
-    @MainActor
-    private func loadContainerIfNeeded() async {
-        guard case .loading = containerState else { return }
-        let clock = ContinuousClock()
-        let start = clock.now
-        defer {
-            let elapsedMs = start.duration(to: clock.now).milliseconds
-            startupLog.notice("Container load finished in \(elapsedMs, privacy: .public) ms")
-        }
-        if UITestSeed.isActive {
-            do {
-                containerState = .ready(try UITestSeed.makeContainer(schema: schema))
-                ViewLoadNavigation.markRequested()
-            } catch {
-                containerState = .failed(StartupError(underlying: error))
+            .task { await loader.loadIfNeeded() }
+            .onChange(of: scenePhase, initial: true) { _, phase in
+                loader.scenePhaseDidChange(phase)
             }
-            return
-        }
-        let configuration = StoreBootstrap.productionConfiguration(schema: schema)
-        let storeExistedBefore = FileManager.default.fileExists(atPath: configuration.url.path)
-        startupLog.notice("Container load starting — pre-existing store: \(storeExistedBefore, privacy: .public)")
-        do {
-            containerState = .ready(try StoreBootstrap.makeContainer(schema: schema, configuration: configuration))
-            ViewLoadNavigation.markRequested()
-        } catch {
-            containerState = .failed(StartupError(underlying: error))
         }
     }
 
-    @MainActor
-    private func retryContainerLoad() {
-        isRetrying = true
-        containerState = .loading
-        Task {
-            await loadContainerIfNeeded()
-            isRetrying = false
+    /// The store open the loader runs: the UI-test container under `-dp_uitest`, otherwise
+    /// the production store through `StoreBootstrap` (one protected-data instance shared with
+    /// the loader).
+    private static func makeOpen(
+        schema: Schema, protectedData: SystemProtectedData
+    ) -> @MainActor () async throws -> ModelContainer {
+        {
+            let clock = ContinuousClock()
+            let start = clock.now
+            defer {
+                let elapsedMs = start.duration(to: clock.now).milliseconds
+                startupLog.notice("Container load finished in \(elapsedMs, privacy: .public) ms")
+            }
+            let container: ModelContainer
+            if UITestSeed.isActive {
+                container = try UITestSeed.makeContainer(schema: schema)
+            } else {
+                let configuration = StoreBootstrap.productionConfiguration(schema: schema)
+                let storeExistedBefore = FileManager.default.fileExists(atPath: configuration.url.path)
+                startupLog.notice("Container load starting — pre-existing store: \(storeExistedBefore, privacy: .public)")
+                container = try StoreBootstrap.makeContainer(
+                    schema: schema, configuration: configuration, protectedData: protectedData
+                )
+            }
+            ViewLoadNavigation.markRequested()
+            return container
         }
     }
 }
