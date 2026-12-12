@@ -20,12 +20,32 @@ struct StoreBootstrap {
         ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
     }
 
+    /// The plain open: live schema plus `MigrationPlan`, no catch, no file action.
+    @MainActor
+    static func openContainer(schema: Schema, configuration: ModelConfiguration) throws -> ModelContainer {
+        try ModelContainer(for: schema, migrationPlan: MigrationPlan.self, configurations: [configuration])
+    }
+
+    /// Opens the store. On failure the error is classified into a typed `StartupError`; no store
+    /// file is moved, renamed or deleted (Phase 14, D-14).
     @MainActor
     static func makeContainer(
         schema: Schema,
         configuration: ModelConfiguration
     ) throws -> ModelContainer {
-        try makeContainerReportingRecovery(schema: schema, configuration: configuration).container
+        do {
+            return try openContainer(schema: schema, configuration: configuration)
+        } catch {
+            let kind = OpenErrorKind(error)
+            let diagnosis = StoreDiagnosis.classify(openError: kind)
+            // Constant case names only: no path, no error description (C11, REC-15).
+            log.error("Store open failed — open error: \(kind.caseName, privacy: .public), diagnosis: \(diagnosis.caseName, privacy: .public)")
+            throw StartupError(
+                diagnosis: diagnosis,
+                diagnostics: StartupDiagnostics(openError: kind),
+                storeURL: configuration.url
+            )
+        }
     }
 
     /// Same open-and-recover flow as `makeContainer`, but also reports whether the

@@ -37,9 +37,9 @@ struct StartupErrorView: View {
 }
 
 #Preview {
-    StartupErrorView(error: .storeUnavailable, isRetrying: false, onRetry: {})
+    StartupErrorView(error: StartupError(diagnosis: .unknown, diagnostics: .empty, storeURL: nil), isRetrying: false, onRetry: {})
 }
 
 #Preview("Retrying") {
-    StartupErrorView(error: .storeUnavailable, isRetrying: true, onRetry: {})
+    StartupErrorView(error: StartupError(diagnosis: .unknown, diagnostics: .empty, storeURL: nil), isRetrying: true, onRetry: {})
 }
