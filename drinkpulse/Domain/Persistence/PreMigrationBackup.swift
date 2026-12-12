@@ -59,7 +59,9 @@ nonisolated struct PreMigrationBackup: Sendable {
         return BackupRecord(folderName: fromSchema, fromSchema: fromSchema, fromDigest: fromDigest)
     }
 
-    /// Copies the backup to the live paths; never overwrites an existing live file.
+    /// Copies the backup to the live paths; never overwrites an existing live file. All or
+    /// nothing: on any failure the files restored by this call are removed again (the backup
+    /// still holds them), so the live paths stay free for the caller's rollback.
     func restore(_ record: BackupRecord, to set: StoreFileSet) throws(BackupError) {
         let source = folder(record.folderName)
         let pairs = set.allURLs
@@ -67,15 +69,25 @@ nonisolated struct PreMigrationBackup: Sendable {
             .filter { ops.exists($0.0) }
         guard pairs.contains(where: { $0.1 == set.storeURL }) else { throw .sourceMissing }
         guard !pairs.contains(where: { ops.exists($0.1) }) else { throw .destinationOccupied }
-        for (backup, live) in pairs {
-            do {
-                try ops.copy(backup, live)
-            } catch {
-                log.error("Pre-migration restore copy failed")
-                throw .copyFailed(outOfSpace: Self.isOutOfSpace(error))
+        var restored: [URL] = []
+        do throws(BackupError) {
+            for (backup, live) in pairs {
+                do {
+                    try ops.copy(backup, live)
+                } catch {
+                    throw .copyFailed(outOfSpace: Self.isOutOfSpace(error))
+                }
+                restored.append(live)
+                FileProtection.copy(from: backup, to: live)
             }
+            guard verifyCopy(set.storeURL) else { throw .verifyFailed }
+        } catch {
+            log.error("Pre-migration restore failed")
+            for live in restored {
+                do { try ops.remove(live) } catch { log.fault("Restored copy could not be removed") }
+            }
+            throw error
         }
-        guard verifyCopy(set.storeURL) else { throw .verifyFailed }
     }
 
     /// REC-05 evidence rule: the main file and `-wal` are present on both sides or neither, and

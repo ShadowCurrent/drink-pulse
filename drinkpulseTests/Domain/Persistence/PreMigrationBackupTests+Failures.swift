@@ -84,4 +84,21 @@ extension PreMigrationBackupTests {
             #expect(env.folders().isEmpty)
         }
     }
+
+    @Test func restoreCopyFailsMidway_removesEveryRestoredFile() throws {
+        try Self.withEnv { env in
+            let record = try env.backup().ensureBackup(of: env.set, fromSchema: "SchemaV5", fromDigest: "d1", existing: nil)
+            for url in env.set.allURLs { try? FileManager.default.removeItem(at: url) }
+            var ops = StoreFileOps.live
+            let live = StoreFileOps.live
+            ops.copy = { source, destination in
+                if source.lastPathComponent.hasSuffix("-wal") { throw Injected() }
+                try live.copy(source, destination)
+            }
+            #expect(throws: BackupError.copyFailed(outOfSpace: false)) {
+                try env.backup(ops: ops).restore(record, to: env.set)
+            }
+            #expect(env.set.allURLs.allSatisfy { !Self.exists($0) })
+        }
+    }
 }

@@ -24,6 +24,7 @@ nonisolated struct StoreFileCopyItem: Transferable, Equatable, Sendable {
         let copy = exportFolder.appendingPathComponent(sourceURL.lastPathComponent)
         if fm.fileExists(atPath: copy.path) { try fm.removeItem(at: copy) }
         try fm.copyItem(at: sourceURL, to: copy)
+        FileProtection.copy(from: sourceURL, to: copy)
         return copy
     }
 }
