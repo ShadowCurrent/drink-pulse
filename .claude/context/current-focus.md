@@ -11,7 +11,7 @@ Run as a one-off superpowers experiment (token comparison with 14-01).
 
 - **Note for 14-04:** the production `verifyCopy` must handle a backup copy without `-wal`/`-shm`: a read-only
   `quick_check` fails on it.
-- **Next:** execute 14-03 inline in a new session (GSD plan, no superpowers skills).
+- **Next:** execute 14-03 inline in a new session (superpowers executing-plans + TDD, fresh reviewer subagent at the end).
 - **Open:** `SystemProtectedData` on a locked device; protection class on copies (device only, 14-05); full-suite
   decision (proposed: unit-only now, full at 14-05).
 
