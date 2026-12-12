@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 14
 current_phase_name: "Store recovery hardening: safety net"
 status: executing
-stopped_at: Phase 13 complete, ready to plan Phase 14
-last_updated: "2026-12-11T19:55:53.411Z"
-last_activity: 2026-12-11
-last_activity_desc: Phase 13 complete, transitioned to Phase 14
-state_head: 635fd0d969f84a3ca6b7d1cabe865ff31995842b
+stopped_at: Completed 14-01-PLAN.md
+last_updated: "2026-12-12T08:28:40.287Z"
+last_activity: 2026-12-12
+last_activity_desc: Completed 14-01 (diagnose-only store open)
+state_head: 4622531c068ce10438a0b85b5ab754f4af6bbe72
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 26
-  completed_plans: 21
+  completed_plans: 22
   percent: 29
 ---
 
@@ -29,10 +29,10 @@ See: .planning/PROJECT.md (updated 2026-12-11)
 
 ## Current Position
 
-Phase: 14 (Store recovery hardening: safety net) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-12-11 — Phase 13 complete, transitioned to Phase 14
+Phase: 14 (Store recovery hardening: safety net) — EXECUTING
+Plan: 2 of 5 (14-01 complete)
+Status: Executing
+Last activity: 2026-12-12 — Completed 14-01 (diagnose-only store open)
 
 Progress: [███░░░░░░░] 29%
 
@@ -116,6 +116,7 @@ Progress: [███░░░░░░░] 29%
 | Phase 13 P07 | 5 min | 2 tasks | 12 files |
 | Phase 13 P08 | inline | 2 tasks | 14 files |
 | Phase 13 P09 | inline | 2 tasks | 14 files |
+| Phase 14 P01 | 10min | 3 tasks | 21 files |
 
 ## Accumulated Context
 
@@ -224,6 +225,9 @@ Recent decisions affecting future work:
 - [Phase 13]: D13-07 (owner, phase UAT 2026-12-11): narrowed exemption on SettingsAccessibilityAuditUITests standard and dark, `dynamicType` on `Strength Step` only, logged and counted; intermittent (isolated 2/3 on 2026-12-11); whole-test skip rejected (success criterion 2)
 - [Phase 13]: D13-08 (owner, phase UAT 2026-12-11): narrowed exemption on HistorySearchAccessibilityAuditUITests standard, `dynamicType` on the two no-results texts only, logged and counted; intermittent; AX5 unchanged
 - [Phase 13]: phase UAT (owner, 2026-12-11): Settings standard/dark evidence accepted and reclassified locale-dependent (V2); D13-02 confirmed as a known gap with a follow-up todo; the AddDrinkTypeList and Export test-side fixes accepted as the UIT-02 fixed path; UAT 8/8
+- [Phase 14]: Failed open leaves main + -wal byte-identical; -shm compared by size only (SQLite rewrites the WAL index during the ModelContainer open attempt)
+- [Phase 14]: Protected data unavailable before the probes skips them; unavailable at either reading classifies locked
+- [Phase 14]: SystemProtectedData uses the iOS 26 NotificationCenter message API; classic-notification fallback not needed
 
 ### Pending Todos
 
@@ -333,12 +337,13 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-11T18:40:00.000Z
-Stopped at: Phase 13 complete, ready to plan Phase 14
+Last session: 2026-12-12T08:28:40.203Z
+Stopped at: Completed 14-01-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
 
+- Phase 14: 14-01 done (2026-12-12); next execute 14-02 inline in a new session
 - Phase 13: run the full suite in a new session (owner decision 2026-12-10), record it in 13-15-SUMMARY.md, then GSD verify Phase 13
 - Then Phase 14 (store recovery safety net)
 - Discuss Phase 12 with /gsd-discuss-phase 12 (owner decision D1 on read-only probes first), then /gsd-plan-phase 12
