@@ -20,6 +20,7 @@ final class ContainerLoader {
     @ObservationIgnored private let announce: @MainActor (String) -> Void
 
     @ObservationIgnored private var isOpening = false
+    @ObservationIgnored private var didStartInitialLoad = false
     @ObservationIgnored private var lockedError: StartupError?
     @ObservationIgnored private var lockedWaiter: Task<Void, Never>?
     @ObservationIgnored private var scenePhase: ScenePhase?
@@ -41,9 +42,11 @@ final class ContainerLoader {
         self.announce = announce
     }
 
-    /// First open at launch; a no-op while an attempt runs or once the state left `.loading`.
+    /// First open at launch, run once: SwiftUI may re-run `.task` when the shown branch
+    /// changes, and a locked store must not be re-opened before the protected-data signal.
     func loadIfNeeded() async {
-        guard !isOpening, case .loading = state else { return }
+        guard !didStartInitialLoad, !isOpening else { return }
+        didStartInitialLoad = true
         isOpening = true
         await runOpen(manual: false)
     }
@@ -60,7 +63,9 @@ final class ContainerLoader {
 
     /// Locked: shows the Unlock variant only while active. Low space: re-opens on return to
     /// the foreground, no polling (D-06).
+    /// A repeated report of the same phase (a re-fired `onChange(initial:)`) is ignored.
     func scenePhaseDidChange(_ phase: ScenePhase) {
+        guard phase != scenePhase else { return }
         scenePhase = phase
         guard !isOpening else { return }
         if let lockedError {
@@ -97,9 +102,10 @@ final class ContainerLoader {
         startAttempt(manual: true)
     }
 
+    /// Any attempt started from the blocking screen disables Retry until it ends.
     private func startAttempt(manual: Bool) {
         isOpening = true
-        if manual { screenState.isRetrying = true }
+        screenState.isRetrying = true
         inFlight = Task {
             await runOpen(manual: manual)
         }

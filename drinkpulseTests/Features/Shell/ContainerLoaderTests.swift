@@ -213,6 +213,47 @@ struct ContainerLoaderTests {
         #expect(Self.isReady(loader.state))
     }
 
+    // MARK: - Re-fired launch modifiers (final review, Important 1)
+
+    @Test func locked_backgroundThenLoadIfNeeded_doesNotReopen() async {
+        let script = ScriptedOpen([.locked])
+        let loader = makeLoader(script)
+        loader.scenePhaseDidChange(.active)
+        await loader.loadIfNeeded()
+        loader.scenePhaseDidChange(.background)
+        #expect(Self.isLoading(loader.state))
+        await loader.loadIfNeeded()
+        #expect(script.calls == 1)
+    }
+
+    @Test func lowSpace_samePhaseReported_doesNotReopen() async {
+        let script = ScriptedOpen([.lowSpace(neededMB: 60)])
+        let loader = makeLoader(script)
+        loader.scenePhaseDidChange(.active)
+        await loader.loadIfNeeded()
+        loader.scenePhaseDidChange(.active)
+        await loader.inFlight?.value
+        #expect(script.calls == 1)
+    }
+
+    // MARK: - Automatic attempt disables Retry (final review, Important 2)
+
+    @Test func automaticAttempt_marksRetrying_andIgnoresManualRetry() async {
+        let script = ScriptedOpen([.lowSpace(neededMB: 60)])
+        let loader = makeLoader(script)
+        await loader.loadIfNeeded()
+        loader.scenePhaseDidChange(.background)
+        script.suspendNext = true
+        loader.scenePhaseDidChange(.active)
+        await waitUntil { script.isHeld }
+        #expect(loader.screenState.isRetrying)
+        loader.handle(.retry)
+        script.release()
+        await loader.inFlight?.value
+        #expect(script.calls == 2)
+        #expect(!loader.screenState.isRetrying)
+    }
+
     @Test func unknown_returnToActive_doesNotReopen() async {
         let script = ScriptedOpen([.unknown])
         let loader = makeLoader(script)
