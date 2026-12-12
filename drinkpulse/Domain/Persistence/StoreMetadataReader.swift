@@ -5,13 +5,14 @@ import SQLite3
 /// Core Data type is used, also not as a test oracle.
 ///
 /// Every connection is opened with `SQLITE_OPEN_READONLY` only and closed in `defer`. The SQLite
-/// `immutable` URI parameter is never used, because it ignores the `-wal` (14-CONTEXT D-02).
+/// URI flag that skips the `-wal` is never used, because the probe must see WAL content (14-CONTEXT D-02).
 /// Measured on the iOS 27.2 simulator: these reads leave the main, `-wal` and `-shm` sizes
 /// unchanged. Thrown values carry only SQLite result codes, never `sqlite3_errmsg` text or a
 /// path.
 ///
-/// Lives in the test target for now as one self-contained file, so Phase 14 can move it into
-/// `drinkpulse/Domain/Persistence/` by a file move (RESEARCH Open Question 3).
+/// Production read-only probe reader (Phase 14, D-01): `StoreProbe` uses it after a failed
+/// open. Its tests (`StoreMetadataReaderTests`, `StoreProbeCharacterizationTests`) stay in
+/// drinkpulseTests.
 nonisolated enum StoreMetadataReader {
 
     /// Result codes of one read-only open, prepare and single step, plus column 0 of the first

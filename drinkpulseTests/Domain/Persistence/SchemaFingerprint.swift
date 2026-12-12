@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+@testable import drinkpulse
 
 /// The two fingerprints of a shipped schema version (Phase 12 CONTEXT D-02, FOUND-03).
 ///

@@ -26,25 +26,40 @@ struct StoreBootstrap {
         try ModelContainer(for: schema, migrationPlan: MigrationPlan.self, configurations: [configuration])
     }
 
-    /// Opens the store. On failure the error is classified into a typed `StartupError`; no store
-    /// file is moved, renamed or deleted (Phase 14, D-14).
+    /// Opens the store. On failure the error is classified from read-only probes into a typed
+    /// `StartupError`; no store file is moved, renamed or deleted (Phase 14, D-14, D-02).
+    /// Probes run only after the open failed; protected-data availability is read immediately
+    /// before and immediately after them, and a false reading at either point means `locked`.
     @MainActor
     static func makeContainer(
         schema: Schema,
-        configuration: ModelConfiguration
+        configuration: ModelConfiguration,
+        protectedData: any ProtectedDataProviding = SystemProtectedData()
     ) throws -> ModelContainer {
         do {
             return try openContainer(schema: schema, configuration: configuration)
         } catch {
             let kind = OpenErrorKind(error)
-            let diagnosis = StoreDiagnosis.classify(openError: kind)
-            // Constant case names only: no path, no error description (C11, REC-15).
+            let before = protectedData.isAvailable
+            var report = before ? StoreProbe.run(storeURL: configuration.url) : nil
+            let after = protectedData.isAvailable
+            if report != nil {
+                report?.protectedDataBefore = before
+                report?.protectedDataAfter = after
+            } else {
+                report = .notProbed(protectedDataBefore: before, protectedDataAfter: after)
+            }
+            let diagnosis = StoreDiagnosis.classify(openError: kind, report: report)
+            var diagnostics = StartupDiagnostics(openError: kind)
+            if let report {
+                diagnostics.probe = StartupDiagnostics.ProbeSummary(report: report)
+                diagnostics.schemaComparison = StartupDiagnostics.SchemaComparison(
+                    metadata: report.metadata, openError: kind
+                )
+            }
+            // Constant case names only: no path, no size, no error description (C11, REC-15).
             log.error("Store open failed — open error: \(kind.caseName, privacy: .public), diagnosis: \(diagnosis.caseName, privacy: .public)")
-            throw StartupError(
-                diagnosis: diagnosis,
-                diagnostics: StartupDiagnostics(openError: kind),
-                storeURL: configuration.url
-            )
+            throw StartupError(diagnosis: diagnosis, diagnostics: diagnostics, storeURL: configuration.url)
         }
     }
 

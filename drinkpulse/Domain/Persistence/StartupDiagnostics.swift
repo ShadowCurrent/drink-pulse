@@ -44,3 +44,36 @@ nonisolated struct StartupDiagnostics: Equatable, Sendable {
         case belowBound, atOrAboveBound
     }
 }
+
+// MARK: - Fill helpers
+
+extension StartupDiagnostics.ProbeSummary {
+    nonisolated init(report: StoreProbeReport) {
+        let quickCheck: StartupDiagnostics.QuickCheckSummary = switch report.quickCheck {
+        case .ok: .ok
+        case .failed, .malformed: .failed
+        case .cannotRun, .notRun: .notRun
+        }
+        self.init(
+            headerOK: report.headerMagicOK,
+            quickCheck: quickCheck,
+            protectedDataAvailable: report.protectedDataBefore && report.protectedDataAfter
+        )
+    }
+}
+
+extension StartupDiagnostics.SchemaComparison {
+    /// Nil when the metadata was not read. A readable digest counts as unknown to the app only
+    /// when the open itself reported a version error; the digest is never compared here.
+    nonisolated init?(metadata: MetadataProbe, openError: OpenErrorKind) {
+        switch metadata {
+        case .notRun: return nil
+        case .unreadable: self = .unreadable
+        case .digest:
+            switch openError {
+            case .unknownDataStoreSchema, .backwardMigration, .unknownSchema: self = .unknownToApp
+            case .loadIssueModelContainer, .other: self = .knownToApp
+            }
+        }
+    }
+}

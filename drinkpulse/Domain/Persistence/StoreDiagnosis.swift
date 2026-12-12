@@ -32,13 +32,35 @@ nonisolated enum StoreDiagnosis: Equatable, Sendable {
         }
     }
 
-    /// Open-error-only classification (Phase 14 tracer). Plan 14-01 Task 2 replaces it with
-    /// `classify(openError:report:)`.
-    static func classify(openError: OpenErrorKind) -> StoreDiagnosis {
+    /// D-02 classification, in this order: a version error from the open wins; without a
+    /// report nothing is known; protected data unavailable at either reading is `locked`, never
+    /// corrupt; a missing or unreadable file is `unknown`; then corruption evidence; then an
+    /// unreadable version with a healthy file. `quickCheck .cannotRun` (rc 14) is never evidence.
+    static func classify(openError: OpenErrorKind, report: StoreProbeReport?) -> StoreDiagnosis {
         switch openError {
-        case .unknownDataStoreSchema: .cannotOpenWithThisVersion(.unknownDataStoreSchema)
-        case .backwardMigration: .cannotOpenWithThisVersion(.backwardMigration)
-        case .loadIssueModelContainer, .unknownSchema, .other: .unknown
+        case .unknownDataStoreSchema: return .cannotOpenWithThisVersion(.unknownDataStoreSchema)
+        case .backwardMigration: return .cannotOpenWithThisVersion(.backwardMigration)
+        case .loadIssueModelContainer, .unknownSchema, .other: break
+        }
+        guard let report else { return .unknown }
+        guard report.protectedDataBefore, report.protectedDataAfter else { return .locked }
+        guard report.fileExists, report.readable else { return .unknown }
+        if let evidence = corruptEvidence(report) { return .corrupt(evidence) }
+        if report.metadata == .unreadable, report.quickCheck == .ok {
+            return .cannotOpenWithThisVersion(.metadataUnreadable)
+        }
+        return .unknown
+    }
+
+    private static func corruptEvidence(_ report: StoreProbeReport) -> CorruptEvidence? {
+        if report.sizeBytes == 0 { return .emptyFile }
+        if report.headerMagicOK == false { return .badHeader }
+        // Research A5: a main file shorter than one page cannot hold a database.
+        if let pageSize = report.pageSize, report.sizeBytes < Int64(pageSize) { return .truncated }
+        switch report.quickCheck {
+        case .malformed: return .malformed
+        case .failed: return .quickCheckFailed
+        case .ok, .cannotRun, .notRun: return nil
         }
     }
 }
