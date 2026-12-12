@@ -242,9 +242,18 @@ fails; quick 261205-fjy)
   inside a `.task` after the first frame renders — never in `App.init` or an
   eagerly-evaluated stored property — so the first frame is never blocked on
   disk I/O. `.modelContainer(_:)` attaches only to the `.ready` subtree.
-  `.failed` shows `StartupErrorView` (Retry + Share Diagnostic Details) instead
-  of crashing; Retry always re-runs the full `StoreBootstrap.makeContainer`
-  open→recover→open sequence.
+  The state lives in `ContainerLoader` (`Features/Shell/`, `@Observable
+  @MainActor`, plan 14-03): a one-shot, single-flight initial open, the D-06
+  per-class retry policy (locked: stay `.loading` and re-open on the
+  protected-data signal, Unlock variant only while the scene is active; low
+  space: re-open on return to the foreground; failed migration: no manual
+  Retry; corrupt/cannot-open/unknown: manual Retry only) and the screen events.
+  `.failed` shows `StartupErrorView`, a pure renderer of a value-type
+  `StartupErrorScreenModel` (title, message, D-09 actions, privacy-safe
+  diagnostics from `StartupDiagnosticsText`, `mailto`/App Store URLs from
+  `SupportLinks`) that reports `StartupErrorEvent`s back; all screen decisions
+  live in the model, so a redesign touches only the view. The loader never
+  touches store files.
 - `RootShellView` — houses all four main tabs in `UIKitTabShell` and owns the Add Drink sheet
   and the logging haptic. The tab bar is a UIKit `UITabBarController` (`ShellTabBarController`)
   hosted by a `UIViewControllerRepresentable` (`UIKitTabShell`, ADR-0014): the system Liquid
@@ -492,9 +501,10 @@ the test targets carried it).
   rewrite is plan 14-05.
 - `clearRecoveredStores(root:)` is called by "Delete all data" only after the delete was saved,
   so a failed delete never discards the recovery snapshots.
-- `drinkpulseApp.swift` delegates to `StoreBootstrap.makeContainer` (`@MainActor`),
-  invoked from inside `loadContainerIfNeeded()`'s `.task` after the first frame
-  renders — not eagerly at `App.init` (STARTUP-02).
+- `drinkpulseApp.swift` builds a `ContainerLoader` whose open closure delegates to
+  `StoreBootstrap.makeContainer` (`@MainActor`); `loader.loadIfNeeded()` runs from a
+  `.task` after the first frame renders — not eagerly at `App.init` (STARTUP-02) — and
+  `onChange(of: scenePhase)` forwards to `loader.scenePhaseDidChange`.
 
 ### Record identity, singleton, de-dup (plan-0023 Phase A)
 

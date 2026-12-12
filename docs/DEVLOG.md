@@ -6715,3 +6715,35 @@ owner (unit-only `drinkpulseTests` now, full suite at 14-05); owner decides.
 **Next:** 14-03 inline in a new session.
 
 Nothing pushed.
+
+## 2026-12-12 11:30 — Phase 14 plan 14-03: functional blocking screen and retry policy
+
+**What changed:** the typed `StartupError` now reaches a functional blocking screen per failure class, and the D-06
+retry policy runs in a new `ContainerLoader` (`@Observable @MainActor`, `Features/Shell/`). New:
+`StartupDiagnosticsText` + `AppInfo` (D-13 text from enum names and buckets only), `SupportLinks` (placeholder
+support address, digits-only App Store ID, `mailto` via `URLComponents`), `StartupErrorScreenModel` (D-09 action
+table, D-06 Retry gate, App Store ID gate, D-12 mail fallback), `Services/PasteboardService.swift` (UIPasteboard behind
+`PasteboardWriting`), `UITestSeed+StoreFailure.swift` (Debug-only variant, openURL and App Store ID hooks).
+`StartupErrorView` is now a pure renderer (model + `onEvent`); `drinkpulseApp` wires the loader. 19 new strings.
+Commits 0e307ebf, c97d5755, 208f1c40, 65a63d24.
+
+**Key decisions:**
+- Owner chose option a for Copy address: UIPasteboard behind a Services protocol (UIKit API, no UIKit view).
+- Owner deferred the support address ("later"): `support@example.invalid` stays; plan 14-05 records the release blocker.
+- Final review (one fresh superpowers reviewer subagent): 0 Critical, 2 Important, 6 Minor. Fixed test-first:
+  the launch `.task` / `onChange(initial:)` may re-fire when the `Group` branch changes, which re-opened a locked
+  store and auto-retried low space; `loadIfNeeded` is now one-shot and unchanged scene phases are ignored. Retry is
+  now disabled during automatic attempts too. Six minors deferred (listed in 14-03-SUMMARY.md).
+- Rejected: options b/c for Copy address (deviate from D-12); fixing the `Group` re-fire only in the view (the loader
+  fix holds whatever SwiftUI does).
+- `docs/architecture.md` startup section updated for `ContainerLoader`; the Services listing and ADR-0017
+  (ProtectedData + Pasteboard) stay with plan 14-05.
+
+**Verification:** TDD red then green (red evidence in 14-03-SUMMARY.md). Scoped runs on iPhone 18 Pro (iOS 27.2):
+StartupDiagnosticsTextTests + StartupErrorScreenModelTests 33/33, ContainerLoaderTests 21/21 (unit 50/50 after the
+fix), StartupErrorUITests 6/6, StartupErrorVariantsUITests 5/5; every `<automated>` command `** TEST SUCCEEDED **`;
+0 warnings; no Swift file over 300 lines; AX5 preview check passed. Full suite not run; proposed to the owner.
+
+**Next:** 14-04 (open coordinator) inline in a new session.
+
+Nothing pushed.

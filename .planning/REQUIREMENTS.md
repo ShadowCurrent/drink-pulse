@@ -33,7 +33,7 @@ Requirements for this milestone. Each maps to a roadmap phase.
 - [ ] **REC-12**: Settings shows an explicit state instead of an endless spinner when no user profile exists (OBS-C)
 - [ ] **REC-13**: After a recovery or restore, the onboarding flag and the user profile are consistent (ADR-0012); guideline numbers are never silently computed from a profile the user did not set or restore (exact behaviour decided in discuss-phase, D4 and D11)
 - [ ] **REC-14**: Delete All Data also clears the recovery snapshots and pre-migration backups
-- [ ] **REC-15**: The blocking screen offers "Check for update" (opens the DrinkPulse App Store page through `openURL`, no network request by the app), "Email the developer" (`mailto:` prefilled with diagnostics that contain no personal or health data; the user sends it) and the existing "Share Diagnostic Details"
+- [x] **REC-15**: The blocking screen offers "Check for update" (opens the DrinkPulse App Store page through `openURL`, no network request by the app), "Email the developer" (`mailto:` prefilled with diagnostics that contain no personal or health data; the user sends it) and the existing "Share Diagnostic Details"
 - [x] **REC-16**: Each failure class (not enough space, device locked, failed migration, corrupt file, newer store) has a defined retry policy, manual Retry or an automatic retry and when (decided in discuss-phase); repeated attempts never add persistent disk usage (one backup per source schema version, only the latest failed copy kept); free space is checked before a migration against a bound of 2–3× the store size (exact factor decided in discuss-phase), and a test proves peak disk usage during migration and repeated retries stays within that bound
 
 ### Apple Health
@@ -98,7 +98,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | REC-05 | Phase 14 | Complete |
 | REC-06 | Phase 14 | Complete |
 | REC-11 | Phase 14 | Complete |
-| REC-15 | Phase 14 | Pending |
+| REC-15 | Phase 14 | Complete |
 | REC-16 | Phase 14 | Complete |
 | REC-07 | Phase 15 | Pending |
 | REC-08 | Phase 15 | Pending |

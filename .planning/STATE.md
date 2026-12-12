@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 14
 current_phase_name: "Store recovery hardening: safety net"
 status: executing
-stopped_at: Completed 14-02-PLAN.md
-last_updated: "2026-12-12T08:56:45.525Z"
+stopped_at: Completed 14-03-PLAN.md
+last_updated: "2026-12-12T10:21:54.789Z"
 last_activity: 2026-12-12
 last_activity_desc: Completed 14-01 (diagnose-only store open)
-state_head: d71e079c5d4504b5ef9894f16b79d68869827c25
+state_head: 65a63d247bd7c13108c23064dad93c9df37f5af3
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 26
-  completed_plans: 23
+  completed_plans: 24
   percent: 29
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-12-11)
 ## Current Position
 
 Phase: 14 (Store recovery hardening: safety net) — EXECUTING
-Plan: 3 of 5 (14-01, 14-02 complete)
+Plan: 4 of 5 (14-01, 14-02 complete)
 Status: Ready to execute
 Last activity: 2026-12-12 — Completed 14-01 (diagnose-only store open)
 
@@ -118,6 +118,7 @@ Progress: [███░░░░░░░] 29%
 | Phase 13 P09 | inline | 2 tasks | 14 files |
 | Phase 14 P01 | 10min | 3 tasks | 21 files |
 | Phase 14 P02 | 13min | 3 tasks | 18 files |
+| Phase 14 P03 | 65min | 5 tasks | 17 files |
 
 ## Accumulated Context
 
@@ -230,6 +231,9 @@ Recent decisions affecting future work:
 - [Phase 14]: Protected data unavailable before the probes skips them; unavailable at either reading classifies locked
 - [Phase 14]: SystemProtectedData uses the iOS 26 NotificationCenter message API; classic-notification fallback not needed
 - [Phase 14]: 14-02: isIdentical ignores -shm; restore is all-or-nothing; 14-04 verifyCopy must handle sidecar-less WAL copies (read-only quick_check fails)
+- [Phase 14]: 14-03: Copy address uses UIPasteboard behind PasteboardWriting (owner option a, 2026-12-12)
+- [Phase 14]: 14-03: Support address deferred (owner: later); placeholder support@example.invalid stays, 14-05 records the release blocker
+- [Phase 14]: 14-03: ContainerLoader initial load is one-shot and ignores unchanged scene phases, so re-fired launch modifiers cannot re-open a locked store or auto-retry low space
 
 ### Pending Todos
 
@@ -339,8 +343,8 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-12T08:56:45.439Z
-Stopped at: Completed 14-02-PLAN.md
+Last session: 2026-12-12T10:21:46.633Z
+Stopped at: Completed 14-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps

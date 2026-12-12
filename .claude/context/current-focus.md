@@ -2,7 +2,21 @@
 
 _Update this file at the end of every session._
 
-## Status: v1.5 Phase 14 executing, 14-02 of 5 done (2026-12-12)
+## Status: v1.5 Phase 14 executing, 14-03 of 5 done (2026-12-12)
+
+**2026-12-12:** 14-03 (functional blocking screen and retry policy) done. `ContainerLoader` owns the store open
+(one-shot, single-flight) and the D-06 retries; `StartupErrorView` renders a `StartupErrorScreenModel` with every
+D-09..D-14 action wired (Retry, Save a copy, Email, Share, Check for update, Copy address). Owner decisions: Copy
+address = UIPasteboard behind `PasteboardWriting`; support address = later (placeholder stays). Final review by a
+fresh reviewer subagent: 2 Important fixed test-first, 6 minors deferred (14-03-SUMMARY.md). Scoped tests green,
+0 warnings, local commits.
+
+- **Next:** execute 14-04 (open coordinator) inline in a new session; it must fill `StartupDiagnostics.marker` and keep
+  `storeURL` set for corrupt stores.
+- **Open:** real App Store support address (release blocker, 14-05 records it); device checks for the locked variant,
+  Share/Save a copy sheets and protection class (14-05); full-suite decision.
+
+## Historical: v1.5 Phase 14, 14-02 (2026-12-12)
 
 **2026-12-12:** 14-02 (disk-side recovery mechanics) done: state file with journal and failure marker, build identity,
 verified single-latest pre-migration backup with all-or-nothing restore, export copies, recovery manifest and
