@@ -1,0 +1,1 @@
+No external API integration: on-device store-recovery phase; uses system frameworks only (SwiftData, SQLite3, FileManager, Swift Testing/XCTest) against local and temp files, no network service or third-party SDK.
