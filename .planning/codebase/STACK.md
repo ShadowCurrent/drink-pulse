@@ -1,111 +1,112 @@
 ---
-last_mapped_commit: 19ce3159ee64540aaea8411fc85f24e6bea68714
-last_mapped_at: 2026-11-27
+last_mapped_commit: 3780b441dadd1183feb5032d3ef2bd22a62637c9
+last_mapped_at: 2026-12-13
 ---
 # Technology Stack
 
-**Analysis Date:** 2026-11-27
+**Analysis Date:** 2026-12-13
 
 ## Languages
 
 **Primary:**
-- Swift 6 language mode (`SWIFT_VERSION = 6.0` in `drinkpulse.xcodeproj/project.pbxproj`, strict concurrency) - all app code under `drinkpulse/` (189 files, about 12,280 lines excluding `Preview Content`), plus `drinkpulseTests/` and `drinkpulseUITests/`
+- Swift 6.0 (`SWIFT_VERSION = 6.0`, all three targets) - all app, test and UI-test code under `drinkpulse/`, `drinkpulseTests/`, `drinkpulseUITests/`
+- Strict concurrency enabled; `SWIFT_APPROACHABLE_CONCURRENCY = YES` on the app target (`drinkpulse.xcodeproj/project.pbxproj`)
 
 **Secondary:**
-- JSON - backup/export format (`drinkpulse/Domain/DataTransfer/BackupDocument.swift`, `drinkpulse/Domain/DataTransfer/ExportBundle.swift`); test fixtures in `drinkpulseTests/Domain/DataTransfer/Fixtures/`
-- CSV - one-way legacy import from DrinkControl (`drinkpulse/Domain/DataTransfer/DrinkControlImporter.swift`). `drinkcontrol.csv` at repo root is a local sample, not shipped.
-- String Catalog - `drinkpulse/Localizable.xcstrings` (English only)
-- Property lists - `drinkpulse/Info.plist`, `drinkpulse/drinkpulse.entitlements`
-- Asset catalogs and icon - `drinkpulse/Assets.xcassets/`, `drinkpulse/AppIcon.icon/`
-- Shell - `.claude/hooks/check-xcode.sh` (SessionStart developer hook only; not shipped)
+- Property lists and XML: `drinkpulse/Info.plist`, `drinkpulse/drinkpulse.entitlements`, `drinkpulse/PrivacyInfo.xcprivacy`
+- String catalog: `drinkpulse/Localizable.xcstrings` (English only, per `AGENTS.md`)
+- Markdown and shell snippets in `docs/` and `README.md` (documentation only)
 
 ## Runtime
 
 **Environment:**
-- iOS deployment target 27.0 (`IPHONEOS_DEPLOYMENT_TARGET = 27.0` on all app, test, and UI test configs)
-- Device families: `TARGETED_DEVICE_FAMILY = "1,2"` (iPhone and iPad build settings). `AGENTS.md` scopes the product to iPhone first; iPad and Apple Watch are later.
-- Orientation: portrait only on iPhone, all four on iPad (`UISupportedInterfaceOrientations` and `~ipad` keys in `drinkpulse/Info.plist`)
-- Default actor isolation: `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`
-- Marketing version `1.0`, build `1` (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`)
-- Bundle identifiers: app `com.haniewicz.drinkpulse`; unit tests `com.drinkpulse.drinkpulseTests`; UI tests `com.haniewicz.drinkpulseUITests`
-- Logging subsystem: `com.drinkpulse.app` (`os.Logger`, e.g. `drinkpulse/drinkpulseApp.swift`, `drinkpulse/Services/ReminderService.swift`)
-- Toolchain: Xcode with Swift 6 toolchain. Exact Xcode version is recorded in the Phase 08 baseline (`.planning/phases/08-ios-27-baseline-api-inventory/08-BASELINE.md`); not re-verified in this pass.
+- iOS 27.0 minimum deployment (`IPHONEOS_DEPLOYMENT_TARGET = 27.0` for app, unit-test and UI-test targets)
+- `SDKROOT = iphoneos`; target platform is iPhone first (iPad orientations are declared in `Info.plist` but iPad is not a delivered target yet)
+- Bundle identifiers: app `com.haniewicz.drinkpulse`, unit tests `com.drinkpulse.drinkpulseTests`, UI tests `com.haniewicz.drinkpulseUITests`
+- Marketing version 1.0, build 1 (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`)
+- Development team `NXXRPVVLH8`
+- Local development and tests run on an iOS 27 simulator; the destination is chosen per machine (see `README.md`, "Local iOS 27 simulator destination")
 
 **Package Manager:**
-- Xcode project only (`drinkpulse.xcodeproj`). No `Package.swift`, no `Package.resolved`, no CocoaPods/Carthage manifests.
-- Lockfile: Not applicable (no third-party dependencies)
+- None for application code. No Swift Package Manager dependencies are declared (no `XCRemoteSwiftPackageReference` in `drinkpulse.xcodeproj/project.pbxproj`, no `Package.swift`, no `Package.resolved`)
+- No CocoaPods (`Podfile`) or Carthage
+- Lockfile: Not applicable (no external packages)
+
+**Build tooling:**
+- Xcode project `drinkpulse.xcodeproj` with `PBXFileSystemSynchronizedRootGroup` targets: source files are picked up from folders on disk with no `project.pbxproj` edits
+- `ENABLE_USER_SCRIPT_SANDBOXING = YES` on the test targets and Release/Debug of the app target, `NO` on the app target's previews setting (`ENABLE_PREVIEWS = YES`)
+- No CI configuration in the repository (no `.github/workflows/`)
 
 ## Frameworks
 
-**Core (Apple SDK only):**
-- SwiftUI - all UI; `NavigationStack` / `NavigationSplitView`; `@Query` and `@Environment(\.modelContext)` (about 112 files import SwiftUI)
-- SwiftData - persistence; `ModelContainer`, `ModelConfiguration`, `VersionedSchema`, `SchemaMigrationPlan` (`drinkpulse/Domain/Persistence/`)
-- Observation - `@Observable` view models (`docs/decisions/0002-observable-macro.md`)
-- Swift Charts - `drinkpulse/Features/Insights/Components/AlcoholAreaChart.swift`, `drinkpulse/Features/Insights/Components/WeekdayBarChart.swift`, `drinkpulse/Features/Dashboard/Components/ThisWeekCard.swift`
-- HealthKit - write-back of logged drinks as Alcohol Consumption (`drinkpulse/Services/HealthKitAdapter.swift`)
-- UserNotifications - local reminders and weekly summary (`drinkpulse/Services/ReminderService.swift`, `drinkpulse/Services/WeeklySummaryService.swift`, `drinkpulse/Services/NotificationActionHandler.swift`)
-- UniformTypeIdentifiers - backup/CSV file import and export (`drinkpulse/Features/Settings/Components/DataSection.swift`)
-- CoreTransferable - export payloads
-- Accessibility - audits and chart descriptors (4 files)
-- UIKit - limited bridging only (3 files, e.g. `UIApplication.openSettingsURLString` in Settings sections; onboarding paging in `drinkpulse/Features/Onboarding/OnboardingView.swift`)
-- OSLog - `Logger` (17 files import `OSLog`, 2 import `os`)
-- CoreGraphics - 1 file
+**Core (Apple platform, all first-party):**
+- SwiftUI - all UI, `NavigationStack` / `NavigationSplitView` navigation (`drinkpulse/Features/`, `drinkpulse/DesignSystem/`)
+- SwiftData - persistence, `@Model` types, `Schema`, `VersionedSchema` and `SchemaMigrationPlan` (`drinkpulse/Domain/Persistence/`, `drinkpulse/Domain/Persistence/Schemas/SchemaV1.swift` through `SchemaV5.swift`)
+- Observation (`@Observable`) - view models and state (`import Observation`)
+- Swift Charts - insights and history charts (`drinkpulse/Features/Insights/`, `drinkpulse/DesignSystem/RiskLevel+Tone.swift`)
+- Foundation, OSLog (`Logger`), os
+- UserNotifications - local reminders and weekly summary notifications (`drinkpulse/Services/ReminderService.swift`, `drinkpulse/Services/WeeklySummaryService.swift`, `drinkpulse/Services/NotificationActionHandler.swift`)
+- HealthKit - optional write of dietary alcohol samples (`drinkpulse/Services/HealthKitAdapter.swift`)
+- UIKit - limited to the three areas allowed by ADR-0014, ADR-0015, ADR-0016: shell tab bar, History header, History calendar (`UICalendarView`). Also used for `UIPasteboard` (`drinkpulse/Services/PasteboardService.swift`) and `UIApplication.openSettingsURLString` (Settings rows)
+- UniformTypeIdentifiers and CoreTransferable - export/import of backup files (`fileExporter`, `fileImporter`, `ShareLink`)
+- Accessibility framework (`import Accessibility`) - chart accessibility descriptors
+- SQLite3 (system C library, `import SQLite3`) - read-only probes of the SwiftData store file (`drinkpulse/Domain/Persistence/StoreProbe.swift`, `StoreMetadataReader.swift`, `QuiescentStoreReader.swift`). No third-party SQLite wrapper
 
 **Testing:**
-- Swift Testing (`@Test`, `#expect`) - newer unit tests (about 97 files import `Testing`)
-- XCTest - legacy unit tests and all XCUITest UI tests (about 79 files import `XCTest`)
-- Targets: `drinkpulseTests/`, `drinkpulseUITests/` (both file-system synchronized)
-- Coverage: `xcodebuild -enableCodeCoverage YES` plus `xcrun xccov` (commands in `AGENTS.md`)
+- Swift Testing (`import Testing`, `@Test`, `#expect`) - preferred for new tests (about 154 files import it)
+- XCTest - legacy tests and all UI tests (`drinkpulseUITests`, XCUITest)
+- Config: test plan and scheme configured in `drinkpulse.xcodeproj`; no separate config file
 
-**Build/Dev (developer tooling, not shipped):**
-- `xcodebuild` / Xcode build, test, coverage
-- Xcode MCP bridge - `.mcp.json` runs `xcrun mcpbridge` (stdio)
-- Claude Code settings - `.claude/settings.json` (enables `swiftui-expert-skill` plugin; allows `xcodebuild`, `xcrun`, `swift build`, `swift test`, `mcp__xcode__*`; denies reading `.env` files and force pushes)
-- GSD planning tooling - `.planning/`, `.gsd/`
-- graphify knowledge graph - `graphify-out/`
+**Build/Dev:**
+- Xcode with Xcode Previews (`ENABLE_PREVIEWS = YES`); previews are mandatory for every SwiftUI view per `AGENTS.md`
+- `xcodebuild` for CLI build, test and coverage (`xcrun xccov` for coverage reports)
+- Xcode MCP (`.mcp.json`) for builds, tests and simulator control in the primary checkout
+- Code signing: automatic, team `NXXRPVVLH8`
 
 ## Key Dependencies
 
 **Critical:**
-- None third-party. Every runtime dependency is an Apple SDK framework.
+- None third-party. The app ships only Apple SDK frameworks. Privacy-first policy (`AGENTS.md`) forbids adding network or analytics SDKs without owner approval.
 
 **Infrastructure:**
-- SwiftData store - local SQLite store in the app container (`ModelConfiguration(schema:isStoredInMemoryOnly: false)` in `drinkpulse/Domain/Persistence/StoreBootstrap.swift`)
-- HealthKit entitlement - `com.apple.developer.healthkit` = true in `drinkpulse/drinkpulse.entitlements`
-- CloudKit - planned, NOT enabled. `StoreBootstrap.cloudKitContainerID = "iCloud.com.drinkpulse.app"` is declared, but the production `ModelConfiguration` has no CloudKit database and the entitlements file has no iCloud/CloudKit key. Decision recorded in `docs/decisions/0001-swiftdata-cloudkit.md` (status Accepted) and `docs/decisions/0010-cloudkit-ready-identity-and-lww.md`.
+- SwiftData `ModelConfiguration` with `isStoredInMemoryOnly` for previews and seeded UI-test stores (`drinkpulse/UITestSeed.swift`, several `Features/*` previews)
+- `ModelConfiguration(schema:url:cloudKitDatabase: .none)` in `drinkpulse/Domain/Persistence/CurrentSchemaDigest.swift` for scratch stores that must not sync
 
-## Persistence Layout
+## Schema and Persistence Versions
 
-- Store: SwiftData, app container, managed by `drinkpulse/Domain/Persistence/StoreBootstrap.swift`. Startup recovery moves aside failed stores and keeps at most `maxRecoveredStores = 3`.
-- Schemas: `drinkpulse/Domain/Persistence/Schemas/SchemaV1.swift` through `SchemaV5.swift`
-- Migration plan: `drinkpulse/Domain/Persistence/MigrationPlan.swift` (stages V1 to V2 custom, V2 to V3 custom, V3 to V4 lightweight, V4 to V5 lightweight)
-- Other: `drinkpulse/Domain/Persistence/UserProfileStore.swift`, `drinkpulse/Domain/Persistence/RecordDeduplicator.swift`
-- Decision: `docs/decisions/0009-versioned-schema-and-migration-plan.md`
-- In-memory containers are used only for previews and UI-test seeding (`drinkpulse/UITestSeed.swift`, `*+Previews.swift` files).
+- Current schema: `SchemaV5` (`Schema.Version(5, 0, 0)`), with earlier frozen snapshots `SchemaV1` to `SchemaV4` in `drinkpulse/Domain/Persistence/Schemas/`
+- Migration plan: `drinkpulse/Domain/Persistence/MigrationPlan.swift`
+- Pre-migration backup: `drinkpulse/Domain/Persistence/PreMigrationBackup.swift`
+- Store file protection: `drinkpulse/Domain/Persistence/FileProtection.swift`
+- Shipped `VersionedSchema` snapshots must never be edited in place (`AGENTS.md`, "Change hygiene")
 
 ## Configuration
 
 **Environment:**
-- No environment variables, no `.env` files, no runtime configuration files required. The app has no backend.
-- Launch arguments drive UI-test state (e.g. `-dp_onboarding_done YES`, per `AGENTS.md`).
+- No environment variables, `.env` files or runtime configuration files are used by the app
+- Feature behaviour is driven by user settings persisted via `UserProfile` (SwiftData) and `UserDefaults` (`PrivacyInfo.xcprivacy` declares the `UserDefaults` access reason `CA92.1`)
+- UI-test hooks are gated on launch arguments (for example `-dp_onboarding_done YES`) handled in `drinkpulse/UITestSeed.swift`; these do not run in production paths
+- Secrets: none. The repository has no API keys, tokens or credentials (`AGENTS.md`, "No secrets in the repo")
 
 **Build:**
-- `drinkpulse.xcodeproj/project.pbxproj` - single source of build settings
-- `drinkpulse/Info.plist` - usage strings and orientation
-- `drinkpulse/drinkpulse.entitlements` - HealthKit only
-- Settings relevant to Swift 6: `SWIFT_APPROACHABLE_CONCURRENCY = YES`, `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES`, `ENABLE_USER_SCRIPT_SANDBOXING = YES` (per prior mapping; re-check with GetTargetBuildSettings before relying on them)
-- Code signing: Automatic, development team `NXXRPVVLH8`
+- `drinkpulse.xcodeproj/project.pbxproj` - all build settings
+- `drinkpulse/Info.plist` - `NSHealthShareUsageDescription`, `NSHealthUpdateUsageDescription`, `UILaunchScreen`, `UIApplicationSceneManifest` (multiple scenes), orientations
+- `drinkpulse/drinkpulse.entitlements` - `com.apple.developer.healthkit` (true) and `com.apple.developer.healthkit.access` (empty array). No iCloud or CloudKit entitlement
+- `drinkpulse/PrivacyInfo.xcprivacy` - no tracking, no collected data types, required-reason APIs: UserDefaults (`CA92.1`) and file timestamp (`DDA9.1`)
+- `drinkpulse/Localizable.xcstrings` - string catalog
 
 ## Platform Requirements
 
 **Development:**
-- macOS with Xcode that supports the iOS 27 SDK and Swift 6
-- An iOS 27 simulator for build and test (see `AGENTS.md`, "Local iOS 27 simulator destination")
+- macOS with Xcode that supports the iOS 27 SDK (README: macOS Tahoe 26.6 or later)
+- An iOS 27 simulator available locally (`xcrun simctl list devices available`)
+- Apple developer team for signing (HealthKit capability requires a provisioned App ID)
 
 **Production:**
-- iOS 27.0 or later, iPhone (iPad supported by build settings)
-- Distribution through the App Store (no backend deployment)
+- iOS 27.0 or later, iPhone
+- Distributed as an on-device app; no server component
+- HealthKit is optional at runtime and guarded by `HKHealthStore.isHealthDataAvailable()` (`drinkpulse/Services/HealthKitAdapter.swift`)
 
 ---
 
-*Stack analysis: 2026-11-27*
+*Stack analysis: 2026-12-13*
