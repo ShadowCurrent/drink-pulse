@@ -173,6 +173,10 @@ build blocked (14-04). Recovery folders are never trimmed by count.
   migration and would not be rolled back. Pin the order in plan 14-05; if it holds, the guard must
   not apply when the last stage is custom.
 - Seven deferred minors from the 14-04 final review (14-04-SUMMARY.md, "Deferred minors").
+- Owner decision (2026-12-13): fix in plan 14-05, test-first — a device locked during the
+  pre-migration backup copy is reported as `unknown` instead of `locked` (`backupFailed` default
+  branch in `StoreOpenCoordinator+Preflight.swift`; re-check protected data there, as the
+  journal-save path does). Effect today: generic error screen and a manual Retry; no data risk.
 
 ## Weekly summary natural delivery not yet observed on device
 

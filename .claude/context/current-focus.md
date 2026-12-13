@@ -10,7 +10,8 @@ process, build blocked), one out-of-space retry per build counted after the pref
 and `CurrentSchemaDigest`. Final review by a fresh reviewer subagent: 4 Important fixed test-first, 7 minors deferred
 (14-04-SUMMARY.md). Scoped tests green, 0 warnings, local commits.
 
-- **Next:** execute 14-05 inline in a new session (end-to-end failed migrations, REC-16 disk proof, ADR-0017, living
+- **Next:** execute 14-05 inline in a new session, plus the owner-assigned fix "locked during backup
+  copy reported as unknown" (open-questions.md) (end-to-end failed migrations, REC-16 disk proof, ADR-0017, living
   docs, device checklist, full-suite proposal).
 - **Open:** real App Store support address (release blocker, 14-05 records it); whether a custom last stage's
   `didMigrate` runs after the metadata commit (completed-migration guard); device checks; full-suite decision.
