@@ -69,3 +69,11 @@ Device status: sidecar behaviour (the need for `-wal`/`-shm` beside the main fil
 ### Open Question 1 (golden V5 digest)
 
 The golden V5 store digest pinned in plan 12-04 has not been compared with the owner's real device store (simulator-only rule). Offer the owner a one-time read-only `Z_METADATA` comparison during Phase 15 device acceptance.
+
+## Phase 14 addition
+
+Measured 2026-12-13 by plan 14-05 (`StoreOpenCoordinatorEndToEndTests.throwingStage_errorShape_isPinned`), iOS 27.2, iPhone 18 Pro simulator. Only the case (matched with `~=`), domain and code are pinned.
+
+| Category | Fixture recipe | Open path | Outcome | Domain | Code | Device status |
+|----------|----------------|-----------|---------|--------|------|---------------|
+| failed custom migration stage | seeded V4 store (2 events); test plans whose V4-to-V5 `.custom` stage throws a test error in `willMigrate` (before any save) or in `didMigrate` (after one save) | unversioned live Schema + `ThrowingWillMigratePlan` / `ThrowingDidMigratePlan` | both throw `loadIssueModelContainer` (the stage's own error is not surfaced). `willMigrate`: the live main file and `-wal` are byte-identical afterwards. `didMigrate`: the store is rewritten and its `Z_METADATA` already names the V5 schema, so the metadata commit precedes `didMigrate` | SwiftData.SwiftDataError | 1 | UNVERIFIED on device |
