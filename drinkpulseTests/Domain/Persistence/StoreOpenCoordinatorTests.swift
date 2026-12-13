@@ -130,6 +130,27 @@ struct StoreOpenCoordinatorTests {
         }
     }
 
+    /// Owner decision 2026-12-13: a backup copy that fails because the device locked mid-copy is
+    /// reported as locked (automatic retry on unlock), not as an unknown error.
+    @Test func backupCopyFails_whileProtectedDataGone_throwsDeviceLocked_withoutOpen() throws {
+        try StoreOpenHarness.with { harness in
+            try harness.seed()
+            harness.ops.copy = { _, _ in throw NSError(domain: NSCocoaErrorDomain, code: NSFileReadNoPermissionError) }
+            harness.protectedData = [true, false]
+            #expect(harness.launchError()?.variant == .deviceLocked)
+            #expect(harness.openCalls == 0)
+        }
+    }
+
+    @Test func backupCopyFails_withProtectedDataAvailable_throwsUnknown_withoutOpen() throws {
+        try StoreOpenHarness.with { harness in
+            try harness.seed()
+            harness.ops.copy = { _, _ in throw NSError(domain: NSCocoaErrorDomain, code: NSFileReadNoPermissionError) }
+            #expect(harness.launchError()?.variant == .unknown)
+            #expect(harness.openCalls == 0)
+        }
+    }
+
     @Test func journalSaveFails_throwsUnknown_withoutOpen() throws {
         try StoreOpenHarness.with { harness in
             try harness.seed()

@@ -84,7 +84,8 @@ extension StoreOpenCoordinator {
     }
 
     /// Out of space -> `lowSpace`; a copy that fails verification -> the 14-01 classification of
-    /// the live store (corruption evidence -> `corruptFile`); anything else -> `unknown`. The store is
+    /// the live store (corruption evidence -> `corruptFile`); anything else -> `locked` when
+    /// protected data is now unavailable, otherwise `unknown`. The store is
     /// not opened (REC-04).
     private func backupFailed(_ error: BackupError, reason: StoreState.PendingReason, state: StoreState) -> StartupError {
         var diagnostics = StartupDiagnostics.empty
@@ -98,7 +99,10 @@ extension StoreOpenCoordinator {
             // locked device is never read as corruption (Pitfall 5).
             return classify(kind: .other, state: state)
         default:
-            return failure(.unknown, diagnostics, state: state)
+            // A copy or verify step that fails because the device locked mid-copy is reported as
+            // locked (retried on unlock), as the journal save does (owner decision 2026-12-13).
+            let locked = !env.isProtectedDataAvailable()
+            return failure(locked ? .locked : .unknown, diagnostics, state: state)
         }
     }
 
