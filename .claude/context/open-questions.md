@@ -148,8 +148,9 @@ app need a privacy manifest before App Store submission?
 timestamp (a required-reason API) and is compiled out of Release. The privacy-manifest half is
 resolved (2026-12-05, audit M2): `drinkpulse/PrivacyInfo.xcprivacy` declares
 `NSPrivacyAccessedAPICategoryUserDefaults` (CA92.1) and `NSPrivacyAccessedAPICategoryFileTimestamp`
-(DDA9.1, the `RecoveredStores/` trim in `StoreBootstrap` reads modification dates of files in the app
-container), no tracking and no collected data types. Relevant to Phase 11 release verification.
+(DDA9.1; the `RecoveredStores/` trim that read modification dates was removed in Phase 14, and
+`BuildIdentity` now reads the app executable's modification date — recheck the reason code before
+release), no tracking and no collected data types. Relevant to Phase 11 release verification.
 
 **To resolve**: Decide whether production users should see a build date. If yes, add a build-time
 source (script phase or Info.plist preprocessing, both edit `project.pbxproj`). A build date read
@@ -158,25 +159,33 @@ container; recheck the manifest if that source changes.
 
 Phase 11 (2026-11-16): Listed in the Phase 11 debt ledger as DL-M01; not resolved in Phase 11.
 
-## Store recovery: what is left after Phase 14 plans 14-01 to 14-04 (updated 2026-12-12)
+## Store recovery: what is left after Phase 14 (updated 2026-12-13)
 
-**Resolved:** no open error moves the store aside any more (14-01); a failed open shows a typed
-blocking screen (14-03); a pending migration is preceded by a verified backup and a journal, and a
-failed migration is rolled back from that backup with the failed files kept as evidence and the
-build blocked (14-04). Recovery folders are never trimmed by count.
+**Resolved by Phase 14 (ADR-0017):** "Store recovery fires on any ModelContainer open error" — no
+open error moves the store aside any more; a failed open shows a typed blocking screen; a migration
+is preceded by a verified backup and a journal and a failed one is rolled back with evidence kept
+and the build blocked; recovery folders are never trimmed by count. Also resolved in 14-05: a device
+locked during the pre-migration backup copy is now reported as `locked`; a custom last migration
+stage's `didMigrate` runs after the metadata names the new schema (measured on iOS 27.2), so the
+completed-migration guard no longer applies to a custom last stage; REC-16 bounds amended by the
+owner to peak 4.5 x / persistent 3 x the store size, preflight 4.5 x.
 
 **Still open:**
+- **Release blocker:** the real support address for "Email the developer" (14-03 placeholder).
+- **Release blocker:** set the App Store ID constant; until then Check for update is hidden.
+- REC-17 and Phase 15.1 await owner approval (14-CONTEXT "Deferred Ideas").
 - Restoring a pre-v1.5 `RecoveredStores/` snapshot from the app (Phase 15) and the onboarding /
   missing-profile case (OBS-C).
-- Completed-migration guard vs a custom last stage: if `didMigrate` of a `.custom` final stage runs
-  after the store metadata already carries the new schema, a throw there would look like a completed
-  migration and would not be rolled back. Pin the order in plan 14-05; if it holds, the guard must
-  not apply when the last stage is custom.
-- Seven deferred minors from the 14-04 final review (14-04-SUMMARY.md, "Deferred minors").
-- Owner decision (2026-12-13): fix in plan 14-05, test-first — a device locked during the
-  pre-migration backup copy is reported as `unknown` instead of `locked` (`backupFailed` default
-  branch in `StoreOpenCoordinator+Preflight.swift`; re-check protected data there, as the
-  journal-save path does). Effect today: generic error screen and a manual Retry; no data risk.
+- Owner device checks (iPhone, not the simulator), each recorded in 14-05-SUMMARY.md when done:
+  (1) research A1: reinstall the same CFBundleVersion from Xcode after a forced `migrationFailed`
+  marker and confirm the app retries; (2) locked device: launch via a background event before
+  first unlock if feasible, otherwise confirm the Unlock variant is unreachable in normal use;
+  (3) research A3: on a corrupt-file screen (Debug hook), Save a copy to Files writes the store
+  files into one Files folder; (4) with no mail account, Email the developer shows the support
+  address and Copy address; (5) Share Diagnostic Details opens the share sheet with text
+  containing no personal data; (6) research A2: copies carry the live store's protection class.
+- Deferred minors from the 14-04 and 14-05 final reviews (14-04-SUMMARY.md, 14-05-SUMMARY.md,
+  "Deferred minors").
 
 ## Weekly summary natural delivery not yet observed on device
 

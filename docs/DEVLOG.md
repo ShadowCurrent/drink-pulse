@@ -6784,3 +6784,41 @@ no compiler warnings; no Swift file over 300 lines. Full suite not run; proposed
 stage `didMigrate` vs the completed-migration guard, device checks, ADR-0017, living docs); full-suite decision.
 
 Nothing pushed.
+
+## 2026-12-13 10:55 — v1.5 Phase 14 plan 14-05: safety net proven on real files, REC-16 measured, ADR-0017
+
+**What changed and why:** The store-recovery safety net now has end-to-end tests on real files with real and
+throwing migration plans: a V1 store migrates with one verified backup; a failed `willMigrate` leaves the store
+byte-identical and gets the marker only; a failed `didMigrate` keeps evidence, restores the backup in the next
+process, blocks the same build, and a new build opens and prunes the evidence. The failed-stage error shape is
+pinned (`loadIssueModelContainer`, SwiftData.SwiftDataError, code 1; 12-ERROR-SHAPES "Phase 14 addition"). A disk
+meter measures REC-16 on a 3000-event store. Docs describe the safety net as built: ADR-0017 (supersedes the
+automatic move-aside), `docs/architecture.md`, and the owner-approved REC-01/05/15/16 and Phase 14 roadmap wording.
+Commits dbb91cde, afa6ff37, 58f0eca1, cf633301, c8d056c2, 7ebcccf0, 42354f13.
+
+**Key decisions:**
+- Owner fix (decided 2026-12-13): a backup copy that fails while protected data is unavailable is reported as
+  `locked` (automatic retry on unlock), not `unknown`.
+- Measured: a custom last stage's `didMigrate` runs after `Z_METADATA` already names the new schema, so a throw there
+  looked like a completed migration. The completed-migration guard now applies only when the last stage is
+  lightweight (`StoreOpenEnvironment.lastStageIsCustom`). The shipped `v4ToV5` is lightweight, so nothing changes today.
+- REC-16 breached the planned bounds (retry peak 4.33 x S, persistent 2.58 x S): an evidence folder holds the
+  migrated store with its `-wal` (~1.6 x S) and the previous evidence stays while the next build retries. Owner
+  decision: raise the bounds to peak 4.5 x S and persistent 3 x S, code unchanged, and raise the pre-migration
+  preflight to max(4.5 x S, 50 MB). Rejected: deleting evidence before a retry; dropping evidence on retries.
+- Rejected earlier in Phase 14 and recorded in ADR-0017: a user-confirmed set-aside (D-14) and a count-based trim
+  of recovery folders (REC-11). The blocking screen stays functional only; its visual design is deferred.
+- Final review (one fresh superpowers reviewer subagent): 0 Critical, 1 Important (the disk meter sees only the
+  store directory; now documented in the meter, ADR-0017, architecture and the REC-16 note), 6 Minor deferred
+  (14-05-SUMMARY.md).
+- Full-suite decision for 14-04 (owner, 2026-12-13): unit-only `drinkpulseTests`.
+
+**Verification:** TDD red then green per change (evidence in 14-05-SUMMARY.md). Scoped runs on iPhone 18 Pro
+(iOS 27.2) via Xcode MCP and xcodebuild `-only-testing`; phase-14 unit suites in one run: 206 tests in 21 suites
+passed; every `<automated>` command passed; no compiler warnings; no Swift file over 300 lines. Full suite for
+14-05 proposed to the owner (recommended: shared Domain persistence code, more than three test classes).
+
+**Open:** owner device checks (A1 reinstall retry, locked variant, A3 Save a copy, mail fallback, Share diagnostics,
+A2 protection class); support address and App Store ID constant (release blockers); REC-17 and Phase 15.1 approval;
+whether the wider out-of-space band after the 4.5 x raise is acceptable (deferred minor); close Phase 14 with
+`/gsd-verify-work 14`.

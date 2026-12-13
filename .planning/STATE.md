@@ -4,17 +4,17 @@ milestone: v1.5
 milestone_name: Reliability Hardening
 current_phase: 14
 current_phase_name: "Store recovery hardening: safety net"
-status: executing
-stopped_at: Completed 14-04-PLAN.md
-last_updated: "2026-12-12T19:31:41.492Z"
+status: verifying
+stopped_at: Completed 14-05-PLAN.md
+last_updated: "2026-12-13T09:38:40.638Z"
 last_activity: 2026-12-12
 last_activity_desc: Completed 14-01 (diagnose-only store open)
-state_head: 7034d946fc9fb9b4bb1d717cb71384fd38a67598
+state_head: 42354f13e15d7db26a8c349d6a0a854afbf6c9aa
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 26
-  completed_plans: 25
+  completed_plans: 26
   percent: 29
 ---
 
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-12-11)
 
 Phase: 14 (Store recovery hardening: safety net) — EXECUTING
 Plan: 5 of 5 (14-01, 14-02 complete)
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-12 — Completed 14-01 (diagnose-only store open)
 
 Progress: [███░░░░░░░] 29%
@@ -120,6 +120,7 @@ Progress: [███░░░░░░░] 29%
 | Phase 14 P02 | 13min | 3 tasks | 18 files |
 | Phase 14 P03 | 65min | 5 tasks | 17 files |
 | Phase 14 P04 | 75min | 3 tasks | 26 files |
+| Phase 14 P05 | 75min | 5 tasks | 21 files |
 
 ## Accumulated Context
 
@@ -238,6 +239,9 @@ Recent decisions affecting future work:
 - [Phase 14]: 14-04: pending digest and backup verify read sidecar-less stores read-only via SQLite immutable=1 only when the -wal is absent or empty (QuiescentStoreReader)
 - [Phase 14]: 14-04: failed-migration rollback moves the failed set into evidence in the failing process and restores the backup in the next process (lingering-handle -wal hazard)
 - [Phase 14]: 14-04: completed-migration guard compares the live digest with a scratch-store current-schema digest and writes the current marker; success clears any failure marker; out-of-space retry counted only after the preflight passes
+- [Phase 14]: Custom last migration stage: didMigrate runs after Z_METADATA names the new schema (iOS 27.2); completed-migration guard skips a custom last stage
+- [Phase 14]: REC-16 bounds amended by the owner to peak 4.5 x S and persistent 3 x S; preflight max(4.5 x S, 50 MB)
+- [Phase 14]: Backup copy failing while protected data is unavailable is reported as locked
 
 ### Pending Todos
 
@@ -347,8 +351,8 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-12T19:31:34.669Z
-Stopped at: Completed 14-04-PLAN.md
+Last session: 2026-12-13T09:38:40.496Z
+Stopped at: Completed 14-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps

@@ -2,7 +2,18 @@
 
 _Update this file at the end of every session._
 
-## Status: v1.5 Phase 14 executing, 14-04 of 5 done (2026-12-12)
+## Status: v1.5 Phase 14 built, all 5 plans done (2026-12-13)
+
+**2026-12-13:** 14-05 done: the safety net is proven end to end on real files (backup, rollback with
+evidence, per-build block, new-build retry) and the REC-16 disk use is measured (bounds amended by the owner to
+peak 4.5 x / persistent 3 x, preflight 4.5 x). Fixes: locked during the backup copy -> `locked`; a failed custom
+last stage is rolled back. ADR-0017, architecture, requirement and roadmap amendments written.
+
+- **Next:** close Phase 14 with `/gsd-verify-work 14`; owner device checks (open-questions.md); full-suite
+  decision; then Phase 15 (recovered-data UI).
+- **Open:** support address and App Store ID constant (release blockers); REC-17 and Phase 15.1 approval.
+
+## Historical: v1.5 Phase 14, 14-04 (2026-12-12)
 
 **2026-12-12:** 14-04 (store-open coordinator) done. `makeContainer` runs `StoreOpenCoordinator`: backup and journal
 before a migration, probe-decided failure handling, resumable `StoreRollback` (evidence kept, restore in the next
