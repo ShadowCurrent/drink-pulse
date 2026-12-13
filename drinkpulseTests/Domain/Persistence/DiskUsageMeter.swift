@@ -1,0 +1,96 @@
+import Foundation
+@testable import drinkpulse
+
+/// Measures bytes on disk under one directory for the REC-16 disk-usage tests (plan 14-05).
+/// Samples after every instrumented file operation and, while `ModelContainer.init` runs, from
+/// a background poller every 2 ms; keeps the maximum. Sizes stay inside assertions: nothing here
+/// prints or logs them (REC-15).
+///
+/// Limit (edge REC-16/concurrency): SQLite-internal growth that appears and disappears between
+/// two samples is not observable.
+final class DiskUsageMeter: @unchecked Sendable {
+    let directory: URL
+    /// File names left out of the total (the small store state file is metadata, not store data).
+    let excludedNames: Set<String>
+    private let lock = NSLock()
+    private var peak: Int64 = 0
+
+    init(directory: URL, excludedNames: Set<String>) {
+        self.directory = directory
+        self.excludedNames = excludedNames
+    }
+
+    /// Logical size of every regular file under `directory`, except `excludedNames`.
+    func total() -> Int64 {
+        let keys: [URLResourceKey] = [.isRegularFileKey, .fileSizeKey]
+        guard let enumerator = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: keys) else {
+            return 0
+        }
+        var sum: Int64 = 0
+        for case let url as URL in enumerator where !excludedNames.contains(url.lastPathComponent) {
+            // A file moved or removed between listing and reading counts as 0: the next sample sees
+            // it at its new place.
+            guard let values = try? url.resourceValues(forKeys: Set(keys)), values.isRegularFile == true else { continue }
+            sum += Int64(values.fileSize ?? 0)
+        }
+        return sum
+    }
+
+    func sample() {
+        let current = total()
+        lock.withLock { peak = max(peak, current) }
+    }
+
+    /// Starts a new peak window at the current total.
+    func resetPeak() {
+        let current = total()
+        lock.withLock { peak = current }
+    }
+
+    var peakBytes: Int64 { lock.withLock { peak } }
+
+    /// `ops` with a sample after every copy, move and remove.
+    func instrumented(_ ops: StoreFileOps) -> StoreFileOps {
+        var wrapped = ops
+        wrapped.copy = { [self] from, to in
+            defer { sample() }
+            try ops.copy(from, to)
+        }
+        wrapped.move = { [self] from, to in
+            defer { sample() }
+            try ops.move(from, to)
+        }
+        wrapped.remove = { [self] url in
+            defer { sample() }
+            try ops.remove(url)
+        }
+        return wrapped
+    }
+
+    /// Runs `body` while a detached poller samples every 2 ms.
+    func whileSampling<T>(_ body: () throws -> T) rethrows -> T {
+        let running = RunningFlag()
+        let poller = Task.detached { [self] in
+            while running.isRunning {
+                sample()
+                try? await Task.sleep(for: .milliseconds(2)) // Cancellation only ends the poll early.
+            }
+        }
+        sample()
+        defer {
+            running.stop()
+            poller.cancel()
+            sample()
+        }
+        return try body()
+    }
+}
+
+/// A lock-protected stop flag shared with the poller.
+private final class RunningFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var running = true
+
+    var isRunning: Bool { lock.withLock { running } }
+    func stop() { lock.withLock { running = false } }
+}
