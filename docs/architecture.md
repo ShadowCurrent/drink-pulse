@@ -575,7 +575,9 @@ REC-15, REC-16). All types live in `Domain/Persistence/` unless noted.
 - **Disk bound (REC-16)**: `StoreDiskUsageTests` measures on real files that peak extra disk use
   during a migration and repeated new-build retries stays within 4.5 x the store size, and
   persistent extra use within 3 x (one backup plus one evidence folder, which holds the migrated
-  store with its `-wal`).
+  store with its `-wal`). The meter counts files under the store directory only, sampled every
+  2 ms and after every file operation; files written elsewhere (the container `tmp/`, SQLite temp
+  files) and growth shorter than one sample are not counted.
 
 ### Record identity, singleton, de-dup (plan-0023 Phase A)
 

@@ -45,7 +45,11 @@ This ADR supersedes the automatic move-aside that `StoreBootstrap` performed bef
    3 x / 2 x figures did not hold: an evidence folder holds the migrated store with its `-wal`
    (measured about 1.6 x the store size) and the previous evidence stays on disk while the next
    build retries (measured peak about 4.3 x). The owner chose to raise the bounds, and the
-   preflight with them, over deleting evidence before a retry.
+   preflight with them, over deleting evidence before a retry. The measurement counts files
+   under the store directory only, sampled every 2 ms and after every file operation: files
+   SQLite or SwiftData write elsewhere (the container `tmp/`, SQLite temp files) and growth that
+   appears and disappears between two samples are not counted. The measured peak sits about
+   0.2 x the store size below the bound.
 7. **Platform APIs behind `Services/` protocols** (ADR-0008 pattern, owner-accepted 2026-12-11 and
    2026-12-12; no new UIKit view):
    - `ProtectedDataService`: `UIApplication.isProtectedDataAvailable` and

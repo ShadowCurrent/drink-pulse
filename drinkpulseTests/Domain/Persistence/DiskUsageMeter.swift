@@ -6,8 +6,10 @@ import Foundation
 /// a background poller every 2 ms; keeps the maximum. Sizes stay inside assertions: nothing here
 /// prints or logs them (REC-15).
 ///
-/// Limit (edge REC-16/concurrency): SQLite-internal growth that appears and disappears between
-/// two samples is not observable.
+/// Limits: SQLite-internal growth that appears and disappears between two samples is not
+/// observable (edge REC-16/concurrency); files SQLite or SwiftData write outside the store
+/// directory (the container `tmp/`, SQLite temp files, the `CurrentSchemaDigest` scratch store)
+/// are not counted, because parallel tests share the temp folder (14-05 final review).
 final class DiskUsageMeter: @unchecked Sendable {
     let directory: URL
     /// File names left out of the total (the small store state file is metadata, not store data).
