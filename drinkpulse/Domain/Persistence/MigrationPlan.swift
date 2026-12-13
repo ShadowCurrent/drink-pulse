@@ -13,6 +13,14 @@ enum MigrationPlan: SchemaMigrationPlan {
         [v1ToV2, v2ToV3, v3ToV4, v4ToV5]
     }
 
+    /// Whether the last stage is `.custom` (see `StoreOpenEnvironment.lastStageIsCustom`).
+    nonisolated static var lastStageIsCustom: Bool { isCustom(stages.last) }
+
+    nonisolated static func isCustom(_ stage: MigrationStage?) -> Bool {
+        guard let stage, case .custom = stage else { return false }
+        return true
+    }
+
     nonisolated static let v1ToV2 = MigrationStage.custom(
         fromVersion: SchemaV1.self,
         toVersion: SchemaV2.self,

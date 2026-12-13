@@ -1,0 +1,49 @@
+import Foundation
+import SwiftData
+@testable import drinkpulse
+
+/// The error a throwing test stage raises. Carries no user data.
+struct ThrowingStageError: Error {}
+
+/// TEST TARGET ONLY (plan 14-05). The shipped schemas and stages, except that the last stage
+/// (V4 to V5) is a custom stage whose `willMigrate` throws before any save. Built from
+/// `MigrationStage.custom(fromVersion:toVersion:willMigrate:didMigrate:)` (SwiftData,
+/// DocumentationSearch 2026-12-13). No shipped `VersionedSchema` is touched.
+enum ThrowingWillMigratePlan: SchemaMigrationPlan {
+    nonisolated static var schemas: [any VersionedSchema.Type] { MigrationPlan.schemas }
+
+    nonisolated static var stages: [MigrationStage] {
+        [MigrationPlan.v1ToV2, MigrationPlan.v2ToV3, MigrationPlan.v3ToV4, v4ToV5]
+    }
+
+    nonisolated static let v4ToV5 = MigrationStage.custom(
+        fromVersion: SchemaV4.self,
+        toVersion: SchemaV5.self,
+        willMigrate: { _ in throw ThrowingStageError() },
+        didMigrate: nil
+    )
+}
+
+/// TEST TARGET ONLY (plan 14-05). Like `ThrowingWillMigratePlan`, but the V4 to V5 stage throws
+/// in `didMigrate`, after SwiftData rewrote the store to the V5 shape and a change was saved.
+enum ThrowingDidMigratePlan: SchemaMigrationPlan {
+    nonisolated static var schemas: [any VersionedSchema.Type] { MigrationPlan.schemas }
+
+    nonisolated static var stages: [MigrationStage] {
+        [MigrationPlan.v1ToV2, MigrationPlan.v2ToV3, MigrationPlan.v3ToV4, v4ToV5]
+    }
+
+    nonisolated static let v4ToV5 = MigrationStage.custom(
+        fromVersion: SchemaV4.self,
+        toVersion: SchemaV5.self,
+        willMigrate: nil,
+        didMigrate: { context in
+            let events = try context.fetch(FetchDescriptor<ConsumptionEvent>())
+            for event in events {
+                event.modifiedDate = Date(timeIntervalSince1970: 2_000_000)
+            }
+            try context.save()
+            throw ThrowingStageError()
+        }
+    )
+}

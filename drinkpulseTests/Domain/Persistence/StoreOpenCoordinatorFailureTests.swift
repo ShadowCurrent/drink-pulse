@@ -204,6 +204,20 @@ struct StoreOpenCoordinatorFailureTests {
         }
     }
 
+    /// Plan 14-05: a custom last stage's `didMigrate` runs after the metadata names the new schema,
+    /// so a throw there must be rolled back, not taken for a completed migration.
+    @Test func customLastStage_liveDigestMatchesCurrent_stillRollsBack() throws {
+        try Self.pendingHarness { harness in
+            harness.lastStageIsCustom = true
+            harness.currentDigest = QuiescentStoreReader.digest(at: harness.storeURL)
+            harness.openBehavior = .mutateThenFail
+            let error = try #require(harness.launchError())
+            #expect(error.diagnostics.diagnosis == .cannotOpenWithThisVersion(.migrationFailed))
+            #expect(harness.folders(in: harness.recoveryRoot).count == 1)
+            #expect(harness.loadState()?.failure?.kind == .migrationFailed)
+        }
+    }
+
     @Test func secondFailureInSameProcess_doesNotRestructureAgain() throws {
         try Self.pendingHarness { harness in
             harness.openBehavior = .mutateThenFail

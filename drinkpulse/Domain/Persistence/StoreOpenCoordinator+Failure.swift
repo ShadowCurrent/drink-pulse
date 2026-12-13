@@ -17,8 +17,10 @@ extension StoreOpenCoordinator {
         cleared.journal = nil
 
         // Completed-migration guard: the store already carries the current schema (the success
-        // save failed last launch), so this failure is not a failed migration.
-        if let live = env.readDigest(env.storeURL), let current = env.currentSchemaDigest(), live == current {
+        // save failed last launch), so this failure is not a failed migration. Not with a custom
+        // last stage: its didMigrate runs after the metadata names the new schema (plan 14-05).
+        if !env.lastStageIsCustom,
+           let live = env.readDigest(env.storeURL), let current = env.currentSchemaDigest(), live == current {
             log.error("Journal-active open failed on a migrated store — journal cleared, no rollback")
             // The marker names the current schema, so the next launch does not back up the
             // migrated store over the pre-migration backup (D-18, final review I1).

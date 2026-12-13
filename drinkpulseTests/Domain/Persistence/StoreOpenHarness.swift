@@ -39,6 +39,7 @@ final class StoreOpenHarness {
     var ops: StoreFileOps = .live
     var verifyCopy: @Sendable (URL) -> Bool = { QuiescentStoreReader.quickCheck($0) == .ok }
     var gate = RollbackGate()
+    var lastStageIsCustom = false
     private(set) var openCalls = 0
     private(set) var stateSeenByOpen: [StoreState?] = []
     private(set) var stateWrites = 0
@@ -90,7 +91,8 @@ final class StoreOpenHarness {
                 try data.write(to: url, options: .atomic)
             },
             now: { Date(timeIntervalSince1970: 1_800_000_000) },
-            rollbackGate: gate
+            rollbackGate: gate,
+            lastStageIsCustom: lastStageIsCustom
         )
     }
 

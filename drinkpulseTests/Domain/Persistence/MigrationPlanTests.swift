@@ -90,4 +90,10 @@ struct MigrationPlanTests {
         #expect(models == live)
         #expect(last.models.count == 3)
     }
+
+    @Test func lastStageIsCustom_followsTheLastStageKind() {
+        #expect(!MigrationPlan.lastStageIsCustom) // v4ToV5 is lightweight
+        #expect(MigrationPlan.isCustom(ThrowingDidMigratePlan.stages.last))
+        #expect(!MigrationPlan.isCustom(nil))
+    }
 }

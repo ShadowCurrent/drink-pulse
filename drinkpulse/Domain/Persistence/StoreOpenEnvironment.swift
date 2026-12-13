@@ -30,6 +30,10 @@ struct StoreOpenEnvironment {
     var writeState: (Data, URL) throws -> Void
     var now: () -> Date
     var rollbackGate: RollbackGate
+    /// True when the plan's last stage is `.custom`. Its `didMigrate` runs after the store
+    /// metadata already names the new schema (measured on iOS 27.2, plan 14-05), so a throw there
+    /// leaves a store that looks migrated; the completed-migration guard must not apply then.
+    var lastStageIsCustom = false
 
     var fileSet: StoreFileSet { StoreFileSet(storeURL: storeURL) }
     var stateURL: URL { StoreStateFile.url(forStore: storeURL) }
@@ -62,7 +66,8 @@ struct StoreOpenEnvironment {
             open: { try StoreBootstrap.openContainer(schema: schema, configuration: configuration) },
             writeState: { data, url in try data.write(to: url, options: .atomic) },
             now: { Date() },
-            rollbackGate: .shared
+            rollbackGate: .shared,
+            lastStageIsCustom: MigrationPlan.lastStageIsCustom
         )
     }
 }
