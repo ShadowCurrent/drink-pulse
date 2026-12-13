@@ -484,34 +484,98 @@ the test targets carried it).
 - **Snapshot-on-divergence rule** (ADR-0009): **a shape change must bump the
   version and freeze the prior shape — never edit a shipped `VersionedSchema` in
   place.** Doing so keeps the version number but changes the schema hash, so an
-  already-migrated store reports "unknown model version" and falls into recovery
-  (data moved aside). This bit us once between the first V2 and the
+  already-migrated store reports "unknown model version". Before Phase 14 that
+  store was moved aside; since Phase 14 the blocking screen reports it and nothing moves. This bit us once between the first V2 and the
   rename/`creationDate` change; the fix was to freeze the shipped V2 and add V3 +
   `v2ToV3`. For the next divergence, freeze V5, add `SchemaV6`, and add a
   `v5ToV6` `MigrationStage`; do not edit any shipped snapshot in place.
-- **Store-open safety net (Phase 14, plans 14-01, 14-02, 14-04)**: `makeContainer` runs
-  `StoreOpenCoordinator` with `StoreOpenEnvironment.production(...)` (every seam injected; tests pass
-  private backup and recovery roots). Order: protected-data check (nothing read or written while
-  locked), state load (`StoreStateFile`), resume of a `rollingBack` journal, failure-marker block
-  checks (`migrationFailed` blocks the same build; `outOfSpace` allows one retry per build), pending
-  check (`StoreState.pendingReason`, digest via `QuiescentStoreReader`), free-space preflight
-  (`StoragePreflight`), verified single-latest backup (`PreMigrationBackup`), journal write, then the
-  plain `openContainer`. Success writes the schema marker and clears the journal and any failure marker
-  in one save, then prunes evidence from other builds (`RecoveryRetention`). A failed open without a
-  journal is only classified (14-01 rules, protected data read before and after `StoreProbe.run`); with
-  a journal the decision comes from the files: a live set byte-identical to the backup is never moved
-  (newer store: report only; other error: failure marker), a changed set is rolled back by
-  `StoreRollback` (evidence folder with manifest `evidence`, restore, marker), resumable after a kill at
-  every step and at most once per process (`RollbackGate`). A store already at the current schema digest
-  (`CurrentSchemaDigest`, read from a scratch store) is never rolled back. `recoverStore` moves files
-  only for that rollback; nothing else moves, renames or deletes a store file, and recovery folders are
-  never trimmed by count (REC-11). The full section rewrite is plan 14-05.
+- **Store-open safety net**: `makeContainer` runs `StoreOpenCoordinator`; see "Store-open safety
+  net (Phase 14)" below and [ADR-0017](decisions/0017-store-recovery-safety-net.md).
 - `clearRecoveredStores(root:)` is called by "Delete all data" only after the delete was saved,
   so a failed delete never discards the recovery snapshots.
 - `drinkpulseApp.swift` builds a `ContainerLoader` whose open closure delegates to
   `StoreBootstrap.makeContainer` (`@MainActor`); `loader.loadIfNeeded()` runs from a
   `.task` after the first frame renders — not eagerly at `App.init` (STARTUP-02) — and
   `onChange(of: scenePhase)` forwards to `loader.scenePhaseDidChange`.
+
+### Store-open safety net (Phase 14)
+
+Phase 14 replaced the automatic move-aside with a pipeline that diagnoses but never sets the
+store aside ([ADR-0017](decisions/0017-store-recovery-safety-net.md), REC-01 to REC-06, REC-11,
+REC-15, REC-16). All types live in `Domain/Persistence/` unless noted.
+
+- **Pipeline** (`StoreOpenCoordinator`, every seam injected through `StoreOpenEnvironment`;
+  `production(...)` wires the system, tests pass private roots and scripted seams):
+  1. Protected-data check: while protected data is unavailable nothing is read or written
+     (`locked`).
+  2. State load: one atomic JSON file next to the store (`StoreStateFile`, `StoreState`): schema
+     marker (`appSchema` from `MigrationPlan.schemas.last` plus the `Z_METADATA` digest),
+     migration journal, failure marker.
+  3. A `rollingBack` journal left by an earlier process is finished first (restore, then report).
+  4. Block checks: a `migrationFailed` marker blocks the same build without any file action; an
+     `outOfSpace` marker allows one retry per build. Builds are told apart by `BuildIdentity`
+     (`CFBundleVersion` plus the executable's modification time).
+  5. Pending check (`StoreState.pendingReason`, digest read by `QuiescentStoreReader`): no
+     marker, another schema name, another digest, or unreadable metadata means a migration may
+     run. A false positive costs one extra backup.
+  6. Free-space preflight (`StoragePreflight`): max(4.5 x store size, 50 MB) free, read through
+     `StorageCapacityService`; an unreadable value proceeds.
+  7. Verified backup (`PreMigrationBackup`): copy the file set into `PreMigrationBackups/.incoming-*`,
+     check sizes and a read-only `quick_check`, rename to `<fromSchema>/`, then remove the older
+     folder (single latest copy, D-18). A failed copy stops before the open (`lowSpace`, `locked`
+     when protected data went away, a corrupt source, otherwise `unknown`).
+  8. Journal write, then the plain `openContainer` (`ModelContainer` with `MigrationPlan`).
+- **Success** writes the schema marker, clears the journal and any failure marker in one save,
+  then prunes evidence from other builds (`RecoveryRetention`).
+- **Failure without a journal** is classified only (`StoreDiagnosis` over read-only `StoreProbe`
+  reports, protected data read before and after the probes): locked, corrupt (header, quick-check
+  or truncation evidence), cannot open with this version, or unknown. No file is touched.
+- **Failure with a journal** is decided from the files, never from the thrown error (every
+  failed open and failed migration stage surfaces as `loadIssueModelContainer`, 12-ERROR-SHAPES):
+  - A live set byte-identical to the backup is never moved: a newer store is only reported; any
+    other error writes a failure marker (`migrationFailed`, or `outOfSpace` when free space after
+    the attempt is below the preflight bound).
+  - A changed set is rolled back by `StoreRollback`: older evidence removed, the live set moved
+    into `RecoveredStores/<name>/` with manifest `evidence`, journal `rollingBack`, marker
+    written. The restore of the backup waits for the next process (a failed container may still
+    hold SQLite handles). Every step is resumable after a kill, and at most one restructuring runs
+    per process (`RollbackGate`).
+  - Completed-migration guard: a store whose digest already equals the current schema digest
+    (`CurrentSchemaDigest`, from a scratch store) is not rolled back, unless the plan's last stage
+    is `.custom`: its `didMigrate` runs after the metadata names the new schema (measured on
+    iOS 27.2, plan 14-05), so a throw there must still be rolled back
+    (`StoreOpenEnvironment.lastStageIsCustom`).
+- **Errors and retry policy**: the coordinator throws only the typed `StartupError` (variant,
+  privacy-safe `StartupDiagnostics`, store URL for Save a copy). Per class (D-06):
+
+  | Class | Automatic retry | Manual Retry |
+  |---|---|---|
+  | Locked | when protected data becomes available | yes |
+  | Low space | on return to the foreground | yes |
+  | Failed migration | never in the same build; on the first launch of a new build | no |
+  | Proven corrupt | no | yes |
+  | Cannot open with this version | no | yes |
+  | Unknown | no | yes |
+
+- **Screen**: `ContainerLoader` (`Features/Shell/`) maps the error to `StartupErrorScreenModel`;
+  `StartupErrorView` is a pure renderer of that model, so its later visual redesign touches
+  nothing else. The screen is functional only for now (visual design deferred by the owner).
+  Corrupt stores offer Save a copy to Files (`StoreCopyExport`); every variant offers Email the
+  developer and Share Diagnostic Details; Check for update appears once an App Store ID constant
+  is set.
+- **Services adapters** (protocol plus `@MainActor` type in `Services/`): `ProtectedDataService`
+  (`UIApplication.isProtectedDataAvailable` and the protected-data-available message),
+  `StorageCapacityService` (`volumeAvailableCapacityForImportantUsage`), `PasteboardService`
+  (`UIPasteboard` for Copy address).
+- **Retention (REC-11 rule)**: each recovery folder has a `manifest.json` with kind `evidence` or
+  `snapshot`; a folder without one is a pending `snapshot`. Evidence is not user data: only the
+  latest is kept and it is deleted after the first successful open on another build. A snapshot is
+  never deleted automatically before the user has handled it; handling it (Phase 15) starts a
+  30-day expiry. There is no count-based trim.
+- **Disk bound (REC-16)**: `StoreDiskUsageTests` measures on real files that peak extra disk use
+  during a migration and repeated new-build retries stays within 4.5 x the store size, and
+  persistent extra use within 3 x (one backup plus one evidence folder, which holds the migrated
+  store with its `-wal`).
 
 ### Record identity, singleton, de-dup (plan-0023 Phase A)
 

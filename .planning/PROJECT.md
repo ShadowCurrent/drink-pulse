@@ -212,8 +212,11 @@ silent data loss or divergence; the known failing and flaky UI tests and
 the Dashboard flash are diagnosed and fixed.
 
 **Target features:**
-- Store recovery hardening (audit L1): only an allowlist of open errors may
-  move the store aside, the user is told when recovery happened, data can be
+- Store recovery hardening (audit L1): the app never moves the store aside
+  automatically; a failed open is diagnosed read-only and shows a blocking
+  screen (functional only, visual design deferred); a failed migration
+  restores the pre-migration backup (ADR-0017); the user is told when an
+  earlier recovery happened, data can be
   restored from `RecoveredStores/`, Settings no longer spins forever without
   a profile (OBS-C), and the onboarding flag is consistent after recovery
 - `HealthWriteHooks` (audit L2): no fire-and-forget `try? save`; interleaved

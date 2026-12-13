@@ -19,11 +19,12 @@ Requirements for this milestone. Each maps to a roadmap phase.
 
 ### Store recovery
 
-- [x] **REC-01**: The app never moves the store aside automatically; when the store file is proven corrupt, the blocking screen explains the problem and offers to set the store aside and restore what can be read, only after the user confirms
+- [x] **REC-01**: The app never moves the store aside; when the store file is proven corrupt, the blocking screen explains it and lets the user save a copy to Files (amended per Phase 14 D-14, owner-approved)
 - [x] **REC-02**: A store written by a newer app version is never moved aside; the user is told to update the app
 - [x] **REC-03**: Transient failures (device locked before first unlock, not enough free space) never move or modify the store
 - [x] **REC-04**: Before any schema migration, the complete store file set (`.sqlite`, `-wal`, `-shm`) is copied to a pre-migration backup; if the copy fails, no migration is attempted
 - [x] **REC-05**: When a migration fails, the app puts the pre-migration backup back in place, keeps the failed files aside as evidence, records a marker with the build number and failure kind, and shows the blocking screen; the same build does not retry the migration, and a new build retries it automatically on its first launch
+  - Interpretation (Phase 14 D-07): if free space after the rollback is below max(4.5 x store size, 50 MB), the marker kind is outOfSpace and the same build may retry once; otherwise the kind is migrationFailed and the build is blocked until a new build. Failed files are kept as evidence only when the failed migration changed the live store; an unchanged store gets the marker only.
 - [x] **REC-06**: Recovery state is stored on disk and survives a killed process and a failed second open, so no recovery event is ever lost silently
 - [ ] **REC-07**: While recovered data exists that the user has not handled, a non-modal notice is shown (Dashboard card and a Settings section)
 - [ ] **REC-08**: User can preview a recovered snapshot before restoring it (number of drinks, date range, how many are new and how many already exist)
@@ -34,7 +35,9 @@ Requirements for this milestone. Each maps to a roadmap phase.
 - [ ] **REC-13**: After a recovery or restore, the onboarding flag and the user profile are consistent (ADR-0012); guideline numbers are never silently computed from a profile the user did not set or restore (exact behaviour decided in discuss-phase, D4 and D11)
 - [ ] **REC-14**: Delete All Data also clears the recovery snapshots and pre-migration backups
 - [x] **REC-15**: The blocking screen offers "Check for update" (opens the DrinkPulse App Store page through `openURL`, no network request by the app), "Email the developer" (`mailto:` prefilled with diagnostics that contain no personal or health data; the user sends it) and the existing "Share Diagnostic Details"
+  - Amendment (owner, 2026-12-11): Check for update appears only once an App Store ID constant is set; until then the newer-store variant shows text only (update the app).
 - [x] **REC-16**: Each failure class (not enough space, device locked, failed migration, corrupt file, newer store) has a defined retry policy, manual Retry or an automatic retry and when (decided in discuss-phase); repeated attempts never add persistent disk usage (one backup per source schema version, only the latest failed copy kept); free space is checked before a migration against a bound of 2–3× the store size (exact factor decided in discuss-phase), and a test proves peak disk usage during migration and repeated retries stays within that bound
+  - Interpretation (Phase 14 D-05, D-18; bounds amended by the owner 2026-12-13 after the 14-05 measurement): one verified pre-migration backup is kept (single latest copy) and only the latest failed-migration evidence folder; the free-space bound before a migration is max(4.5 x store size, 50 MB); a test proves peak extra disk usage during migration and repeated retries stays within 4.5 x store size and persistent extra usage within 3 x store size (an evidence folder holds the migrated store with its -wal, measured about 1.6 x store size).
 
 ### Apple Health
 

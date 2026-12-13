@@ -169,15 +169,15 @@ Plans:
 **UI hint**: yes
 
 ### Phase 14: Store recovery hardening: safety net
-**Goal**: Opening or migrating the store can never silently lose data: nothing moves the store aside without a positive diagnosis and the user's confirmation, every migration has a restorable backup, every recovery event survives a killed process, and the user sees a blocking screen with a clear next step. Depends on the Phase 12 error shapes and on the Phase 13 UI-test gate for the blocking-screen tests.
+**Goal**: Opening or migrating the store can never silently lose data: nothing moves the store aside automatically, every migration has a restorable backup, every recovery event survives a killed process, and the user sees a blocking screen with a clear next step.
 **Depends on**: Phase 12, Phase 13
 **Requirements**: REC-01, REC-02, REC-03, REC-04, REC-05, REC-06, REC-11, REC-15, REC-16
 **Success Criteria** (what must be TRUE):
-  1. When the store fails to open, the app never moves it aside on its own: a proven-corrupt store shows the blocking screen, which sets the store aside only after the user confirms; a store from a newer app version shows "update the app"; a locked-device or low-space failure leaves every store file untouched.
+  1. When the store fails to open, the app never moves it aside: a proven-corrupt store shows the blocking screen, which explains the damage and lets the user save a copy to Files; a store from a newer app version shows 'update the app'; a locked-device or low-space failure leaves every store file untouched.
   2. Before any schema migration the `.sqlite`, `-wal` and `-shm` files are copied to a pre-migration backup, and no migration starts if that copy fails; when a migration fails, the backup is put back, the failed files are kept as evidence, the same build does not retry and a new build retries on its first launch.
   3. A recovery event recorded on disk survives a killed process and a failed second open, and a snapshot that contains data is never deleted automatically before the user has handled it (retention rule documented).
   4. The blocking screen offers "Check for update" (App Store page through `openURL`), "Email the developer" (`mailto:` with diagnostics that contain no personal or health data) and "Share Diagnostic Details"; the app itself makes no network request.
-  5. Each failure class has its documented retry policy, and a test proves peak disk usage during migration and repeated retries stays within the agreed bound (one backup per source version, only the latest failed copy).
+  5. Each failure class has its documented retry policy, and a test proves peak extra disk usage during migration and repeated retries stays within 4.5 x the store size and persistent extra usage within 3 x (one verified backup, single latest copy, and only the latest failed copy).
 **Owner decisions (discuss-phase)**: D1 (probes; the newer-store guard is weaker without them, C4/C14), D2 (settled by REC-01: always ask first), D3 (recovery folders in device backups), D6 (retention rule), D8 (settled by REC-04: no migration without a backup), D9 (set-aside action for `unknown` failures), REC-16 retry policy per class and the 2–3× free-space factor; C13 (locked-device and disk-full shapes unverified, default "do not move").
 **Plans**: 4/5 plans executed
 
