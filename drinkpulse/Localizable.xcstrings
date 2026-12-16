@@ -2405,6 +2405,28 @@
         }
       }
     },
+    "settings.reminder.days" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days"
+          }
+        }
+      }
+    },
+    "settings.reminder.days.everyDay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every Day"
+          }
+        }
+      }
+    },
     "settings.reminder.denied" : {
       "extractionState" : "manual",
       "localizations" : {
