@@ -527,8 +527,9 @@ xcrun xccov view --report --only-targets \
   if they verify the same logical claim.
 - Test names describe behaviour, not implementation:
   `test_pureAlcohol_returnsZero_whenABVIsZero` not `test_calc1`.
-- Use Swift Testing (`@Test`, `#expect`) for new tests.
-  Keep legacy XCTest for tests already written in that style.
+- Swift Testing (`@Test`, `#expect`) is the default for every new test, unit and
+  UI. Keep legacy XCTest for tests already written in that style. For UI tests see
+  "Framework for UI tests" below: a known Xcode defect currently forces an exception.
 - Mock at the service / data-access boundary (the injected protocol),
   not below. Domain calculations are tested with real inputs, not mocks.
 - No tests that just exercise getters/setters or framework code.
@@ -549,9 +550,20 @@ Unit tests cover logic; they do **not** prove a screen wires that logic
 to what the user actually sees and taps. **Every user-facing feature —
 any new screen, any change to an existing screen's behaviour, controls,
 or displayed values — requires at least one UI test** in the
-`drinkpulseUITests` target (XCUITest) exercising the real flow end to
+`drinkpulseUITests` target (XCUIAutomation) exercising the real flow end to
 end. This is part of the definition of done, not a follow-up.
 
+- **Framework for UI tests**: prefer Swift Testing with `XCUIAutomation`
+  (`import Testing`, `import XCUIAutomation`, `@MainActor @Suite(.serialized)`),
+  supported since Xcode 27.3 (release notes, 95593221). There is no separate SwiftUI
+  testing framework. Use XCTest only for what Swift Testing cannot do.
+  - **Current exception (Xcode 27.3, 27C47)**: from the second `launch()` in a run,
+    `XCUIAutomation` may not attach to the app, so the tests fail (FB25692723, reproduced
+    2026-12-16; terminate-and-wait did not help). Until Apple fixes it, write UI tests
+    that launch the app in XCTest.
+  - **Recheck on every new Xcode**: port `ReminderSettingsUITests` to Swift Testing and
+    run it. If it passes repeatedly, remove this exception and write new UI tests in
+    Swift Testing.
 - **What a UI test must assert**: the user-visible outcome of the
   feature's primary flow — the value shown, the control's effect, the
   navigation that results. For features with a data-integrity or

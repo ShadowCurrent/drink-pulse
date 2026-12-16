@@ -6852,3 +6852,9 @@ via Xcode MCP: unit 88, `ReminderSettingsUITests` 5, one `SettingsUITests` metho
 no Swift file over 300 lines. Full suite not run; proposed to the owner.
 
 **Open:** full-suite decision; recheck FB25692723 on the next Xcode.
+
+## 2026-12-16 — AGENTS.md: Swift Testing is the default for UI tests too
+
+**What changed and why:** Owner request. AGENTS.md now prefers Swift Testing with `XCUIAutomation` for UI tests
+(Xcode 27.3), with XCTest as the documented exception while FB25692723 breaks the second `launch()` of a run, and a
+recheck on every new Xcode. Docs only, no code change.
