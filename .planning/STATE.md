@@ -6,10 +6,10 @@ current_phase: 14
 current_phase_name: "Store recovery hardening: safety net"
 status: verifying
 stopped_at: Completed 14-05-PLAN.md
-last_updated: "2026-12-13T09:38:40.638Z"
-last_activity: 2026-12-12
+last_updated: "2026-12-16T12:19:05.941Z"
+last_activity: 2026-12-16
 last_activity_desc: Completed 14-01 (diagnose-only store open)
-state_head: 42354f13e15d7db26a8c349d6a0a854afbf6c9aa
+state_head: 07a0dd0933fa1cfb324f0acf9b97f548f64e63cc
 progress:
   total_phases: 7
   completed_phases: 2
@@ -298,6 +298,7 @@ Recent decisions affecting future work:
 | 261205-twf | [audit M9] Guideline alert card stays non-tappable (owner option C), docs-only | 2026-12-05 | d6f7f702 | .planning/quick/261205-twf-audit-m9-guideline-alert-card-tap-action-owner-chose-option |
 | 261206-jaa | M3 DST-at-midnight: Calendar.days(in:) normalizes each step to start of day; monthlyBuckets uses days(in:) | 2026-12-06 | 9966cab1 | [261206-jaa-m3-dst-at-midnight-normalize-calendar-da](./quick/261206-jaa-m3-dst-at-midnight-normalize-calendar-da/) |
 | 261206-k7q | M6 follow-up: hide future chart slots from VoiceOver, shared chart formatter + unit-aware Audio Graph axis, labelled weekday chart, raw-key regression on all periods; M6/OBS-A closed | 2026-12-06 | 9c174edb | [261206-k7q-m6-follow-up-chart-accessibility-fixes-a](./quick/261206-k7q-m6-follow-up-chart-accessibility-fixes-a/) |
+| 261216-i0q | Weekday picker for the log reminder (Settings > Notifications) | 2026-12-16 | 07a0dd09 | [261216-i0q-reminder-weekdays-picker](./quick/261216-i0q-reminder-weekdays-picker/) |
 
 ### Roadmap Evolution
 
