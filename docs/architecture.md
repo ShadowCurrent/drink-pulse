@@ -66,7 +66,7 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
 - **List / Form text on the tint** (plan 0043): the system grey of section headers, footers and
   picker values is about 3.2–3.4:1 on the Light Frost tint and fails the 4.5:1 audit. Headers,
   hint footers and custom picker values use `Color.dpSecondaryText` (Light 4.96:1 on the tint);
-  a `.navigationLink` picker with a multi-line value sets it through `currentValueLabel`.
+  the guideline row sets it on its `LabeledContent` value.
   Permission-denied footer messages use `Color.dpDeniedText` (asset `DeniedText`, Light #B3261E,
   Dark #FF6961), not system red (about 3:1 on the Light tint); pinned by `DPSemanticColorsTests`.
 - **Style modifiers go on the control, not the `Section`.** A conditional modifier
@@ -135,7 +135,9 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   presentation modifiers) inside. Writes to `UserProfile` go through
   `UserProfile.touchingBinding(_:)`, which bumps `modifiedDate` only on a
   real change (LWW). Pickers use the Form default (menu) and switch to `.navigationLink` at
-  accessibility sizes. The Delete All Data row is `DeleteAllDataSection`; its logic lives in the
+  accessibility sizes. The guideline row is a `NavigationLink` to the app's own list
+  (`GuidelineSelectionView`, like Edit Drink's type list): the list a `.navigationLink` picker
+  pushes keeps the system greys and does not take the brand background. The Delete All Data row is `DeleteAllDataSection`; its logic lives in the
   feature-local `DeleteAllData` helper, called by the view with the view's context like
   `EventActions`: Health samples first, then one do/catch that deletes per object, resets and
   touches the profile and saves once (rollback on failure), and the recovery snapshots are cleared
@@ -287,7 +289,7 @@ fails; quick 261205-fjy)
     ADR-0015). `TabReselectScroller` picks the largest visible vertical scroll view and targets
     the expanded large-title inset, so the title unfolds.
   - The tab bar shows on a tab's root screen and hides while a screen is pushed over it (Edit
-    Drink and its type list, the Settings guideline picker, which always pushes, and the other
+    Drink and its type list, the Settings guideline list, and the other
     Settings pickers at accessibility sizes; owner decision, a HIG Tab bars deviation). `hidesBottomBarWhenPushed` has no effect, as each navigation controller is
     nested in the tab's hosting controller, so `TabBarVisibility` derives the state from the
     selected tab's stack and applies `UITabBarController.setTabBarHidden(_:animated:)`. It is

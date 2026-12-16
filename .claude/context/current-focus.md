@@ -2,7 +2,14 @@
 
 _Update this file at the end of every session._
 
-## Latest quick task: 261216-i0q reminder weekdays (2026-12-16)
+## Latest fix: guideline list in brand colours (2026-12-16)
+
+Settings > Guideline pushes `GuidelineSelectionView` (brand page and rows, Light and Dark) instead of the system
+picker list. Replaces decision D0043-3.
+
+- **Open:** the other Settings pickers still push the system grey list at accessibility text sizes.
+
+## Earlier quick task: 261216-i0q reminder weekdays (2026-12-16)
 
 Settings > Notifications: "Log Reminder" has a weekday picker under the time (`ReminderDaysRow`,
 `ReminderWeekdays`, one request per weekday in `ReminderService`). Scoped tests green, local commits, not pushed.

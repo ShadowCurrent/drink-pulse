@@ -6858,3 +6858,18 @@ no Swift file over 300 lines. Full suite not run; proposed to the owner.
 **What changed and why:** Owner request. AGENTS.md now prefers Swift Testing with `XCUIAutomation` for UI tests
 (Xcode 27.3), with XCTest as the documented exception while FB25692723 breaks the second `launch()` of a run, and a
 recheck on every new Xcode. Docs only, no code change.
+
+## 2026-12-16 — Guideline list in brand colours
+
+**What changed and why:** Settings > Guideline opened the list of a system `.navigationLink` picker, which keeps the
+system greys (Light page #F2F2F7, Dark page black, Dark rows #1C1C1E). The row is now a `NavigationLink` to the app's
+own `GuidelineSelectionView` with `brandListBackground()` and `brandRowBackground()`, like Edit Drink's type list.
+
+**Key decisions:** The owner replaced plan 0043 decision D0043-3 (system picker). The checkmark, the selected trait and
+the return after a choice are now app code. Official sources (Xcode documentation): `NavigationLinkPickerStyle`,
+`ContainerBackgroundPlacement.navigation`, `NavigationLink`; no new API.
+
+**Verification:** TDD. Three pixel tests in `GuidelinePickerUITests` compare the list with Settings (page in Light and
+Dark, row in Dark; the Light row is white in both). They failed on the system picker and pass with the new list.
+
+**Open:** the other Settings pickers still push the system grey list at accessibility text sizes. Full suite not run.
