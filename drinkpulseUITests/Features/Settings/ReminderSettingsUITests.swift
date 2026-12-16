@@ -1,5 +1,7 @@
 import XCTest
 
+/// Stays on XCTest: UI tests written with Swift Testing (new in Xcode 27.3) do not reattach to the
+/// app on the second `launch()` of a run (FB25692723, reproduced here on 2026-12-16).
 @MainActor
 final class ReminderSettingsUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -8,8 +10,8 @@ final class ReminderSettingsUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launchApp() {
-        app = XCUIApplication.dpMake()
+    private func launchApp(locale: UITestLocale = .english) {
+        app = XCUIApplication.dpMake(locale: locale)
         app.launchArguments += [
             "-dp_onboarding_done", "YES",
             "-dp_uitest", "YES",
@@ -81,6 +83,14 @@ final class ReminderSettingsUITests: XCTestCase {
         XCTAssertTrue(summary("Sat").exists, "Summary should still show the last day")
     }
 
+    func test_reminderDays_startOnSunday_inTheUSRegion() throws {
+        assertDayOrder(locale: .english, firstDay: "Sunday", summaryOfSundayAndFriday: "Sun, Fri")
+    }
+
+    func test_reminderDays_startOnMonday_inThePolishRegion() throws {
+        assertDayOrder(locale: .polish, firstDay: "Monday", summaryOfSundayAndFriday: "Fri, Sun")
+    }
+
     func test_reminderSection_showsHintCopy() throws {
         launchApp()
         openSettings()
@@ -94,6 +104,29 @@ final class ReminderSettingsUITests: XCTestCase {
     }
 
     // MARK: - Helpers
+
+    /// Buttons and summary follow the first weekday of the user's region.
+    private func assertDayOrder(locale: UITestLocale, firstDay: String, summaryOfSundayAndFriday: String) {
+        launchApp(locale: locale)
+        openSettings()
+        let toggle = app.switches["Log Reminder"]
+        if !toggle.waitForExistence(timeout: 5) {
+            app.swipeUp()
+        }
+        tapSwitch(toggle)
+        XCTAssertTrue(app.buttons["Friday"].waitForExistence(timeout: 5))
+
+        let week = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+        let onScreen = week.sorted { app.buttons[$0].frame.minX < app.buttons[$1].frame.minX }
+        let start = week.firstIndex(of: firstDay) ?? 0
+        XCTAssertEqual(onScreen, Array(week[start...] + week[..<start]))
+
+        for day in ["Monday", "Tuesday", "Wednesday", "Thursday", "Saturday"] {
+            app.buttons[day].tap()
+        }
+        XCTAssertTrue(summary(summaryOfSundayAndFriday).waitForExistence(timeout: 5),
+                      "Summary should list the days in the region's order")
+    }
 
     private func summary(_ text: String) -> XCUIElement {
         app.staticTexts[text]
