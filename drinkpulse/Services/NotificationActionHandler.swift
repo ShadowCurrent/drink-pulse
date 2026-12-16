@@ -20,7 +20,7 @@ final class NotificationActionHandler: NSObject, UNUserNotificationCenterDelegat
     /// Classifies a tapped notification for logging. Returns one of three constants, so the log
     /// line never carries the raw identifier or any payload field.
     static func tapKind(forIdentifier id: String) -> String {
-        if id == ReminderService.reminderIdentifier { return "daily" }
+        if ReminderService.allIdentifiers.contains(id) { return "daily" }
         if id == WeeklySummaryService.weeklySummaryIdentifier { return "weekly" }
         return "other"
     }
@@ -30,7 +30,7 @@ final class NotificationActionHandler: NSObject, UNUserNotificationCenterDelegat
     /// so tests can drive a tap without constructing `UNNotificationResponse`, which has no
     /// public initializer.
     static func route(identifier id: String, defaults: UserDefaults = .standard) async {
-        if id == ReminderService.reminderIdentifier {
+        if ReminderService.allIdentifiers.contains(id) {
             defaults.set(true, forKey: AppStorageKeys.pendingAddDrink)
             await MainActor.run {
                 NotificationCenter.default.post(name: Self.didTapReminder, object: nil)

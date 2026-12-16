@@ -55,6 +55,30 @@ struct NotificationActionHandlerTests {
         #expect(outcome.weeklyPosts == 0)
     }
 
+    @Test(arguments: 1...7)
+    func route_weekdayReminderIdentifier_opensAddDrink(weekday: Int) async {
+        let outcome = await routeAndObserve(identifier: "dp.daily.log.reminder.\(weekday)")
+
+        #expect(outcome.addDrinkFlag == true)
+        #expect(outcome.openInsightsFlag == nil)
+        #expect(outcome.reminderPosts == 1)
+        #expect(outcome.weeklyPosts == 0)
+    }
+
+    @Test(arguments: ["dp.daily.log.reminder.0", "dp.daily.log.reminder.8", "dp.daily.log.reminder.", "dp.daily.log.reminder.1.x"])
+    func reminderLikeIdentifier_isNotRoutedAsReminder(identifier: String) async {
+        let outcome = await routeAndObserve(identifier: identifier)
+
+        #expect(outcome.addDrinkFlag == nil)
+        #expect(outcome.reminderPosts == 0)
+        #expect(NotificationActionHandler.tapKind(forIdentifier: identifier) == "other")
+    }
+
+    @Test(arguments: 1...7)
+    func tapKind_weekdayReminderIdentifier_returnsDaily(weekday: Int) {
+        #expect(NotificationActionHandler.tapKind(forIdentifier: "dp.daily.log.reminder.\(weekday)") == "daily")
+    }
+
     @Test func route_weeklySummaryIdentifier_setsOpenInsightsFlagAndPostsWeeklyTapOnce() async {
         let outcome = await routeAndObserve(identifier: WeeklySummaryService.weeklySummaryIdentifier)
 

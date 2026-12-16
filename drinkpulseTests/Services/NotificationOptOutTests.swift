@@ -54,7 +54,7 @@ struct NotificationOptOutTests {
         await reminder.cancel()
 
         #expect(center.pendingIds == [WeeklySummaryService.weeklySummaryIdentifier])
-        #expect(center.removedBatches.last == [ReminderService.reminderIdentifier])
+        #expect(center.removedBatches.last == ReminderService.allIdentifiers)
     }
 
     @Test func weeklyCancel_leavesReminderPending_andRemovesOnlyWeeklyIdentifier() async throws {

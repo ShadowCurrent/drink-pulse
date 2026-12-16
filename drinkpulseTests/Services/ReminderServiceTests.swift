@@ -4,10 +4,15 @@ import UserNotifications
 @testable import drinkpulse
 
 final class FakeNotificationCenter: NotificationScheduling, @unchecked Sendable {
+    struct AddFailure: Error {}
+
     var authorizationResult = true
     var authorizationError: Error?
     var addError: Error?
+    /// 1-based number of the `add` call that throws once.
+    var failingAddNumber: Int?
 
+    private var addCallCount = 0
     private(set) var authCallCount = 0
     private(set) var addedRequests: [UNNotificationRequest] = []
     private(set) var removedBatches: [[String]] = []
@@ -20,7 +25,9 @@ final class FakeNotificationCenter: NotificationScheduling, @unchecked Sendable 
     }
 
     func add(_ request: UNNotificationRequest) async throws {
+        addCallCount += 1
         if let addError { throw addError }
+        if addCallCount == failingAddNumber { throw AddFailure() }
         addedRequests.append(request)
         pendingIds.append(request.identifier)
     }
@@ -48,7 +55,7 @@ func countingCenter(_ counter: CallCounter, _ center: NotificationScheduling) ->
 @MainActor
 struct ReminderServiceTests {
 
-    private func makeDefaults() -> UserDefaults {
+    func makeDefaults() -> UserDefaults {
         let defaults = UserDefaults(suiteName: "test.reminder.\(UUID().uuidString)")!
         return defaults
     }
@@ -98,7 +105,7 @@ struct ReminderServiceTests {
         #expect(fake.addedRequests.count == 2)
         #expect(fake.pendingIds == [ReminderService.reminderIdentifier])
         #expect(fake.removedBatches.count == 2)
-        #expect(fake.removedBatches.allSatisfy { $0 == [ReminderService.reminderIdentifier] })
+        #expect(fake.removedBatches.allSatisfy { $0 == ReminderService.allIdentifiers })
     }
 
     // MARK: - cancel
@@ -111,7 +118,7 @@ struct ReminderServiceTests {
         await service.cancel()
 
         #expect(fake.pendingIds.isEmpty)
-        #expect(fake.removedBatches.last == [ReminderService.reminderIdentifier])
+        #expect(fake.removedBatches.last == ReminderService.allIdentifiers)
     }
 
     // MARK: - requestAuthorization

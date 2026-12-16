@@ -80,6 +80,7 @@ enum UITestSeed {
         UserDefaults.standard.removeObject(forKey: AppStorageKeys.colorScheme)
         UserDefaults.standard.removeObject(forKey: AppStorageKeys.reminderHour)
         UserDefaults.standard.removeObject(forKey: AppStorageKeys.reminderMinute)
+        UserDefaults.standard.removeObject(forKey: AppStorageKeys.reminderWeekdays)
         UserDefaults.standard.removeObject(forKey: AppStorageKeys.pendingAddDrink)
     }
 

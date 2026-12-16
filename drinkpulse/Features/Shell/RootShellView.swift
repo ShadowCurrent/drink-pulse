@@ -32,7 +32,7 @@ struct RootShellView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.healthService) private var healthService
 
-    private let reminderService = ReminderService()
+    private let reminderService = ReminderService.shared
     private let weeklySummaryService = WeeklySummaryService()
 
     var body: some View {

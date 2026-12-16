@@ -17,6 +17,8 @@ final class SlowNotificationCenter: NotificationScheduling, @unchecked Sendable 
         case remove([String])
     }
 
+    struct AddFailure: Error {}
+
     private struct State: Sendable {
         var pending: [String] = []
         var addCallCount = 0
@@ -24,6 +26,13 @@ final class SlowNotificationCenter: NotificationScheduling, @unchecked Sendable 
         var released = false
         var continuation: CheckedContinuation<Void, Never>?
         var log: [Operation] = []
+    }
+
+    /// 1-based numbers of the `add` calls that throw `AddFailure`; a gated one throws after release.
+    private let failingAdds: Set<Int>
+
+    init(failingAdds: Set<Int> = []) {
+        self.failingAdds = failingAdds
     }
 
     private let state = OSAllocatedUnfairLock(initialState: State())
@@ -59,13 +68,12 @@ final class SlowNotificationCenter: NotificationScheduling, @unchecked Sendable 
 
     func add(_ request: UNNotificationRequest) async throws {
         let identifier = request.identifier
-        let isGated = state.withLock { state -> Bool in
+        let callNumber = state.withLock { state -> Int in
             state.addCallCount += 1
-            guard state.addCallCount == 1 else { return false }
-            state.addEntered = true
-            return true
+            if state.addCallCount == 1 { state.addEntered = true }
+            return state.addCallCount
         }
-        if isGated {
+        if callNumber == 1 {
             await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
                 // Store-or-resume is decided inside one locked section, so a release that
                 // arrived first is never lost and the continuation is resumed exactly once.
@@ -77,6 +85,7 @@ final class SlowNotificationCenter: NotificationScheduling, @unchecked Sendable 
                 if resumeNow { continuation.resume() }
             }
         }
+        if failingAdds.contains(callNumber) { throw AddFailure() }
         state.withLock { state in
             state.pending.removeAll { $0 == identifier }
             state.pending.append(identifier)
