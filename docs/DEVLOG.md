@@ -6822,3 +6822,33 @@ passed; every `<automated>` command passed; no compiler warnings; no Swift file 
 A2 protection class); support address and App Store ID constant (release blockers); REC-17 and Phase 15.1 approval;
 whether the wider out-of-space band after the 4.5 x raise is acceptable (deferred minor); close Phase 14 with
 `/gsd-verify-work 14`.
+
+## 2026-12-16 13:20 — Quick 261216-i0q: weekday picker for the log reminder
+
+**What changed and why:** The log reminder can fire on chosen weekdays, not only at a chosen time. Settings shows a
+"Days" row under "Time" (seven round buttons with a summary; one column of short names at accessibility sizes).
+The days are a `ReminderWeekdays` bit mask under `dp_reminder_weekdays`; a missing or invalid mask means every day,
+so existing users see no change. `ReminderService` adds one daily request for 7 days, otherwise one per weekday, and
+every schedule or cancel clears the legacy id and all weekday ids. Taps on every weekday id open Add Drink. Copy:
+"Log Reminder", "A nudge to log what you drank.". The UI prototype and its Developer links are gone.
+
+**Key decisions:**
+- The race check stores the identifiers the latest schedule or cancel wants, not only a cancel epoch: with several
+  adds per call, a superseded call must stop and drop the request it just added unless it is still wanted.
+- A failed add rolls back the requests of its own call and rethrows; no partial week stays pending.
+- `ReminderService.shared`: the shell and Settings had separate instances, so their counters could not see each other.
+- Tap routing matches the exact 8 identifiers, not a prefix.
+- Day order (buttons and summary) follows the system's first weekday; pinned by UI tests for the US and Polish regions.
+- UI tests stay on XCTest. Swift Testing with XCUIAutomation (Xcode 27.3 release notes, 95593221) was tried and rejected
+  for now: on the second `launch()` of a run the framework does not reattach to the app (FB25692723, reproduced
+  here; terminate-and-wait did not help). The same flows pass in XCTest.
+
+**Assertions changed on purpose:** the removed-identifier checks in `ReminderServiceTests`,
+`ReminderServiceCancellationTests` and `NotificationOptOutTests` now expect all 8 identifiers; the old copy in
+`ReminderSettingsUITests` and `SettingsUITests`.
+
+**Verification:** TDD red then green for the mask, service, routing and UI. Scoped runs on iPhone 18 Pro (iOS 27.3)
+via Xcode MCP: unit 88, `ReminderSettingsUITests` 5, one `SettingsUITests` method, all passed. No compiler warnings,
+no Swift file over 300 lines. Full suite not run; proposed to the owner.
+
+**Open:** full-suite decision; recheck FB25692723 on the next Xcode.

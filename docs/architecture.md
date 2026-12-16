@@ -172,7 +172,10 @@ injection (defaulting to the real adapter) so it is unit-testable with an
 injected fake — no real prompt or scheduled item in tests. Services are
 **not** data access (no `ModelContext`; reads stay on `@Query` per ADR-0004).
 See [ADR-0008](decisions/0008-services-layer.md). Members: `ReminderService`
-(+ `NotificationScheduling`); `HealthService` (+ `HealthWriting`,
+(+ `NotificationScheduling`; one `ReminderService.shared` instance serves the shell and Settings. The days
+are a `ReminderWeekdays` mask in `@AppStorage`, a missing or invalid mask means every day. All 7 days are one
+daily request `dp.daily.log.reminder`; fewer days are one request per weekday, `dp.daily.log.reminder.<1...7>`,
+because a calendar trigger takes one weekday. Every schedule and cancel clears all 8 identifiers); `HealthService` (+ `HealthWriting`,
 `HKHealthStore` adapter, `UITestHealthStore` stub) for Apple Health write-back —
 one shared instance is provided via `@Environment(\.healthService)` at the app
 root; the gated write/update/remove hooks live in `HealthWriteHooks` (Add Drink, Edit,
@@ -198,13 +201,19 @@ fails; quick 261205-fjy)
   handler as a stored property for the process lifetime. The `didReceive` callback
   logs the tap kind only (`daily`, `weekly` or `other`), and `init()` logs the
   assignment duration in milliseconds; neither line carries user data.
-- **Notification cancel epoch** (F3, Phase 10): `ReminderService` and
-  `WeeklySummaryService` each keep two private counters, a lifecycle epoch advanced
-  by every schedule and cancel and a cancel epoch recording the lifecycle value at
-  the latest cancel. After `add` returns, a schedule removes its own identifier only
-  when the latest lifecycle event is a cancel issued after it began, so an opt-out
-  during an in-flight schedule wins and a superseded schedule never removes a later
-  schedule's request. There is no `Task` cancellation or shielding involved.
+- **Notification cancel epoch** (F3, Phase 10): an opt-out during an in-flight
+  schedule wins, and a superseded schedule never removes a later schedule's request.
+  No `Task` cancellation or shielding is involved.
+  - `WeeklySummaryService` (one request) keeps a lifecycle epoch advanced by every
+    schedule and cancel, and a cancel epoch recording the lifecycle value at the latest
+    cancel. After `add` returns, it removes its own identifier only when the latest event
+    is a cancel issued after it began.
+  - `ReminderService` (up to 7 requests) keeps the lifecycle epoch and the identifiers the
+    latest event wants pending (none after a cancel). After each `add`, a superseded
+    schedule stops and removes the request it just added unless that identifier is wanted.
+    When an `add` throws, the schedule removes its own requests (unless a newer event owns
+    them) and rethrows, so a partial week never stays pending. The counters belong to one
+    instance, hence `ReminderService.shared`.
 - **Health remove resolution** (F2, Phase 10): the serialized `HealthService`
   remove resolves the current sample by its `dp_event_uuid` metadata first and uses
   the captured `healthKitUUID` only as a fallback when the lookup finds nothing or

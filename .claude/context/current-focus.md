@@ -2,6 +2,14 @@
 
 _Update this file at the end of every session._
 
+## Latest quick task: 261216-i0q reminder weekdays (2026-12-16)
+
+Settings > Notifications: "Log Reminder" has a weekday picker under the time (`ReminderDaysRow`,
+`ReminderWeekdays`, one request per weekday in `ReminderService`). Scoped tests green, local commits, not pushed.
+
+- **Open:** full-suite decision (owner). Swift Testing UI tests (Xcode 27.3) are blocked by FB25692723; recheck on
+  the next Xcode and then move UI tests off XCTest.
+
 ## Status: v1.5 Phase 14 built, all 5 plans done (2026-12-13)
 
 **2026-12-13:** 14-05 done: the safety net is proven end to end on real files (backup, rollback with
