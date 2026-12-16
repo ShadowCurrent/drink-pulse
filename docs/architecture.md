@@ -134,8 +134,9 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   `Section { } header: { } footer: { }`, with its feature state (`@AppStorage`, services,
   presentation modifiers) inside. Writes to `UserProfile` go through
   `UserProfile.touchingBinding(_:)`, which bumps `modifiedDate` only on a
-  real change (LWW). Pickers use the Form default (menu) and switch to `.navigationLink` at
-  accessibility sizes. The guideline row is a `NavigationLink` to the app's own list
+  real change (LWW). The five Preferences pickers share `PreferencePicker`: the Form default
+  (menu) at standard sizes, and Add / Edit Drink's `ServingOptionRow` pushing `ServingOptionList`
+  (brand colours) at accessibility sizes. The guideline row is a `NavigationLink` to the app's own list
   (`GuidelineSelectionView`, like Edit Drink's type list): the list a `.navigationLink` picker
   pushes keeps the system greys and does not take the brand background. The Delete All Data row is `DeleteAllDataSection`; its logic lives in the
   feature-local `DeleteAllData` helper, called by the view with the view's context like
@@ -289,8 +290,8 @@ fails; quick 261205-fjy)
     ADR-0015). `TabReselectScroller` picks the largest visible vertical scroll view and targets
     the expanded large-title inset, so the title unfolds.
   - The tab bar shows on a tab's root screen and hides while a screen is pushed over it (Edit
-    Drink and its type list, the Settings guideline list, and the other
-    Settings pickers at accessibility sizes; owner decision, a HIG Tab bars deviation). `hidesBottomBarWhenPushed` has no effect, as each navigation controller is
+    Drink and its type list, the Settings guideline list, and the
+    Preferences option lists at accessibility sizes; owner decision, a HIG Tab bars deviation). `hidesBottomBarWhenPushed` has no effect, as each navigation controller is
     nested in the tab's hosting controller, so `TabBarVisibility` derives the state from the
     selected tab's stack and applies `UITabBarController.setTabBarHidden(_:animated:)`. It is
     recomputed, never toggled, on a root screen's `viewWillAppear` / `viewWillDisappear`

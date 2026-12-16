@@ -2,12 +2,15 @@
 
 _Update this file at the end of every session._
 
-## Latest fix: guideline list in brand colours (2026-12-16)
+## Latest fix: Settings option lists in brand colours (2026-12-16)
+
+At accessibility text sizes the five Preferences pickers push `ServingOptionList` (brand page and rows, Light and
+Dark) through the shared `PreferencePicker`. Standard sizes keep the Form menu. Full suite not run.
+
+## Earlier fix: guideline list in brand colours (2026-12-16)
 
 Settings > Guideline pushes `GuidelineSelectionView` (brand page and rows, Light and Dark) instead of the system
 picker list. Replaces decision D0043-3.
-
-- **Open:** the other Settings pickers still push the system grey list at accessibility text sizes.
 
 ## Earlier quick task: 261216-i0q reminder weekdays (2026-12-16)
 

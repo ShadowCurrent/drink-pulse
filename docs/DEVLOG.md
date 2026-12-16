@@ -6873,3 +6873,22 @@ the return after a choice are now app code. Official sources (Xcode documentatio
 Dark, row in Dark; the Light row is white in both). They failed on the system picker and pass with the new list.
 
 **Open:** the other Settings pickers still push the system grey list at accessibility text sizes. Full suite not run.
+
+## 2026-12-16 14:00 — Preferences option lists in brand colours at accessibility sizes
+
+**What changed and why:** At AX1 to AX5 the five Preferences pickers (Appearance, Volume Unit, Alcohol Unit, Strength
+Step, Currency) pushed the system grey list of a `.navigationLink` picker. They now share `PreferencePicker`: the Form
+menu at standard sizes, `ServingOptionRow` with `ServingOptionList` at accessibility sizes. This closes the open point
+of the guideline entry above. Writes still go through `touchingBinding` and `@AppStorage`.
+
+**Key decisions:** Owner decision 2026-12-16. Add Drink's generic row and list are reused instead of a second copy. At
+accessibility sizes the row now shows the title over the value, as in Add Drink. Official sources (Xcode documentation):
+`NavigationLinkPickerStyle` (pushes a system "List-style picker view"), `NavigationLink` with a view destination,
+`scrollContentBackground(_:)`; no new API, no new audit exemption.
+
+**Verification:** TDD. Three pixel tests in `PreferencePickerAX5UITests` failed on colour with the system list (for
+example the Light page, [242, 242, 247] against [230, 234, 244]) and pass now; the selection test passed before and after.
+Scoped run on iPhone 18 Pro (iOS 27.3) via Xcode MCP: 7 of 7 passed (the new class, `SettingsDynamicTypeUITests`,
+`test_settings_ax5_hasNoAuditIssues`). Previews checked in Light, Dark and AX5.
+
+**Open:** Full suite not run.
