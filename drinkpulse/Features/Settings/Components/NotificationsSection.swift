@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// Daily reminder and weekly summary in one section (plan 0043 D0043-1). Owns both
+/// Log reminder and weekly summary in one section (plan 0043 D0043-1). Owns both
 /// `permissionDenied` flags so the footer can show each hint, or its denied message in red
 /// (D0043-2).
 struct NotificationsSection: View {

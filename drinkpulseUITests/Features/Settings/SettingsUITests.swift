@@ -175,13 +175,13 @@ final class SettingsUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Reminders"].exists,
                        "The separate 'Reminders' section header should be gone")
 
-        let reminder = app.switches["Daily Reminder"]
+        let reminder = app.switches["Log Reminder"]
         let weekly = app.switches["Weekly Summary"]
         scrollUntilExists(weekly)
-        XCTAssertTrue(reminder.exists, "Daily Reminder switch should be in Notifications")
+        XCTAssertTrue(reminder.exists, "Log Reminder switch should be in Notifications")
         XCTAssertTrue(weekly.exists, "Weekly Summary switch should be in Notifications")
 
-        let reminderHint = app.staticTexts["A daily nudge to log what you drank."]
+        let reminderHint = app.staticTexts["A nudge to log what you drank."]
         let weeklyHint = app.staticTexts["A weekly note on how this week compares to last."]
         scrollUntilExists(weeklyHint)
         XCTAssertTrue(reminderHint.exists, "Reminder hint should show in the section footer")

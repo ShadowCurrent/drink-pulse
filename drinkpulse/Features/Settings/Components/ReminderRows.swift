@@ -1,15 +1,16 @@
 import OSLog
 import SwiftUI
 
-/// Daily reminder rows inside `NotificationsSection`: toggle, time when on, Open Settings when
+/// Log reminder rows inside `NotificationsSection`: toggle, time and days when on, Open Settings when
 /// denied. The hint / denied line is the section footer, so `permissionDenied` is owned there.
 struct ReminderRows: View {
     @AppStorage(AppStorageKeys.reminderEnabled) private var enabled = false
     @AppStorage(AppStorageKeys.reminderHour) private var hour = ReminderService.defaultHour
     @AppStorage(AppStorageKeys.reminderMinute) private var minute = ReminderService.defaultMinute
+    @AppStorage(AppStorageKeys.reminderWeekdays) private var weekdays = ReminderWeekdays.everyDay
     @Binding var permissionDenied: Bool
 
-    private let service = ReminderService()
+    private let service = ReminderService.shared
     private let logger = Logger(subsystem: "com.drinkpulse.app", category: "ReminderSection")
 
     var body: some View {
@@ -21,6 +22,7 @@ struct ReminderRows: View {
                 selection: timeBinding,
                 displayedComponents: .hourAndMinute
             )
+            ReminderDaysRow(days: weekdaysBinding)
         }
 
         if permissionDenied {
@@ -62,6 +64,16 @@ struct ReminderRows: View {
         )
     }
 
+    private var weekdaysBinding: Binding<ReminderWeekdays> {
+        Binding(
+            get: { weekdays.normalized },
+            set: { newValue in
+                weekdays = newValue
+                Task { await reschedule() }
+            }
+        )
+    }
+
     // MARK: - Actions
 
     private func enable() async {
@@ -74,7 +86,7 @@ struct ReminderRows: View {
             }
             permissionDenied = false
             enabled = true
-            try await service.schedule(hour: hour, minute: minute)
+            try await service.schedule(hour: hour, minute: minute, weekdays: weekdays)
         } catch {
             enabled = false
             permissionDenied = true
@@ -84,7 +96,7 @@ struct ReminderRows: View {
 
     private func reschedule() async {
         do {
-            try await service.schedule(hour: hour, minute: minute)
+            try await service.schedule(hour: hour, minute: minute, weekdays: weekdays)
         } catch {
             logger.error("Reminder reschedule failed: \(error.localizedDescription)")
         }

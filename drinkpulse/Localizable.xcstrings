@@ -2444,7 +2444,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A daily nudge to log what you drank."
+            "value" : "A nudge to log what you drank."
           }
         }
       }
@@ -2477,7 +2477,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daily Reminder"
+            "value" : "Log Reminder"
           }
         }
       }
