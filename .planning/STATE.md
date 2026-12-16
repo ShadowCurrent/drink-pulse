@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-12-11)
 Phase: 14 (Store recovery hardening: safety net) — EXECUTING
 Plan: 5 of 5 (14-01, 14-02 complete)
 Status: Phase complete — ready for verification
-Last activity: 2026-12-12 — Completed 14-01 (diagnose-only store open)
+Last activity: 2026-12-16 - Completed quick task 261216-i0q: weekday picker for the log reminder
 
 Progress: [███░░░░░░░] 29%
 
