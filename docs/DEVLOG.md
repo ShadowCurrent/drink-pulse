@@ -6920,3 +6920,44 @@ picker itself is not covered. XCTest because of FB25692723.
 class and the unreadable-file import test).
 
 **Open:** Full suite not run.
+
+## 2026-12-17 11:09 — iPhone Duo: "Today" button and tab bar on swipe back
+
+**What changed and why:** Two bugs on iPhone Duo (iOS 27.3), both confirmed on the simulator first.
+(1) The text-only "Today" button covered the Insights title and moved to the overflow menu after a scroll. In Insights
+and the History calendar it is now `Button(_:systemImage:action:)` with the `calendar` symbol and the title "Today", on
+every iPhone; identifiers are unchanged. (2) The tabs appeared at the start of a swipe back, because the system draws the
+vertical bar outside `tabBar` and ignores its alpha and transform. `TabBarVisibility` now keeps a vertical bar hidden
+while the finger drags and shows it when the finger lifts and the pop goes on, or at once after a tap on Back.
+
+**Key decisions:** The owner first asked for the bar after the pop, then found that too late (2026-12-17). Rejected:
+`setTabBarHidden(false, animated: true)` after the pop (appears in one frame, even 1 s later) and the same call inside
+`UIView.animate` (slides in diagonally or dims the icons at the end). During the running pop the plain call gets the
+system animation. The horizontal bar keeps its animation, also on Duo. Official sources: HIG "Designing for iPhone Duo"
+(prefer a symbol in vertical bars) and "Icons" (`calendar`); `UITraitCollection.verticalBarEdge` (iOS 27.1, behind
+`#available`); `UIViewControllerTransitionCoordinator.notifyWhenInteractionChanges(_:)` and `isCancelled`;
+`UITabBarController.setTabBarHidden(_:animated:)` (iOS 18).
+
+**Verification:** TDD. Build with 0 warnings. Scoped runs via Xcode MCP: iPhone 18 Pro 40 of 40, iPhone Duo 23 of 23.
+`TabBarVisibility.swift` coverage 100%. Video frames on Duo: full swipe (folded, open in landscape, open in portrait),
+cancelled swipe and Back (folded). XCUITest cannot query the bar during a gesture or judge the animation, so unit tests
+with a fake transition coordinator and the videos cover that part.
+
+**Open:** The owner decides whether the icon stays. Full suite not run.
+
+## 2026-12-17 15:57 — "Today" is a word again, with a day-number icon only on iPhone Duo
+
+**What changed and why:** Follow-up to the entry above. The owner rejected the `calendar` icon: it does not say "back to
+today". The new shared `TodayToolbarItem` (Insights, History calendar) shows the word "Today" in a horizontal bar, as
+before the trial. Only iPhone Duo's vertical bar shows an icon, a calendar with today's day number, such as `17.calendar`.
+
+**Key decisions:** Owner decision. Rejected: the day-number icon on every iPhone, and a text button in the page content.
+Official sources: `EnvironmentValues.toolbarVerticalEdge` (iOS 27.1, behind `#available`; `nil` where the system never
+places a vertical bar); HIG "Designing for iPhone Duo" (text stays in a horizontal bar); SF Symbols `1.calendar` to
+`31.calendar` (iOS 26). The title stays "Today" for VoiceOver.
+
+**Verification:** TDD. Two UI tests failed on the icon (36 pt wide) and pass now; unit tests cover the symbol for all 31
+days and the time zone. Build with 0 warnings. Scoped runs: iPhone 18 Pro 35 of 35 results, iPhone Duo 2 of 2. Checked on
+Duo: folded (icon), open in portrait (word), folded again (icon).
+
+**Open:** Full suite not run.

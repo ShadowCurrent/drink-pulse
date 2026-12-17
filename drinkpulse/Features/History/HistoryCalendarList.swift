@@ -52,12 +52,10 @@ struct HistoryCalendarList: View {
         .overlay { DPMotionProbe(site: "historyCalendar", reduceMotion: reduceMotion) }
         .toolbar {
             if !isAtToday {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(String(localized: "history.calendar.today")) {
-                        selectedDay = Calendar.current.startOfDay(for: .now)
-                        visibleMonth = .now
-                    }
-                    .accessibilityIdentifier("history.calendar.today")
+                TodayToolbarItem(title: String(localized: "history.calendar.today"),
+                                 identifier: "history.calendar.today") {
+                    selectedDay = Calendar.current.startOfDay(for: .now)
+                    visibleMonth = .now
                 }
             }
         }

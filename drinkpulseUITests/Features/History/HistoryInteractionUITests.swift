@@ -104,6 +104,8 @@ final class HistoryInteractionUITests: XCTestCase {
         XCTAssertTrue(previous.isEnabled, "An earlier month with data should be reachable")
         previous.tap()
         XCTAssertTrue(todayButton.waitForExistence(timeout: 5), "Paging back should show Today")
+        XCTAssertEqual(todayButton.label, "Today", "VoiceOver still reads the title")
+        app.dpAssertTodayFitsBar(todayButton)
 
         todayButton.tap()
         XCTAssertTrue(calendarDayCellForToday().waitForExistence(timeout: 5),

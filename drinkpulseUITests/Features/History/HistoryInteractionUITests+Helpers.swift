@@ -4,7 +4,7 @@ import XCTest
 extension HistoryInteractionUITests {
 
     func openHistoryTab() {
-        let tab = app.tabBars.buttons["History"]
+        let tab = app.dpTab("History")
         XCTAssertTrue(tab.waitForExistence(timeout: 10),
                       "History tab should be accessible after launch")
         tab.tap()

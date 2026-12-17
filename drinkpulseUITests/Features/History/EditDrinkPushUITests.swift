@@ -23,12 +23,11 @@ final class EditDrinkPushUITests: XCTestCase {
     func test_tapRow_pushesEditDrink_withBackButton() throws {
         launch()
         openEdit()
-        XCTAssertTrue(editBar.buttons["BackButton"].waitForExistence(timeout: 5),
+        XCTAssertTrue(app.buttons["BackButton"].waitForExistence(timeout: 5),
                       "Edit Drink is pushed: the system Back button is shown")
-        let historyTab = app.tabBars.buttons["History"]
         XCTAssertTrue(waitUntil { !historyTab.exists || !historyTab.isHittable },
                       "A pushed Edit hides the tab bar")
-        editBar.buttons["BackButton"].tap()
+        app.buttons["BackButton"].tap()
         XCTAssertTrue(waitUntil { historyTab.exists && historyTab.isHittable },
                       "Going back to History shows the tab bar again")
     }
@@ -43,11 +42,10 @@ final class EditDrinkPushUITests: XCTestCase {
             thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)),
             withVelocity: .slow, thenHoldForDuration: 0.3
         )
-        let historyTab = app.tabBars.buttons["History"]
         XCTAssertTrue(editBar.waitForExistence(timeout: 5), "A short swipe stays on Edit Drink")
         XCTAssertTrue(waitUntil { !historyTab.exists || !historyTab.isHittable },
                       "The tab bar stays hidden after a cancelled swipe back")
-        editBar.buttons["BackButton"].tap()
+        app.buttons["BackButton"].tap()
         XCTAssertTrue(waitUntil { historyTab.exists && historyTab.isHittable },
                       "Back still shows the tab bar")
     }
@@ -112,6 +110,8 @@ final class EditDrinkPushUITests: XCTestCase {
 
     // MARK: - Helpers
 
+    private var historyTab: XCUIElement { app.dpTab("History") }
+
     private var editBar: XCUIElement { app.navigationBars["Edit Drink"] }
 
     private func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
@@ -124,7 +124,7 @@ final class EditDrinkPushUITests: XCTestCase {
     }
 
     private func openEdit() {
-        let tab = app.tabBars.buttons["History"]
+        let tab = app.dpTab("History")
         XCTAssertTrue(tab.waitForExistence(timeout: 10))
         tab.tap()
         let beer = row(containing: "500 ml")

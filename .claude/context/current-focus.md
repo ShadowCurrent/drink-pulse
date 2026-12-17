@@ -2,7 +2,12 @@
 
 _Update this file at the end of every session._
 
-## Latest fix: Settings option lists in brand colours (2026-12-16)
+## Latest fix: iPhone Duo "Today" button and tab bar on swipe back (2026-12-17)
+
+"Today" in Insights and the History calendar is the shared `TodayToolbarItem`: the word in a horizontal bar, a calendar
+with today's day number in Duo's vertical bar (owner decision). On Duo's vertical bar the tabs come in when the finger lifts, never during the drag. Checked by the owner on Duo. Full suite not run.
+
+## Earlier fix: Settings option lists in brand colours (2026-12-16)
 
 At accessibility text sizes the five Preferences pickers push `ServingOptionList` (brand page and rows, Light and
 Dark) through the shared `PreferencePicker`. Standard sizes keep the Form menu. Full suite not run.
@@ -158,7 +163,8 @@ simulator, 0 warnings, no production code changed. Next: the owner's decisions i
   root `viewWillAppear`/`viewWillDisappear` (`HistoryHostingController`, `TabBarVisibilitySync` behind each SwiftUI tab root), tab selection,
   `viewIsAppearing`, `UIScene.willEnterForegroundNotification`. On pop the bar fades and slides in with
   the swipe progress (`animateAlongsideTransition(in:)`), tappable only after the pop; cancelled swipe
-  hides it without a flash; Reduce Motion fades only. `HistoryPushedHostingController` was removed.
+  hides it without a flash; Reduce Motion fades only. iPhone Duo's vertical bar stays hidden during the
+  drag and comes in with the system animation when the finger lifts. `HistoryPushedHostingController` was removed.
 - **Next (owner-agreed 2026-12-05): audit execution grouping** in `.planning/AUDIT-BACKLOG-2026-11-30.md`, section "Execution grouping". Groups 1 (M13, M2) and the runnable part of group 2 (M1 done, M10 tried and reverted) are complete and pushed. Remaining, in suggested order (full list in the backlog subsection "Remaining after 2026-12-05"):
   1. Group 2 rest: M7 done 2026-12-05 (quick 261205-twe: band "0%", "No drinks in previous <period>"; on 2026-12-06 the owner changed the running period to compare with the whole previous period; local commits, nothing pushed); M9 closed 2026-12-05 (quick 261205-twf, owner option C: the guideline alert card stays non-tappable, docs only). Group 2 is complete.
   2. Group 3: one phase "Search and suggestions" (M11 + M12).

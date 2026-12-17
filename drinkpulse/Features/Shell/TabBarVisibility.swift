@@ -25,10 +25,13 @@ enum TabBarVisibility {
 
     /// Applies the state for the selected tab. Called when a tab or a root screen appears or
     /// disappears, and when the app returns to the foreground.
-    /// With a `coordinator` (a push or pop in progress), showing the bar follows the transition.
+    /// With a `coordinator` (a push or pop in progress), showing the bar follows the transition,
+    /// or waits until the finger lifts when the bar is vertical. `isBarVertical` is read from the
+    /// controller's traits unless a test sets it.
     static func update(
         _ controller: UITabBarController, animated: Bool,
-        coordinator: (any UIViewControllerTransitionCoordinator)? = nil
+        coordinator: (any UIViewControllerTransitionCoordinator)? = nil,
+        isBarVertical: Bool? = nil
     ) {
         // A reveal in flight settles itself when its transition ends (see `reveal`).
         guard !revealing.contains(ObjectIdentifier(controller)) else { return }
@@ -36,13 +39,51 @@ enum TabBarVisibility {
         guard hidden != controller.isTabBarHidden else { return }
         logger.debug("Tab bar hidden: \(hidden)")
         if !hidden, animated, let coordinator {
-            reveal(controller, alongside: coordinator)
+            if isBarVertical ?? hasVerticalBar(controller) {
+                show(controller, with: coordinator)
+            } else {
+                reveal(controller, alongside: coordinator)
+            }
         } else {
             controller.setTabBarHidden(hidden, animated: animated)
         }
     }
 
-    /// Fades and slides the bar in over the whole pop, driven by the swipe-back
+    /// Whether the system places the tabs in its vertical bar (iPhone Duo, except the inner
+    /// display in portrait). The trait gives the preferred edge even while the bar is hidden.
+    private static func hasVerticalBar(_ controller: UITabBarController) -> Bool {
+        guard #available(iOS 27.1, *) else { return false }
+        return controller.traitCollection.verticalBarEdge != .unspecified
+    }
+
+    /// Vertical bar: the system draws the tabs outside `tabBar`, so its alpha and transform do not
+    /// affect them and `reveal` would show them at once. The bar stays hidden while the finger
+    /// drags the screen and comes in with the rest of the pop once the finger lifts
+    /// (`notifyWhenInteractionChanges(_:)`), or with the whole pop after a tap on Back. A
+    /// cancelled swipe never shows it. The system animates the change only while the pop is still
+    /// running; after it the bar would appear in one frame (measured on iOS 27.3).
+    private static func show(
+        _ controller: UITabBarController,
+        with coordinator: any UIViewControllerTransitionCoordinator
+    ) {
+        guard coordinator.isInteractive else {
+            return controller.setTabBarHidden(false, animated: true)
+        }
+        let key = ObjectIdentifier(controller)
+        let settle = {
+            revealing.remove(key)
+            update(controller, animated: true)
+        }
+        revealing.insert(key)
+        // A cancelled pop settles at its end, when the stack holds the pushed screen again.
+        coordinator.notifyWhenInteractionChanges { context in
+            if !context.isInteractive, !context.isCancelled { settle() }
+        }
+        let started = coordinator.animate(alongsideTransition: nil, completion: { _ in settle() })
+        if !started { settle() }
+    }
+
+    /// Horizontal bar: fades and slides the bar in over the whole pop, driven by the swipe-back
     /// progress when the pop is interactive, and makes it tappable only once the pop has finished
     /// (`UIViewControllerTransitionCoordinator.animateAlongsideTransition(in:animation:completion:)`:
     /// the bar is outside the transition's container view). A cancelled swipe hides it again.
@@ -86,7 +127,7 @@ enum TabBarVisibility {
 
     private static let revealOffset: CGFloat = 24
 
-    /// Tab bar controllers whose bar is fading in alongside a transition.
+    /// Tab bar controllers whose bar is fading in alongside a transition or waiting for the finger to lift.
     @MainActor private static var revealing: Set<ObjectIdentifier> = []
 }
 

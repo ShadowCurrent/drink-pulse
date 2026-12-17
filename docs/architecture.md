@@ -297,10 +297,16 @@ fails; quick 261205-fjy)
     recomputed, never toggled, on a root screen's `viewWillAppear` / `viewWillDisappear`
     (`HistoryHostingController`; `TabBarVisibilitySync` behind each SwiftUI tab root), on tab
     selection, on `viewIsAppearing` and on `UIScene.willEnterForegroundNotification`. On a pop the
-    bar is shown at once but transparent and not tappable; it fades and slides in over the whole
+    horizontal bar is shown at once but transparent and not tappable; it fades and slides in over the whole
     transition through `animateAlongsideTransition(in:animation:completion:)` (so a
     swipe back drives it by its progress) and becomes tappable when the pop finishes. A
-    cancelled swipe hides it again; Reduce Motion drops the slide. A tab
+    cancelled swipe hides it again; Reduce Motion drops the slide. In iPhone Duo's vertical bar
+    (`UITraitCollection.verticalBarEdge`, iOS 27.1) the system draws the tabs outside `tabBar`, so
+    that animation has no effect on them: there the bar stays hidden while the finger drags and
+    comes in with the rest of the pop once it lifts (`notifyWhenInteractionChanges(_:)`), or with
+    the whole pop after a tap on Back; a cancelled swipe never shows it. The system animates
+    `setTabBarHidden(false, animated: true)` only while the pop is still running; after it the bar
+    would appear in one frame. A tab
     reselect therefore only ever reaches a root screen (scroll to top); the pop-to-root path in
     `TabReselect` stays for a bar shown over a pushed screen.
   - Each page is the root of its own `UIHostingController`, which does not inherit this view's
@@ -342,7 +348,10 @@ fails; quick 261205-fjy)
   custom sheet-action bar (`SheetActionsModifier` is gone). Row labels use explicit primary
   ink and drop the decorative emoji at accessibility sizes (audit, plan 0047 Task 6).
 - In-tab controls: Insights keeps its period picker as the first content row, the navigator
-  under it, and a "Today" toolbar button (`.topBarLeading`) off the current period (plan 0046). History
+  under it, and a "Today" toolbar button (`.topBarLeading`) off the current period (plan 0046). "Today" here and in
+  the History calendar is the shared `TodayToolbarItem`: the word in a horizontal bar; in iPhone Duo's
+  vertical bar (`EnvironmentValues.toolbarVerticalEdge`, iOS 27.1) a calendar symbol with today's day
+  number, because a text-only item stays out of that bar and covers the large title. History
   puts its List / Calendar control in the bar (inline title, `+` stays) and switches modes with a
   plain state change (no slide). Since quick 261129-ggr (ADR-0015) the control is a
   `UISegmentedControl` in `navigationItem.titleView` of a UIKit navigation controller whose root is

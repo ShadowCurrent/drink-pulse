@@ -4,6 +4,13 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ---
 
+## "Today" icon in iPhone Duo's vertical bar (2026-12-17)
+
+**Question**: Is there a better SF Symbol than the calendar with today's day number (`17.calendar`)?
+
+**Current state**: accepted for now by the owner, who wants to look for a clearer symbol later. Only Duo's vertical
+bar is affected (`TodayToolbarItem`); horizontal bars show the word "Today".
+
 ## v1.5 Phase 12 store evidence: what is still unverified on a device (2026-12-07)
 
 **Resolved in Phase 12:**
@@ -51,7 +58,8 @@ If it shows again, the `Shell` log category records each visibility change (a Bo
 
 **(g) Test gaps recorded as excluded UIKit glue.** The Reduce Motion branch of the reveal (system
 setting, no injection point), the progress-driven fade during a real swipe (XCUITest cannot query
-mid-gesture; hand check on device), and `UIKitTabShell.Coordinator.tabBarController(_:shouldSelectTab:)`
+mid-gesture; hand check on device; the same holds for iPhone Duo's vertical bar, checked frame by frame
+on video 2026-12-17), and `UIKitTabShell.Coordinator.tabBarController(_:shouldSelectTab:)`
 (covered by `test_reselectingSelectedTab_scrollsPageBackToTop`). Minor, test only: `waitUntil` is
 duplicated in `UIKitTabShellUITests` and `EditDrinkPushUITests`.
 

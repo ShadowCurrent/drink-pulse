@@ -29,9 +29,9 @@ struct InsightsView: View {
         .brandNavigationTitle("tab.insights")
         .toolbar {
             if !vm.isAllTime, !vm.isCurrentPeriod {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(String(localized: "insights.nav.today")) { step(-vm.activeOffset) }
-                        .accessibilityIdentifier("insights.nav.todayButton")
+                TodayToolbarItem(title: String(localized: "insights.nav.today"),
+                                 identifier: "insights.nav.todayButton") {
+                    step(-vm.activeOffset)
                 }
             }
             AddDrinkToolbarItem()

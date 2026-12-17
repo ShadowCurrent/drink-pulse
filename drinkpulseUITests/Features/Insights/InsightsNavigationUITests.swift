@@ -17,7 +17,7 @@ final class InsightsNavigationUITests: XCTestCase {
             "-dp_uitest_dataset", dataset,
         ]
         app.launch()
-        let tab = app.tabBars.buttons["Insights"]
+        let tab = app.dpTab("Insights")
         XCTAssertTrue(tab.waitForExistence(timeout: 10), "Insights tab should be visible")
         tab.tap()
         XCTAssertTrue(app.navigationBars["Insights"].waitForExistence(timeout: 5))
@@ -40,6 +40,25 @@ final class InsightsNavigationUITests: XCTestCase {
         todayButton.tap()
         XCTAssertTrue(app.staticTexts["This week"].waitForExistence(timeout: 5))
         XCTAssertTrue(todayButton.waitForNonExistence(timeout: 5), "Today button should go on the current period")
+    }
+
+    /// Regression (iPhone Duo): a text-only button covered the title and moved into the overflow
+    /// menu on the first scroll, for good.
+    func test_todayButton_fitsBar_andStaysAfterScrolling() throws {
+        launchApp()
+        XCTAssertTrue(previousButton.waitForExistence(timeout: 10))
+        previousButton.tap()
+        XCTAssertTrue(todayButton.waitForExistence(timeout: 5))
+        XCTAssertEqual(todayButton.label, "Today", "VoiceOver still reads the title")
+        app.dpAssertTodayFitsBar(todayButton)
+
+        app.dpScroll(by: 60)
+        XCTAssertTrue(todayButton.exists && todayButton.isHittable, "Today stays after a short scroll")
+        app.dpScroll(by: -200)
+        XCTAssertTrue(todayButton.exists && todayButton.isHittable, "Today stays back at the top")
+
+        todayButton.tap()
+        XCTAssertTrue(app.staticTexts["This week"].waitForExistence(timeout: 5))
     }
 
     // D0046-9: the navigator is hidden in All; the chart stays.
