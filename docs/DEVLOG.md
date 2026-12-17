@@ -6892,3 +6892,31 @@ Scoped run on iPhone 18 Pro (iOS 27.3) via Xcode MCP: 7 of 7 passed (the new cla
 `test_settings_ax5_hasNoAuditIssues`). Previews checked in Light, Dark and AX5.
 
 **Open:** Full suite not run.
+
+## 2026-12-16 20:48 — Item-based alerts in the Settings data section
+
+**What changed and why:** Four alerts in `DataSection` (confirm CSV import, import result, import error, export error)
+now use `alert(_:item:actions:message:)` instead of hand-written `Binding(get:set:)` values. No intended behaviour
+change. `executeDCImport` takes the CSV from the alert's item and still clears `pendingDC` before it sets the result.
+
+**Key decisions:** Official sources: Xcode documentation for `alert(_:item:actions:message:)` (the system sets the item to
+`nil` when an action is tapped) and the iOS 27.3 SDK interface, where the overload is emitted into the client, so it
+needs no `#available` check at the 27.0 deployment target.
+
+**Verification:** Build clean, 0 warnings. `ExportUITests` 5 of 5 passed on iPhone 18 Pro (iOS 27.3) via Xcode MCP.
+
+**Open:** No UI test covers the confirm-import and import-result alerts. Full suite not run.
+
+## 2026-12-16 21:14 — UI tests for the CSV import alerts
+
+**What changed and why:** `CSVImportUITests` closes the open point of the entry above: the confirm alert (row count), the
+result alert (2 imported, 1 failed), and Cancel (nothing imported, the import can start again).
+
+**Key decisions:** New Debug-only hook `-dp_uitest_sample_csv YES` (`UITestSeed+CSVImport.swift`), honored only with
+`-dp_uitest`. It feeds a synthetic file to the real import path, so the tests do not drive the system file picker. The
+picker itself is not covered. XCTest because of FB25692723.
+
+**Verification:** Build clean, 0 warnings. Scoped run on iPhone 18 Pro (iOS 27.3) via Xcode MCP: 3 of 3 passed (the new
+class and the unreadable-file import test).
+
+**Open:** Full suite not run.

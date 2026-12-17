@@ -30,6 +30,8 @@ struct DataSection: View {
                     let missing = FileManager.default.temporaryDirectory
                         .appendingPathComponent("dp-uitest-missing.csv")
                     prepareDCImport(.success(missing))
+                } else if let sample = UITestSeed.sampleCSVImport() {
+                    prepareDCImport(sample)
                 } else {
                     showDCImporter = true
                 }
@@ -57,46 +59,31 @@ struct DataSection: View {
         }
         .alert(
             String(localized: "settings.data.confirmDC.title"),
-            isPresented: Binding(
-                get: { pendingDC != nil },
-                set: { if !$0 { pendingDC = nil } }
-            )
-        ) {
-            Button(String(localized: "action.import")) { executeDCImport() }
-            Button(String(localized: "action.cancel"), role: .cancel) { pendingDC = nil }
-        } message: {
-            if let p = pendingDC {
-                Text(String(
-                    format: String(localized: "settings.data.confirmDC.message"),
-                    p.count
-                ))
-            }
+            item: $pendingDC
+        ) { pending in
+            Button(String(localized: "action.import")) { executeDCImport(pending.csv) }
+            Button(String(localized: "action.cancel"), role: .cancel) { }
+        } message: { pending in
+            Text(String(
+                format: String(localized: "settings.data.confirmDC.message"),
+                pending.count
+            ))
         }
         .alert(
             String(localized: "settings.data.result.title"),
-            isPresented: Binding(
-                get: { importResult != nil },
-                set: { if !$0 { importResult = nil } }
-            )
-        ) {
-            Button(String(localized: "action.ok"), role: .cancel) { importResult = nil }
-        } message: {
-            if let r = importResult {
-                Text(resultMessage(r))
-            }
+            item: $importResult
+        ) { _ in
+            Button(String(localized: "action.ok"), role: .cancel) { }
+        } message: { result in
+            Text(resultMessage(result))
         }
         .alert(
             String(localized: "settings.data.importError.title"),
-            isPresented: Binding(
-                get: { importError != nil },
-                set: { if !$0 { importError = nil } }
-            )
-        ) {
-            Button(String(localized: "action.ok"), role: .cancel) { importError = nil }
-        } message: {
-            if let msg = importError {
-                Text(msg)
-            }
+            item: $importError
+        ) { _ in
+            Button(String(localized: "action.ok"), role: .cancel) { }
+        } message: { message in
+            Text(message)
         }
         .background {
             Color.clear.fileExporter(
@@ -119,16 +106,11 @@ struct DataSection: View {
         }
         .alert(
             String(localized: "settings.data.export.error.title"),
-            isPresented: Binding(
-                get: { exportError != nil },
-                set: { if !$0 { exportError = nil } }
-            )
-        ) {
-            Button(String(localized: "action.ok"), role: .cancel) { exportError = nil }
-        } message: {
-            if let msg = exportError {
-                Text(msg)
-            }
+            item: $exportError
+        ) { _ in
+            Button(String(localized: "action.ok"), role: .cancel) { }
+        } message: { message in
+            Text(message)
         }
 
         DeleteAllDataSection()
@@ -192,10 +174,10 @@ struct DataSection: View {
         pendingDC = (csv, count)
     }
 
-    private func executeDCImport() {
-        guard let p = pendingDC else { return }
+    private func executeDCImport(_ csv: String) {
+        // Cleared before the result is set, so the two alerts never compete.
         pendingDC = nil
-        importResult = DrinkControlImporter().importCSV(p.csv, into: modelContext)
+        importResult = DrinkControlImporter().importCSV(csv, into: modelContext)
     }
 
     // MARK: - Result message
