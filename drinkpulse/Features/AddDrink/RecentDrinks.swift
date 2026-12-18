@@ -1,7 +1,7 @@
 import Foundation
 
-/// A drink the user logged recently, offered at the top of the Add Drink list (D0047-4). It
-/// repeats the drink (type, serving, strength, name), never the occasion (count, date, notes,
+/// A drink the user logged before: a Recent row (D0047-4) or a history match in the Add Drink
+/// search. It repeats the drink (type, serving, strength, name), never the occasion (count, date, notes,
 /// price).
 struct RecentDrink: Hashable, Identifiable {
     let category: DrinkCategory
@@ -38,7 +38,8 @@ enum RecentDrinks {
         return result
     }
 
-    private static func trimmedName(_ name: String?) -> String? {
+    /// The name without surrounding whitespace, `nil` when nothing is left.
+    static func trimmedName(_ name: String?) -> String? {
         guard let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines),
               !trimmed.isEmpty else { return nil }
         return trimmed

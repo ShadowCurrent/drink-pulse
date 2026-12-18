@@ -143,6 +143,11 @@ enum UITestSeed {
             return
         }
 
+        if datasetArgument == "historysearch" {
+            seedHistorySearch(into: context)
+            return
+        }
+
         if datasetArgument == "alcoholfreetoday" {
             seedAlcoholFreeTodayEvents(into: context)
             return

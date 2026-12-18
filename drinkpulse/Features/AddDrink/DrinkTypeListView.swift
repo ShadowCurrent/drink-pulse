@@ -1,7 +1,8 @@
 import SwiftUI
 import SwiftData
 
-/// Add Drink step 1 (plan 0047): Recent drinks, then the types in family sections, with search.
+/// Add Drink step 1 (plan 0047): Recent drinks, then the types in family sections. The
+/// search also lists matching past drinks from the whole history.
 struct DrinkTypeListView: View {
     let dismissSheet: DismissAction
 
@@ -42,6 +43,9 @@ struct DrinkTypeListView: View {
                             .accessibilityIdentifier("addDrink.section.recent")
                     }
                 }
+                if isSearching {
+                    HistoryMatchesSection(query: search, unitSystem: unitSystem)
+                }
                 DrinkTypeSections(query: search) { preset in
                     NavigationLink(value: AddDrinkRoute.preset(preset.category)) {
                         DrinkTypeLabel(preset: preset)
@@ -53,16 +57,15 @@ struct DrinkTypeListView: View {
         }
         .overlay {
             if hasNoMatch {
-                ContentUnavailableView.search(text: search)
-                    .accessibilityIdentifier("addDrink.searchEmpty")
+                HistoryNoMatchOverlay(query: search)
             }
         }
         .brandListBackground()
         .navigationTitle(String(localized: "addDrink.title"))
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
         .searchable(
             text: $search,
-            placement: .navigationBarDrawer(displayMode: .automatic),
+            placement: .navigationBarDrawer(displayMode: .always),
             prompt: String(localized: "addDrink.searchPrompt")
         )
         .navigationDestination(for: AddDrinkRoute.self) { route in
@@ -120,4 +123,11 @@ private struct ListPreviewHost: View {
 #Preview("Search") {
     ListPreviewHost(search: "w").modelContainer(previewContainer(withHistory: true))
 }
+#if DEBUG // The seed compiles in Debug only.
+#Preview("History Search") {
+    let container = previewContainer(withHistory: false)
+    UITestSeed.seedHistorySearch(into: container.mainContext)
+    return ListPreviewHost(search: "tys").modelContainer(container)
+}
+#endif
 #Preview("No Recent") { ListPreviewHost().modelContainer(previewContainer(withHistory: false)) }

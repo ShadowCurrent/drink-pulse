@@ -1,6 +1,7 @@
 import XCTest
 
-/// Add Drink step 1 as a sectioned list with Recent and search (plan 0047, D0047-1/4/5).
+/// Add Drink step 1 as a sectioned list with Recent and search (plan 0047, D0047-1/4), and the
+/// search of past drinks from the history (quick task 261218-ifg).
 @MainActor
 final class AddDrinkTypeListUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -61,6 +62,54 @@ final class AddDrinkTypeListUITests: XCTestCase {
                       "The search empty state should be shown")
     }
 
+    func test_searchField_isVisible_withoutASwipe() throws {
+        launch()
+        openAddDrink()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "Step 1 should offer a search field")
+        XCTAssertTrue(field.isHittable, "The search field should be visible before any scrolling")
+    }
+
+    // MARK: - History search
+
+    func test_search_tys_listsPastDrinks_newestFirst() throws {
+        launch(extraArguments: ["-dp_uitest_dataset", "historysearch"])
+        openAddDrink()
+        search(for: "tys")
+        XCTAssertTrue(sectionHeader("history").waitForExistence(timeout: 5),
+                      "Matching past drinks should be listed")
+        let expected = [
+            ["Tyskie", "500", "5.1%"], ["Tyskie Klasyczne", "500", "5.6%"], ["Tyskie", "330", "5.0%"],
+        ]
+        XCTAssertEqual(historyRows.count, expected.count, "Each drink should be one row")
+        for (index, parts) in expected.enumerated() {
+            let label = historyRows.element(boundBy: index).label
+            for part in parts {
+                XCTAssertTrue(label.contains(part), "Row \(index) '\(label)' should show '\(part)'")
+            }
+        }
+        XCTAssertFalse(sectionHeader("recent").exists, "Recent is hidden while searching")
+        XCTAssertFalse(app.descendants(matching: .any)["addDrink.searchEmpty"].exists,
+                       "A history match is a result, also when no type matches")
+    }
+
+    func test_historyRow_opensStep2_withNameServingAndStrength() throws {
+        launch(extraArguments: ["-dp_uitest_dataset", "historysearch"])
+        openAddDrink()
+        search(for: "tys")
+        let row = historyRows.matching(NSPredicate(format: "label CONTAINS %@", "5.1%")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "Tyskie 5.1% should be listed")
+        row.tap()
+
+        XCTAssertTrue(app.navigationBars["Beer"].waitForExistence(timeout: 5),
+                      "A history row opens step 2 for its type")
+        XCTAssertEqual(app.textFields["Custom Name"].value as? String, "Tyskie")
+        let volume = app.pickerWheels.element(boundBy: 0).value as? String ?? ""
+        XCTAssertTrue(volume.contains("500 ml"), "Step 2 should keep the volume, got '\(volume)'")
+        XCTAssertEqual(app.pickerWheels.element(boundBy: 1).value as? String, "5.1%",
+                       "Step 2 should keep the strength at the default 0.5% step")
+    }
+
     // MARK: - Recent
 
     func test_recentRow_opensStep2_withStoredServing() throws {
@@ -110,6 +159,10 @@ final class AddDrinkTypeListUITests: XCTestCase {
         app.staticTexts["addDrink.section.\(id)"]
     }
 
+    private var historyRows: XCUIElementQuery {
+        app.buttons.matching(identifier: "addDrink.historyRow")
+    }
+
     private func openAddDrink() {
         let addButton = app.buttons["Add Drink"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 10), "Add Drink button should exist")
@@ -128,12 +181,7 @@ final class AddDrinkTypeListUITests: XCTestCase {
     }
 
     private func search(for text: String) {
-        // `.automatic` drawer (D0047-5): on iOS 27.2 it rests collapsed under the large title
-        // and a pull-down on the list reveals it.
         let field = app.searchFields.firstMatch
-        if !field.waitForExistence(timeout: 2) {
-            app.collectionViews.firstMatch.swipeDown()
-        }
         XCTAssertTrue(field.waitForExistence(timeout: 5), "Step 1 should offer a search field")
         field.tap()
         field.typeText(text)

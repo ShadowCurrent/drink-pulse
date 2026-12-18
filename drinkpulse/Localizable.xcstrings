@@ -182,6 +182,17 @@
         }
       }
     },
+    "addDrink.fromHistory" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From your history"
+          }
+        }
+      }
+    },
     "addDrink.recent" : {
       "extractionState" : "manual",
       "localizations" : {
