@@ -320,9 +320,6 @@ all calculation changes.
 **Question**: Decisions taken during plan 0047 execution that the owner should confirm.
 
 **Current state**:
-- Add Drink search drawer (`.navigationBarDrawer(displayMode: .automatic)`, D0047-5): on the
-  iOS 27.2 simulator the field rests collapsed under the large title and appears on a
-  pull-down. Device check: keep `.automatic`, or switch to `.always` like History.
 - Type and Recent rows drop the decorative emoji at accessibility sizes: the emoji image in a
   List label icon produced element-less `textClipped` / `dynamicType` audit findings at AX5.
 - `AuditSearchField` exempts `textClipped` on the native search field placeholder on Add Drink,
@@ -333,7 +330,7 @@ all calculation changes.
   `contrast` on `today.status` recurred (plan 0046 saw it stop); the Today screen is not
   changed in plan 0047.
 
-**To resolve**: owner answers the first three; diagnose the last two at the `ui-revamp` → `main`
+**To resolve**: owner answers the first two; diagnose the last two at the `ui-revamp` → `main`
 checkpoint (moved from step 11 by plan 0051, D0051-4).
 
 ## Plan 0046 open items (Today / Insights port, 2026-11-21)

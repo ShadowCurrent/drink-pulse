@@ -6992,3 +6992,33 @@ History tab in the same bar already uses a clock.
 Insights (open, landscape). The History calendar uses the same component and was not checked separately.
 
 **Open:** Full suite not run.
+
+## 2026-12-18 13:33 — Add Drink search finds past drinks (quick task 261218-ifg)
+
+**What changed and why:** The owner accepted the history search prototype; it is now production code. A search on Add
+Drink also lists "From your history": past drinks whose own name matches, from the whole history. A tap opens step 2
+with the volume, strength and name. The search field is always visible and the title is inline. Step 2 now keeps the
+strength of a past drink (history and Recent): before, 5.1 % became 5.0 % at the default 0.5 % step.
+
+**Key decisions (owner):**
+- One row per category, name (trimmed, ignoring case) and strength at 0.1 %. Volume does not split rows: the row shows
+  the most frequent one, the most recently used one on a tie. Newest first, at most 10.
+- `.navigationBarDrawer(displayMode: .always)` with an inline title. This closes the plan 0047 drawer question
+  (D0047-5). Rejected: the large title, because with `.always` the field opens collapsed on iOS 27.3.
+- A strength off the grid is added to the options, as `volumeOptions(keeping:)` does for a volume. After a precision
+  change the prefill stays selected, unless the user picked another strength; that pick moves to the nearest option.
+  Edit Drink still snaps to the grid.
+
+**Found on the way:** Recent and history rows now round the strength as step 2 does. `%.1f` alone shows a stored
+5.25 % as 5.2 %, while step 2 would open with 5.3 %. The "History Search" preview is inside `#if DEBUG`, because its
+seed does not exist in Release.
+
+**Official source:** `SearchFieldPlacement.NavigationBarDrawerDisplayMode.always` ("Always display the search field
+regardless of the scroll activity"), Xcode documentation search.
+
+**Verification:** Strength: failing tests first (unit and UI, 5.0% instead of 5.1%), then the fix. The grouping tests
+were proven by breaking the logic in two rounds; every one failed except the empty-input case. This showed that the
+first volume-tie test could not fail for "oldest wins"; it is fixed. Scoped runs on the iPhone 18 Pro simulator: unit
+44 of 44 results, `AddDrinkTypeListUITests` 8 of 8. Line coverage of the three logic files: 99.1 %.
+
+**Open:** Full suite and `AddDrinkAccessibilityAuditUITests` not run (owner decides).

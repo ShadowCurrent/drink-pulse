@@ -2,7 +2,15 @@
 
 _Update this file at the end of every session._
 
-## Latest fix: iPhone Duo "Today" button and tab bar on swipe back (2026-12-17)
+## Latest quick task: 261218-ifg Add Drink history search (2026-12-18)
+
+The Add Drink search also lists past drinks by their own name ("From your history", whole history, at most 10).
+The search field is always visible under an inline title. Step 2 keeps the strength of a history or Recent drink at
+0.1 %, also at the 0.5 % step; Edit Drink is unchanged. Scoped tests green, local commits, not pushed.
+
+- **Open:** full-suite and `AddDrinkAccessibilityAuditUITests` decision (owner).
+
+## Earlier fix: iPhone Duo "Today" button and tab bar on swipe back (2026-12-17)
 
 "Today" in Insights and the History calendar is the shared `TodayToolbarItem`: the word in a horizontal bar, the
 `arrow.uturn.forward` symbol in Duo's vertical bar (owner decision 2026-12-18). On Duo's vertical bar the tabs come in when the finger lifts, never during the drag. Checked by the owner on Duo. Full suite not run.

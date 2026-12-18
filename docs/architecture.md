@@ -338,10 +338,18 @@ fails; quick 261205-fjy)
 - Add Drink (plan 0047): step 1 `DrinkTypeListView` is a `List` with Recent (newest 50 events,
   `RecentDrinks.make`, at most 3 distinct drinks, hidden while searching) and the four family
   sections of `DrinkTypeSections` (`DrinkTypeGroup`; one explicit `Section` per group, never a
-  `ForEach` of sections), `.searchable(.navigationBarDrawer(displayMode: .automatic))`,
-  `ContentUnavailableView.search` when nothing matches, and a `Button(role: .cancel)`. Step 2
-  `DrinkDetailInputView(preset:prefill:dismissSheet:)` takes an optional `DrinkPrefill` from a
-  Recent row. Step 2 and Edit share `DrinkServingSection` (wheels; at accessibility sizes
+  `ForEach` of sections), and a `Button(role: .cancel)`. The search field is always visible:
+  `.searchable(.navigationBarDrawer(displayMode: .always))` with an inline title (with a large title
+  it opens collapsed on iOS 27.3). A search filters the types and adds "From your history"
+  (`HistoryMatchesSection`): past drinks whose own name matches, from the whole history
+  (`HistorySearchFilter`, scope `.named`). `HistoryDrinkMatches.make` groups them by category, trimmed
+  name ignoring case, and strength at 0.1 %; a row shows its most frequent volume (the most recently
+  used one on a tie); newest first, at most 10. `ContentUnavailableView.search` shows only when neither
+  the types nor the history match (`HistoryNoMatchOverlay`). Step 2
+  `DrinkDetailInputView(preset:prefill:dismissSheet:)` takes an optional `DrinkPrefill` (volume,
+  strength, name) from a Recent or history row. It keeps the prefilled strength, rounded to 0.1 %: a
+  value off the user's strength grid is added to the options (`DrinkServingOptions.abvValues(keeping:)`),
+  also after a precision change. Edit Drink still snaps the stored strength to the grid. Step 2 and Edit share `DrinkServingSection` (wheels; at accessibility sizes
   `ServingOptionRow`s that push a `ServingOptionList`, value in `Color.dpSecondaryText`, 13-13), `DrinkServingOptions` (servings, kept "Current" volume, strength grid)
   and `PureAlcoholRow` (display-unit figure, numeric-text roll, none under Reduce Motion).
   Both confirm with `Button(role: .confirm)` (identifier `drinkForm.confirm`); there is no
