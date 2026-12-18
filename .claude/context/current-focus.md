@@ -2,14 +2,14 @@
 
 _Update this file at the end of every session._
 
-## Your Drinks built, waiting for the owner (2026-12-18)
+## Your Drinks built and accepted (2026-12-18)
 
 Plan 0053 is done on the local branch `feature/your-drinks`: card and screen in Insights with tested calculations, and
-Guideline Comparison on the weekly limit with six guidelines. Scoped tests and audits are green. Not merged, not pushed.
+Guideline Comparison on the weekly limit with six guidelines. Scoped tests and audits are green. The owner accepted it
+on a real iPhone; merged locally into `gsd/v1.5-reliability-hardening`, not pushed.
 
-- **Next:** the owner checks the figures by hand and the look, decides on the full suite, then gives the OK to merge into
-  `gsd/v1.5-reliability-hardening`. After that `proto/your-drinks` can be deleted.
-- **Later task:** alcohol-free drinks, prompt in `.planning/prompts/alcohol-free-drinks-superpowers.md`.
+- **Open:** the full suite was not run; `proto/your-drinks` can be deleted when the owner agrees.
+- **Next task:** alcohol-free drinks, prompt in `.planning/prompts/alcohol-free-drinks-superpowers.md`.
 
 ## Earlier task: bold match in search results (2026-12-18)
 

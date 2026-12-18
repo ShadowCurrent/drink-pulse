@@ -7141,3 +7141,10 @@ drinks with 0 % never count. Rejected: the daily limit times the days in Guideli
 green in scoped runs on the iPhone 18 Pro simulator. Domain coverage 100 %.
 
 **Open:** the owner's check by hand; two audit rulings (see `execution.md`); the full suite was not run. Not merged.
+
+## 2026-12-18 23:05 — Your Drinks accepted and merged locally
+
+**What changed:** The owner checked the app on a real iPhone and accepted it. `feature/your-drinks` is merged into
+`gsd/v1.5-reliability-hardening`, locally only.
+
+**Open:** the full suite was recommended (Domain and more than three test classes changed) and has not been run.
