@@ -25,20 +25,44 @@ enum DrinkServingOptions {
         return options.sorted { $0.volumeMl < $1.volumeMl }
     }
 
-    /// The preset's strength range on the user's precision grid (`stepPermille`).
-    static func abvValues(for preset: DrinkTypePreset, stepPermille: Int) -> [Double] {
-        DrinkTypePreset.abvRange(
-            from: Int((preset.abvMin * 1000).rounded()),
-            through: Int((preset.abvMax * 1000).rounded()),
+    /// The preset's strength range on the user's precision grid (`stepPermille`). A `keeping`
+    /// strength, rounded to 0.1 %, that is off the grid is added in order, so a past drink's
+    /// strength is offered as itself.
+    static func abvValues(
+        for preset: DrinkTypePreset,
+        stepPermille: Int,
+        keeping abv: Double? = nil
+    ) -> [Double] {
+        let grid = DrinkTypePreset.abvRange(
+            from: permille(preset.abvMin),
+            through: permille(preset.abvMax),
             step: stepPermille
         )
+        guard let kept = abv.map(roundedStrength), !grid.contains(kept) else { return grid }
+        return (grid + [kept]).sorted()
     }
 
     /// `abv` on the preset's strength grid at the user's precision. Snaps from the given value
-    /// (a stored or Recent ABV, or a preset default), never from an already-snapped one.
+    /// (a stored ABV or a preset default), never from an already-snapped one.
     static func strength(_ abv: Double, for preset: DrinkTypePreset, stepPermille: Int) -> Double {
         nearest(abv, in: abvValues(for: preset, stepPermille: stepPermille))
     }
+
+    /// The strength step 2 starts with: the prefill at 0.1 %, which `abvValues(keeping:)` offers,
+    /// or the preset's default on the user's grid.
+    static func startingStrength(
+        prefill: Double?,
+        for preset: DrinkTypePreset,
+        stepPermille: Int
+    ) -> Double {
+        prefill.map(roundedStrength)
+            ?? strength(preset.abvValues[preset.defaultABVIndex], for: preset, stepPermille: stepPermille)
+    }
+
+    /// `abv` in whole tenths of a percent, the precision the app shows and the finest it offers.
+    static func permille(_ abv: Double) -> Int { Int((abv * 1000).rounded()) }
+
+    static func roundedStrength(_ abv: Double) -> Double { Double(permille(abv)) / 1000 }
 
     /// The grid value closest to `abv`, or `abv` itself when the grid is empty.
     static func nearest(_ abv: Double, in values: [Double]) -> Double {

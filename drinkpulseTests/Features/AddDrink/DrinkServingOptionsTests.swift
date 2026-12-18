@@ -51,6 +51,69 @@ struct DrinkServingOptionsTests {
         #expect(coarse.prefix(2) == [0.005, 0.015])
     }
 
+    // MARK: - abvValues(keeping:)
+
+    @Test func test_abvValues_offGridStrength_isAddedInOrder() {
+        let grid = DrinkServingOptions.abvValues(for: .beer, stepPermille: 5)
+        let values = DrinkServingOptions.abvValues(for: .beer, stepPermille: 5, keeping: 0.051)
+        #expect(values.contains(0.051))
+        #expect(values.count == grid.count + 1)
+        #expect(values == values.sorted())
+    }
+
+    @Test func test_abvValues_keptStrength_isRoundedToATenth() {
+        let values = DrinkServingOptions.abvValues(for: .beer, stepPermille: 5, keeping: 0.0512)
+        #expect(values.contains(0.051))
+        #expect(!values.contains(0.0512))
+    }
+
+    @Test(arguments: [0.05, 0.0502])
+    func test_abvValues_onGridStrength_addsNothing(abv: Double) {
+        let grid = DrinkServingOptions.abvValues(for: .beer, stepPermille: 5)
+        #expect(DrinkServingOptions.abvValues(for: .beer, stepPermille: 5, keeping: abv) == grid)
+    }
+
+    @Test func test_abvValues_strengthOutsideThePresetRange_isAddedAtTheEnd() {
+        let preset = DrinkTypePreset(
+            category: .beer, name: "Test", icon: "🍺",
+            volumes: [.init(descriptor: "Can", volumeMl: 500, regions: [.metric])],
+            abvValues: [0.04, 0.045, 0.05], defaultVolumeMl: 500, defaultABVIndex: 0
+        )
+        let values = DrinkServingOptions.abvValues(for: preset, stepPermille: 5, keeping: 0.08)
+        #expect(values == [0.04, 0.045, 0.05, 0.08])
+    }
+
+    @Test func test_abvValues_noKeptStrength_isTheGrid() {
+        #expect(DrinkServingOptions.abvValues(for: .beer, stepPermille: 5, keeping: nil)
+            == DrinkServingOptions.abvValues(for: .beer, stepPermille: 5))
+    }
+
+    // MARK: - startingStrength
+
+    @Test(arguments: [(0.051, 0.051), (0.0537, 0.054), (0.05, 0.05)])
+    func test_startingStrength_prefill_isKeptAtATenth(stored: Double, expected: Double) {
+        let value = DrinkServingOptions.startingStrength(prefill: stored, for: .beer, stepPermille: 5)
+        #expect(value == expected)
+        #expect(DrinkServingOptions.abvValues(for: .beer, stepPermille: 5, keeping: stored).contains(value),
+                "The selected strength must be one of the options")
+    }
+
+    @Test func test_startingStrength_noPrefill_isThePresetDefaultOnTheGrid() {
+        #expect(DrinkServingOptions.startingStrength(prefill: nil, for: .beer, stepPermille: 5) == 0.05)
+    }
+
+    // MARK: - Precision change on step 2
+
+    @Test func test_stepChange_keepsThePrefilledStrength() {
+        let coarse = DrinkServingOptions.abvValues(for: .beer, stepPermille: 5, keeping: 0.051)
+        #expect(DrinkServingOptions.nearest(0.051, in: coarse) == 0.051)
+    }
+
+    @Test func test_stepChange_doesNotBringBackThePrefill_afterAnotherPick() {
+        let coarse = DrinkServingOptions.abvValues(for: .beer, stepPermille: 5, keeping: 0.051)
+        #expect(DrinkServingOptions.nearest(0.068, in: coarse) == 0.07)
+    }
+
     // MARK: - nearest
 
     @Test func test_nearest_snapsToGrid() {

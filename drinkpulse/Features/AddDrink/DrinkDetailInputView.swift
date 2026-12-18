@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 /// Add Drink step 2: serving, name, time, notes and price for one preset, optionally pre-filled
-/// from a Recent drink (plan 0047, D0047-4).
+/// from a past drink: a Recent row (plan 0047, D0047-4) or a history match.
 struct DrinkDetailInputView: View {
     let preset: DrinkTypePreset
     let prefill: DrinkPrefill?
@@ -36,12 +36,13 @@ struct DrinkDetailInputView: View {
         self.preset = preset
         self.prefill = prefill
         self.dismissSheet = dismissSheet
-        let defaultABV = preset.abvValues[preset.defaultABVIndex]
         _volumeMl = State(initialValue: prefill?.volumeMl ?? preset.defaultVolumeMl)
-        _abvValue = State(initialValue: prefill.map {
-            DrinkServingOptions.nearest($0.abv, in: preset.abvValues)
-        } ?? defaultABV)
-        _abvValues = State(initialValue: preset.abvValues)
+        // The profile is not loaded yet, so this is the default 0.5 % grid; `onAppear` applies
+        // the user's precision.
+        _abvValue = State(initialValue: DrinkServingOptions.startingStrength(
+            prefill: prefill?.abv, for: preset, stepPermille: 5))
+        _abvValues = State(initialValue: DrinkServingOptions.abvValues(
+            for: preset, stepPermille: 5, keeping: prefill?.abv))
         _customNameText = State(initialValue: prefill?.customName ?? "")
     }
 
@@ -106,12 +107,10 @@ struct DrinkDetailInputView: View {
         .onAppear {
             guard !didAppear else { return }
             didAppear = true
-            // Snap from the Recent drink's stored ABV (or the preset default), not from the
-            // value `init` already rounded to the 0.5 % grid (final review, Important 1).
-            abvValues = DrinkServingOptions.abvValues(for: preset, stepPermille: abvStepPermille)
-            abvValue = DrinkServingOptions.strength(
-                prefill?.abv ?? preset.abvValues[preset.defaultABVIndex],
-                for: preset, stepPermille: abvStepPermille)
+            abvValues = DrinkServingOptions.abvValues(
+                for: preset, stepPermille: abvStepPermille, keeping: prefill?.abv)
+            abvValue = DrinkServingOptions.startingStrength(
+                prefill: prefill?.abv, for: preset, stepPermille: abvStepPermille)
             if prefill == nil {
                 volumeMl = preset.defaultVolumeMl(for: unitSystem)
             }

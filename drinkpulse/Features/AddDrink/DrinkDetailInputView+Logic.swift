@@ -33,8 +33,11 @@ extension DrinkDetailInputView {
         }
     }
 
+    /// A new precision keeps the prefilled strength among the options, so it stays selected; any
+    /// other pick moves to the nearest option.
     func syncAbvValues() {
-        let values = DrinkServingOptions.abvValues(for: preset, stepPermille: abvStepPermille)
+        let values = DrinkServingOptions.abvValues(
+            for: preset, stepPermille: abvStepPermille, keeping: prefill?.abv)
         guard values != abvValues else { return }
         abvValues = values
         abvValue = DrinkServingOptions.nearest(abvValue, in: values)
