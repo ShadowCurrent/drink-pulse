@@ -9,6 +9,7 @@ struct DrinkRankingTests {
         let top = DrinkRanking.top(5, of: Fixture.december)
         #expect(top.map(\.name) == ["Red Wine", "Lager", "Gin & Tonic", "Whiskey"])
         #expect(top.map(\.count) == [5, 4, 1, 1])
+        #expect(top.map(\.type) == [.wine, .beerCider, .mixed, .spirits])
     }
 
     @Test func top_respectsTheLimit() {
@@ -63,5 +64,15 @@ struct DrinkRankingTests {
         let expected = [0.07, 0.05, 0.06, 0.05]
         #expect(DrinkRanking.top(5, of: drinks).map(\.abv) == expected)
         #expect(DrinkRanking.top(5, of: drinks.reversed()).map(\.abv) == expected)
+    }
+
+    @Test func top_namedDrink_comesBeforeTheUnnamedOneOfTheSameWord() {
+        let date = Fixture.date(2026, 12, 1)
+        // Many pairs, because a dictionary would put a single pair in order half of the time.
+        let drinks = (1...20).flatMap { volume in
+            [Fixture.drink(date, volumeMl: Double(volume)), Fixture.drink(date, name: "beer", volumeMl: Double(volume))]
+        }
+        let names = DrinkRanking.top(40, of: drinks).map(\.name)
+        #expect(names == (1...20).flatMap { _ in ["beer", nil] })
     }
 }

@@ -32,3 +32,19 @@ Append-only. Never edit or delete previous entries.
 ### Deviations from plan
 - `DrinkTypesByMonth` takes the window and today; the first log is the start of the window, so it is not a parameter.
 - `totalVolume(ml:)` returns a small `TotalVolume` struct instead of a tuple, so it can be compared in tests.
+
+## 2026-12-18 — Task 3: habits and how it's going (Domain)
+
+### Done
+- Red: 40 of 41 results failed on empty skeletons (the sum of no types is 0 by nature). Green: 172 of 172 for all new
+  Domain classes plus `InsightsTrendTests` and `GuidelineLimitsTests`. No build warnings.
+- Found by the coverage check: a drink named "beer" and an unnamed beer with the same serving, count and date came in
+  random order. Test first (red), then fixed in the sort key.
+- Coverage of all new Domain files: 100 %. Measured with `xcodebuild -enableCodeCoverage YES`, because the test action
+  in Xcode MCP collected no coverage data.
+
+### Deviations from plan
+- The 1 % band moved from `InsightsTrend` to `ConsumptionChange.isUnchanged(fraction:)`, so the hero and What Changed
+  share one rule. It allows 1e-9 for floating-point noise.
+- `MonthExtremes` takes the window and today; the first log is the start of the window.
+- `Calendar.days(in:)` is `nonisolated` now, so Domain types can call it.

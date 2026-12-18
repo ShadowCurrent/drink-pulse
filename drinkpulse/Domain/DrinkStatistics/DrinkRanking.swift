@@ -18,32 +18,33 @@ nonisolated enum DrinkRanking {
     /// Logs are the same drink when name (ignoring case), volume and strength match. An unnamed
     /// drink is matched by its category instead.
     private nonisolated struct Key: Hashable {
-        let name: String?
-        let category: String?
+        let label: String
+        let isNamed: Bool
         let volume: Double
         let strength: Double
 
         init(_ drink: LoggedDrink) {
-            name = drink.name?.lowercased()
-            category = drink.name == nil ? drink.category.rawValue : nil
+            label = drink.name?.lowercased() ?? drink.category.rawValue
+            isNamed = drink.name != nil
             volume = drink.volumeMl
             strength = AlcoholStrength.comparisonKey(drink.abv)
         }
 
         /// Orders rows with the same count and latest log, so the list never depends on input order.
         func precedes(_ other: Key) -> Bool {
-            (name ?? category ?? "", volume, strength)
-                < (other.name ?? other.category ?? "", other.volume, other.strength)
+            (label, volume, strength, isNamed ? 0 : 1)
+                < (other.label, other.volume, other.strength, other.isNamed ? 0 : 1)
         }
     }
 
     /// The drinks with the most portions; ties go to the one logged last.
     static func top(_ limit: Int, of drinks: [LoggedDrink]) -> [RankedDrink] {
         let rows = Dictionary(grouping: drinks, by: Key.init).compactMap { key, logs -> (key: Key, row: RankedDrink)? in
-            guard let newest = logs.max(by: { $0.date < $1.date }) else { return nil }
-            return (key, RankedDrink(
-                name: newest.name, category: newest.category, icon: newest.icon, volumeMl: newest.volumeMl,
-                abv: newest.abv, count: logs.reduce(0) { $0 + $1.count }, lastLogged: newest.date))
+            logs.max { $0.date < $1.date }.map { newest in
+                (key, RankedDrink(
+                    name: newest.name, category: newest.category, icon: newest.icon, volumeMl: newest.volumeMl,
+                    abv: newest.abv, count: logs.reduce(0) { $0 + $1.count }, lastLogged: newest.date))
+            }
         }
         let sorted = rows.sorted { a, b in
             if a.row.count != b.row.count { return a.row.count > b.row.count }
