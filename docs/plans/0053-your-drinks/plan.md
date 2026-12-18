@@ -48,14 +48,14 @@ Example log, grams mode (0.789), today Friday 18 December 2026, first log before
 
 Pure alcohol in December: 25 + 50 + 58.5 + 41 + 39 + 20 = 233.5 ml = 184.2315 g. November: 278 ml = 219.342 g.
 
-**Common rules (proposals)**
+**Common rules**
 - *Window:* the days of the period from the first log of any kind to today, both included. Drinks dated after today are
-  ignored, as in the trend. The hero total of Week and Month does include them, so the two can differ for such a log.
-- *0 % drinks* count in what was logged: the heading, Most Logged, By Type, Types by Month and the glass volume. They do
-  not count in Typical Day, One or Several, breaks, weekend share, What Changed, months or walk.
-- *No drinks in the period:* the card is hidden. The screen, if already open, shows the heading and Alcohol-Free Time.
+  ignored. The app cannot create them; only an altered import file can.
+- *0 % drinks never count* in any Your Drinks figure (owner, 2026-12-18). They are dropped in one place, when the
+  snapshots are made. A 0 % log still starts the window, because `AlcoholFreeDayRule` counts from the first log of any kind.
+- *No drinks with alcohol in the period:* the card is hidden. The screen, if already open, shows the heading and Alcohol-Free Time.
 
-1. **Heading.** Sum of `quantity`; days with a log. Example: 11 drinks on 6 days.
+1. **Heading.** Sum of `quantity`; days with alcohol. Example: 11 drinks on 6 days.
 2. **Most Logged.** Key: trimmed name ignoring case (unnamed: category), volume, strength (`AlcoholStrength.comparisonKey`).
    Order: count, then latest log, then name, volume, strength. Example: Red Wine 5, Lager 4, Gin & Tonic 1, Whiskey 1.
 3. **By Type.** Largest remainder, ties in the order beer, wine, mixed, spirits. A type above 0 that gets 0 reads "<1%".
@@ -63,7 +63,7 @@ Pure alcohol in December: 25 + 50 + 58.5 + 41 + 39 + 20 = 233.5 ml = 184.2315 g.
 4. **Types by Month.** Year: 12 slots, future months empty. All Time: concrete months until each calendar month has at
    least one full month (so up to about 13 bars), then the mean per calendar month over full months. Example: July 2025
    with 20 beers and July 2026 with 26 = 23. Hidden with fewer than 2 months in the window.
-5. **Typical Day.** Drinks with alcohol / days with alcohol, 1 decimal. Example: 11 / 6 = 1.8; 184.2315 / 6 = 30.7 g.
+5. **Typical Day.** Drinks / days with alcohol, 1 decimal; agrees with the heading. Example: 11 / 6 = 1.8; 184.2315 / 6 = 30.7 g.
 6. **Typical Break.** Days between neighbouring days with alcohol inside the window, gaps of 0 dropped, median, half up.
    Example: gaps 0, 2, 0, 5, 5; breaks 2, 5, 5; median 5 days, "3 breaks". Hidden with fewer than 2 days with alcohol.
 7. **One or Several.** Days with alcohol by drinks. Example: one 2, two 3, three 1, four or more 0.
@@ -117,7 +117,8 @@ Red and green runs go into `execution.md`. One commit per task, `[plan-0053] ...
 `WalkEquivalent`, `GlassContents`; `Domain/UnitSystem+TotalVolume.swift`. Move the enum `DrinkTypeGroup` to `Domain/`;
 its titles and presets stay in `Features/AddDrink/` as an extension. One test file each.
 **Produces:**
-- `LoggedDrink(day:date:name:category:icon:volumeMl:abv:count:)`, `init(_ event: ConsumptionEvent, calendar:)`, `pureMl`
+- `LoggedDrink(day:date:name:category:icon:volumeMl:abv:count:)`, `init?(_ event: ConsumptionEvent, calendar:)` (nil without
+  alcohol), `pureMl`
 - `DrinkTypeGroup.init(category:)` (exhaustive switch; Cognac is spirits, Custom is mixed), `static let chartOrder`
 - `DrinkRanking.top(_ limit: Int, of: [LoggedDrink]) -> [RankedDrink]`
 - `DrinkTypeSplit(drinks:).parts: [(type, count, percent)]`
@@ -125,7 +126,7 @@ its titles and presets stay in `Features/AddDrink/` as an extension. One test fi
 - `WalkEquivalent(pureMl:weightKg:days:)` with `hours`, `minutesPerDay`; `GlassContents(drinks:)` with `totalMl`, `pureMl`
 - `UnitSystem.totalVolume(ml:) -> (value: String, unit: String)`
 
-- [ ] Tests for rules 1-4, 12 and 13 with the example values, and: no drinks, one drink, `quantity` 3, 0 % ABV, every
+- [ ] Tests for rules 1-4, 12 and 13 with the example values, and: no drinks, one drink, `quantity` 3, 0 % ABV gives no snapshot, every
       `DrinkCategory` in one type and in agreement with the presets, equal counts, " tyskie " and "Tyskie", 999.4 and
       999.6 ml, fl oz, rounding limits of the walk (59 min, 9.9 h, 10 h), full and partial months, leap year.
 - [ ] Implement, scoped run, 100 % coverage of the new files, commit.
@@ -157,7 +158,7 @@ its titles and presets stay in `Features/AddDrink/` as an extension. One test fi
 views only check for a value.
 
 - [ ] Visibility tests: Week has no habits, types by month or extremes; Month has habits only; Year has all; All Time has
-      all except What Changed; no drinks gives no card.
+      all except What Changed; no drinks, or only 0 % drinks, gives no card; a drink dated tomorrow is ignored.
 - [ ] Text tests: grams and standard drinks, UK units, singular and plural, less / more / same / no previous, running and
       past periods, previous-period offset. The change agrees with `trendDisplay`.
 - [ ] Cache tests: the same key computes once; a new event, profile, period, offset or day computes again.
