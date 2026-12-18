@@ -59,21 +59,22 @@ extension InsightsViewModelTests {
 
     // MARK: - guidelineComparisons
 
-    @Test func guidelineComparisons_alwaysThreeRows() {
+    @Test func guidelineComparisons_listsSixGuidelinesInOrder() {
         let vm = makeVM()
         vm.events = []
         vm.now = .now
-        #expect(vm.guidelineComparisons.count == 3)
+        #expect(vm.guidelineComparisons.map(\.guideline) == [.who, .uk, .de, .us, .au, .ca])
     }
 
-    @Test func guidelineComparisons_includesWHO_NHS_DHS() {
+    @Test func guidelineComparisons_weekAtTheWeeklyLimit_isExactlyFull() throws {
+        let c = try makeContainer()
         let vm = makeVM()
-        vm.events = []
-        vm.now = .now
-        let guidelines = vm.guidelineComparisons.map(\.guideline)
-        #expect(guidelines.contains(.who))
-        #expect(guidelines.contains(.uk))
-        #expect(guidelines.contains(.de))
+        vm.period = .week
+        vm.events = [event(grams: 100, in: c.mainContext)]
+        let rows = Dictionary(uniqueKeysWithValues: vm.guidelineComparisons.map { ($0.guideline, $0) })
+        #expect(abs((rows[.who]?.fraction ?? 0) - 1) < 1e-9, "100 g of the WHO weekly 100 g")
+        #expect(abs((rows[.au]?.fraction ?? 0) - 1) < 1e-9, "100 g of the AU weekly 100 g")
+        #expect(abs((rows[.us]?.limitGrams ?? 0) - 196) < 1e-9)
     }
 
     @Test func guidelineComparisons_fractionZeroWhenNoEvents() {

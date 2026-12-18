@@ -189,4 +189,37 @@ struct GuidelineLimitsTests {
         #expect(l.weeklyGrams == 1.0)
         #expect(l.effectiveDailyGrams > 0)
     }
+
+    // MARK: - periodLimitGrams (plan 0053: weekly limit / 7 x days)
+
+    @Test(arguments: [
+        (GuidelineChoice.who, 100.0), (.uk, 112), (.de, 120), (.us, 196), (.au, 100), (.ca, 201.75),
+    ])
+    func periodLimit_sevenDays_isTheWeeklyLimit_forMen(guideline: GuidelineChoice, expected: Double) {
+        let limit = guideline.limits(for: .male).periodLimitGrams(days: 7)
+        #expect(abs(limit - expected) < 1e-9)
+    }
+
+    @Test(arguments: [
+        (GuidelineChoice.who, 50.0), (.uk, 112), (.de, 60), (.us, 98), (.au, 100), (.ca, 134.5),
+    ])
+    func periodLimit_sevenDays_isTheWeeklyLimit_forWomen(guideline: GuidelineChoice, expected: Double) {
+        let limit = guideline.limits(for: .female).periodLimitGrams(days: 7)
+        #expect(abs(limit - expected) < 1e-9)
+    }
+
+    @Test func periodLimit_thirtyDays_scalesTheWeeklyLimit() {
+        // 100 g / 7 x 30 = 428.571 g
+        let limit = GuidelineChoice.who.limits(for: .male).periodLimitGrams(days: 30)
+        #expect(abs(limit - 428.571_428) < 1e-5)
+    }
+
+    @Test func periodLimit_zeroDays_isZero() {
+        #expect(GuidelineChoice.who.limits(for: .male).periodLimitGrams(days: 0) == 0)
+    }
+
+    @Test func periodLimit_customGoal_isTheWeeklyGoal() {
+        let limits = GuidelineChoice.custom.effectiveLimits(weeklyGoalGrams: 70, for: .male)
+        #expect(abs(limits.periodLimitGrams(days: 7) - 70) < 1e-9)
+    }
 }

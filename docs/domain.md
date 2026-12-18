@@ -433,7 +433,7 @@ Women 2/day × 13.45 = 26.9 g/day; 10/week × 13.45 = 134.5 g/week.
 `limits(for:)` returns the raw guideline thresholds and uses **sentinel zeros**:
 `.custom` returns `(0, 0)` (it has no built-in thresholds) and UK returns
 `(0, weekly)` (no daily limit). Call sites must never consume these directly.
-Instead use the two resolvers, which centralise the fallbacks:
+Instead use the three resolvers, which centralise the fallbacks:
 
 - `GuidelineChoice.effectiveLimits(weeklyGoalGrams:for:)` — for `.custom`,
   derives limits from the user's weekly goal (clamped to ≥1 g so it can't
@@ -441,6 +441,11 @@ Instead use the two resolvers, which centralise the fallbacks:
 - `GuidelineLimits.effectiveDailyGrams` — the daily figure to compare a single
   day against: `dailyGrams` when set, else `weeklyGrams / 7` (UK fallback only —
   AU and CA supply a real daily limit and bypass this fallback).
+
+- `GuidelineLimits.periodLimitGrams(days:)` — the limit for a whole period, used by the Insights
+  Guideline Comparison (WHO, UK, DE, US, AU, CA): `weeklyGrams / 7 × days` (owner decision
+  2026-12-18, plan 0053). It is not the daily limit times the days: seven AU daily limits are
+  280 g, but the AU weekly limit is 100 g. Example: 100 g in a week is 100 % of the WHO limit.
 
 Dashboard, Insights, and the History calendar all go through these, so the
 custom-guideline and UK-no-daily handling lives in exactly one place.
