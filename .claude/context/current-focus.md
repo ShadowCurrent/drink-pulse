@@ -6,9 +6,9 @@ _Update this file at the end of every session._
 
 Plan 0053 is done on the local branch `feature/your-drinks`: card and screen in Insights with tested calculations, and
 Guideline Comparison on the weekly limit with six guidelines. Scoped tests and audits are green. The owner accepted it
-on a real iPhone; merged locally into `gsd/v1.5-reliability-hardening`, not pushed.
+on a real iPhone; merged locally into `gsd/v1.5-reliability-hardening`, pushed on the same day.
 
-- **Open:** the full suite was not run; `proto/your-drinks` can be deleted when the owner agrees.
+- The owner decided to skip the full suite.
 - **Next task:** alcohol-free drinks, prompt in `.planning/prompts/alcohol-free-drinks-superpowers.md`.
 
 ## Earlier task: bold match in search results (2026-12-18)

@@ -7148,3 +7148,8 @@ green in scoped runs on the iPhone 18 Pro simulator. Domain coverage 100 %.
 `gsd/v1.5-reliability-hardening`, locally only.
 
 **Open:** the full suite was recommended (Domain and more than three test classes changed) and has not been run.
+
+## 2026-12-18 23:10 — Full suite skipped for plan 0053, milestone branch pushed
+
+**Decision (owner):** no full-suite run for Your Drinks; the scoped runs stand. `gsd/v1.5-reliability-hardening` is pushed and
+the merged feature branch is deleted locally.
