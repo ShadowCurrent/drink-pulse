@@ -30,7 +30,12 @@ import Foundation
         gramsByDay = map
         cachedOldestEventDate = events.isEmpty ? nil : oldest
         cachedDaysRange = nil
+        dataRevision += 1
     }
+
+    /// Goes up with every new event list or profile; part of the Your Drinks cache key.
+    private(set) var dataRevision = 0
+    @ObservationIgnored var yourDrinksCache = YourDrinksCache()
 
     private(set) var weekOffset: Int = 0
     private(set) var monthOffset: Int = 0

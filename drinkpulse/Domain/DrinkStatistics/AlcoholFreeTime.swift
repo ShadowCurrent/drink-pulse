@@ -7,7 +7,9 @@ nonisolated struct AlcoholFreeTime: Equatable, Sendable {
 
     /// 30.4375 days is the average month. Below half a month this is 0.
     var months: Int { Int((Double(free) / 30.4375).rounded()) }
+}
 
+nonisolated extension AlcoholFreeTime {
     init?(rule: AlcoholFreeDayRule, days: [Date], grams: (Date) -> Double) {
         let result = rule.alcoholFreeDays(in: days, grams: grams)
         guard result.total > 0 else { return nil }

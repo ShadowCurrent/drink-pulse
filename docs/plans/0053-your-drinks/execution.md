@@ -48,3 +48,18 @@ Append-only. Never edit or delete previous entries.
   share one rule. It allows 1e-9 for floating-point noise.
 - `MonthExtremes` takes the window and today; the first log is the start of the window.
 - `Calendar.days(in:)` is `nonisolated` now, so Domain types can call it.
+
+## 2026-12-18 — Task 4: report, texts and speed (view model)
+
+### Done
+- Red: 40 of 43 results failed on an empty report, plus the performance test. The other tests that expect nothing passed
+  by nature. Green: 43 of 43; the existing Insights view model tests stay green. No build warnings.
+- Speed with 10,000 drinks over ten years, All Time, Debug build with coverage on the simulator: 0.28 s for a first
+  computation, of which 0.12 s is the existing work of Insights; 0.08 s for switching through all four periods.
+- Coverage: report, cache and short titles 100 %, texts 97 to 99 %.
+
+### Deviations from plan
+- `yourDrinks` is not optional. Without drinks the report still holds Alcohol-Free Time for a screen that is already
+  open; `hasDrinks` says whether the card shows.
+- The texts are in two files (`...Text`, `...Comparison`), split by section.
+- The walk names the 70 kg also in pounds, because the app has US and imperial units.
