@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The "Today" button that returns Insights and the History calendar to the current date.
 /// A horizontal bar shows the word. iPhone Duo's vertical bar takes no text-only items (they would
-/// cover the large title), so there it shows the `calendar.day` symbol.
+/// cover the large title), so there it shows the `arrow.uturn.forward` symbol.
 struct TodayToolbarItem: ToolbarContent {
     let title: String
     let identifier: String
@@ -22,7 +22,7 @@ struct TodayToolbarItem: ToolbarContent {
     }
 
     /// The SF Symbol for the vertical bar.
-    static let symbol = "calendar.day"
+    static let symbol = "arrow.uturn.forward"
 }
 
 /// `toolbarVerticalEdge` is `nil` wherever the system never places a vertical bar.

@@ -5,7 +5,7 @@ _Update this file at the end of every session._
 ## Latest fix: iPhone Duo "Today" button and tab bar on swipe back (2026-12-17)
 
 "Today" in Insights and the History calendar is the shared `TodayToolbarItem`: the word in a horizontal bar, the
-`calendar.day` symbol in Duo's vertical bar (owner decision 2026-12-18). On Duo's vertical bar the tabs come in when the finger lifts, never during the drag. Checked by the owner on Duo. Full suite not run.
+`arrow.uturn.forward` symbol in Duo's vertical bar (owner decision 2026-12-18). On Duo's vertical bar the tabs come in when the finger lifts, never during the drag. Checked by the owner on Duo. Full suite not run.
 
 ## Earlier fix: Settings option lists in brand colours (2026-12-16)
 

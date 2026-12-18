@@ -6976,3 +6976,19 @@ replaced by one test that the symbol exists. The title stays "Today" for VoiceOv
 Insights (folded). The History calendar uses the same component and was not checked separately.
 
 **Open:** Full suite not run.
+
+## 2026-12-18 10:43 — "Today" icon on iPhone Duo is `arrow.uturn.forward`
+
+**What changed and why:** Follow-up to the entry above. The owner was not convinced by `calendar.day` and chose
+`arrow.uturn.forward` from a set of candidates: it shows the action (go back to today), not a date. Only
+`TodayToolbarItem.symbol` changed; horizontal bars still show the word "Today".
+
+**Key decisions:** Owner decision. The symbol is in the SF Symbols 2020 set (`name_availability.plist`), so it needs
+no availability check. Known trade-off: the same symbol often means "redo". Rejected: `clock` symbols, because the
+History tab in the same bar already uses a clock.
+
+**Verification:** iPhone Duo, scoped: `TodayToolbarItemTests` and
+`InsightsNavigationUITests/test_todayButton_fitsBar_andStaysAfterScrolling` pass; icon checked in a screenshot of
+Insights (open, landscape). The History calendar uses the same component and was not checked separately.
+
+**Open:** Full suite not run.
