@@ -14,8 +14,17 @@ files:
 Insights shows how much the user drinks, but little about what, when and how. The data is already stored (type, name,
 volume, strength, count, time). The owner wants statistics that are interesting, describe habits and help to cut down.
 
-**Status:** idea list only (owner brainstorm, 2026-12-18). No design or plan is approved. Next: a quick throwaway
-prototype in a new session (owner: "maybe"). Proposed time for the real feature: after v1.5.
+**Status:** built as plan 0053 (2026-12-18) on `feature/your-drinks`. The final rules are in `docs/domain.md`.
+
+## Approved design (prototype, 2026-12-18)
+
+- Card "Your Drinks" (top 3) under the Insights total; it pushes one screen with an inline title.
+- Card and screen follow the Insights period. Week hides "How You Drink", drink types by month, and the lightest and
+  heaviest month; Month hides the last two; All Time hides "What Changed".
+- Added to idea 9: the heaviest month. Card "Lightest and Heaviest Month", two rows, each with its own small chart.
+- Alcohol-free time as moons: one per day in Week and Month, one per month in Year and All Time.
+- US, AU and CA in Guideline Comparison are in the prototype. Open: the card uses the daily limit x days, so AU shows
+  28 std a week although its weekly limit is 10.
 
 ## Chosen by the owner
 
@@ -47,7 +56,9 @@ prototype in a new session (owner: "maybe"). Proposed time for the real feature:
 - The app should not feel stiff, but must not be overloaded.
 - Walk and glass are the only converters. Glass shows millilitres or litres, depending on the total volume.
 
-## Proposals, not yet approved
+## Proposals before the prototype
+
+The approved design above wins where they differ. The calculation rules are still not approved.
 
 - **Placement:** one "Your Drinks" card in Insights that opens a separate SwiftUI screen with the four groups, using the
   period chosen in Insights. Rejected: all as Insights cards (too long), a new tab (too much for this content).

@@ -1,7 +1,7 @@
 import Foundation
 
 extension Calendar {
-    func days(in range: ClosedRange<Date>) -> [Date] {
+    nonisolated func days(in range: ClosedRange<Date>) -> [Date] {
         var result: [Date] = []
         var current = startOfDay(for: range.lowerBound)
         let end = startOfDay(for: range.upperBound)

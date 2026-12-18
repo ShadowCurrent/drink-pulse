@@ -7109,3 +7109,42 @@ is not displayed anywhere; corrected.
 walking time and "what was in the glass".
 
 **Open:** placement and calculation rules are proposals; a quick prototype may follow in a new session.
+
+## 2026-12-18 21:24 — Throwaway prototype of the Your Drinks screen; prompt for the real feature
+
+**What changed:** Prototype on the local branch `proto/your-drinks`: an Insights card and a pushed screen with fixed sample
+data per period. Todo updated with the approved design; prompt for the TDD build in
+`.planning/prompts/your-drinks-superpowers.md`.
+
+**Decisions (owner):** the screen follows the Insights period; inline title (the large title overlapped the Insights
+title during the push); "Lightest and Heaviest Month" in one card, two rows. Rejected: a fixed year, both months in one
+chart, the words "Calmest" and "Busiest".
+
+**Verification:** built without warnings and checked in simulator screenshots, Light and Dark. No tests were written or
+run; `guidelineComparisons_alwaysThreeRows` fails on this branch by design (six rows). AX sizes not checked.
+
+**Open:** all calculation rules, the What Changed window and the limit used by Guideline Comparison (see the prompt).
+
+## 2026-12-18 22:58 — Your Drinks in Insights (plan 0053)
+
+**What changed:** New card and screen with statistics from the logged drinks, built from the approved prototype with tested
+calculations in `Domain/DrinkStatistics/`. Guideline Comparison uses the weekly limit and shows WHO, UK, DE, US, AU and CA.
+No schema change, nothing new is stored.
+
+**Decisions (owner):** What Changed compares with the whole previous period; the weekend line is the real share of those days;
+months are ranked by grams; Typical Break is a median and "0 days" for daily drinking; the walk uses 3.8 MET and 70 kg;
+drinks with 0 % never count. Rejected: the daily limit times the days in Guideline Comparison.
+
+**Official sources (Xcode documentation search):** listed per API in the plan.
+
+**Verification:** 302 unit tests; `YourDrinksUITests` 6, its accessibility audit 4, and ten existing Insights UI classes, all
+green in scoped runs on the iPhone 18 Pro simulator. Domain coverage 100 %.
+
+**Open:** the owner's check by hand; two audit rulings (see `execution.md`); the full suite was not run. Not merged.
+
+## 2026-12-18 23:05 — Your Drinks accepted and merged locally
+
+**What changed:** The owner checked the app on a real iPhone and accepted it. `feature/your-drinks` is merged into
+`gsd/v1.5-reliability-hardening`, locally only.
+
+**Open:** the full suite was recommended (Domain and more than three test classes changed) and has not been run.

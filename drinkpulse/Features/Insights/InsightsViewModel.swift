@@ -30,7 +30,12 @@ import Foundation
         gramsByDay = map
         cachedOldestEventDate = events.isEmpty ? nil : oldest
         cachedDaysRange = nil
+        dataRevision += 1
     }
+
+    /// Goes up with every new event list or profile; part of the Your Drinks cache key.
+    private(set) var dataRevision = 0
+    @ObservationIgnored var yourDrinksCache = YourDrinksCache()
 
     private(set) var weekOffset: Int = 0
     private(set) var monthOffset: Int = 0
@@ -184,19 +189,15 @@ import Foundation
 
     // MARK: - Guideline comparisons
 
-    private func effectiveDailyLimit(for guideline: GuidelineChoice) -> Double {
-        limits(for: guideline).effectiveDailyGrams
-    }
-
     var guidelineComparisons: [GuidelineComparison] {
         let consumed = periodTotalGrams
-        let days = Double(activeDays.count)
-        return [GuidelineChoice.who, .uk, .de].map { guideline in
+        let days = activeDays.count
+        return [GuidelineChoice.who, .uk, .de, .us, .au, .ca].map { guideline in
             GuidelineComparison(
                 guideline: guideline,
                 name: guidelineShortName(guideline),
                 consumedGrams: consumed,
-                limitGrams: effectiveDailyLimit(for: guideline) * days
+                limitGrams: limits(for: guideline).periodLimitGrams(days: days)
             )
         }
     }

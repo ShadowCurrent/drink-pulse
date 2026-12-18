@@ -3,11 +3,11 @@ import XCTest
 
 @MainActor
 final class ScreenComputePerformanceTests: XCTestCase {
-    private func makeEvents(count: Int = 1000) -> [ConsumptionEvent] {
+    private func makeEvents(count: Int = 1000, overDays days: Int = 730) -> [ConsumptionEvent] {
         let cal = Calendar.current
-        let start = cal.date(byAdding: .day, value: -730, to: .now) ?? .now
+        let start = cal.date(byAdding: .day, value: -days, to: .now) ?? .now
         return (0..<count).map { i in
-            let dayOffset = (i * 730) / count
+            let dayOffset = (i * days) / count
             let hour = 18 + (i % 5)
             let base = cal.date(byAdding: .day, value: dayOffset, to: start) ?? start
             let ts = cal.date(byAdding: .hour, value: hour, to: cal.startOfDay(for: base)) ?? base
@@ -65,6 +65,35 @@ final class ScreenComputePerformanceTests: XCTestCase {
             _ = vm.periodSpend
             _ = vm.guidelineComparisons
             _ = vm.activeDays
+        }
+    }
+
+    // MARK: - Your Drinks (ten years, All Time)
+
+    func test_yourDrinks_compute_10000events_allTime() {
+        let events = makeEvents(count: 10_000, overDays: 3650)
+        let profile = profile
+        measure {
+            let vm = InsightsViewModel()
+            vm.period = .allTime
+            vm.events = events
+            vm.profile = profile
+            XCTAssertTrue(vm.yourDrinks.hasDrinks)
+        }
+    }
+
+    /// The events are known, only the period changes.
+    func test_yourDrinks_periodSwitch_10000events() {
+        let vm = InsightsViewModel()
+        vm.profile = profile
+        vm.events = makeEvents(count: 10_000, overDays: 3650)
+        vm.period = .allTime
+        XCTAssertTrue(vm.yourDrinks.hasDrinks)
+        measure {
+            for period in InsightsPeriod.allCases {
+                vm.period = period
+                _ = vm.yourDrinks
+            }
         }
     }
 

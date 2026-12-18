@@ -2,12 +2,16 @@
 
 _Update this file at the end of every session._
 
-## Idea list: extended drink statistics (2026-12-18)
+## Your Drinks built and accepted (2026-12-18)
 
-The owner chose 13 statistics; list and rules in `.planning/todos/pending/2026-12-18-extended-drink-statistics.md`.
-No design approved, no code. Possible next step: a quick throwaway prototype in a new session.
+Plan 0053 is done on the local branch `feature/your-drinks`: card and screen in Insights with tested calculations, and
+Guideline Comparison on the weekly limit with six guidelines. Scoped tests and audits are green. The owner accepted it
+on a real iPhone; merged locally into `gsd/v1.5-reliability-hardening`, not pushed.
 
-## Latest task: bold match in search results (2026-12-18)
+- **Open:** the full suite was not run; `proto/your-drinks` can be deleted when the owner agrees.
+- **Next task:** alcohol-free drinks, prompt in `.planning/prompts/alcohol-free-drinks-superpowers.md`.
+
+## Earlier task: bold match in search results (2026-12-18)
 
 Add Drink (types, "From your history") and the History search draw the matching part of a name in bold
 (`AttributedString(_:emphasizing:)`). Scoped tests green, local commit, not pushed. Accessibility audits not run.

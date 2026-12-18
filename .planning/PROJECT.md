@@ -281,6 +281,8 @@ suppress entrance animation on first render of progress indicators (see
 - ✓ REQ-first-launch-onboarding — 4-step onboarding incl. optional Health opt-in (plan-0009, plan-0036); biological sex is required, shown as a cover over the shell (plan-0048)
 - ✓ REQ-apple-health-writeback — Opt-in, off-by-default Apple Health write-back, dedup by UUID (plan-0036, ADR-0011)
 - ✓ REQ-insights-screen — Insights: area chart, weekday patterns, health metrics, guideline comparison (plan-0012)
+- ✓ REQ-your-drinks — Insights card and screen with statistics from the logged drinks; Guideline Comparison on the
+      weekly limit with six guidelines (plan-0053)
 - ✓ REQ-history-calendar-view — History calendar with clickable days, inline detail panel (plan-0013)
 - ✓ REQ-edit-entry-name-notes-category — Edit entry: custom name, notes, category change (plan-0014)
 - ✓ REQ-log-reminders — Opt-in daily log reminder notification (plan-0016, ADR-0008)

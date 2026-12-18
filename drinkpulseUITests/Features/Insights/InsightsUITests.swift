@@ -162,7 +162,7 @@ final class InsightsUITests: XCTestCase {
         )
         XCTAssertTrue(mine.firstMatch.waitForExistence(timeout: 5),
                       "The user's guideline row should be labelled 'WHO, your guideline'")
-        for name in ["NHS (UK)", "DHS (DE)"] {
+        for name in ["NHS (UK)", "DHS (DE)", "US", "AU", "CA"] {
             XCTAssertTrue(app.descendants(matching: .any)
                 .matching(NSPredicate(format: "label == %@", name)).firstMatch.exists,
                           "The unmarked \(name) row should keep its plain name")

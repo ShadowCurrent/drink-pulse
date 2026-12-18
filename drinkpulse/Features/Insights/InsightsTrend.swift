@@ -12,8 +12,6 @@ nonisolated enum InsightsTrend: Equatable {
     /// |change| <= 1% (inclusive) reads as unchanged: "0%" next to the `equal` symbol, so the
     /// icon and the number cannot disagree (D-01). Outside it the symbol is an arrow and the
     /// text is the nearest whole percent with its sign.
-    static let unchangedBand = 0.01
-
     private enum Direction { case unchanged, up, down }
 
     private var direction: Direction? {
@@ -21,7 +19,7 @@ nonisolated enum InsightsTrend: Equatable {
         case .noPreviousDrinks:
             return nil
         case .change(let fraction, _):
-            if abs(fraction) <= Self.unchangedBand { return .unchanged }
+            if ConsumptionChange.isUnchanged(fraction: fraction) { return .unchanged }
             return fraction > 0 ? .up : .down
         }
     }

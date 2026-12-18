@@ -433,7 +433,7 @@ Women 2/day × 13.45 = 26.9 g/day; 10/week × 13.45 = 134.5 g/week.
 `limits(for:)` returns the raw guideline thresholds and uses **sentinel zeros**:
 `.custom` returns `(0, 0)` (it has no built-in thresholds) and UK returns
 `(0, weekly)` (no daily limit). Call sites must never consume these directly.
-Instead use the two resolvers, which centralise the fallbacks:
+Instead use the three resolvers, which centralise the fallbacks:
 
 - `GuidelineChoice.effectiveLimits(weeklyGoalGrams:for:)` — for `.custom`,
   derives limits from the user's weekly goal (clamped to ≥1 g so it can't
@@ -442,6 +442,11 @@ Instead use the two resolvers, which centralise the fallbacks:
   day against: `dailyGrams` when set, else `weeklyGrams / 7` (UK fallback only —
   AU and CA supply a real daily limit and bypass this fallback).
 
+- `GuidelineLimits.periodLimitGrams(days:)` — the limit for a whole period, used by the Insights
+  Guideline Comparison (WHO, UK, DE, US, AU, CA): `weeklyGrams / 7 × days` (owner decision
+  2026-12-18, plan 0053). It is not the daily limit times the days: seven AU daily limits are
+  280 g, but the AU weekly limit is 100 g. Example: 100 g in a week is 100 % of the WHO limit.
+
 Dashboard, Insights, and the History calendar all go through these, so the
 custom-guideline and UK-no-daily handling lives in exactly one place.
 
@@ -449,6 +454,30 @@ Density used to convert volume → mass depends on the display mode and guidelin
 (`.grams` → 0.789 always; `.standardDrinks` → 0.789 for US/CA, 0.8 for
 WHO/DE/AU/UK/custom); physical mass (calories, future BAC) always uses **0.789 g/ml**
 (scientific ethanol density at 20 °C). See the Calculations section and ADR-0006.
+
+## Your Drinks statistics (domain rule, plan 0053)
+
+Types in `Domain/DrinkStatistics/`. Nothing is stored; every figure is computed from the logged drinks of the Insights
+period. The window runs from the first log of any kind to today. Drinks without alcohol (0 %) and drinks dated after
+today never count. Amounts use the display density; calories (the walk) always use 0.789.
+
+| Figure | Rule | Hidden |
+|--------|------|--------|
+| Most Logged | Same name (ignoring case and outer spaces; unnamed: category), volume and strength are one row. Count, then latest log | never |
+| By Type | Beer (with cider), wine, mixed, spirits. Whole percentages by largest remainder, always 100 in total | never |
+| Types by Month | Year: the twelve months. All Time: the real months until every calendar month has one full month, then the average per calendar month over full months | Week, Month; fewer than 2 months; no drink in a full month when averaged |
+| Typical Day | Mean drinks and grams per day with alcohol | Week |
+| Typical Break | Median of the breaks between days with alcohol, half up; alcohol every day = 0 days | Week; 1 day with alcohol |
+| One or Several | Days with 1, 2, 3 and 4 or more drinks | Week |
+| Weekend or Week | Share of grams on Friday to Sunday; the line is the share of those days in the window | Week; window without both kinds of day |
+| What Changed | Grams minus the whole previous period, in total and per type; within 1 % = "About the same" (the same band as the Insights trend) | All Time; 0 g on both sides |
+| Alcohol-Free Time | `AlcoholFreeDayRule`; Year and All Time also as months of 30.4375 days | no counted day |
+| Lightest and Heaviest Month | Grams of finished months that started on or after the first log; ties: the newer one | Week, Month; fewer than 2 months; all equal |
+| A Long Walk | kcal / (3.8 MET × 70 kg); 5 minutes, half hours or hours; an estimate, so the weight is named | 0 g |
+| In Your Glass | Volume × quantity; pure alcohol = volume × quantity × ABV | never |
+
+Source of the 3.8 MET: 2024 Adult Compendium of Physical Activities, code 17190. Example: 1289.6 kcal / 266 = 4.85 h,
+shown as "About 5 h". Worked examples for every figure are in the plan.
 
 ## Backup / restore format
 
