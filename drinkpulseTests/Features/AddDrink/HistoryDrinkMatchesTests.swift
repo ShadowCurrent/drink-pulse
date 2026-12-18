@@ -42,12 +42,20 @@ struct HistoryDrinkMatchesTests {
         #expect(drinks.map(\.abv) == [0.051, 0.050])
     }
 
-    @Test func test_make_strengthsEqualAfterRounding_areOneRow() {
+    @Test func test_make_strengthsEqualOnlyAfterRounding_areTwoRows() {
         let drinks = HistoryDrinkMatches.make(from: [
-            event("Tyskie", 500, 0.0512, daysAgo: 1),
-            event("Tyskie", 500, 0.0508, daysAgo: 2),
+            event("Tyskie", 500, 0.0525, daysAgo: 1),
+            event("Tyskie", 500, 0.053, daysAgo: 2),
         ])
-        #expect(drinks.count == 1)
+        #expect(drinks.map(\.abv) == [0.0525, 0.053])
+    }
+
+    @Test func test_make_strengthsThatDifferByNoise_areOneRow() {
+        let drinks = HistoryDrinkMatches.make(from: [
+            event("Tyskie", 500, 0.0525, daysAgo: 1),
+            event("Tyskie", 500, 0.0525.nextUp, daysAgo: 2),
+        ])
+        #expect(drinks.map(\.abv) == [0.0525])
     }
 
     @Test func test_make_sameNameInTwoCategories_isTwoRows() {

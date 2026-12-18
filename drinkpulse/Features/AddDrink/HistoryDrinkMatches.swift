@@ -5,10 +5,10 @@ enum HistoryDrinkMatches {
     private struct Key: Hashable {
         let category: DrinkCategory
         let name: String
-        let abvPermille: Int
+        let strength: Double
     }
 
-    /// One row per category, trimmed name (ignoring case) and strength as displayed (0.1 %).
+    /// One row per category, trimmed name (ignoring case) and exact strength.
     /// `events` must be sorted newest first; rows keep that order. The volume is the most
     /// frequent one among the row's events, the most recently used one on a tie.
     static func make(from events: [ConsumptionEvent], limit: Int = 10) -> [RecentDrink] {
@@ -19,7 +19,7 @@ enum HistoryDrinkMatches {
             let key = Key(
                 category: event.category,
                 name: name.lowercased(),
-                abvPermille: DrinkServingOptions.permille(event.abv)
+                strength: AlcoholStrength.comparisonKey(event.abv)
             )
             if groups[key] == nil { order.append(key) }
             groups[key, default: []].append(event)

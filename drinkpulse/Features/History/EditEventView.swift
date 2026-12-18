@@ -15,12 +15,7 @@ struct EditEventView: View {
 
     @State var showDeleteConfirmation = false
 
-    @State var category: DrinkCategory
-    @State var icon: String
-    @State var volumeMl: Double
-    @State var originalVolumeMl: Double
-    @State var abvValue: Double
-    @State var abvValues: [Double]
+    @State var serving: EditDrinkServing
     @State var count: Int
     @State var date: Date
     @State var customNameText: String
@@ -34,14 +29,7 @@ struct EditEventView: View {
     init(event: ConsumptionEvent) {
         self.event = event
 
-        let preset = DrinkTypePreset.preset(for: event.category)
-
-        _category       = State(initialValue: event.category)
-        _icon           = State(initialValue: event.icon)
-        _volumeMl       = State(initialValue: event.volumeMl)
-        _originalVolumeMl = State(initialValue: event.volumeMl)
-        _abvValues      = State(initialValue: preset.abvValues)
-        _abvValue       = State(initialValue: DrinkServingOptions.nearest(event.abv, in: preset.abvValues))
+        _serving        = State(initialValue: EditDrinkServing(event: event))
         _count          = State(initialValue: max(event.quantity, 1))
         _date           = State(initialValue: event.consumptionDate)
         _customNameText = State(initialValue: event.customName ?? "")
@@ -54,7 +42,6 @@ struct EditEventView: View {
 
     // MARK: - Derived state
 
-    var preset: DrinkTypePreset { DrinkTypePreset.preset(for: category) }
     private var abvStepPermille: Int { profiles.first?.abvPrecisionPermille ?? 5 }
     private var alcoholUnit: AlcoholUnit { profiles.first?.alcoholUnit ?? .standardDrinks }
     private var guideline: GuidelineChoice { profiles.first?.guidelineChoice ?? .who }
@@ -68,31 +55,20 @@ struct EditEventView: View {
         Binding(get: { priceCurrency }, set: { chosenCurrency = $0 })
     }
 
-    private var volumeOptions: [DrinkTypePreset.VolumeOption] {
-        DrinkServingOptions.volumeOptions(for: preset, in: unitSystem, keeping: originalVolumeMl)
-    }
-
     /// Pushes the type list through the UIKit navigator and pops it on a tap. The pick is written
     /// through a binding to the form's state, not through a copy of this view.
     private func showTypeList() {
-        let categoryBinding = $category
+        let servingBinding = $serving
         let navigation = navigation
-        navigation.push(.typeList(current: category, onSelect: { tapped in
-            if let newCategory = tapped { categoryBinding.wrappedValue = newCategory }
+        navigation.push(.typeList(current: serving.category, onSelect: { tapped in
+            if let newCategory = tapped { servingBinding.wrappedValue.changeType(to: newCategory) }
             navigation.pop()
         }))
     }
 
-    private func syncAbvValues() {
-        let values = DrinkServingOptions.abvValues(for: preset, stepPermille: abvStepPermille)
-        guard values != abvValues else { return }
-        abvValues = values
-        abvValue = DrinkServingOptions.nearest(event.abv, in: values)
-    }
-
     private var previewMassGrams: Double {
         DrinkMassCalculator.massGrams(
-            volumeMl: volumeMl, count: count, abv: abvValue,
+            volumeMl: serving.volumeMl, count: count, abv: serving.abv,
             density: alcoholUnit.density(for: guideline)
         )
     }
@@ -108,7 +84,7 @@ struct EditEventView: View {
                     } label: {
                         LabeledContent(String(localized: "editDrink.type")) {
                             HStack {
-                                Text("\(preset.icon) \(preset.name)")
+                                Text("\(serving.preset.icon) \(serving.preset.name)")
                                 Image(systemName: "chevron.forward")
                                     .font(.footnote.weight(.semibold))
                                     .foregroundStyle(.tertiary)
@@ -125,17 +101,17 @@ struct EditEventView: View {
                 CustomNameSuggestionSection(customName: $customNameText)
 
                 DrinkServingSection(
-                    volumeMl: $volumeMl,
-                    abv: $abvValue,
+                    volumeMl: $serving.volumeMl,
+                    abv: $serving.abv,
                     count: $count,
-                    volumeOptions: volumeOptions,
-                    abvValues: abvValues,
+                    volumeOptions: serving.volumeOptions(in: unitSystem),
+                    abvValues: serving.abvValues(stepPermille: abvStepPermille),
                     unitSystem: unitSystem
                 )
                 // A type change swaps the wheels' option lists (13-11, D-08): diffing the old
                 // UIPickerView rows against the new lists crashed in SwiftUI `DataSource.rows(in:)`
                 // on Beer to Wine. A new identity per category builds fresh wheels instead.
-                .id(category)
+                .id(serving.category)
 
                 Section {
                     DatePicker(
@@ -181,19 +157,7 @@ struct EditEventView: View {
         } message: {
             Text(String(localized: "editDrink.deleteConfirm.message"))
         }
-        .onAppear { syncAbvValues() }
-        .onChange(of: category) { _, newCategory in
-            let newPreset = DrinkTypePreset.preset(for: newCategory)
-            let newDefault = newPreset.defaultVolumeMl(for: unitSystem)
-            volumeMl         = newDefault
-            originalVolumeMl = newDefault
-            // The new type's grid and default strength, so a return from the type list does
-            // not snap back to the old event's ABV (final review, Important 3).
-            abvValues        = DrinkServingOptions.abvValues(for: newPreset, stepPermille: abvStepPermille)
-            abvValue         = DrinkServingOptions.strength(
-                newPreset.abvValues[newPreset.defaultABVIndex], for: newPreset, stepPermille: abvStepPermille)
-            icon             = newPreset.icon
-        }
+        .onChange(of: abvStepPermille) { _, step in serving.applyPrecision(stepPermille: step) }
     }
 }
 

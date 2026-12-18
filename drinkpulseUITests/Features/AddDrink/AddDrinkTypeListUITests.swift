@@ -110,6 +110,20 @@ final class AddDrinkTypeListUITests: XCTestCase {
                        "Step 2 should keep the strength at the default 0.5% step")
     }
 
+    func test_historyRow_showsTheFullStrength_andPreselectsIt() throws {
+        launch(extraArguments: ["-dp_uitest_dataset", "historysearch"])
+        openAddDrink()
+        search(for: "pils")
+        let row = historyRows.matching(NSPredicate(format: "label CONTAINS %@", "5.25%")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "Pils should be listed with its full 5.25%")
+        row.tap()
+
+        XCTAssertTrue(app.navigationBars["Beer"].waitForExistence(timeout: 5),
+                      "A history row opens step 2 for its type")
+        XCTAssertEqual(app.pickerWheels.element(boundBy: 1).value as? String, "5.25%",
+                       "Step 2 should start with the exact strength")
+    }
+
     // MARK: - Recent
 
     func test_recentRow_opensStep2_withStoredServing() throws {

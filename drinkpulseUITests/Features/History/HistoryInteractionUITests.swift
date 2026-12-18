@@ -245,10 +245,10 @@ final class HistoryInteractionUITests: XCTestCase {
                       "Selecting Wine should pop back to the Edit Drink form")
         app.buttons["drinkForm.confirm"].tap()
 
-        let wineRow = eventButton(containing: "150 ml")
+        let wineRow = eventButton(containing: "Carafe, 500 ml")
         XCTAssertTrue(wineRow.waitForExistence(timeout: 5),
-                      "After changing to Wine the row should show the 150 ml wine default")
-        XCTAssertFalse(eventButton(containing: "500 ml").waitForExistence(timeout: 2),
-                       "The old 500 ml beer subtitle should be gone after the category change")
+                      "After changing to Wine the row should show a wine with the same 500 ml")
+        XCTAssertFalse(eventButton(containing: "Bottle, 500 ml").waitForExistence(timeout: 2),
+                       "The old beer row should be gone after the category change")
     }
 }

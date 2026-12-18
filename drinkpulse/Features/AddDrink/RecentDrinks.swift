@@ -11,7 +11,7 @@ struct RecentDrink: Hashable, Identifiable {
     let customName: String?
 
     var id: String {
-        "\(category.rawValue)|\(volumeMl)|\(abv)|\(customName?.lowercased() ?? "")"
+        "\(category.rawValue)|\(volumeMl)|\(AlcoholStrength.comparisonKey(abv))|\(customName?.lowercased() ?? "")"
     }
 }
 

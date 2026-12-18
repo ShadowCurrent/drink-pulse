@@ -66,6 +66,15 @@ struct RecentDrinksTests {
         #expect(RecentDrinks.make(from: events).count == 3)
     }
 
+    @Test func test_make_strengthsThatDifferByNoise_areOneDrink() {
+        let events = [
+            event(.beer, 500, 0.0525, minutesAgo: 1),
+            event(.beer, 500, 0.0525.nextUp, minutesAgo: 2),
+            event(.beer, 500, 0.053, minutesAgo: 3),
+        ]
+        #expect(RecentDrinks.make(from: events).map(\.abv) == [0.0525, 0.053])
+    }
+
     @Test func test_make_emptyEvents_isEmpty() {
         #expect(RecentDrinks.make(from: []).isEmpty)
     }

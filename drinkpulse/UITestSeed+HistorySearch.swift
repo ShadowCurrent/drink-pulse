@@ -5,7 +5,7 @@ import SwiftData
 extension UITestSeed {
     /// Dataset `historysearch`: named drinks with several volumes and strengths, for the Add Drink
     /// history search. "tys" matches three rows: Tyskie 5.1 % (500 ml), Tyskie Klasyczne 5.6 % and
-    /// Tyskie 5.0 % (330 ml).
+    /// Tyskie 5.0 % (330 ml). Pils has a strength off both picker grids and a volume Wine lacks.
     @MainActor
     static func seedHistorySearch(into context: ModelContext) {
         let seeds: [(name: String?, daysAgo: Int, volumeMl: Double, abv: Double, category: DrinkCategory, icon: String)] = [
@@ -13,6 +13,7 @@ extension UITestSeed {
             (nil, 1, 175, 0.13, .wine, "🍷"),
             ("Guinness", 1, 568, 0.042, .beer, "🍺"),
             ("Tyskie", 2, 330, 0.051, .beer, "🍺"),
+            ("Pils", 3, 440, 0.0525, .beer, "🍺"),
             ("tyskie ", 4, 500, 0.051, .beer, "🍺"),
             ("Tyskie", 6, 500, 0.051, .beer, "🍺"),
             ("Tyskie Klasyczne", 9, 500, 0.056, .beer, "🍺"),

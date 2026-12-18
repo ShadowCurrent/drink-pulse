@@ -61,7 +61,7 @@ struct DrinkServingSection: View {
         )
         ServingOptionRow(
             title: String(localized: "addDrink.strength"),
-            options: abvValues.map { ServingOption(value: $0, label: Self.strengthLabel($0)) },
+            options: abvValues.map { ServingOption(value: $0, label: AlcoholStrength.label($0)) },
             selection: $abv
         )
         ServingOptionRow(
@@ -72,7 +72,6 @@ struct DrinkServingSection: View {
     }
 
     private static let counts = 1...10
-    private static func strengthLabel(_ abv: Double) -> String { String(format: "%.1f%%", abv * 100) }
     private static func countLabel(_ count: Int) -> String { "\(count)×" }
 
     // Wheel rows do not inherit the container font, so each row sets `.callout`.
@@ -87,7 +86,9 @@ struct DrinkServingSection: View {
     private var strengthPicker: some View {
         Picker(String(localized: "addDrink.strength"), selection: $abv) {
             ForEach(abvValues, id: \.self) { value in
-                Text(Self.strengthLabel(value)).font(.callout).tag(value)
+                // An imported strength can have more decimals than the column fits ("5.333333%").
+                Text(AlcoholStrength.label(value)).font(.callout).lineLimit(1).minimumScaleFactor(0.6)
+                    .tag(value)
             }
         }
     }
@@ -113,7 +114,7 @@ private struct ServingPreviewHost: View {
                     volumeMl: $volumeMl, abv: $abv, count: $count,
                     volumeOptions: DrinkServingOptions.volumeOptions(
                         for: .beer, in: .metric, keeping: volumeMl),
-                    abvValues: DrinkServingOptions.abvValues(for: .beer, stepPermille: 5),
+                    abvValues: DrinkServingOptions.abvValues(for: .beer, stepPermille: 5, keeping: abv),
                     unitSystem: .metric
                 )
             }
@@ -125,4 +126,4 @@ private struct ServingPreviewHost: View {
 #Preview("Light") { ServingPreviewHost() }
 #Preview("Dark") { ServingPreviewHost().preferredColorScheme(.dark) }
 #Preview("AX5") { ServingPreviewHost().dynamicTypeSize(.accessibility5) }
-#Preview("Kept foreign volume") { ServingPreviewHost(volumeMl: 345) }
+#Preview("Kept volume and strength") { ServingPreviewHost(volumeMl: 345, abv: 0.05333333333) }

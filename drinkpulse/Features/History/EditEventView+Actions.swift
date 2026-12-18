@@ -12,11 +12,11 @@ extension EditEventView {
     }
 
     func save() {
-        event.category  = category
-        event.icon      = icon
-        event.volumeMl  = Self.volumeToPersist(selected: volumeMl, original: originalVolumeMl)
+        event.category  = serving.category
+        event.icon      = serving.icon
+        event.volumeMl  = Self.volumeToPersist(selected: serving.volumeMl, original: serving.keptVolumeMl)
         event.quantity  = count
-        event.abv       = abvValue
+        event.abv       = serving.abv
         event.consumptionDate = date
         event.price     = parsedPrice
         event.priceCurrency = parsedPrice == nil ? nil : priceCurrency

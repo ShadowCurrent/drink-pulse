@@ -106,6 +106,14 @@ struct EventRowStringsTests {
         #expect(withNote.unitLabel == withoutNote.unitLabel)
     }
 
+    @Test func storedStrength_isShownAndSpokenInFull() throws {
+        let c = try makeContainer()
+        let strings = EventRowStrings(event: beer(abv: 0.0525, in: c.mainContext), unitContext: metricWho)
+
+        #expect(strings.subtitle.contains(" · 5.25% · "))
+        #expect(strings.accessibilityLabel.contains("5.25 percent ABV"))
+    }
+
     @Test func zeroAbvEvent_stillYieldsWellFormedStrings() throws {
         let c = try makeContainer()
         let event = beer(abv: 0.0, in: c.mainContext)

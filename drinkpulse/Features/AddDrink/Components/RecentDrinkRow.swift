@@ -14,10 +14,7 @@ struct RecentDrinkRow: View {
     }
 
     private var volumeText: String { unitSystem.servingVolumeLabel(drink.volumeMl).nonBreaking }
-    /// Rounded as step 2 rounds it: `%.1f` alone turns 5.25 % into 5.2 %, step 2 into 5.3 %.
-    private var strengthText: String {
-        String(format: "%.1f%%", DrinkServingOptions.roundedStrength(drink.abv) * 100)
-    }
+    private var strengthText: String { AlcoholStrength.label(drink.abv) }
 
     var body: some View {
         // Same rules as `DrinkTypeLabel`: primary ink for the title; no emoji at
