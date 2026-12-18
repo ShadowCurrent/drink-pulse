@@ -7109,3 +7109,18 @@ is not displayed anywhere; corrected.
 walking time and "what was in the glass".
 
 **Open:** placement and calculation rules are proposals; a quick prototype may follow in a new session.
+
+## 2026-12-18 21:24 — Throwaway prototype of the Your Drinks screen; prompt for the real feature
+
+**What changed:** Prototype on the local branch `proto/your-drinks`: an Insights card and a pushed screen with fixed sample
+data per period. Todo updated with the approved design; prompt for the TDD build in
+`.planning/prompts/your-drinks-superpowers.md`.
+
+**Decisions (owner):** the screen follows the Insights period; inline title (the large title overlapped the Insights
+title during the push); "Lightest and Heaviest Month" in one card, two rows. Rejected: a fixed year, both months in one
+chart, the words "Calmest" and "Busiest".
+
+**Verification:** built without warnings and checked in simulator screenshots, Light and Dark. No tests were written or
+run; `guidelineComparisons_alwaysThreeRows` fails on this branch by design (six rows). AX sizes not checked.
+
+**Open:** all calculation rules, the What Changed window and the limit used by Guideline Comparison (see the prompt).

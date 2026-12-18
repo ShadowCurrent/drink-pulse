@@ -2,10 +2,11 @@
 
 _Update this file at the end of every session._
 
-## Idea list: extended drink statistics (2026-12-18)
+## Your Drinks: prototype approved, real feature next (2026-12-18)
 
-The owner chose 13 statistics; list and rules in `.planning/todos/pending/2026-12-18-extended-drink-statistics.md`.
-No design approved, no code. Possible next step: a quick throwaway prototype in a new session.
+Throwaway SwiftUI prototype on the local branch `proto/your-drinks` (fixed sample data, no tests, never merge). The
+owner approved the look. Next: a new session with the prompt in `.planning/prompts/your-drinks-superpowers.md` (inline,
+TDD, no subagents). Design and idea list: `.planning/todos/pending/2026-12-18-extended-drink-statistics.md`.
 
 ## Latest task: bold match in search results (2026-12-18)
 
