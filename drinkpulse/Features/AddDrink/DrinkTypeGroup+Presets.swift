@@ -3,9 +3,7 @@ import Foundation
 /// The families the Add Drink type list is sectioned into (plan 0047, D0047-1). `.cognac` is not
 /// listed: it shares the "Brandy & Cognac" row with `.brandy` (D0047-2) but stays a category so
 /// existing events keep resolving.
-enum DrinkTypeGroup: CaseIterable {
-    case beerCider, wine, spirits, mixed
-
+extension DrinkTypeGroup {
     var title: String {
         switch self {
         case .beerCider: String(localized: "addDrink.section.beerCider")

@@ -2,7 +2,7 @@ import Foundation
 
 /// How a stored ABV fraction is shown and compared. The stored value is never rounded; the limit
 /// of six decimals of a percent only drops floating-point noise (0.1 + 0.2 is "30.0").
-enum AlcoholStrength {
+nonisolated enum AlcoholStrength {
     /// The full value in percent with at least one decimal: "5.0", "5.1", "5.25".
     static func percentNumber(_ abv: Double) -> String {
         var text = String(format: "%.6f", abv * 100)

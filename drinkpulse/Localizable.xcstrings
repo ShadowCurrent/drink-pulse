@@ -3126,6 +3126,17 @@
         }
       }
     },
+    "unit.liters" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "liters"
+          }
+        }
+      }
+    },
     "unit.ml" : {
       "extractionState" : "manual",
       "localizations" : {
