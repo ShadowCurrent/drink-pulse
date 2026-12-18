@@ -17,8 +17,9 @@ the local branch `proto/your-drinks`. Reuse its views; replace its fixed sample 
 - Talk to me in Polish. Files, code, tests and commits in English.
 - Plan goes to `docs/plans/0053-your-drinks/plan.md` (check the next number in `docs/plans/INDEX.md`), not to the
   superpowers default folder. At most 5 tasks, each one commit. Show me the plan and wait for my OK before any code.
-- Branch `feature/your-drinks` from `gsd/v1.5-reliability-hardening`. Do not merge `proto/your-drinks`. Local commits
-  only: no push, no merge.
+- Branch `feature/your-drinks` from `gsd/v1.5-reliability-hardening`. First cherry-pick only the `docs:` commits of
+  `proto/your-drinks` (approved design, this prompt, DEVLOG), never its `proto:` commits. Do not merge
+  `proto/your-drinks`. Local commits only: no push, no merge.
 
 ## Read first
 
