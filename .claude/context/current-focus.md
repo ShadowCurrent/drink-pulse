@@ -5,11 +5,11 @@ _Update this file at the end of every session._
 ## Latest task: exact stored strength, Edit Drink keeps all values on a type change (2026-12-18)
 
 The stored ABV is never rounded: History, Recent, history search and the wheels show the full value (5.25 %), and an
-untouched value is saved as it was. A type change in Edit Drink changes only the type and icon. Scoped tests green,
-local commits, not pushed.
+untouched value is saved as it was. A type change in Edit Drink changes only the type and icon. All unit tests and
+the Add / Edit Drink accessibility audits are green; pushed.
 
 - **Next (accepted by the owner):** the Add Drink draft, see open-questions.md.
-- **Open:** full-suite and accessibility-audit decision (owner).
+- **Open:** the full UI suite was not run.
 
 ## Earlier quick task: 261218-ifg Add Drink history search (2026-12-18)
 
@@ -17,7 +17,6 @@ The Add Drink search also lists past drinks by their own name ("From your histor
 The search field is always visible under an inline title. Step 2 keeps the strength of a history or Recent drink at
 0.1 %, also at the 0.5 % step (replaced the same day by the exact value, see above). Scoped tests green, local commits, not pushed.
 
-- **Open:** full-suite and `AddDrinkAccessibilityAuditUITests` decision (owner).
 
 ## Earlier fix: iPhone Duo "Today" button and tab bar on swipe back (2026-12-17)
 

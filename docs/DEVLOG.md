@@ -7066,3 +7066,11 @@ over 300 lines. A precision change while a form is open has unit tests only.
 
 **Open:** Full suite, `AddDrinkAccessibilityAuditUITests` and `EditDrinkAccessibilityAuditUITests` not run (owner
 decides). Next accepted task: the Add Drink draft (open-questions.md).
+
+## 2026-12-18 14:22 — Unit suite and drink-form audits green after the exact-strength change
+
+**What was run (owner decision):** `AddDrinkAccessibilityAuditUITests` and `EditDrinkAccessibilityAuditUITests`, 9 of 9,
+and the whole `drinkpulseTests` target, 1351 of 1351 tests, on the iPhone 18 Pro simulator. This closes the audit left
+open by 261218-ifg. The Edit Drink dark and AX5 failures recorded on 2026-12-05 did not appear.
+
+**Open:** The full UI suite was not run.
