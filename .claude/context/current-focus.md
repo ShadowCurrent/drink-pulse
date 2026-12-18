@@ -2,13 +2,16 @@
 
 _Update this file at the end of every session._
 
-## Your Drinks: prototype approved, real feature next (2026-12-18)
+## Your Drinks built, waiting for the owner (2026-12-18)
 
-Throwaway SwiftUI prototype on the local branch `proto/your-drinks` (fixed sample data, no tests, never merge). The
-owner approved the look. Next: a new session with the prompt in `.planning/prompts/your-drinks-superpowers.md` (inline,
-TDD, no subagents). Design and idea list: `.planning/todos/pending/2026-12-18-extended-drink-statistics.md`.
+Plan 0053 is done on the local branch `feature/your-drinks`: card and screen in Insights with tested calculations, and
+Guideline Comparison on the weekly limit with six guidelines. Scoped tests and audits are green. Not merged, not pushed.
 
-## Latest task: bold match in search results (2026-12-18)
+- **Next:** the owner checks the figures by hand and the look, decides on the full suite, then gives the OK to merge into
+  `gsd/v1.5-reliability-hardening`. After that `proto/your-drinks` can be deleted.
+- **Later task:** alcohol-free drinks, prompt in `.planning/prompts/alcohol-free-drinks-superpowers.md`.
+
+## Earlier task: bold match in search results (2026-12-18)
 
 Add Drink (types, "From your history") and the History search draw the matching part of a name in bold
 (`AttributedString(_:emphasizing:)`). Scoped tests green, local commit, not pushed. Accessibility audits not run.

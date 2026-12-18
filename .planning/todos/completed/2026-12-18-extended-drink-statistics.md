@@ -14,9 +14,7 @@ files:
 Insights shows how much the user drinks, but little about what, when and how. The data is already stored (type, name,
 volume, strength, count, time). The owner wants statistics that are interesting, describe habits and help to cut down.
 
-**Status:** the look is approved by the owner (2026-12-18) as a throwaway prototype with fixed sample data, on the local
-branch `proto/your-drinks` (do not merge). No calculation is approved or built. Next: build the real feature with the
-prompt in `.planning/prompts/your-drinks-superpowers.md`. After the owner accepts the result, it is merged into the v1.5 milestone branch.
+**Status:** built as plan 0053 (2026-12-18) on `feature/your-drinks`. The final rules are in `docs/domain.md`.
 
 ## Approved design (prototype, 2026-12-18)
 

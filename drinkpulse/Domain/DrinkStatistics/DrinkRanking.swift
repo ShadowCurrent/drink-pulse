@@ -1,7 +1,7 @@
 import Foundation
 
 /// One row of Most Logged: all logs with the same name, volume and strength.
-nonisolated struct RankedDrink: Equatable, Sendable {
+nonisolated struct RankedDrink: Hashable, Sendable {
     /// The newest spelling, `nil` for an unnamed drink.
     let name: String?
     let category: DrinkCategory

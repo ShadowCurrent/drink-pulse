@@ -29,20 +29,56 @@ extension InsightsViewModel {
                volumeSystem.servingVolumeLabel(drink.volumeMl), AlcoholStrength.label(drink.abv))
     }
 
+    /// "5×"
+    func countText(_ drink: RankedDrink) -> String {
+        String(format: String(localized: "insights.yourDrinks.count"), drink.count)
+    }
+
+    /// "logged once" or "logged 3 times"; the "×" of the visible count is not read well.
+    func loggedText(_ drink: RankedDrink) -> String {
+        String(format: String(localized: "insights.yourDrinks.top.logged"),
+               String(localized: "insights.yourDrinks.phrase.times \(drink.count)"))
+    }
+
     /// A type that was logged never reads "0%".
     func sharePercentText(_ part: DrinkTypeSplit.Part) -> String {
         part.percent == 0 ? "<1%" : "\(part.percent)%"
     }
 
+    /// The month of a bar. A concrete month of All Time needs its year, an average has none.
+    func byMonthName(_ month: DrinkTypesByMonth.Month, isAverage: Bool) -> String {
+        monthText(month.start, withYear: isAllTime && !isAverage)
+    }
+
+    /// "5 drinks: Beer 3, Wine 2", with decimals for an average.
+    func byMonthSpoken(_ month: DrinkTypesByMonth.Month) -> String {
+        let total = Self.upToOneDecimal(month.total)
+        let drinks = Int(total).map { String(localized: "insights.yourDrinks.phrase.drinks \($0)") }
+            ?? total + " " + String(localized: "insights.yourDrinks.unit.drinks")
+        let types = DrinkTypeGroup.chartOrder.filter { month.count(of: $0) > 0 }
+            .map { "\($0.shortTitle) \(Self.upToOneDecimal(month.count(of: $0)))" }
+        return String(format: String(localized: "insights.yourDrinks.byMonth.bar.accessibilityValue"), drinks,
+                      types.joined(separator: ", "))
+    }
+
+    func monthText(_ month: Date, withYear: Bool) -> String {
+        let style = Date.FormatStyle.dateTime.month(.wide)
+        return month.formatted(withYear ? style.year() : style)
+    }
+
+    /// "1" and "2", but "1.8".
+    private static func upToOneDecimal(_ value: Double) -> String {
+        let tenths = (value * 10).rounded() / 10
+        return String(format: tenths == tenths.rounded() ? "%.0f" : "%.1f", tenths)
+    }
+
     // MARK: - How you drink
 
     func typicalDayFigure(_ habits: DrinkingHabits) -> YourDrinksFigure {
-        // "1" and "2", but "1.8".
-        let tenths = (habits.drinksPerDay * 10).rounded() / 10
-        let isWhole = tenths == tenths.rounded()
+        let value = Self.upToOneDecimal(habits.drinksPerDay)
         return YourDrinksFigure(
-            value: String(format: isWhole ? "%.0f" : "%.1f", tenths),
-            unit: tenths == 1 ? String(localized: "insights.yourDrinks.unit.drink")
+            value: value,
+            unit: value == "1" ? String(localized: "insights.yourDrinks.unit.drink")
                 : String(localized: "insights.yourDrinks.unit.drinks"),
             caption: String(format: String(localized: "insights.yourDrinks.day.caption"),
                             formattedValue(habits.pureMlPerDay * modeDensity)))
@@ -59,7 +95,8 @@ extension InsightsViewModel {
 
     /// "day" or "days" for a figure that shows its number separately.
     func daysUnit(_ count: Int) -> String {
-        count == 1 ? String(localized: "insights.yourDrinks.unit.day") : String(localized: "insights.yourDrinks.unit.days")
+        count == 1 ? String(localized: "insights.yourDrinks.unit.day")
+            : String(localized: "insights.yourDrinks.unit.days")
     }
 
     /// "One drink on 2 of 6 days with alcohol."
@@ -104,7 +141,7 @@ extension InsightsViewModel {
             String(format: String(localized: "insights.yourDrinks.walk.minutes"), "\(minutes)")
         case .hours(let hours):
             String(format: String(localized: "insights.yourDrinks.walk.hours"),
-                   String(format: hours == hours.rounded() ? "%.0f" : "%.1f", hours))
+                   Self.upToOneDecimal(hours))
         }
     }
 

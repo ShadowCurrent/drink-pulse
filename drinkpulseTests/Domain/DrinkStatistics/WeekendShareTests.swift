@@ -7,7 +7,8 @@ struct WeekendShareTests {
 
     private func share(_ drinks: [LoggedDrink], _ from: Int, _ to: Int,
                        _ calendar: Calendar = Fixture.calendar) -> WeekendShare? {
-        WeekendShare(drinks: drinks, window: Fixture.day(2026, 12, from)...Fixture.day(2026, 12, to), calendar: calendar)
+        WeekendShare(drinks: drinks, window: Fixture.day(2026, 12, from)...Fixture.day(2026, 12, to),
+                     calendar: calendar)
     }
 
     @Test(arguments: [1, 2]) func share_isFridayToSunday_whateverTheWeekStart(firstWeekday: Int) throws {

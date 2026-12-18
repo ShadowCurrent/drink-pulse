@@ -6,8 +6,9 @@ nonisolated struct DrinkTypesByMonth: Equatable, Sendable {
 
     nonisolated struct Month: Equatable, Sendable {
         let start: Date
-        let isFuture: Bool
         let counts: [DrinkTypeGroup: Double]
+
+        var total: Double { counts.values.reduce(0, +) }
 
         func count(of type: DrinkTypeGroup) -> Double { counts[type] ?? 0 }
     }
@@ -24,7 +25,7 @@ nonisolated struct DrinkTypesByMonth: Equatable, Sendable {
             counts[month, default: [:]][drink.type, default: 0] += Double(drink.count)
         }
         func concrete(_ starts: [Date]) -> [Month] {
-            starts.map { Month(start: $0, isFuture: $0 > today, counts: counts[$0] ?? [:]) }
+            starts.map { Month(start: $0, counts: counts[$0] ?? [:]) }
         }
 
         switch mode {
@@ -47,8 +48,10 @@ nonisolated struct DrinkTypesByMonth: Equatable, Sendable {
                 let sums = starts.reduce(into: [DrinkTypeGroup: Double]()) { sums, start in
                     sums.merge(counts[start] ?? [:], uniquingKeysWith: +)
                 }
-                return Month(start: latest, isFuture: false, counts: sums.mapValues { $0 / Double(starts.count) })
+                return Month(start: latest, counts: sums.mapValues { $0 / Double(starts.count) })
             } : concrete(starts)
+            // Drinks only in a month that is not full would leave an empty chart.
+            guard months.contains(where: { !$0.counts.isEmpty }) else { return nil }
         }
     }
 

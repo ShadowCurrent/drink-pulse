@@ -1,6 +1,6 @@
 # Plans Index
 
-Next number: **0053**
+Next number: **0054**
 
 | # | Title | Status | Size | Created |
 |---|-------|--------|------|---------|
@@ -56,4 +56,4 @@ Next number: **0053**
 | [0050](0050-alcohol-free-day-rule/) | Port step 10: shared alcohol-free day rule (Domain `AlcoholFreeDayRule`: start day, today only with alcohol, heavy ≥ 60 g; Insights + Today use it; "–" for periods with no counted day) | completed | small | 2026-11-26 |
 | [0051](0051-cleanup/) | Port step 11: cleanup (delete unused glass / colour / title tokens, test-only VM members and 21 dead catalog keys; `Calendar.days(in:)` to Domain; plan 0050 minors; living docs; scoped tests only, no merge to `main`) | completed | small | 2026-11-26 |
 | [0052](0052-developer-menu/) | Debug-only Developer menu (Replay Onboarding as a rehearsal: no profile write, first-run entrance replays) and Debug-only `UITestSeed` (Release stub) | completed | small | 2026-11-26 |
-| [0053](0053-your-drinks/) | Your Drinks: Insights card and screen with drink statistics computed from the log; Guideline Comparison on the weekly limit with six guidelines | in-progress | large | 2026-12-18 |
+| [0053](0053-your-drinks/) | Your Drinks: Insights card and screen with drink statistics computed from the log; Guideline Comparison on the weekly limit with six guidelines | completed | large | 2026-12-18 |

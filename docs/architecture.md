@@ -13,13 +13,13 @@ backend. CloudKit sync through SwiftData is planned, not enabled (see
 
 ```
 drinkpulse/
-├── Domain/                   # SwiftData models + pure-Swift domain types; Calendar+Days.swift = shared day-list helper (Today, Insights)
+├── Domain/                   # SwiftData models + pure-Swift domain types; Calendar+Days.swift = shared day-list helper (Today, Insights); DrinkStatistics/ = figures of Your Drinks
 ├── Features/
 │   ├── Shell/                # RootShellView, UIKitTabShell + ShellTabBarController + TabSymbolImage + TabReselect/TabReselectScroller + TabBarVisibility (UIKit tab bar, ADR-0014), ShellEnvironment, first-run onboarding cover, haptics
 │   ├── Dashboard/            # Today tab (type names stay Dashboard*): hero, tiles, limits, week chart
 │   ├── AddDrink/             # Two-step log-a-drink flow
 │   ├── History/              # Past events grouped by day; Header/ = UIKit-owned bar, search and push/pop (ADR-0015)
-│   ├── Insights/             # Trends tab: area chart, weekday bars, health metrics
+│   ├── Insights/             # Trends tab: area chart, weekday bars, health metrics; YourDrinks/ = card and pushed statistics screen
 │   └── Settings/             # Form: profile, guideline, preferences, notifications, Health, privacy, data
 ├── Services/                 # Platform-capability wrappers behind protocols (notifications, …)
 ├── DesignSystem/             # Tokens, shared components, modifiers
@@ -130,6 +130,11 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   (one band decision gives the symbol and the text; "No drinks in previous <period>" when the
   compared total is 0 g); `InsightsViewModel+TrendWindows` decides which days are compared
   (the shown period so far against the whole previous period; see domain.md).
+- **Your Drinks** (plan 0053): `YourDrinksCard` in Insights pushes `YourDrinksView` (inline title). Both read
+  `InsightsViewModel.yourDrinks`, a `YourDrinksReport`: one value with every figure, built from `LoggedDrink` snapshots
+  by the types in `Domain/DrinkStatistics/`. A part that is hidden is `nil`, so the views hold no rules. The report is
+  cached by event list, profile, period, offset and day (`YourDrinksCache`). Words are in
+  `InsightsViewModel+YourDrinksText` and `+YourDrinksComparison`, strings in the catalog under `insights.yourDrinks.*`.
 - **Settings** (plan 0043) is the reference `Form` screen: `SettingsView` owns the `@Query`;
   each section is a small view in `Features/Settings/Components/` returning
   `Section { } header: { } footer: { }`, with its feature state (`@AppStorage`, services,

@@ -36,7 +36,9 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 - Period picker (week / month / year / all) with previous / next and a Today button
 - Total with a neutral trend vs the previous period (the running period so far against the whole previous period); alcohol-over-time area chart (scrub to see a day)
 - Health Impact (heavy days, calories, alcohol-free days, longest streak, highest day, spend),
-  weekday patterns, guideline comparison gauges
+  weekday patterns, guideline comparison gauges (WHO, UK, DE, US, AU, CA)
+- Your Drinks: a card with the most logged drinks opens a screen with what and how you drink, how it is going
+  (change by drink type, alcohol-free time, lightest and heaviest month) and two converters (a walk, a glass)
 - Empty state with Log a Drink before the first drink; VoiceOver announces each period change
 
 ### Settings
@@ -94,7 +96,7 @@ drinkpulse/
 │   │   │   ├── DashboardView.swift
 │   │   │   └── DashboardViewModel.swift
 │   │   ├── History/             # Event list, pushed Edit Drink
-│   │   ├── Insights/            # Period charts, guideline comparison, health metrics
+│   │   ├── Insights/            # Period charts, guideline comparison, health metrics, YourDrinks/
 │   │   └── Settings/            # Settings Form: profile, guideline, preferences, notifications, Health, data
 │   ├── Services/                # Platform-capability wrappers behind protocols (ReminderService)
 │   └── drinkpulseApp.swift      # App entry point, ModelContainer setup

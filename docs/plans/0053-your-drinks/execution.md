@@ -63,3 +63,32 @@ Append-only. Never edit or delete previous entries.
   open; `hasDrinks` says whether the card shows.
 - The texts are in two files (`...Text`, `...Comparison`), split by section.
 - The walk names the 70 kg also in pounds, because the app has US and imperial units.
+
+## 2026-12-18 — Task 5: card, screen, UI tests, docs
+
+### Done
+- Red: 5 of 5 UI tests failed without the card. Green: 6 of 6 in `YourDrinksUITests` (one added for months in All Time).
+  Editing an amount in History changes the figures without a change in `InsightsView`.
+- Screenshots of all periods, light and dark, and of Year at AX5 were checked. They showed a raw string key in the count
+  ("5×"), which the UI tests missed because of the accessibility label. Unit test and UI test first (red), then fixed.
+- All Time with drinks only in unfinished months showed an empty average chart. Test first (red), now the chart is hidden.
+- Audit: 4 of 4 in `YourDrinksAccessibilityAuditUITests` (standard, dark, AX5, Week at AX5).
+- Regression, one class per run, all green: `InsightsUITests` 7, `InsightsAccessibilityAuditUITests` 4,
+  `InsightsDynamicTypeUITests` 2, `InsightsChartAccessibilityUITests` 3, `InsightsNavigationUITests` 6, and one test each
+  in the Scrub, Streak, Trend, DrinkFreeDays and AlcoholFreePlaceholder classes.
+- Final unit run: 302 tests in 20 suites. Coverage: new Domain files 100 %, report 100 %, texts 97 to 99 %. No warnings.
+
+### Deviations from plan
+- Types by Month speaks one element per month instead of one per type: the parts of a bar were too small.
+- At accessibility sizes What Changed is text only, and Types by Month labels every third month.
+- The audit has its own class, because it needs its own seed data and scrolling.
+- `DrinkTypesByMonth.Month.isFuture` was not used by any view and was removed with its test.
+
+### Rulings for the owner to confirm
+- Audit exemption `hitRegion` for the month bars (27 pt wide, twelve in one chart, no action), as for the day marks of D11-30.
+- The audit checks `contrast` only on the first view, not after scrolling: there it reports black titles on a white card.
+  The contrast of the lower cards was judged by eye in the screenshots, not measured.
+
+### Own review
+Self-review of the whole diff by the author (no subagents, as the owner asked), weaker than a fresh reviewer. No open
+defect found. The full suite was not run.

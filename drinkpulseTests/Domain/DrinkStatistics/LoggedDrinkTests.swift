@@ -31,7 +31,8 @@ struct LoggedDrinkTests {
 
     @Test func event_usesTheLocalCalendarDay() throws {
         let late = try #require(LoggedDrink(event(), calendar: Fixture.calendar))
-        let midnight = try #require(LoggedDrink(event(date: Fixture.date(2026, 12, 6, 0, 0)), calendar: Fixture.calendar))
+        let midnight = try #require(
+            LoggedDrink(event(date: Fixture.date(2026, 12, 6, 0, 0)), calendar: Fixture.calendar))
         #expect(late.day == Fixture.day(2026, 12, 5))
         #expect(midnight.day == Fixture.day(2026, 12, 6))
     }

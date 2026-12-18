@@ -94,8 +94,7 @@ extension InsightsViewModel {
 
     /// All Time spans years, so the month needs its year there.
     func monthName(_ month: MonthExtremes.Month) -> String {
-        let style = Date.FormatStyle.dateTime.month(.wide)
-        return month.start.formatted(isAllTime ? style.year() : style)
+        monthText(month.start, withYear: isAllTime)
     }
 
     func monthDetail(_ month: MonthExtremes.Month) -> String {

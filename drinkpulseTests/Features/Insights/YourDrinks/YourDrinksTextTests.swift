@@ -82,4 +82,33 @@ struct YourDrinksTextTests {
             value: "68%", unit: "Fri – Sun", caption: "The line marks 39%: the share if every day were the same."))
         #expect(example.weekdaysText(share) == "32% Mon – Thu")
     }
+
+    @Test func countText_isANumberWithATimesSign() throws {
+        #expect(example.countText(try #require(example.yourDrinks.top.first)) == "5×")
+    }
+
+    @Test func loggedText_countsInWords() throws {
+        #expect(example.loggedText(try #require(example.yourDrinks.top.first)) == "logged 5 times")
+        #expect(oneLager.loggedText(try #require(oneLager.yourDrinks.top.first)) == "logged once")
+    }
+
+    // MARK: - Types by Month
+
+    @Test func byMonthName_hasItsYear_onlyForAConcreteMonthOfAllTime() {
+        let month = DrinkTypesByMonth.Month(start: YourDrinksFixture.date(2026, 3, 1), counts: [:])
+        #expect(YourDrinksFixture.viewModel([], .year).byMonthName(month, isAverage: false) == "March")
+        #expect(YourDrinksFixture.viewModel([], .allTime).byMonthName(month, isAverage: false) == "March 2026")
+        #expect(YourDrinksFixture.viewModel([], .allTime).byMonthName(month, isAverage: true) == "March")
+    }
+
+    @Test func byMonthSpoken_hasTheTotalAndEveryLoggedType() {
+        let vm = YourDrinksFixture.viewModel([])
+        func spoken(_ counts: [DrinkTypeGroup: Double]) -> String {
+            vm.byMonthSpoken(.init(start: YourDrinksFixture.now, counts: counts))
+        }
+        #expect(spoken([.beerCider: 1]) == "1 drink: Beer 1")
+        #expect(spoken([.wine: 2, .beerCider: 3]) == "5 drinks: Beer 3, Wine 2")
+        #expect(spoken([.beerCider: 1, .spirits: 0.5]) == "1.5 drinks: Beer 1, Spirits 0.5")
+        #expect(spoken([.mixed: 2.96]) == "3 drinks: Mixed 3")
+    }
 }

@@ -149,6 +149,17 @@
         }
       }
     },
+    "addDrink.fromHistory" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From your history"
+          }
+        }
+      }
+    },
     "addDrink.price" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -178,17 +189,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pure Alcohol"
-          }
-        }
-      }
-    },
-    "addDrink.fromHistory" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From your history"
           }
         }
       }
@@ -1541,20 +1541,6 @@
         }
       }
     },
-    "keyboard.hide" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hide Keyboard"
-          }
-        }
-      }
-    },
-    "List" : {
-
-    },
     "insights.yourDrinks.axis.change" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1687,13 +1673,13 @@
         }
       }
     },
-    "insights.yourDrinks.byMonth.bar.accessibilityLabel" : {
+    "insights.yourDrinks.byMonth.bar.accessibilityValue" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@"
+            "value" : "%1$@: %2$@"
           }
         }
       }
@@ -2594,6 +2580,20 @@
           }
         }
       }
+    },
+    "keyboard.hide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Keyboard"
+          }
+        }
+      }
+    },
+    "List" : {
+
     },
     "onboarding.back" : {
       "extractionState" : "manual",

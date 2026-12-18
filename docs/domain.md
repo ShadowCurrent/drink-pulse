@@ -455,6 +455,30 @@ Density used to convert volume → mass depends on the display mode and guidelin
 WHO/DE/AU/UK/custom); physical mass (calories, future BAC) always uses **0.789 g/ml**
 (scientific ethanol density at 20 °C). See the Calculations section and ADR-0006.
 
+## Your Drinks statistics (domain rule, plan 0053)
+
+Types in `Domain/DrinkStatistics/`. Nothing is stored; every figure is computed from the logged drinks of the Insights
+period. The window runs from the first log of any kind to today. Drinks without alcohol (0 %) and drinks dated after
+today never count. Amounts use the display density; calories (the walk) always use 0.789.
+
+| Figure | Rule | Hidden |
+|--------|------|--------|
+| Most Logged | Same name (ignoring case and outer spaces; unnamed: category), volume and strength are one row. Count, then latest log | never |
+| By Type | Beer (with cider), wine, mixed, spirits. Whole percentages by largest remainder, always 100 in total | never |
+| Types by Month | Year: the twelve months. All Time: the real months until every calendar month has one full month, then the average per calendar month over full months | Week, Month; fewer than 2 months; no drink in a full month when averaged |
+| Typical Day | Mean drinks and grams per day with alcohol | Week |
+| Typical Break | Median of the breaks between days with alcohol, half up; alcohol every day = 0 days | Week; 1 day with alcohol |
+| One or Several | Days with 1, 2, 3 and 4 or more drinks | Week |
+| Weekend or Week | Share of grams on Friday to Sunday; the line is the share of those days in the window | Week; window without both kinds of day |
+| What Changed | Grams minus the whole previous period, in total and per type; within 1 % = "About the same" (the same band as the Insights trend) | All Time; 0 g on both sides |
+| Alcohol-Free Time | `AlcoholFreeDayRule`; Year and All Time also as months of 30.4375 days | no counted day |
+| Lightest and Heaviest Month | Grams of finished months that started on or after the first log; ties: the newer one | Week, Month; fewer than 2 months; all equal |
+| A Long Walk | kcal / (3.8 MET × 70 kg); 5 minutes, half hours or hours; an estimate, so the weight is named | 0 g |
+| In Your Glass | Volume × quantity; pure alcohol = volume × quantity × ABV | never |
+
+Source of the 3.8 MET: 2024 Adult Compendium of Physical Activities, code 17190. Example: 1289.6 kcal / 266 = 4.85 h,
+shown as "About 5 h". Worked examples for every figure are in the plan.
+
 ## Backup / restore format
 
 The JSON backup is a versioned `ExportBundle`. The current version is **2**.

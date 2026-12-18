@@ -25,13 +25,6 @@ struct DrinkTypesByMonthTests {
         #expect(result.months[0].count(of: .beerCider) == 0)
     }
 
-    @Test func year_marksMonthsAfterTodayAsFuture() throws {
-        let result = try #require(DrinkTypesByMonth(
-            drinks: [], window: Fixture.day(2026, 1, 1)...Fixture.day(2026, 3, 10), today: Fixture.day(2026, 3, 10),
-            mode: .year, calendar: Fixture.calendar))
-        #expect(result.months.map(\.isFuture) == Array(repeating: false, count: 3) + Array(repeating: true, count: 9))
-    }
-
     @Test func oneMonthOfData_isHidden() {
         #expect(byMonth(.year, Fixture.december, from: Fixture.day(2026, 12, 1)) == nil)
         #expect(byMonth(.allTime, Fixture.december, from: Fixture.day(2026, 12, 1)) == nil)
@@ -69,6 +62,12 @@ struct DrinkTypesByMonthTests {
         #expect(result.months[6].count(of: .beerCider) == 26)
     }
 
+    @Test func allTime_noDrinkInAnyFullMonth_isHidden() {
+        // The first log is in a month that is not full, the second in the running month.
+        let drinks = [Fixture.lager(Fixture.date(2025, 11, 13), 4)] + Fixture.december
+        #expect(byMonth(.allTime, drinks, from: Fixture.day(2025, 11, 13)) == nil)
+    }
+
     @Test func year_leapDay_belongsToFebruary() throws {
         let result = try #require(DrinkTypesByMonth(
             drinks: [Fixture.lager(Fixture.date(2028, 2, 29, 23, 59))],
@@ -76,7 +75,6 @@ struct DrinkTypesByMonthTests {
             calendar: Fixture.calendar))
         try #require(result.months.count == 12)
         #expect(result.months[1].count(of: .beerCider) == 1)
-        #expect(result.months.allSatisfy { !$0.isFuture })
     }
 
     @Test func allTime_onTheFirstOfAMonth_includesTheNewMonth() throws {
