@@ -6,10 +6,10 @@ current_phase: 14
 current_phase_name: "Store recovery hardening: safety net"
 status: verifying
 stopped_at: Completed 14-05-PLAN.md
-last_updated: "2026-12-16T12:19:05.941Z"
-last_activity: 2026-12-16
+last_updated: "2026-12-18T12:36:25.820Z"
+last_activity: 2026-12-18
 last_activity_desc: Completed 14-01 (diagnose-only store open)
-state_head: 07a0dd0933fa1cfb324f0acf9b97f548f64e63cc
+state_head: c0dfe18ad95b9403263b9108b054fdbfe7c9ba5e
 progress:
   total_phases: 7
   completed_phases: 2
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-12-11)
 Phase: 14 (Store recovery hardening: safety net) — EXECUTING
 Plan: 5 of 5 (14-01, 14-02 complete)
 Status: Phase complete — ready for verification
-Last activity: 2026-12-16 - Completed quick task 261216-i0q: weekday picker for the log reminder
+Last activity: 2026-12-18 - Completed quick task 261218-ifg: Add Drink history search
 
 Progress: [███░░░░░░░] 29%
 
@@ -299,6 +299,7 @@ Recent decisions affecting future work:
 | 261206-jaa | M3 DST-at-midnight: Calendar.days(in:) normalizes each step to start of day; monthlyBuckets uses days(in:) | 2026-12-06 | 9966cab1 | [261206-jaa-m3-dst-at-midnight-normalize-calendar-da](./quick/261206-jaa-m3-dst-at-midnight-normalize-calendar-da/) |
 | 261206-k7q | M6 follow-up: hide future chart slots from VoiceOver, shared chart formatter + unit-aware Audio Graph axis, labelled weekday chart, raw-key regression on all periods; M6/OBS-A closed | 2026-12-06 | 9c174edb | [261206-k7q-m6-follow-up-chart-accessibility-fixes-a](./quick/261206-k7q-m6-follow-up-chart-accessibility-fixes-a/) |
 | 261216-i0q | Weekday picker for the log reminder (Settings > Notifications) | 2026-12-16 | 07a0dd09 | [261216-i0q-reminder-weekdays-picker](./quick/261216-i0q-reminder-weekdays-picker/) |
+| 261218-ifg | Add Drink search finds past drinks from the history; step 2 keeps their strength | 2026-12-18 | c0dfe18a | [261218-ifg-add-drink-search-past-drinks-from-histor](./quick/261218-ifg-add-drink-search-past-drinks-from-histor/) |
 
 ### Roadmap Evolution
 
