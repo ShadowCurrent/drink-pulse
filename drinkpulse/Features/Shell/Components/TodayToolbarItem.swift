@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The "Today" button that returns Insights and the History calendar to the current date.
 /// A horizontal bar shows the word. iPhone Duo's vertical bar takes no text-only items (they would
-/// cover the large title), so there it shows a calendar with today's day number.
+/// cover the large title), so there it shows the `calendar.day` symbol.
 struct TodayToolbarItem: ToolbarContent {
     let title: String
     let identifier: String
@@ -21,10 +21,8 @@ struct TodayToolbarItem: ToolbarContent {
         }
     }
 
-    /// The SF Symbol of a calendar page with the day number of `date` (`1.calendar` to `31.calendar`).
-    static func symbol(for date: Date, calendar: Calendar = .current) -> String {
-        "\(calendar.component(.day, from: date)).calendar"
-    }
+    /// The SF Symbol for the vertical bar.
+    static let symbol = "calendar.day"
 }
 
 /// `toolbarVerticalEdge` is `nil` wherever the system never places a vertical bar.
@@ -39,7 +37,7 @@ private struct TodayBarButton: View {
         if verticalEdge == nil {
             Button(title, action: action)
         } else {
-            Button(title, systemImage: TodayToolbarItem.symbol(for: .now), action: action)
+            Button(title, systemImage: TodayToolbarItem.symbol, action: action)
         }
     }
 }

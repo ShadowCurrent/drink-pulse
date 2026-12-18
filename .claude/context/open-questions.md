@@ -4,13 +4,6 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ---
 
-## "Today" icon in iPhone Duo's vertical bar (2026-12-17)
-
-**Question**: Is there a better SF Symbol than the calendar with today's day number (`17.calendar`)?
-
-**Current state**: accepted for now by the owner, who wants to look for a clearer symbol later. Only Duo's vertical
-bar is affected (`TodayToolbarItem`); horizontal bars show the word "Today".
-
 ## v1.5 Phase 12 store evidence: what is still unverified on a device (2026-12-07)
 
 **Resolved in Phase 12:**

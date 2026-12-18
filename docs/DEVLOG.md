@@ -6961,3 +6961,18 @@ days and the time zone. Build with 0 warnings. Scoped runs: iPhone 18 Pro 35 of 
 Duo: folded (icon), open in portrait (word), folded again (icon).
 
 **Open:** Full suite not run.
+
+## 2026-12-18 10:25 — "Today" icon on iPhone Duo is `calendar.day`
+
+**What changed and why:** The owner did not like the day-number icon (`17.calendar`). `TodayToolbarItem` now shows the
+fixed SF Symbol `calendar.day` in iPhone Duo's vertical bar. Horizontal bars still show the word "Today".
+
+**Key decisions:** Owner decision; it resolves the open question about this icon. The symbol is in the SF Symbols 2026
+set (iOS 27.0, `name_availability.plist`), so it needs no availability check. The day-number and time-zone tests are
+replaced by one test that the symbol exists. The title stays "Today" for VoiceOver.
+
+**Verification:** iPhone Duo, scoped: the unit test and
+`InsightsNavigationUITests/test_todayButton_fitsBar_andStaysAfterScrolling` pass; icon checked in a screenshot of
+Insights (folded). The History calendar uses the same component and was not checked separately.
+
+**Open:** Full suite not run.
