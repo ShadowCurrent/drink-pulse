@@ -1,6 +1,7 @@
 # 0053 — Your Drinks
 
-**Status**: draft
+**Status**: in-progress
+**Frozen**: 2026-12-18
 **Size**: large
 **Created**: 2026-12-18
 **Branch**: `feature/your-drinks` (from `gsd/v1.5-reliability-hardening` at `7c3dbeb4`)
@@ -195,4 +196,4 @@ Walk: [2024 Adult Compendium](https://pacompendium.com/walking/), code 17190, 3.
 
 ## Out of scope
 
-Settings field for body weight, spend in mixed currencies, locale-aware number formatting, changes to other limits.
+Logging and showing 0 % drinks (next task, todo `2026-12-18-alcohol-free-drinks.md`), Settings field for body weight, spend in mixed currencies, locale-aware number formatting, changes to other limits.
