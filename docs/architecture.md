@@ -83,7 +83,8 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   guideline"); `NoDrinksYetView` (`ContentUnavailableView` + bordered Log a Drink, identifier
   `empty.logADrink`; History and Insights); `RiskLevel+Status` (`statusTitle`, `statusSymbol`);
   `numbersCountDown` environment value (direction of `numericText`). `DPPercent`
-  (`DesignSystem/DPPercent.swift`) is the one percent formatter (round to nearest-even,
+  (`DesignSystem/DPPercent.swift`) is the one formatter for limit and trend percentages
+  (an ABV uses `AlcoholStrength`; round to nearest-even,
   guarded by the shared `RiskLevel` over-limit rule for limit percentages, display only);
   `DPArcProgress`, `LimitGaugeRow`, `ThisWeekCard`, `GuidelineAlertCard` and
   `HealthMetricsCard` call it.
@@ -343,13 +344,19 @@ fails; quick 261205-fjy)
   it opens collapsed on iOS 27.3). A search filters the types and adds "From your history"
   (`HistoryMatchesSection`): past drinks whose own name matches, from the whole history
   (`HistorySearchFilter`, scope `.named`). `HistoryDrinkMatches.make` groups them by category, trimmed
-  name ignoring case, and strength at 0.1 %; a row shows its most frequent volume (the most recently
+  name ignoring case, and exact strength; a row shows its most frequent volume (the most recently
   used one on a tie); newest first, at most 10. `ContentUnavailableView.search` shows only when neither
   the types nor the history match (`HistoryNoMatchOverlay`). Step 2
   `DrinkDetailInputView(preset:prefill:dismissSheet:)` takes an optional `DrinkPrefill` (volume,
-  strength, name) from a Recent or history row. It keeps the prefilled strength, rounded to 0.1 %: a
-  value off the user's strength grid is added to the options (`DrinkServingOptions.abvValues(keeping:)`),
-  also after a precision change. Edit Drink still snaps the stored strength to the grid. Step 2 and Edit share `DrinkServingSection` (wheels; at accessibility sizes
+  strength, name) from a Recent or history row.
+- Stored strength (owner decision 2026-12-18): the stored ABV is the truth and is never rounded; the
+  precision setting only decides which other values the wheels offer. On step 2 (with a prefill) and in
+  Edit Drink the exact starting value is selected and stays an option until save or leave, also after
+  another pick or a precision change (`DrinkServingOptions.abvValues(keeping:)`). `AlcoholStrength`
+  (`Domain/`) is the only formatter (full value, at least one decimal, at most six, which drops
+  floating-point noise) and gives the key that compares two strengths.
+- Edit Drink's type, volume and strength live in `EditDrinkServing`, a value type. A type change changes only
+  the type and icon; a volume the new type lacks is offered as "Current". Step 2 and Edit share `DrinkServingSection` (wheels; at accessibility sizes
   `ServingOptionRow`s that push a `ServingOptionList`, value in `Color.dpSecondaryText`, 13-13), `DrinkServingOptions` (servings, kept "Current" volume, strength grid)
   and `PureAlcoholRow` (display-unit figure, numeric-text roll, none under Reduce Motion).
   Both confirm with `Button(role: .confirm)` (identifier `drinkForm.confirm`); there is no

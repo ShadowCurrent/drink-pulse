@@ -17,7 +17,7 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 - Drum-roll pickers for volume, ABV, and quantity with a live Pure Alcohol readout
 - Optional price field per entry, with a per-drink currency override (saved with the price)
 - Optional custom name per drink (generic placeholder; overrides the serving-derived name)
-- ABV precision configurable (0.5 % or 0.1 % steps)
+- ABV precision configurable (0.5 % or 0.1 % steps); a stored strength such as 5.25 % is always shown and kept exactly
 
 ### Today
 - Hero with pure alcohol today, the daily limit, today's status (Within / Close to / Over Limit) and a risk-coloured arc

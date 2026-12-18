@@ -7022,3 +7022,47 @@ first volume-tie test could not fail for "oldest wins"; it is fixed. Scoped runs
 44 of 44 results, `AddDrinkTypeListUITests` 8 of 8. Line coverage of the three logic files: 99.1 %.
 
 **Open:** Full suite and `AddDrinkAccessibilityAuditUITests` not run (owner decides).
+
+## 2026-12-18 14:13 — The exact stored strength is kept and shown; a type change in Edit Drink keeps all values
+
+**What changed and why:** Edit Drink moved the stored ABV to the picker grid and saved it: a 5.1 % drink became 5.0 %
+even when only the note was edited. Imports can store any ABV (5.25 %), which the app showed rounded. Now the stored
+value is never rounded. History, Recent, the history search and the wheels show it in full, and an untouched value is
+saved as it was. A type change in Edit Drink changes only the type and icon.
+
+**Key decisions (owner):**
+- The precision setting only decides which other values the picker offers. The exact starting value is always an
+  option, also after another pick or a precision change, until save or leave.
+- This replaces two decisions of 261218-ifg: step 2 no longer rounds to 0.1 %, and the history search groups by the
+  exact strength (5.25 % and 5.3 % are two rows).
+- A type change no longer resets volume and strength to the new type's defaults. A volume the new type lacks is shown
+  as "Current".
+
+**Implementation choices:**
+- `AlcoholStrength` formats and compares strengths with six decimals of a percent, so two values with the same text are
+  the same strength. A stored value with floating-point noise replaces its grid value instead of adding a second "5.0%".
+- Recent drinks use the same comparison. Before, noise could list one drink twice.
+- `EditDrinkServing` holds type, volume and strength, so the type change is unit-tested; `EditEventView` is shorter.
+- After a type change the selected volume is the kept one. A different stored volume that the user had already replaced
+  is then no longer offered as "Current".
+- The strength wheel shrinks a long value ("5.333333%") instead of cutting it.
+
+**Existing tests changed (they pinned the old behaviour):** in `DrinkServingOptionsTests`
+`test_abvValues_keptStrength_isRoundedToATenth` (now `isExact_andInOrder`),
+`test_abvValues_onGridStrength_addsNothing` (0.0502 removed) and `test_startingStrength_prefill_isKeptAtATenth` (now
+`isExact`); `HistoryDrinkMatchesTests/test_make_strengthsEqualAfterRounding_areOneRow` (now two rows);
+`HistoryInteractionUITests/test_editCategoryChange_persists` (500 ml stays, was 150 ml). Two `strength` tests were
+renamed only. The `historysearch` dataset has a new drink, Pils 440 ml 5.25 %.
+
+**Official sources:** Picker and `tag(_:includeOptional:)` (the selection must equal a tag), Xcode documentation search;
+`minimumScaleFactor(_:)` (iOS 13), developer.apple.com, because the Xcode search did not return it.
+
+**Verification:** TDD: 33 unit results and the 4 new or changed UI tests failed first (5.0% and 5.3% instead of 5.25%,
+150 ml instead of 440 ml). Final scoped run, iPhone 18 Pro simulator: 109 of 109 results (7 unit classes;
+`AddDrinkTypeListUITests`, `EditStrengthIntegrityUITests`, `EditVolumeIntegrityUITests`, one test each of
+`HistoryInteractionUITests` and `DrinkServingRowsUITests`). Every line of the new logic is covered. Clean Debug (with
+tests) and Release builds: no compiler warnings, only the `appintentsmetadataprocessor` notice of Xcode. No Swift file
+over 300 lines. A precision change while a form is open has unit tests only.
+
+**Open:** Full suite, `AddDrinkAccessibilityAuditUITests` and `EditDrinkAccessibilityAuditUITests` not run (owner
+decides). Next accepted task: the Add Drink draft (open-questions.md).

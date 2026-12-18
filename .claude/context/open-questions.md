@@ -4,6 +4,19 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ---
 
+## Accepted next task: Add Drink draft (owner, 2026-12-18)
+
+An Add Drink draft that lives until save or until the sheet closes. Today, going back from step 2 to step 1 loses
+every change. Accepted behaviour after going back and choosing again:
+
+- **Same type:** all changes return.
+- **Other type:** volume and ABV that the user did not touch take the new type's defaults; every changed field stays.
+- **Recent or history row:** its volume, ABV and name win; notes, price, date and count stay.
+
+Not started. It follows the exact-strength task of 2026-12-18 (see DEVLOG).
+
+---
+
 ## v1.5 Phase 12 store evidence: what is still unverified on a device (2026-12-07)
 
 **Resolved in Phase 12:**
