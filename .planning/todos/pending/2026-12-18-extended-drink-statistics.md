@@ -16,7 +16,7 @@ volume, strength, count, time). The owner wants statistics that are interesting,
 
 **Status:** the look is approved by the owner (2026-12-18) as a throwaway prototype with fixed sample data, on the local
 branch `proto/your-drinks` (do not merge). No calculation is approved or built. Next: build the real feature with the
-prompt in `.planning/prompts/your-drinks-superpowers.md`. Proposed time: after v1.5.
+prompt in `.planning/prompts/your-drinks-superpowers.md`. After the owner accepts the result, it is merged into the v1.5 milestone branch.
 
 ## Approved design (prototype, 2026-12-18)
 

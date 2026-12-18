@@ -19,7 +19,10 @@ the local branch `proto/your-drinks`. Reuse its views; replace its fixed sample 
   superpowers default folder. At most 5 tasks, each one commit. Show me the plan and wait for my OK before any code.
 - Branch `feature/your-drinks` from `gsd/v1.5-reliability-hardening`. First cherry-pick only the `docs:` commits of
   `proto/your-drinks` (approved design, this prompt, DEVLOG), never its `proto:` commits. Do not merge
-  `proto/your-drinks`. Local commits only: no push, no merge.
+  `proto/your-drinks`. Local commits only, no push.
+- Merge: when everything is done and verified, stop and ask me to accept the result. Only after my explicit OK, merge
+  `feature/your-drinks` locally into the milestone branch `gsd/v1.5-reliability-hardening`. Never merge before that OK,
+  never into `main`. A push needs its own separate OK.
 
 ## Read first
 
@@ -123,6 +126,6 @@ I verify every calculation by hand: put the formula and one worked example with 
   at the end and say why.
 - Look at screenshots of Week, Month, Year and All Time yourself, in Light and Dark, and fix what looks wrong.
 - Finish with the end-of-task checklist in `AGENTS.md` (living docs, DEVLOG, plan tracking, todo, current focus), leave
-  the app running, and tell me briefly what I see, where to tap and what you did not verify.
+  the app running, and tell me briefly what I see, where to tap and what you did not verify. Then wait for my OK to merge.
 
 Start with the reading list, then ask me the first open decision.
