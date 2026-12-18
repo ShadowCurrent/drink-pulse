@@ -7153,3 +7153,9 @@ green in scoped runs on the iPhone 18 Pro simulator. Domain coverage 100 %.
 
 **Decision (owner):** no full-suite run for Your Drinks; the scoped runs stand. `gsd/v1.5-reliability-hardening` is pushed and
 the merged feature branch is deleted locally.
+
+## 2026-12-18 23:25 — Alcohol-free drinks: only 0 % counts as alcohol-free
+
+**Decision (owner):** for the next task, only 0 % is alcohol-free. A drink labelled "<0.5 %" is logged as 0.5 %, the upper
+limit. Rejected: treating drinks up to 0.5 % as alcohol-free, because it changes the shared day rule and past days.
+Documentation only; the prompt and the todo are updated.

@@ -24,8 +24,8 @@ an import today; a card alone would be empty for almost everyone.
 
 ## Open decisions
 
-- "Alcohol-free" beer with 0.5 %: 500 ml holds about 2 g, so the day stops being alcohol-free. Changing that touches
-  the shared `AlcoholFreeDayRule`; propose first.
+- Decided (owner, 2026-12-18): only 0 % is alcohol-free. A label with "<0.5 %" is logged as 0.5 %, the upper limit (500 ml:
+  at most 1.97 g), and ends an alcohol-free day as today. `AlcoholFreeDayRule` does not change.
 - Whether a 0 % drink is written to Apple Health (its count would be 0).
 
 Prompt for a new session: `.planning/prompts/alcohol-free-drinks-superpowers.md`.

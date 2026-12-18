@@ -31,13 +31,17 @@ Build "Alcohol-Free Drinks" with superpowers: log 0 % drinks, and a card for the
   such drinks. A quiet, warm tone is fine (`VOICE.md`); no badges, no records.
 - 0 % drinks stay out of every other Your Drinks figure. A period with only 0 % drinks shows the Insights card.
 - No schema change, nothing new stored.
+- Only 0 % is alcohol-free (owner, 2026-12-18). Every strength above 0 % is alcohol, as today: it counts in all figures and
+  ends an alcohol-free day. `AlcoholFreeDayRule` does not change. Rejected: treating drinks up to 0.5 % as alcohol-free.
+- A label that says "<0.5 %" or "up to 0.5 %" is logged as 0.5 %, the upper limit: 500 ml x 0.005 x 0.789 = 1.97 g at most.
+- The strength can go below 0.5 %: 0 % at both precision settings, and 0.1 to 0.4 % at the 0.1 % precision.
+- A short hint at low strengths, for example "If the label says less than 0.5%, choose 0.5%." Final words per `VOICE.md`.
 
 ## Open decisions: ask me one at a time, with your recommendation, before the plan
 
-1. Drinks sold as alcohol-free with up to 0.5 %: alcohol (as today) or alcohol-free? This touches the shared day rule.
-2. How to choose 0 % in the form: the first value of the strength wheel, or a separate control?
-3. Is a 0 % drink written to Apple Health?
-4. What the Insights card shows when the period has only 0 % drinks.
+1. How to choose 0 % in the form: the first value of the strength wheel, or a separate control?
+2. Is a 0 % drink written to Apple Health?
+3. What the Insights card shows when the period has only 0 % drinks.
 
 I verify every calculation by hand: put the formula and one worked example into the plan.
 
