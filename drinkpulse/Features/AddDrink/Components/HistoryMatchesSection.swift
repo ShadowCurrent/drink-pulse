@@ -3,10 +3,12 @@ import SwiftData
 
 /// The "From your history" rows for a non-empty Add Drink search.
 struct HistoryMatchesSection: View {
+    let query: String
     let unitSystem: UnitSystem
     @Query private var events: [ConsumptionEvent]
 
     init(query: String, unitSystem: UnitSystem) {
+        self.query = query
         self.unitSystem = unitSystem
         _events = Query(
             filter: HistorySearchFilter(text: query, scope: .named).predicate,
@@ -21,7 +23,7 @@ struct HistoryMatchesSection: View {
             Section {
                 ForEach(drinks) { drink in
                     NavigationLink(value: AddDrinkRoute.recent(drink)) {
-                        RecentDrinkRow(drink: drink, unitSystem: unitSystem)
+                        RecentDrinkRow(drink: drink, unitSystem: unitSystem, searchQuery: query)
                     }
                     .accessibilityIdentifier("addDrink.historyRow")
                 }

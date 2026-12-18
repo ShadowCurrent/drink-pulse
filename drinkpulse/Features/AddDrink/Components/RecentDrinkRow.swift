@@ -6,6 +6,8 @@ import SwiftUI
 struct RecentDrinkRow: View {
     let drink: RecentDrink
     let unitSystem: UnitSystem
+    /// The active search; its match in the name is drawn in bold.
+    var searchQuery = ""
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -32,7 +34,7 @@ struct RecentDrinkRow: View {
 
     private var text: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).foregroundStyle(Color.primary)
+            Text(AttributedString(title, emphasizing: searchQuery)).foregroundStyle(Color.primary)
             Group {
                 if dynamicTypeSize.isAccessibilitySize {
                     Text(volumeText)

@@ -48,7 +48,7 @@ struct DrinkTypeListView: View {
                 }
                 DrinkTypeSections(query: search) { preset in
                     NavigationLink(value: AddDrinkRoute.preset(preset.category)) {
-                        DrinkTypeLabel(preset: preset)
+                        DrinkTypeLabel(preset: preset, searchQuery: search)
                     }
                     .accessibilityIdentifier("addDrink.type.\(preset.category.rawValue)")
                 }

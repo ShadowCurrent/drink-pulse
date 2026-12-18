@@ -2,7 +2,12 @@
 
 _Update this file at the end of every session._
 
-## Latest task: exact stored strength, Edit Drink keeps all values on a type change (2026-12-18)
+## Latest task: bold match in search results (2026-12-18)
+
+Add Drink (types, "From your history") and the History search draw the matching part of a name in bold
+(`AttributedString(_:emphasizing:)`). Scoped tests green, local commit, not pushed. Accessibility audits not run.
+
+## Earlier task: exact stored strength, Edit Drink keeps all values on a type change (2026-12-18)
 
 The stored ABV is never rounded: History, Recent, history search and the wheels show the full value (5.25 %), and an
 untouched value is saved as it was. A type change in Edit Drink changes only the type and icon. All unit tests and

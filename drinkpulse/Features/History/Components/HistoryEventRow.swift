@@ -13,6 +13,8 @@ struct HistoryEventRow: View {
 
     let event: ConsumptionEvent
     let unitContext: RowUnitContext
+    /// The active search; its match in the name is drawn in bold.
+    var searchQuery = ""
 
     var body: some View {
         // A row can still be built from a stale `@Query` array after its event was deleted and
@@ -29,7 +31,7 @@ struct HistoryEventRow: View {
             navigation.push(.editEvent(EditEventRoute(uuid: event.uuid)))
         } label: {
             HStack {
-                EventRow(event: event, unitContext: unitContext)
+                EventRow(event: event, unitContext: unitContext, searchQuery: searchQuery)
                 Image(systemName: "chevron.forward")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.tertiary)

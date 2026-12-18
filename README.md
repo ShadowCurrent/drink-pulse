@@ -13,7 +13,7 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 - Drink-type list in family sections (Beer & Cider, Wine, Spirits, Mixed & Other) with search
   and up to three Recent drinks that reopen with their serving and strength
 - The same search finds drinks you named before, across your whole history, and reopens them with
-  their usual volume, strength and name
+  their usual volume, strength and name; the matching part of a name is bold, also in the History search
 - Drum-roll pickers for volume, ABV, and quantity with a live Pure Alcohol readout
 - Optional price field per entry, with a per-drink currency override (saved with the price)
 - Optional custom name per drink (generic placeholder; overrides the serving-derived name)

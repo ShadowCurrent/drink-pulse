@@ -7,12 +7,15 @@ struct EventRow: View {
 
     let event: ConsumptionEvent
     let unitContext: RowUnitContext
+    /// The active search; its match in the name is drawn in bold.
+    let searchQuery: String
 
     private let strings: EventRowStrings
 
-    init(event: ConsumptionEvent, unitContext: RowUnitContext) {
+    init(event: ConsumptionEvent, unitContext: RowUnitContext, searchQuery: String = "") {
         self.event = event
         self.unitContext = unitContext
+        self.searchQuery = searchQuery
         self.strings = EventRowStrings(event: event, unitContext: unitContext)
     }
 
@@ -31,7 +34,7 @@ struct EventRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
-                    Text(strings.name)
+                    Text(AttributedString(strings.name, emphasizing: searchQuery))
                         .font(.body)
                     if event.notes?.isEmpty == false {
                         Image(systemName: "note.text")

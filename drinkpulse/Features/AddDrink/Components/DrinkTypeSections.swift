@@ -40,15 +40,17 @@ struct DrinkTypeSections<Row: View>: View {
 ///   carries the meaning.
 struct DrinkTypeLabel: View {
     let preset: DrinkTypePreset
+    /// The active search; its match in the name is drawn in bold.
+    var searchQuery = ""
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         if dynamicTypeSize.isAccessibilitySize {
-            Text(preset.name).foregroundStyle(Color.primary)
+            Text(AttributedString(preset.name, emphasizing: searchQuery)).foregroundStyle(Color.primary)
         } else {
             Label {
-                Text(preset.name).foregroundStyle(Color.primary)
+                Text(AttributedString(preset.name, emphasizing: searchQuery)).foregroundStyle(Color.primary)
             } icon: {
                 DecorativeEmoji(emoji: preset.icon, baseSize: 22, relativeTo: .body)
             }
@@ -72,7 +74,7 @@ struct DrinkTypeLabel: View {
     NavigationStack {
         List {
             DrinkTypeSections(query: "w") { preset in
-                NavigationLink(value: preset.category) { DrinkTypeLabel(preset: preset) }
+                NavigationLink(value: preset.category) { DrinkTypeLabel(preset: preset, searchQuery: "w") }
                     .brandRowBackground()
             }
         }

@@ -346,7 +346,9 @@ fails; quick 261205-fjy)
   (`HistorySearchFilter`, scope `.named`). `HistoryDrinkMatches.make` groups them by category, trimmed
   name ignoring case, and exact strength; a row shows its most frequent volume (the most recently
   used one on a tie); newest first, at most 10. `ContentUnavailableView.search` shows only when neither
-  the types nor the history match (`HistoryNoMatchOverlay`). Step 2
+  the types nor the history match (`HistoryNoMatchOverlay`). In every search result row (types, "From your
+  history", History List search) the first match in the name is bold: `AttributedString(_:emphasizing:)`
+  (`DesignSystem/`), same matching rules as the filters. Step 2
   `DrinkDetailInputView(preset:prefill:dismissSheet:)` takes an optional `DrinkPrefill` (volume,
   strength, name) from a Recent or history row.
 - Stored strength (owner decision 2026-12-18): the stored ABV is the truth and is never rounded; the

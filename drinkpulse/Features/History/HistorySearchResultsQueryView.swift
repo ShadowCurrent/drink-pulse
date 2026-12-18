@@ -60,7 +60,7 @@ struct HistorySearchResultsQueryView: View {
             ForEach(sections) { section in
                 Section {
                     ForEach(section.events, id: \.uuid) { event in
-                        HistoryEventRow(event: event, unitContext: unitContext)
+                        HistoryEventRow(event: event, unitContext: unitContext, searchQuery: filter.query)
                     }
                 } header: {
                     HistoryDayHeader(

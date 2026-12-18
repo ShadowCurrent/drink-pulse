@@ -7074,3 +7074,27 @@ and the whole `drinkpulseTests` target, 1351 of 1351 tests, on the iPhone 18 Pro
 open by 261218-ifg. The Edit Drink dark and AX5 failures recorded on 2026-12-05 did not appear.
 
 **Open:** The full UI suite was not run.
+
+## 2026-12-18 14:40 — The matching part of a drink name is bold in search results
+
+**What changed:** The search rows of Add Drink (types and "From your history") and of the History list draw the first
+match of the query in bold. New helper `AttributedString(_:emphasizing:)` in `DesignSystem/`; the rows take an optional
+`searchQuery`. Lists without a search are unchanged.
+
+**Decisions (owner: bold only, no colour):**
+- SwiftUI has no highlight for `.searchable` results. The range comes from `localizedStandardRange(of:)`, the pair of
+  the `localizedStandardContains` in the filters; the style is `inlinePresentationIntent = .stronglyEmphasized`, which
+  keeps the font of the `Text`.
+- Rejected: `textHighlightStyle` (TextKit 2 only, not in the public SwiftUI interface, needs a new UIKit component);
+  `TextRenderer` (custom drawing, more code); Core Spotlight `CSSuggestion` (only for its own suggestions, needs an index).
+
+**Official sources (Xcode documentation search):** `StringProtocol.localizedStandardRange(of:)`; `Text` (string
+attributes take priority over modifiers); `Date.FormatStyle.attributed` (SwiftUI draws the intent as bold);
+`CSSuggestion.localizedAttributedSuggestion` (suggests a bold highlight for the match).
+
+**Verification:** TDD: 14 of 20 new results failed first (no bold run, equal row widths). Final scoped runs, iPhone 18
+Pro simulator: 58 of 58 (5 unit classes, `AddDrinkTypeListUITests`) and 2 of 2 in `HistorySearchUITests`. XCUITest
+cannot read a font weight, so the bold is proven by rendering each row in a unit test (a bold match is wider); the query
+wiring of the three lists was checked in previews.
+
+**Open:** Full suite and the accessibility audits not run (owner asked for scoped tests only).
