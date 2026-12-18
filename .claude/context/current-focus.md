@@ -2,6 +2,11 @@
 
 _Update this file at the end of every session._
 
+## Idea list: extended drink statistics (2026-12-18)
+
+The owner chose 13 statistics; list and rules in `.planning/todos/pending/2026-12-18-extended-drink-statistics.md`.
+No design approved, no code. Possible next step: a quick throwaway prototype in a new session.
+
 ## Latest task: bold match in search results (2026-12-18)
 
 Add Drink (types, "From your history") and the History search draw the matching part of a name in bold

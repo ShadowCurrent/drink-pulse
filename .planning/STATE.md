@@ -256,6 +256,8 @@ Recent decisions affecting future work:
 - [2026-11-22] [testing] Run owner device checks for port plans 0042–0046 — [todo file](.planning/todos/pending/2026-11-22-run-owner-device-checks-for-port-plans-0042-0046.md)
 - [2026-11-22] [ui] Settle Insights trend semantics — [todo file](.planning/todos/pending/2026-11-22-settle-insights-trend-semantics.md) — Needs Base glyph and text on the same rounded value; decide the empty-previous copy and the partial-.
 - [2026-11-22] [ui] Tidy Insights chart scrub cost and AX weekday initials — [todo file](.planning/todos/pending/2026-11-22-tidy-insights-chart-performance-and-ax-initials.md)
+- [2026-12-18] [ui] Add extended drink statistics (13 ideas chosen by the owner) — [todo file](.planning/todos/pending/2026-12-18-extended-drink-statistics.md)
+- [2026-12-18] [general] Insights spend adds prices in different currencies — [todo file](.planning/todos/pending/2026-12-18-insights-spend-mixes-currencies.md)
 
 ### Blockers/Concerns
 

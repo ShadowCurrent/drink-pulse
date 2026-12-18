@@ -7098,3 +7098,14 @@ cannot read a font weight, so the bold is proven by rendering each row in a unit
 wiring of the three lists was checked in previews.
 
 **Open:** Full suite and the accessibility audits not run (owner asked for scoped tests only).
+
+## 2026-12-18 20:37 — Idea list for extended drink statistics; spend currency defect recorded
+
+**What changed:** Documentation only. Two pending todos: the 13 statistics the owner chose, and the Insights spend
+defect (prices in different currencies are added as one). The spend entry in open-questions.md wrongly said that spend
+is not displayed anywhere; corrected.
+
+**Decisions (owner):** results must change with the logged drinks; no badges, no one-time cards; converters only as
+walking time and "what was in the glass".
+
+**Open:** placement and calculation rules are proposals; a quick prototype may follow in a new session.

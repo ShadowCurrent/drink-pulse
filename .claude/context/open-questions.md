@@ -279,9 +279,9 @@ all calculation changes.
 
 ## Multi-currency spend aggregation
 
-**Question**: When drinks in different currencies exist, how should "Today's Spend" be aggregated on the Dashboard?
+**Question**: When drinks in different currencies exist, how should spend be aggregated in Insights (and in a possible "Today's Spend" on the Dashboard)?
 
-**Current state**: `ConsumptionEvent.priceCurrency: String?` now exists (plan-0034) — each priced event carries the currency it was entered in. Spend is **not yet displayed anywhere** (plan-0034 was entry-only by decision). Multi-currency aggregation is still undefined.
+**Current state**: `ConsumptionEvent.priceCurrency: String?` now exists (plan-0034) — each priced event carries the currency it was entered in. Today shows no spend, but Insights > Health Impact does, and it adds prices in different currencies as if they were one (defect, `.planning/todos/pending/2026-12-18-insights-spend-mixes-currencies.md`). Multi-currency aggregation is still undefined.
 
 **Options**:
 - A) Show spend only when all of today's priced drinks share one currency; otherwise hide card
