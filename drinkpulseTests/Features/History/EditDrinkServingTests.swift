@@ -12,7 +12,7 @@ struct EditDrinkServingTests {
 
     // MARK: - Strength
 
-    @Test(arguments: [0.05, 0.051, 0.0525, 0.0525.nextUp, 0.05.nextUp, 0.0], [5, 1])
+    @Test(arguments: [0.05, 0.051, 0.0525, 0.0525.nextUp, 0.05.nextUp, 0.0, 0.003], [5, 1])
     func test_start_selectsExactlyTheStoredStrength(abv: Double, step: Int) {
         let serving = serving(abv: abv)
         #expect(serving.abv == abv)

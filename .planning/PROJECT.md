@@ -283,6 +283,8 @@ suppress entrance animation on first render of progress indicators (see
 - ✓ REQ-insights-screen — Insights: area chart, weekday patterns, health metrics, guideline comparison (plan-0012)
 - ✓ REQ-your-drinks — Insights card and screen with statistics from the logged drinks; Guideline Comparison on the
       weekly limit with six guidelines (plan-0053)
+- ✓ REQ-alcohol-free-drinks — 0 % and low-alcohol drinks: one-tap strengths in the forms, a label in History, an
+      alcohol-free count in Your Drinks, no Apple Health sample at 0 % (plan-0054)
 - ✓ REQ-history-calendar-view — History calendar with clickable days, inline detail panel (plan-0013)
 - ✓ REQ-edit-entry-name-notes-category — Edit entry: custom name, notes, category change (plan-0014)
 - ✓ REQ-log-reminders — Opt-in daily log reminder notification (plan-0016, ADR-0008)

@@ -17,6 +17,7 @@ struct EditEventView: View {
 
     @State var serving: EditDrinkServing
     @State var count: Int
+    @State private var lowAlcohol = LowAlcoholToggle()
     @State var date: Date
     @State var customNameText: String
     @State var priceText: String
@@ -104,9 +105,11 @@ struct EditEventView: View {
                     volumeMl: $serving.volumeMl,
                     abv: $serving.abv,
                     count: $count,
+                    lowAlcohol: $lowAlcohol,
                     volumeOptions: serving.volumeOptions(in: unitSystem),
                     abvValues: serving.abvValues(stepPermille: abvStepPermille),
-                    unitSystem: unitSystem
+                    unitSystem: unitSystem,
+                    defaultABV: serving.preset.defaultABV
                 )
                 // A type change swaps the wheels' option lists (13-11, D-08): diffing the old
                 // UIPickerView rows against the new lists crashed in SwiftUI `DataSource.rows(in:)`

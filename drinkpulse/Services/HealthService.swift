@@ -87,7 +87,9 @@ final class HealthService {
         return false
     }
 
+    /// A 0 % drink has no sample, so it returns before anything can ask for permission.
     private func performWrite(_ event: ConsumptionEvent) async {
+        guard LowAlcoholChoice(abv: event.abv) != .zero else { return }
         guard await isAuthorizedForWrite() else { return }
         do {
             if let existing = try await store.sampleUUID(forEventUUID: event.uuid) {
@@ -123,6 +125,7 @@ final class HealthService {
             logger.error("Health update delete failed: \(error.localizedDescription)")
             return
         }
+        // Writes nothing for a drink changed to 0 %: its old sample is gone by now.
         await performWrite(event)
     }
 

@@ -26,7 +26,8 @@ struct DrinkTypePreset: Hashable, Identifiable {
     let volumes: [VolumeOption]
     let abvValues: [Double]
     let defaultVolumeMl: Double
-    let defaultABVIndex: Int
+    /// A strength, not an index: a change of the range cannot move it.
+    let defaultABV: Double
     var regionDefaults: [UnitSystem: Double] = [:]
 
     var id: DrinkCategory { category }

@@ -19,6 +19,7 @@ struct DrinkDetailInputView: View {
     @State var abvValue: Double
     @State var abvValues: [Double]
     @State var count = 1
+    @State private var lowAlcohol = LowAlcoholToggle()
     @State var date = Date.now
     @State var customNameText: String
     @State var priceText = ""
@@ -76,9 +77,11 @@ struct DrinkDetailInputView: View {
                     volumeMl: $volumeMl,
                     abv: $abvValue,
                     count: $count,
+                    lowAlcohol: $lowAlcohol,
                     volumeOptions: volumeOptions,
                     abvValues: abvValues,
-                    unitSystem: unitSystem
+                    unitSystem: unitSystem,
+                    defaultABV: preset.defaultABV
                 )
 
                 Section {

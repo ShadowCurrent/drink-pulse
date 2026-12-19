@@ -7159,3 +7159,48 @@ the merged feature branch is deleted locally.
 **Decision (owner):** for the next task, only 0 % is alcohol-free. A drink labelled "<0.5 %" is logged as 0.5 %, the upper
 limit. Rejected: treating drinks up to 0.5 % as alcohol-free, because it changes the shared day rule and past days.
 Documentation only; the prompt and the todo are updated.
+
+## 2026-12-19 10:40 — Alcohol-free drinks (plan 0054)
+
+**What changed:** The strength starts at 0 %. "Low or No Alcohol" in Add and Edit Drink sets 0 or 0.5 % with one tap and brings
+the earlier strength back with a second one. History labels such drinks, Apple Health gets no sample at 0 %, and Your Drinks
+counts alcohol-free drinks apart. The Today "Drinks" tile ignores 0 % logs. No schema change.
+
+**Decisions (owner):** D0054-1 to D0054-3 in the plan. During the build: a strength above 0 % never snaps to 0 %. Rejected: an
+audit exemption for the History footer; the test uses a longer list instead.
+
+**Official sources (Xcode documentation search):** listed in the plan; also `fixedSize()` and `layoutPriority`.
+
+**Verification:** scoped unit, UI and audit runs green on the iPhone 18 Pro simulator; Domain and `HealthService` 100 %. The
+History calendar audit failed once and passed on the repeat. A separate reviewer found nothing Critical or Important.
+
+**Open:** the owner's check by hand, three questions in `open-questions.md`, the full suite (recommended, not run), the merge.
+
+## 2026-12-19 11:10 — Most Logged groups by name and strength
+
+**What changed:** Your Drinks counts one drink per name and strength, no longer per volume (owner's decision; changes a rule of
+plan 0053). The screen shows the strength only; the card shows it when a name repeats. Rejected: the volume on the card.
+
+**Verification:** scoped unit and UI runs, test first. The full suite was not run (owner: scoped only).
+
+## 2026-12-19 13:00 — Most Logged: category and category name
+
+**What changed:** A row of Most Logged is one category, name and strength. A drink named like its own category is the same as an
+unnamed one; a wine named "Beer" is no longer added to the beer. Stored data is unchanged. Recent in Add Drink keeps its own
+rule, because it repeats an exact serving. The History day header keeps counting 0 % drinks (owner).
+
+**Verification:** scoped unit and UI runs, test first. The full suite was not run (owner: scoped only).
+
+## 2026-12-19 15:00 — Clearer captions for Weekend or Week and A Long Walk
+
+**What changed:** Only the two captions. The owner did not understand the line and the minutes a day while testing on the
+iPhone. The titles stay (owner). **Verification:** scoped unit and UI runs.
+
+## 2026-12-19 15:20 — Plan 0054 merged into the milestone branch
+
+**What changed:** Local merge of `feature/alcohol-free-drinks` after the owner tried it on a real iPhone. Not pushed.
+
+**Decisions (owner):** The Edit Drink audit exemption stays. The drawing in In Your Glass stays, although its bottom layer looks
+smaller than the true share; the figures are right. Rejected: a layer sized by area and the percentage in the caption.
+
+**Open:** the full suite was not run.

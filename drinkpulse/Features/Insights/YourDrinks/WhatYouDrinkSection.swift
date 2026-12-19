@@ -33,7 +33,7 @@ struct WhatYouDrinkSection: View {
                 HStack(alignment: .firstTextBaseline) {
                     DPAdaptiveStack(verticalAlignment: .firstTextBaseline) {
                         Text(vm.drinkName(drink))
-                        Text(vm.drinkServing(drink))
+                        Text(vm.drinkStrength(drink))
                             .font(.footnote)
                             .foregroundStyle(Color.dpSecondaryText)
                     }
@@ -51,7 +51,7 @@ struct WhatYouDrinkSection: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(vm.drinkName(drink)), \(vm.drinkServing(drink))" as String)
+        .accessibilityLabel("\(vm.spokenName(drink, among: report.top)), \(vm.drinkStrength(drink))" as String)
         .accessibilityValue(vm.loggedText(drink))
     }
 

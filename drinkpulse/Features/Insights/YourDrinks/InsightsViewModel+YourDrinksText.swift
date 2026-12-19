@@ -23,10 +23,29 @@ extension InsightsViewModel {
         drink.name ?? DrinkTypePreset.preset(for: drink.category).name
     }
 
-    /// "500 ml · 5.0%"
-    func drinkServing(_ drink: RankedDrink) -> String {
-        String(format: String(localized: "insights.yourDrinks.serving"),
-               volumeSystem.servingVolumeLabel(drink.volumeMl), AlcoholStrength.label(drink.abv))
+    /// "5.0%"
+    func drinkStrength(_ drink: RankedDrink) -> String { AlcoholStrength.label(drink.abv) }
+
+    /// "Lager", or "Lager · 5.0%" when another of the shown rows has the same name.
+    /// `spoken` uses `spokenName` for VoiceOver.
+    func cardName(_ drink: RankedDrink, among rows: [RankedDrink], spoken: Bool = false) -> String {
+        let name = spoken ? spokenName(drink, among: rows) : drinkName(drink)
+        guard rows.count(where: { hasSameName($0, drink) }) > 1 else { return name }
+        return String(format: String(localized: "insights.yourDrinks.nameAndStrength"), name, drinkStrength(drink))
+    }
+
+    /// "Beer, Wine" for a wine named "Beer" next to a beer: only the icon shows the difference, and
+    /// VoiceOver does not read it.
+    func spokenName(_ drink: RankedDrink, among rows: [RankedDrink]) -> String {
+        let name = drinkName(drink)
+        let category = DrinkTypePreset.preset(for: drink.category).name
+        guard name.lowercased() != category.lowercased(),
+              rows.contains(where: { hasSameName($0, drink) && $0.category != drink.category }) else { return name }
+        return "\(name), \(category)"
+    }
+
+    private func hasSameName(_ a: RankedDrink, _ b: RankedDrink) -> Bool {
+        drinkName(a).lowercased() == drinkName(b).lowercased()
     }
 
     /// "5×"
@@ -70,6 +89,31 @@ extension InsightsViewModel {
     private static func upToOneDecimal(_ value: Double) -> String {
         let tenths = (value * 10).rounded() / 10
         return String(format: tenths == tenths.rounded() ? "%.0f" : "%.1f", tenths)
+    }
+
+    // MARK: - Alcohol-free drinks
+
+    /// The drinks with alcohol, or the alcohol-free ones when there is nothing else.
+    func yourDrinksHeading(_ report: YourDrinksReport) -> String {
+        if !report.hasDrinks, let drinks = report.alcoholFreeDrinks { return alcoholFreeDrinksTotals(drinks) }
+        return yourDrinksTotals(report)
+    }
+
+    /// "3 alcohol-free drinks on 2 days"
+    func alcoholFreeDrinksTotals(_ drinks: AlcoholFreeDrinks) -> String {
+        String(format: String(localized: "insights.yourDrinks.totals"),
+               String(localized: "insights.yourDrinks.phrase.alcoholFreeDrinks \(drinks.count)"),
+               String(localized: "insights.yourDrinks.phrase.days \(drinks.days)"))
+    }
+
+    func alcoholFreeDrinksFigure(_ drinks: AlcoholFreeDrinks) -> YourDrinksFigure {
+        YourDrinksFigure(
+            value: "\(drinks.count)",
+            unit: drinks.count == 1 ? String(localized: "insights.yourDrinks.unit.drink")
+                : String(localized: "insights.yourDrinks.unit.drinks"),
+            caption: String(format: String(localized: "insights.yourDrinks.alcoholFreeDrinks.caption"),
+                            String(localized: "insights.yourDrinks.phrase.days \(drinks.days)"),
+                            drinkName(drinks.top)))
     }
 
     // MARK: - How you drink

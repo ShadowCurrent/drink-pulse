@@ -2,6 +2,8 @@ import Foundation
 
 struct EventRowStrings: Equatable {
     let name: String
+    /// Set for a drink with little or no alcohol; shown as a capsule next to the name.
+    let marker: LowAlcoholChoice?
     let subtitle: String
     let amount: String
     let unitLabel: String
@@ -15,8 +17,14 @@ struct EventRowStrings: Equatable {
         let amount = unitContext.alcoholUnit.formattedValue(massGrams, guideline: unitContext.guideline)
         let unitLabel = unitContext.alcoholUnit.unitLabel(for: unitContext.guideline)
 
+        let marker = LowAlcoholChoice(abv: event.abv)
+        // The capsule replaces the strength only when both say the same: 0.3 % stays readable.
+        let markerSaysStrength = marker.map { AlcoholStrength.label($0.abv) == AlcoholStrength.label(event.abv) } ?? false
+
         self.name = name
-        self.subtitle = "\(volumeText) · \(AlcoholStrength.label(event.abv)) · \(timeText)"
+        self.marker = marker
+        self.subtitle = [volumeText, markerSaysStrength ? nil : AlcoholStrength.label(event.abv), timeText]
+            .compactMap(\.self).joined(separator: " · ")
         self.amount = amount
         self.unitLabel = unitLabel
 

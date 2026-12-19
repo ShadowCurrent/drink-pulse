@@ -16,16 +16,21 @@ struct YourDrinksReport: Equatable {
     var walk: WalkEquivalent?
     var previousWalk: WalkEquivalent?
     var glass = GlassContents(drinks: [])
+    /// The 0 % drinks. No other figure counts them.
+    var alcoholFreeDrinks: AlcoholFreeDrinks?
 
-    /// Without drinks the card is hidden.
+    /// Drinks with alcohol.
     var hasDrinks: Bool { drinkCount > 0 }
+    /// The card in Insights is hidden when the period has no drink of either kind.
+    var showsCard: Bool { hasDrinks || alcoholFreeDrinks != nil }
 }
 
 extension YourDrinksReport {
     /// `window` holds the counted days of the period, `previous` the whole period before it (`nil` in
-    /// All Time). Drinks outside both, such as ones dated after today, are ignored.
-    init(drinks all: [LoggedDrink], period: InsightsPeriod, window: ClosedRange<Date>?, previous: ClosedRange<Date>?,
-         today: Date, rule: AlcoholFreeDayRule, density: Double, calendar: Calendar) {
+    /// All Time). Drinks outside both, such as ones dated after today, are ignored. `alcoholFree` holds
+    /// the 0 % drinks, which `all` never has.
+    init(drinks all: [LoggedDrink], alcoholFree zeroDrinks: [LoggedDrink], period: InsightsPeriod,
+         window: ClosedRange<Date>?, previous: ClosedRange<Date>?, today: Date, rule: AlcoholFreeDayRule, density: Double, calendar: Calendar) {
         guard let window else { return }
         let drinks = all.filter { window.contains($0.day) }
         let pureMlByDay = drinks.reduce(into: [Date: Double]()) { $0[$1.day, default: 0] += $1.pureMl }
@@ -37,6 +42,7 @@ extension YourDrinksReport {
         split = DrinkTypeSplit(drinks: drinks)
         glass = GlassContents(drinks: drinks)
         walk = WalkEquivalent(pureMl: glass.pureMl, days: days.count)
+        alcoholFreeDrinks = AlcoholFreeDrinks(drinks: zeroDrinks, window: window)
         alcoholFree = AlcoholFreeTime(rule: rule, days: days) { pureMlByDay[$0] ?? 0 }
 
         if let previous {

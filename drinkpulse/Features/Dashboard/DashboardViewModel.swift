@@ -56,9 +56,10 @@ struct WeekBarEntry: Identifiable {
 
     var todayCaloriesKcal: Int { Int(physicalGrams(todayGrams) * 7.1) }
 
+    /// Logs, not portions. A 0 % drink is not counted, as in Your Drinks (plan 0054, D0054-1).
     var todayDrinkCount: Int {
         let start = calendar.startOfDay(for: now)
-        return events.filter { $0.consumptionDate >= start }.count
+        return events.filter { $0.consumptionDate >= start && LowAlcoholChoice(abv: $0.abv) != .zero }.count
     }
 
     // MARK: - 30 days

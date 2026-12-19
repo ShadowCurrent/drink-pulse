@@ -50,7 +50,7 @@ struct InsightsView: View {
                     InsightsPeriodNavigator(vm: vm, step: step)
                 }
                 InsightsHeroCard(vm: vm)
-                if vm.yourDrinks.hasDrinks { YourDrinksCard(vm: vm) }
+                if vm.yourDrinks.showsCard { YourDrinksCard(vm: vm) }
                 HealthMetricsCard(vm: vm)
                 WeekdayBarChart(bars: vm.weekdayAverages,
                                 unitDivisor: vm.displayUnitDivisor,

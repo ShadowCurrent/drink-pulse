@@ -9,6 +9,20 @@ ABV is always stored as a **plain fraction** (0.0–1.0).
 Display layer multiplies by 100 to show "5.0 %". Input fields accept
 percentage and divide by 100 before storing.
 
+### Low and no alcohol (plan 0054)
+
+`LowAlcoholChoice` is the one rule; it is derived from the stored strength and never stored itself.
+
+| Strength | Case | Label | Meaning |
+|----------|------|-------|---------|
+| 0 % | `.zero` | `0.0%` | The only strength called "alcohol-free". No grams, no Apple Health sample, not a drink in Your Drinks or on the Today tile |
+| above 0 % up to 0.5 % | `.low` | `≤0.5%` | An ordinary drink with its real strength. The capsule in the form logs 0.5 %, the upper limit of such a label |
+| above 0.5 % | none | none | An ordinary drink |
+
+The wheels start at 0 %. A strength above 0 % is never snapped to 0 % when the precision changes.
+The "Drinks" tile on Today counts logs above 0 % (logs, not portions).
+The day header in History still counts every logged portion, also at 0 %, because the row is listed under it.
+
 ## Calculations
 
 ### Mass of pure alcohol
@@ -264,6 +278,8 @@ HealthKit has **no grams-based alcohol type**. Logged drinks are mirrored to
 one beverage = a US standard drink = 14 g). The 14 g divisor is **fixed** —
 independent of the user's guideline/display unit — so Health values never shift when
 the user toggles units, matching the calories/BAC posture of using physical 0.789.
+A 0 % drink is not mirrored: no sample with the count 0. An edit to 0 % deletes the event's sample, and an edit from 0 % to a
+higher strength writes one (plan 0054).
 The count is written at full `Double` precision (no rounding); grams are recoverable
 as `count × 14`. This is a derived output only — no stored value and no existing
 calculation changes.
@@ -458,12 +474,12 @@ WHO/DE/AU/UK/custom); physical mass (calories, future BAC) always uses **0.789 g
 ## Your Drinks statistics (domain rule, plan 0053)
 
 Types in `Domain/DrinkStatistics/`. Nothing is stored; every figure is computed from the logged drinks of the Insights
-period. The window runs from the first log of any kind to today. Drinks without alcohol (0 %) and drinks dated after
-today never count. Amounts use the display density; calories (the walk) always use 0.789.
+period. The window runs from the first log of any kind to today. Drinks dated after today never count. Drinks without alcohol
+(0 %) count only in Alcohol-Free Drinks (plan 0054), never in another figure. Amounts use the display density; calories (the walk) always use 0.789.
 
 | Figure | Rule | Hidden |
 |--------|------|--------|
-| Most Logged | Same name (ignoring case and outer spaces; unnamed: category), volume and strength are one row. Count, then latest log | never |
+| Most Logged | Same category, name (ignoring case and outer spaces) and strength are one row; the name of the own category ("beer" on a beer) counts as no name, whatever the volume. Counts portions; ties: latest log. The card adds the strength to names that repeat on it | never |
 | By Type | Beer (with cider), wine, mixed, spirits. Whole percentages by largest remainder, always 100 in total | never |
 | Types by Month | Year: the twelve months. All Time: the real months until every calendar month has one full month, then the average per calendar month over full months | Week, Month; fewer than 2 months; no drink in a full month when averaged |
 | Typical Day | Mean drinks and grams per day with alcohol | Week |
@@ -472,6 +488,7 @@ today never count. Amounts use the display density; calories (the walk) always u
 | Weekend or Week | Share of grams on Friday to Sunday; the line is the share of those days in the window | Week; window without both kinds of day |
 | What Changed | Grams minus the whole previous period, in total and per type; within 1 % = "About the same" (the same band as the Insights trend) | All Time; 0 g on both sides |
 | Alcohol-Free Time | `AlcoholFreeDayRule`; Year and All Time also as months of 30.4375 days | no counted day |
+| Alcohol-Free Drinks | 0 % drinks only: portions, different days (a day with alcohol too still counts), and the first one by the Most Logged rule | no 0 % drink |
 | Lightest and Heaviest Month | Grams of finished months that started on or after the first log; ties: the newer one | Week, Month; fewer than 2 months; all equal |
 | A Long Walk | kcal / (3.8 MET × 70 kg); 5 minutes, half hours or hours; an estimate, so the weight is named | 0 g |
 | In Your Glass | Volume × quantity; pure alcohol = volume × quantity × ABV | never |

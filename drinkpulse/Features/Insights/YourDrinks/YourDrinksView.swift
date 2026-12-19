@@ -34,7 +34,7 @@ struct YourDrinksView: View {
             Text(vm.friendlyLabel)
                 .font(.system(.largeTitle, design: .rounded, weight: .bold))
             StatCaption(vm.rangeLabel)
-            Text(vm.yourDrinksTotals(report)).font(.headline).padding(.top, 6)
+            Text(vm.yourDrinksHeading(report)).font(.headline).padding(.top, 6)
         }
         .padding(.leading, 4)
         .accessibilityElement(children: .combine)
@@ -54,4 +54,7 @@ private func previewScreen(_ period: InsightsPeriod) -> some View {
 #Preview("Month") { previewScreen(.month) }
 #Preview("Year · Dark") { previewScreen(.year).preferredColorScheme(.dark) }
 #Preview("All Time") { previewScreen(.allTime) }
+#Preview("Only alcohol-free drinks") {
+    NavigationStack { YourDrinksView(vm: .alcoholFreePreview(withOtherDrinks: false)) }
+}
 #Preview("Year · AX5") { previewScreen(.year).dynamicTypeSize(.accessibility5) }

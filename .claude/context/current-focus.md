@@ -2,14 +2,20 @@
 
 _Update this file at the end of every session._
 
-## Your Drinks built and accepted (2026-12-18)
+## Alcohol-free drinks merged locally (2026-12-19)
 
-Plan 0053 is done on the local branch `feature/your-drinks`: card and screen in Insights with tested calculations, and
-Guideline Comparison on the weekly limit with six guidelines. Scoped tests and audits are green. The owner accepted it
-on a real iPhone; merged locally into `gsd/v1.5-reliability-hardening`, pushed on the same day.
+Plan 0054 is merged into the local `gsd/v1.5-reliability-hardening`, not pushed: strength from 0 %, "Low or No Alcohol"
+capsules in Add and Edit Drink, a label in History, no Apple Health sample at 0 %, and alcohol-free drinks in Your Drinks.
+Most Logged now groups by category, name and strength. Rules in `docs/domain.md`. The owner tried it on a real iPhone.
 
-- The owner decided to skip the full suite.
-- **Next task:** alcohol-free drinks, prompt in `.planning/prompts/alcohol-free-drinks-superpowers.md`.
+- The full suite was not run (owner: scoped only); recommended before the milestone closes.
+- The local prototype branch `proto/alcohol-free-toggle` is no longer needed.
+- Next: the Add Drink draft (open-questions.md).
+
+## Earlier task: Your Drinks built and accepted (2026-12-18)
+
+Plan 0053: card and screen in Insights with tested calculations, and Guideline Comparison on the weekly limit with six
+guidelines. Accepted on a real iPhone, merged and pushed the same day. The owner skipped the full suite.
 
 ## Earlier task: bold match in search results (2026-12-18)
 

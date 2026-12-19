@@ -41,6 +41,7 @@ struct HistoryEventRow: View {
             .contentShape(.rect)
         }
         .accessibilityHint(String(localized: "history.row.editHint"))
+        .accessibilityIdentifier(HistoryAccessibilityID.row(marker: LowAlcoholChoice(abv: event.abv)))
         .historyRowActions(for: event, in: modelContext,
                           healthService: healthService, reduceMotion: reduceMotion,
                           drinkLogged: drinkLogged)

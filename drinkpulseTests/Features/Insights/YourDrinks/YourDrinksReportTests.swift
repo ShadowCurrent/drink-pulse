@@ -17,10 +17,11 @@ struct YourDrinksReportTests {
     // MARK: - Which parts show
 
     @Test func month_workedExample() {
-        let report = Fixture.viewModel(Fixture.november + Fixture.december).yourDrinks
+        let vm = Fixture.viewModel(Fixture.november + Fixture.december)
+        let report = vm.yourDrinks
         #expect(report.drinkCount == 11)
         #expect(report.dayCount == 6)
-        #expect(report.top.map(\.name) == ["Red Wine", "Lager", "Gin & Tonic", "Whiskey"])
+        #expect(report.top.map { vm.drinkName($0) } == ["Red Wine", "Lager", "Gin & Tonic", "Whiskey"])
         #expect(report.split.parts.map(\.percent) == [36, 46, 9, 9])
         #expect(report.alcoholFree == AlcoholFreeTime?.some(.init(free: 12, counted: 18)))
         #expect(report.walk?.minutesPerDay == 16)

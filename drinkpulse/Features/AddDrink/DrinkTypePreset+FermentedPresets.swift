@@ -2,7 +2,8 @@ import Foundation
 
 extension DrinkTypePreset {
 
-    nonisolated static let fullAbvRange = abvRange(from: 5, through: 1000)
+    /// Every type starts at 0 %, so its alcohol-free version can be logged.
+    nonisolated static let fullAbvRange = abvRange(from: 0, through: 1000)
 
     private nonisolated static let m: Set<UnitSystem> = [.metric]
     private nonisolated static let u: Set<UnitSystem> = [.usCustomary]
@@ -46,7 +47,7 @@ extension DrinkTypePreset {
         ],
         abvValues: fullAbvRange,
         defaultVolumeMl: 500,
-        defaultABVIndex: 9,
+        defaultABV: 0.05,
         regionDefaults: [.imperial: 568]
     )
 
@@ -71,7 +72,7 @@ extension DrinkTypePreset {
         ],
         abvValues: fullAbvRange,
         defaultVolumeMl: 150,
-        defaultABVIndex: 24
+        defaultABV: 0.125
     )
 
     // MARK: - Champagne
@@ -92,7 +93,7 @@ extension DrinkTypePreset {
         ],
         abvValues: fullAbvRange,
         defaultVolumeMl: 125,
-        defaultABVIndex: 23
+        defaultABV: 0.12
     )
 
     // MARK: - Cider
@@ -114,7 +115,7 @@ extension DrinkTypePreset {
         ],
         abvValues: fullAbvRange,
         defaultVolumeMl: 500,
-        defaultABVIndex: 8
+        defaultABV: 0.045
     )
 
     // MARK: - Alcopop
@@ -132,7 +133,7 @@ extension DrinkTypePreset {
         ],
         abvValues: fullAbvRange,
         defaultVolumeMl: 275,
-        defaultABVIndex: 9
+        defaultABV: 0.05
     )
 
     // MARK: - Custom
@@ -160,6 +161,6 @@ extension DrinkTypePreset {
         },
         abvValues: fullAbvRange,
         defaultVolumeMl: 250,
-        defaultABVIndex: 9
+        defaultABV: 0.05
     )
 }

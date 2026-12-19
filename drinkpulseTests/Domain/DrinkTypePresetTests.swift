@@ -42,7 +42,7 @@ struct DrinkTypePresetTests {
 
     @Test func allPresetsShareFullAbvRange() {
         for preset in DrinkTypePreset.all {
-            #expect(preset.abvMin == 0.005, "\(preset.name) abvMin should be 0.5 %")
+            #expect(preset.abvMin == 0, "\(preset.name) abvMin should be 0 %")
             #expect(preset.abvMax == 1.000, "\(preset.name) abvMax should be 100 %")
         }
     }
@@ -57,20 +57,20 @@ struct DrinkTypePresetTests {
         #expect(fineValues.contains(0.005), "0.5 % beer must be selectable at step=5")
     }
 
-    // MARK: - Default volume / ABV indices
+    // MARK: - Default volume / ABV
 
     @Test func allPresetsHaveDefaultVolumeInMasterList() {
         for preset in DrinkTypePreset.all {
             #expect(preset.volumes.contains(where: { $0.volumeMl == preset.defaultVolumeMl }),
                     "defaultVolumeMl \(preset.defaultVolumeMl) not in master list for \(preset.name)")
-            #expect(preset.defaultABVIndex < preset.abvValues.count,
-                    "defaultABVIndex out of bounds for \(preset.name)")
+            #expect(preset.abvValues.contains(preset.defaultABV),
+                    "defaultABV \(preset.defaultABV) not in the range of \(preset.name)")
         }
     }
 
     @Test func allPresetsDefaultAbvIsRepresentableAtFineStep() {
         for preset in DrinkTypePreset.all {
-            let defaultABV = preset.abvValues[preset.defaultABVIndex]
+            let defaultABV = preset.defaultABV
             let fineValues = DrinkTypePreset.abvRange(
                 from: Int(preset.abvMin * 1000),
                 through: Int(preset.abvMax * 1000),
@@ -79,11 +79,6 @@ struct DrinkTypePresetTests {
             #expect(fineValues.contains(defaultABV),
                     "defaultABV \(defaultABV) not representable at step=1 for \(preset.name)")
         }
-    }
-
-    @Test func beerDefaultAbvIs5Percent() {
-        let beer = DrinkTypePreset.beer
-        #expect(beer.abvValues[beer.defaultABVIndex] == 0.050)
     }
 
     // MARK: - Identifiable / Hashable
@@ -146,7 +141,7 @@ struct DrinkTypePresetTests {
                 .init(descriptor: "A", volumeMl: 300, regions: [.imperial]),
                 .init(descriptor: "B", volumeMl: 500, regions: [.imperial]),
             ],
-            abvValues: [0.05], defaultVolumeMl: 500, defaultABVIndex: 0,
+            abvValues: [0.05], defaultVolumeMl: 500, defaultABV: 0.05,
             regionDefaults: [.imperial: 480]
         )
         #expect(preset.defaultVolumeMl(for: .imperial) == 500)
@@ -223,7 +218,7 @@ struct DrinkTypePresetTests {
             category: .custom, name: "X", icon: "x",
             volumes: [.init(descriptor: "", volumeMl: 999, regions: [])],
             abvValues: DrinkTypePreset.fullAbvRange,
-            defaultVolumeMl: 250, defaultABVIndex: 9
+            defaultVolumeMl: 250, defaultABV: 0.05
         )
         #expect(empty.nearestVolumeMl(to: 500, in: .metric) == 250)
     }

@@ -160,6 +160,39 @@
         }
       }
     },
+    "addDrink.lowAlcohol" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Low or No Alcohol"
+          }
+        }
+      }
+    },
+    "addDrink.lowAlcohol.low.caption" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logged as %@. Counts as alcohol."
+          }
+        }
+      }
+    },
+    "addDrink.lowAlcohol.zero.caption" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doesn’t count as alcohol."
+          }
+        }
+      }
+    },
     "addDrink.price" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1541,6 +1574,28 @@
         }
       }
     },
+    "insights.yourDrinks.alcoholFreeDrinks.caption" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On %1$@. Most logged: %2$@."
+          }
+        }
+      }
+    },
+    "insights.yourDrinks.alcoholFreeDrinks.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcohol-Free Drinks"
+          }
+        }
+      }
+    },
     "insights.yourDrinks.axis.change" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2036,6 +2091,40 @@
         }
       }
     },
+    "insights.yourDrinks.nameAndStrength" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "insights.yourDrinks.phrase.alcoholFreeDrinks %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alcohol-free drink"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alcohol-free drinks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "insights.yourDrinks.phrase.breaks %lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2251,17 +2340,6 @@
         }
       }
     },
-    "insights.yourDrinks.serving" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@"
-          }
-        }
-      }
-    },
     "insights.yourDrinks.several.caption" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2466,7 +2544,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "equals the calories from alcohol, or %@ a day. An estimate for a person of 70 kg (154 lb)."
+            "value" : "to burn the calories from the alcohol you drank. Spread over this period, that is %@ a day. Estimate for a person of 70 kg (154 lb)."
           }
         }
       }
@@ -2543,7 +2621,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The line marks %@: the share if every day were the same."
+            "value" : "How your alcohol splits between weekend and week. The line shows %@, the weekend share if you drank the same amount every day."
           }
         }
       }
@@ -2594,6 +2672,28 @@
     },
     "List" : {
 
+    },
+    "lowAlcohol.low.accessibilityLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to 0.5 percent"
+          }
+        }
+      }
+    },
+    "lowAlcohol.zero.accessibilityLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 percent, alcohol-free"
+          }
+        }
+      }
     },
     "onboarding.back" : {
       "extractionState" : "manual",
