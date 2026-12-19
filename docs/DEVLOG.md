@@ -7175,3 +7175,10 @@ audit exemption for the History footer; the test uses a longer list instead.
 History calendar audit failed once and passed on the repeat. A separate reviewer found nothing Critical or Important.
 
 **Open:** the owner's check by hand, three questions in `open-questions.md`, the full suite (recommended, not run), the merge.
+
+## 2026-12-19 11:10 — Most Logged groups by name and strength
+
+**What changed:** Your Drinks counts one drink per name and strength, no longer per volume (owner's decision; changes a rule of
+plan 0053). The screen shows the strength only; the card shows it when a name repeats. Rejected: the volume on the card.
+
+**Verification:** scoped unit and UI runs, test first. The full suite was not run (owner: scoped only).

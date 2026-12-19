@@ -5,7 +5,7 @@ import SwiftData
 #if DEBUG
 extension UITestSeed {
     static var isYourDrinksDataset: Bool {
-        ["yourdrinks", "yourdrinkshistory", "alcoholfreedrinks"].contains(datasetArgument)
+        ["yourdrinks", "yourdrinkshistory", "alcoholfreedrinks", "samenamedrinks"].contains(datasetArgument)
     }
 
     /// `yourdrinks`: the same figures on every calendar day. Today: 3 Lager and 2 Red Wine, so Week,
@@ -13,6 +13,7 @@ extension UITestSeed {
     /// `yourdrinkshistory` adds drinks in two finished months, for the cards that compare months, and 2 Lager Zero
     /// yesterday, for the audit of the alcohol-free card.
     /// `alcoholfreedrinks` has only 1 Lager 3 days ago and 2 Lager Zero (0 %) yesterday.
+    /// `samenamedrinks` has only Lager, today: 2 of 500 ml and 1 of 330 ml at 5 %, 1 of 500 ml at 6 %.
     @MainActor
     static func seedYourDrinks(into context: ModelContext) {
         let today = Date.now
@@ -21,6 +22,13 @@ extension UITestSeed {
                 let day = Calendar.current.date(byAdding: .day, value: -daysAgo, to: today) ?? today
                 context.insert(ConsumptionEvent(consumptionDate: day, volumeMl: 500, abv: abv, quantity: quantity,
                                                 category: .beer, icon: "🍺", customName: name))
+            }
+            return
+        }
+        if datasetArgument == "samenamedrinks" {
+            for (volumeMl, abv, quantity) in [(500.0, 0.05, 2), (330, 0.05, 1), (500, 0.06, 1)] {
+                context.insert(ConsumptionEvent(consumptionDate: today, volumeMl: volumeMl, abv: abv, quantity: quantity,
+                                                category: .beer, icon: "🍺", customName: "Lager"))
             }
             return
         }

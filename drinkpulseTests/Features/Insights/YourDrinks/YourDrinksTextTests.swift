@@ -20,16 +20,27 @@ struct YourDrinksTextTests {
         #expect(oneLager.yourDrinksTotals(oneLager.yourDrinks) == "1 drink on 1 day")
     }
 
-    @Test func drink_hasNameAndServing() throws {
+    @Test func drink_hasNameAndStrength() throws {
         let wine = try #require(example.yourDrinks.top.first)
         #expect(example.drinkName(wine) == "Red Wine")
-        #expect(example.drinkServing(wine) == "150 ml · 13.0%")
+        #expect(example.drinkStrength(wine) == "13.0%")
     }
 
     @Test func unnamedDrink_usesTheNameOfItsType() {
-        let drink = RankedDrink(name: nil, category: .whiskey, icon: "🥃", volumeMl: 40, abv: 0.4, count: 1,
-                                lastLogged: .now)
+        let drink = RankedDrink(name: nil, category: .whiskey, icon: "🥃", abv: 0.4, count: 1, lastLogged: .now)
         #expect(example.drinkName(drink) == DrinkTypePreset.preset(for: .whiskey).name)
+    }
+
+    /// Two rows with one name must not look the same on the card.
+    @Test func cardName_hasTheStrength_onlyWhenTheNameRepeats() {
+        let vm = Fixture.viewModel([
+            Fixture.event((name: "Lager", category: .beer, volumeMl: 500, abv: 0.05), Fixture.now, 3),
+            Fixture.event((name: "lager", category: .beer, volumeMl: 500, abv: 0.06), Fixture.now, 2),
+            Fixture.event(Fixture.redWine, Fixture.now),
+        ])
+        let rows = vm.yourDrinks.top
+        #expect(rows.map { vm.cardName($0, among: rows) } == ["Lager · 5.0%", "lager · 6.0%", "Red Wine"])
+        #expect(vm.cardName(rows[0], among: [rows[0], rows[2]]) == "Lager")
     }
 
     @Test func percent_belowOneHalf_readsLessThanOne() {

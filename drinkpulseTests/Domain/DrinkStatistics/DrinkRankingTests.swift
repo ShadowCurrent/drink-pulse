@@ -30,14 +30,20 @@ struct DrinkRankingTests {
         #expect(top.map(\.count) == [2])
     }
 
-    @Test func top_differentVolumeOrStrength_areDifferentDrinks() {
-        let date = Fixture.date(2026, 12, 1)
+    @Test func top_sameDrinkInDifferentVolumes_isOneRow() {
         let drinks = [
-            Fixture.drink(date, name: "Tyskie"),
-            Fixture.drink(date, name: "Tyskie", volumeMl: 330),
-            Fixture.drink(date, name: "Tyskie", abv: 0.051),
+            Fixture.drink(Fixture.date(2026, 12, 1), name: "Lager", count: 3),
+            Fixture.drink(Fixture.date(2026, 12, 2), name: "Lager", volumeMl: 330, count: 2),
         ]
-        #expect(DrinkRanking.top(5, of: drinks).count == 3)
+        #expect(DrinkRanking.top(5, of: drinks).map(\.count) == [5])
+    }
+
+    @Test func top_differentStrength_isAnotherDrink() {
+        let date = Fixture.date(2026, 12, 1)
+        let drinks = [Fixture.drink(date, name: "Tyskie", count: 2), Fixture.drink(date, name: "Tyskie", abv: 0.051)]
+        let top = DrinkRanking.top(5, of: drinks)
+        #expect(top.map(\.abv) == [0.05, 0.051])
+        #expect(top.map(\.count) == [2, 1])
     }
 
     @Test func top_unnamedDrinks_areGroupedByCategory() {
@@ -53,15 +59,15 @@ struct DrinkRankingTests {
         #expect(top.first?.name == nil)
     }
 
-    @Test func top_fullTie_isOrderedByNameThenVolumeThenStrength_inAnyInputOrder() {
+    @Test func top_fullTie_isOrderedByNameThenStrength_inAnyInputOrder() {
         let date = Fixture.date(2026, 12, 1)
         let drinks = [
             Fixture.drink(date, name: "B"),
-            Fixture.drink(date, name: "A", volumeMl: 500, abv: 0.06),
-            Fixture.drink(date, name: "A", volumeMl: 500, abv: 0.05),
+            Fixture.drink(date, name: "A", abv: 0.06),
             Fixture.drink(date, name: "A", volumeMl: 330, abv: 0.07),
+            Fixture.drink(date, name: "A", abv: 0.055),
         ]
-        let expected = [0.07, 0.05, 0.06, 0.05]
+        let expected = [0.055, 0.06, 0.07, 0.05]
         #expect(DrinkRanking.top(5, of: drinks).map(\.abv) == expected)
         #expect(DrinkRanking.top(5, of: drinks.reversed()).map(\.abv) == expected)
     }
@@ -69,8 +75,8 @@ struct DrinkRankingTests {
     @Test func top_namedDrink_comesBeforeTheUnnamedOneOfTheSameWord() {
         let date = Fixture.date(2026, 12, 1)
         // Many pairs, because a dictionary would put a single pair in order half of the time.
-        let drinks = (1...20).flatMap { volume in
-            [Fixture.drink(date, volumeMl: Double(volume)), Fixture.drink(date, name: "beer", volumeMl: Double(volume))]
+        let drinks = (1...20).flatMap { percent in
+            [Fixture.drink(date, abv: Double(percent) / 100), Fixture.drink(date, name: "beer", abv: Double(percent) / 100)]
         }
         let names = DrinkRanking.top(40, of: drinks).map(\.name)
         #expect(names == (1...20).flatMap { _ in ["beer", nil] })

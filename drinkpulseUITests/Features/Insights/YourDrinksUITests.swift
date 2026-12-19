@@ -20,8 +20,8 @@ final class YourDrinksUITests: XCTestCase {
 
         openScreen()
         assertTotals("5 drinks on 1 day")
-        XCTAssertTrue(reveal("Lager, 500 ml · 5.0%").exists)
-        XCTAssertEqual(reveal("Lager, 500 ml · 5.0%").value as? String, "logged 3 times")
+        XCTAssertTrue(reveal("Lager, 5.0%").exists)
+        XCTAssertEqual(reveal("Lager, 5.0%").value as? String, "logged 3 times")
         assertNoRawStringKeys()
         XCTAssertTrue(reveal("Alcohol-Free Time").exists)
         assertNoRawStringKeys()
@@ -128,6 +128,17 @@ final class YourDrinksUITests: XCTestCase {
             .matching(NSPredicate(format: "label BEGINSWITH 'Alcohol-Free Streak'")).firstMatch
         XCTAssertTrue(scroll(to: streak).exists)
         XCTAssertTrue(streak.label.contains("2 days"), "A 0 % drink keeps the streak, got '\(streak.label)'")
+    }
+
+    /// One row per name and strength, whatever the volume; the card tells rows with one name apart.
+    func test_sameName_isOneRowPerStrength() throws {
+        launchAndOpenInsights(dataset: "samenamedrinks")
+        assertCard(contains: "Lager · 5.0%, logged 3 times")
+        assertCard(contains: "Lager · 6.0%, logged once")
+
+        openScreen()
+        XCTAssertEqual(reveal("Lager, 5.0%").value as? String, "logged 3 times")
+        XCTAssertEqual(reveal("Lager, 6.0%").value as? String, "logged once")
     }
 
     // MARK: - Helpers

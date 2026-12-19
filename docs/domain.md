@@ -479,7 +479,7 @@ period. The window runs from the first log of any kind to today. Drinks dated af
 
 | Figure | Rule | Hidden |
 |--------|------|--------|
-| Most Logged | Same name (ignoring case and outer spaces; unnamed: category), volume and strength are one row. Count, then latest log | never |
+| Most Logged | Same name (ignoring case and outer spaces; unnamed: category) and strength are one row, whatever the volume. Counts portions; ties: latest log. The card adds the strength to names that repeat on it | never |
 | By Type | Beer (with cider), wine, mixed, spirits. Whole percentages by largest remainder, always 100 in total | never |
 | Types by Month | Year: the twelve months. All Time: the real months until every calendar month has one full month, then the average per calendar month over full months | Week, Month; fewer than 2 months; no drink in a full month when averaged |
 | Typical Day | Mean drinks and grams per day with alcohol | Week |

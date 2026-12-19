@@ -78,3 +78,12 @@ No Critical or Important finding; five Minor ones.
 - Left as it is: a strength picked just before a precision change is not remembered (0.6 %, step to 0.5 %, second tap gives the
   earlier strength). Nothing stored is lost.
 - Owner's decision (open-questions.md): the History day header counts 0 % drinks, the Today tile does not.
+
+## 2026-12-19 — Most Logged groups by name and strength (owner)
+
+Asked for after the review; it changes the Most Logged rule of plan 0053.
+- One row is one name and one strength. The volume no longer splits a drink, on the card, on the screen and for the most logged
+  alcohol-free drink. In Your Glass still adds up the real volumes.
+- The screen shows "5.0%" where it showed "500 ml · 5.0%". The card adds the strength only to a name that repeats on it.
+- Rejected: the volume on the card, because it keeps one drink split over several rows.
+- Test first: 4 unit tests and the new UI test failed before the change. New dataset `samenamedrinks`.

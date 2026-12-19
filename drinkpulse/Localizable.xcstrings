@@ -2091,6 +2091,17 @@
         }
       }
     },
+    "insights.yourDrinks.nameAndStrength" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
     "insights.yourDrinks.phrase.alcoholFreeDrinks %lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2325,17 +2336,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What You Drink"
-          }
-        }
-      }
-    },
-    "insights.yourDrinks.serving" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@"
           }
         }
       }

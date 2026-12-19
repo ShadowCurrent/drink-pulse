@@ -19,14 +19,6 @@ Two Lager Zero today: the Today tile says 0 drinks, the History day header says 
 
 ---
 
-## Your Drinks card: rows that look the same (owner, 2026-12-19)
-
-A row of Most Logged is one name, volume and strength, but the card in Insights shows only the name and the count, so two
-servings of "Beer" read as duplicates. The screen shows the serving. Proposed: show the serving on the card too. Rejected by
-the proposal: adding up by name only, because the card would then disagree with the screen. Owner: decide.
-
----
-
 ## Accepted next task: Add Drink draft (owner, 2026-12-18)
 
 An Add Drink draft that lives until save or until the sheet closes. Today, going back from step 2 to step 1 loses

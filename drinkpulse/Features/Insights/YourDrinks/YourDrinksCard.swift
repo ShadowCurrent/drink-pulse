@@ -12,7 +12,8 @@ struct YourDrinksCard: View {
         } label: {
             GroupBox {
                 VStack(spacing: 12) {
-                    ForEach(report.top.prefix(3), id: \.self) { row($0) }
+                    let rows = Array(report.top.prefix(3))
+                    ForEach(rows, id: \.self) { row($0, name: vm.cardName($0, among: rows)) }
                     if let drinks = report.alcoholFreeDrinks {
                         if report.hasDrinks { Divider() }
                         Text(vm.alcoholFreeDrinksTotals(drinks))
@@ -39,10 +40,10 @@ struct YourDrinksCard: View {
         .accessibilityIdentifier("insights.yourDrinks")
     }
 
-    private func row(_ drink: RankedDrink) -> some View {
+    private func row(_ drink: RankedDrink, name: String) -> some View {
         HStack(spacing: 12) {
             DecorativeEmoji(emoji: drink.icon, baseSize: 22, relativeTo: .title2)
-            Text(vm.drinkName(drink))
+            Text(name)
                 .multilineTextAlignment(.leading)
             Spacer()
             Text(vm.countText(drink))
@@ -51,7 +52,7 @@ struct YourDrinksCard: View {
                 .foregroundStyle(Color.dpSecondaryText)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(vm.drinkName(drink)), \(vm.loggedText(drink))"))
+        .accessibilityLabel(Text(verbatim: "\(name), \(vm.loggedText(drink))"))
     }
 }
 

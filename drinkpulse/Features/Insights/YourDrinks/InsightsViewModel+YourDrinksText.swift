@@ -23,10 +23,14 @@ extension InsightsViewModel {
         drink.name ?? DrinkTypePreset.preset(for: drink.category).name
     }
 
-    /// "500 ml · 5.0%"
-    func drinkServing(_ drink: RankedDrink) -> String {
-        String(format: String(localized: "insights.yourDrinks.serving"),
-               volumeSystem.servingVolumeLabel(drink.volumeMl), AlcoholStrength.label(drink.abv))
+    /// "5.0%"
+    func drinkStrength(_ drink: RankedDrink) -> String { AlcoholStrength.label(drink.abv) }
+
+    /// "Lager", or "Lager · 5.0%" when another of the shown rows has the same name.
+    func cardName(_ drink: RankedDrink, among rows: [RankedDrink]) -> String {
+        let name = drinkName(drink)
+        guard rows.count(where: { drinkName($0).lowercased() == name.lowercased() }) > 1 else { return name }
+        return String(format: String(localized: "insights.yourDrinks.nameAndStrength"), name, drinkStrength(drink))
     }
 
     /// "5×"
