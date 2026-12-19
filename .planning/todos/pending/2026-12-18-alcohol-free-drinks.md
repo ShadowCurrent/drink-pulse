@@ -35,7 +35,8 @@ an import today; a card alone would be empty for almost everyone.
   - Still to check: VoiceOver, narrow iPhones, the 0.1 % precision.
 - Added (owner, 2026-12-19): a small marker on History rows that tells 0 % drinks from drinks up to 0.5 %. Its look is
   proposed in the plan. "Alcohol-free" is only used for 0 %.
-- Open: whether a 0 % drink is written to Apple Health (its count would be 0).
+- Decided (owner, 2026-12-19): a 0 % drink is not written to Apple Health. Changing a drink to 0 % removes its sample,
+  changing it from 0 % to a higher strength writes one. Drinks above 0 % are written as today.
 - Open: what the Insights card shows when the period has only 0 % drinks.
 
 Prompt for a new session: `.planning/prompts/alcohol-free-drinks-superpowers.md`.
