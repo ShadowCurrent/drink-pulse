@@ -12,13 +12,6 @@ audits it with no exemption. The exemption covers this one text and type and is 
 
 ---
 
-## History day header counts 0 % drinks (review of plan 0054, 2026-12-19)
-
-Two Lager Zero today: the Today tile says 0 drinks, the History day header says "2 drinks" with 0.0 std. Not changed by plan
-0054. Owner: keep it (the header counts the rows below it) or count only drinks above 0 %?
-
----
-
 ## Accepted next task: Add Drink draft (owner, 2026-12-18)
 
 An Add Drink draft that lives until save or until the sheet closes. Today, going back from step 2 to step 1 loses

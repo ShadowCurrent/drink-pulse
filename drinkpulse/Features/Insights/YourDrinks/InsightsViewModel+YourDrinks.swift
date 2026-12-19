@@ -56,9 +56,14 @@ extension InsightsViewModel {
     private func snapshots(for key: YourDrinksCache.SnapshotKey) -> YourDrinksCache.Snapshots {
         if let cached = yourDrinksCache.snapshots, cached.key == key { return cached.value }
         let snapshots = YourDrinksCache.Snapshots(
-            drinks: events.compactMap { LoggedDrink($0, calendar: key.calendar) },
-            alcoholFree: events.compactMap { LoggedDrink.alcoholFree($0, calendar: key.calendar) })
+            drinks: events.compactMap { LoggedDrink($0, calendar: key.calendar) }.map(Self.droppingCategoryName),
+            alcoholFree: events.compactMap { LoggedDrink.alcoholFree($0, calendar: key.calendar) }
+                .map(Self.droppingCategoryName))
         yourDrinksCache.snapshots = (key, snapshots)
         return snapshots
+    }
+
+    private static func droppingCategoryName(_ drink: LoggedDrink) -> LoggedDrink {
+        drink.droppingName(equalTo: DrinkTypePreset.preset(for: drink.category).name)
     }
 }

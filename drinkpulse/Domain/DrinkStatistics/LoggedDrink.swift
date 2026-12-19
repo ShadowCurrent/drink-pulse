@@ -7,7 +7,7 @@ nonisolated struct LoggedDrink: Equatable, Sendable {
     let day: Date
     let date: Date
     /// Trimmed custom name, `nil` when the drink has none.
-    let name: String?
+    private(set) var name: String?
     let category: DrinkCategory
     let icon: String
     /// Volume of one portion.
@@ -20,6 +20,15 @@ nonisolated struct LoggedDrink: Equatable, Sendable {
     /// Pure alcohol in all portions. Grams are this times a density, which stays with the caller.
     var pureMl: Double { totalMl * abv }
     var type: DrinkTypeGroup { DrinkTypeGroup(category: category) }
+
+    /// Without its name when that only repeats the name of the category (ignoring case): "beer" on a
+    /// beer says the same as no name, "Beer" on a wine does not.
+    func droppingName(equalTo categoryName: String) -> LoggedDrink {
+        guard name?.lowercased() == categoryName.lowercased() else { return self }
+        var drink = self
+        drink.name = nil
+        return drink
+    }
 }
 
 extension LoggedDrink {

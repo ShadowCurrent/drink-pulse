@@ -87,3 +87,15 @@ Asked for after the review; it changes the Most Logged rule of plan 0053.
 - The screen shows "5.0%" where it showed "500 ml · 5.0%". The card adds the strength only to a name that repeats on it.
 - Rejected: the volume on the card, because it keeps one drink split over several rows.
 - Test first: 4 unit tests and the new UI test failed before the change. New dataset `samenamedrinks`.
+
+## 2026-12-19 — Most Logged: category and category name (owner)
+
+- One row is one category, name and strength. A name equal to the own category's name counts as no name, so an unnamed beer and
+  a beer named "beer" are one row, and a wine named "Beer" is another. Before, named drinks ignored the category, so that
+  wine was added to the beer with the same name.
+- The name is dropped in the snapshot of Your Drinks only. Stored drinks, History, Recent and export keep it.
+- VoiceOver says the category when two rows share a name ("Beer, Wine"), because only the icon shows the difference.
+- Test first: 21 of 23 new unit cases and the new UI test failed before the change. New dataset `categorynames`.
+- Owner: the History day header keeps counting 0 % drinks.
+- Verified: 112 of 112 unit, `YourDrinksUITests` 9 of 9, Your Drinks audits 4 of 4, screenshots in Light, Dark and AX5.
+  `month_workedExample` now compares the shown names, because a whiskey named "Whiskey" has no name of its own any more.

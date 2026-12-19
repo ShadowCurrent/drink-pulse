@@ -46,6 +46,16 @@ struct DrinkRankingTests {
         #expect(top.map(\.count) == [2, 1])
     }
 
+    @Test func top_sameNameInAnotherCategory_isAnotherDrink() {
+        let drinks = [
+            Fixture.drink(Fixture.date(2026, 12, 1), name: "Somersby", category: .cider, count: 2),
+            Fixture.drink(Fixture.date(2026, 12, 2), name: "Somersby"),
+        ]
+        let top = DrinkRanking.top(5, of: drinks)
+        #expect(top.map(\.category) == [.cider, .beer])
+        #expect(top.map(\.count) == [2, 1])
+    }
+
     @Test func top_unnamedDrinks_areGroupedByCategory() {
         let date = Fixture.date(2026, 12, 1)
         let drinks = [

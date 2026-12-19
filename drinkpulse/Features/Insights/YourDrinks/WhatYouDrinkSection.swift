@@ -51,7 +51,7 @@ struct WhatYouDrinkSection: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(vm.drinkName(drink)), \(vm.drinkStrength(drink))" as String)
+        .accessibilityLabel("\(vm.spokenName(drink, among: report.top)), \(vm.drinkStrength(drink))" as String)
         .accessibilityValue(vm.loggedText(drink))
     }
 

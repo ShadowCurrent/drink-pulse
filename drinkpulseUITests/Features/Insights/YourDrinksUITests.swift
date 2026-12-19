@@ -141,6 +141,19 @@ final class YourDrinksUITests: XCTestCase {
         XCTAssertEqual(reveal("Lager, 6.0%").value as? String, "logged once")
     }
 
+    /// A beer named "beer" is an unnamed beer; a wine named "Beer" is not.
+    func test_nameOfTheCategory_isOneRowPerCategory() throws {
+        launchAndOpenInsights(dataset: "categorynames")
+        assertCard(contains: "Beer · 5.0%, logged 5 times")
+        assertCard(contains: "Beer, Wine · 5.0%, logged 2 times")
+        assertCard(contains: "Wine, logged once")
+
+        openScreen()
+        XCTAssertEqual(reveal("Beer, 5.0%").value as? String, "logged 5 times")
+        XCTAssertEqual(reveal("Beer, Wine, 5.0%").value as? String, "logged 2 times")
+        XCTAssertEqual(reveal("Wine, 5.0%").value as? String, "logged once")
+    }
+
     // MARK: - Helpers
 
     private func assertCard(contains text: String, line: UInt = #line) {

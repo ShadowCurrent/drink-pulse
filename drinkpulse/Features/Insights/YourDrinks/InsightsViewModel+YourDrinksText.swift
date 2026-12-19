@@ -27,10 +27,25 @@ extension InsightsViewModel {
     func drinkStrength(_ drink: RankedDrink) -> String { AlcoholStrength.label(drink.abv) }
 
     /// "Lager", or "Lager · 5.0%" when another of the shown rows has the same name.
-    func cardName(_ drink: RankedDrink, among rows: [RankedDrink]) -> String {
-        let name = drinkName(drink)
-        guard rows.count(where: { drinkName($0).lowercased() == name.lowercased() }) > 1 else { return name }
+    /// `spoken` uses `spokenName` for VoiceOver.
+    func cardName(_ drink: RankedDrink, among rows: [RankedDrink], spoken: Bool = false) -> String {
+        let name = spoken ? spokenName(drink, among: rows) : drinkName(drink)
+        guard rows.count(where: { hasSameName($0, drink) }) > 1 else { return name }
         return String(format: String(localized: "insights.yourDrinks.nameAndStrength"), name, drinkStrength(drink))
+    }
+
+    /// "Beer, Wine" for a wine named "Beer" next to a beer: only the icon shows the difference, and
+    /// VoiceOver does not read it.
+    func spokenName(_ drink: RankedDrink, among rows: [RankedDrink]) -> String {
+        let name = drinkName(drink)
+        let category = DrinkTypePreset.preset(for: drink.category).name
+        guard name.lowercased() != category.lowercased(),
+              rows.contains(where: { hasSameName($0, drink) && $0.category != drink.category }) else { return name }
+        return "\(name), \(category)"
+    }
+
+    private func hasSameName(_ a: RankedDrink, _ b: RankedDrink) -> Bool {
+        drinkName(a).lowercased() == drinkName(b).lowercased()
     }
 
     /// "5×"

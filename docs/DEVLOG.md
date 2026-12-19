@@ -7182,3 +7182,11 @@ History calendar audit failed once and passed on the repeat. A separate reviewer
 plan 0053). The screen shows the strength only; the card shows it when a name repeats. Rejected: the volume on the card.
 
 **Verification:** scoped unit and UI runs, test first. The full suite was not run (owner: scoped only).
+
+## 2026-12-19 13:00 — Most Logged: category and category name
+
+**What changed:** A row of Most Logged is one category, name and strength. A drink named like its own category is the same as an
+unnamed one; a wine named "Beer" is no longer added to the beer. Stored data is unchanged. Recent in Add Drink keeps its own
+rule, because it repeats an exact serving. The History day header keeps counting 0 % drinks (owner).
+
+**Verification:** scoped unit and UI runs, test first. The full suite was not run (owner: scoped only).
