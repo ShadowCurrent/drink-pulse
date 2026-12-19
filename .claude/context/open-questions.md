@@ -12,6 +12,13 @@ audits it with no exemption. The exemption covers this one text and type and is 
 
 ---
 
+## History day header counts 0 % drinks (review of plan 0054, 2026-12-19)
+
+Two Lager Zero today: the Today tile says 0 drinks, the History day header says "2 drinks" with 0.0 std. Not changed by plan
+0054. Owner: keep it (the header counts the rows below it) or count only drinks above 0 %?
+
+---
+
 ## Your Drinks card: rows that look the same (owner, 2026-12-19)
 
 A row of Most Logged is one name, volume and strength, but the card in Insights shows only the name and the count, so two

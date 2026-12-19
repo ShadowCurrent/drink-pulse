@@ -85,6 +85,23 @@ struct HealthServiceZeroStrengthTests {
         #expect(event.healthKitUUID == nil)
     }
 
+    /// The old sample stays for a later edit or delete; nothing is lost and nothing is written.
+    @Test(arguments: [true, false])
+    func update_toZero_keepsTheLink_whenHealthFails(lookupFails: Bool) async {
+        let event = makeEvent(abv: 0)
+        let current = UUID()
+        let fake = FakeHealthStore(seed: [event.uuid: current])
+        fake.throwOnQuery = lookupFails
+        fake.throwOnDelete = !lookupFails
+        event.healthKitUUID = current
+
+        await HealthService(store: fake).update(event)
+
+        #expect(fake.saveCount == 0)
+        #expect(fake.samplesByEvent[event.uuid] == current)
+        #expect(event.healthKitUUID == current)
+    }
+
     @Test func update_fromZero_savesTheSample() async throws {
         let fake = FakeHealthStore()
         let service = HealthService(store: fake)

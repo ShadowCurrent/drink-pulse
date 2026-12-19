@@ -29,8 +29,8 @@ extension YourDrinksReport {
     /// `window` holds the counted days of the period, `previous` the whole period before it (`nil` in
     /// All Time). Drinks outside both, such as ones dated after today, are ignored. `alcoholFree` holds
     /// the 0 % drinks, which `all` never has.
-    init(drinks all: [LoggedDrink], alcoholFree zeroDrinks: [LoggedDrink], period: InsightsPeriod, window: ClosedRange<Date>?, previous: ClosedRange<Date>?,
-         today: Date, rule: AlcoholFreeDayRule, density: Double, calendar: Calendar) {
+    init(drinks all: [LoggedDrink], alcoholFree zeroDrinks: [LoggedDrink], period: InsightsPeriod,
+         window: ClosedRange<Date>?, previous: ClosedRange<Date>?, today: Date, rule: AlcoholFreeDayRule, density: Double, calendar: Calendar) {
         guard let window else { return }
         let drinks = all.filter { window.contains($0.day) }
         let pureMlByDay = drinks.reduce(into: [Date: Double]()) { $0[$1.day, default: 0] += $1.pureMl }

@@ -7159,3 +7159,19 @@ the merged feature branch is deleted locally.
 **Decision (owner):** for the next task, only 0 % is alcohol-free. A drink labelled "<0.5 %" is logged as 0.5 %, the upper
 limit. Rejected: treating drinks up to 0.5 % as alcohol-free, because it changes the shared day rule and past days.
 Documentation only; the prompt and the todo are updated.
+
+## 2026-12-19 10:40 — Alcohol-free drinks (plan 0054)
+
+**What changed:** The strength starts at 0 %. "Low or No Alcohol" in Add and Edit Drink sets 0 or 0.5 % with one tap and brings
+the earlier strength back with a second one. History labels such drinks, Apple Health gets no sample at 0 %, and Your Drinks
+counts alcohol-free drinks apart. The Today "Drinks" tile ignores 0 % logs. No schema change.
+
+**Decisions (owner):** D0054-1 to D0054-3 in the plan. During the build: a strength above 0 % never snaps to 0 %. Rejected: an
+audit exemption for the History footer; the test uses a longer list instead.
+
+**Official sources (Xcode documentation search):** listed in the plan; also `fixedSize()` and `layoutPriority`.
+
+**Verification:** scoped unit, UI and audit runs green on the iPhone 18 Pro simulator; Domain and `HealthService` 100 %. The
+History calendar audit failed once and passed on the repeat. A separate reviewer found nothing Critical or Important.
+
+**Open:** the owner's check by hand, three questions in `open-questions.md`, the full suite (recommended, not run), the merge.

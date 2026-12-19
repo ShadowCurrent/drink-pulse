@@ -7,7 +7,8 @@ struct LowAlcoholToggle: Equatable {
     /// The last strength above 0.5 %; `nil` when the form started at 0.5 % or less.
     private var lastNormalABV: Double?
 
-    /// Call with the old strength before every change on the form.
+    /// Call with the old strength before every strength the user picks. A change of the precision
+    /// setting is not a pick, so it keeps the memory.
     mutating func record(_ abv: Double) {
         if LowAlcoholChoice(abv: abv) == nil { lastNormalABV = abv }
     }

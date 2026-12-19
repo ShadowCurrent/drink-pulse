@@ -15,12 +15,13 @@ percentage and divide by 100 before storing.
 
 | Strength | Case | Label | Meaning |
 |----------|------|-------|---------|
-| 0 % | `.zero` | `0.0%` | The only strength called "alcohol-free". No grams, no Apple Health sample, not a drink in any figure about alcohol |
+| 0 % | `.zero` | `0.0%` | The only strength called "alcohol-free". No grams, no Apple Health sample, not a drink in Your Drinks or on the Today tile |
 | above 0 % up to 0.5 % | `.low` | `≤0.5%` | An ordinary drink with its real strength. The capsule in the form logs 0.5 %, the upper limit of such a label |
 | above 0.5 % | none | none | An ordinary drink |
 
 The wheels start at 0 %. A strength above 0 % is never snapped to 0 % when the precision changes.
 The "Drinks" tile on Today counts logs above 0 % (logs, not portions).
+The day header in History still counts every logged portion, also at 0 %, because the row is listed under it.
 
 ## Calculations
 

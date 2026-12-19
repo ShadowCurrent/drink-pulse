@@ -69,3 +69,12 @@ Append-only. Never edit or delete previous entries.
   scrolling. The plan does not touch the calendar; the cause is not proven.
 - Two runs were cancelled because the Mac went to sleep; they were repeated.
 - Previews on iPhone 17e: form at XXX Large, Dark and AX5, History Dark, the Insights card Dark at AX5. Nothing is clipped.
+
+## 2026-12-19 — Review by a separate subagent
+
+No Critical or Important finding; five Minor ones.
+- Fixed: missing end-of-task docs; two tests for existing behaviour (an edit to 0 % while Health fails, 5.25 % after a precision
+  change), which passed at once; the comment of `LowAlcoholToggle.record`; one long signature; a too broad sentence in `domain.md`.
+- Left as it is: a strength picked just before a precision change is not remembered (0.6 %, step to 0.5 %, second tap gives the
+  earlier strength). Nothing stored is lost.
+- Owner's decision (open-questions.md): the History day header counts 0 % drinks, the Today tile does not.

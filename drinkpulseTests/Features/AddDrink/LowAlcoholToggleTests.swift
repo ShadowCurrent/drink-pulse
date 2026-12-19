@@ -66,6 +66,16 @@ struct LowAlcoholToggleTests {
         #expect(serving.abv == 0.0525)
     }
 
+    @Test func test_secondTap_afterAPrecisionChange_bringsBackTheExactStoredStrength() {
+        var toggle = LowAlcoholToggle()
+        var serving = EditDrinkServing(event: ConsumptionEvent(
+            volumeMl: 500, abv: 0.0525, category: .beer, icon: "🍺"))
+        tap(.low, &toggle, abv: &serving.abv, values: serving.abvValues(stepPermille: 1))
+        #expect(serving.abv == 0.005)
+        tap(.low, &toggle, abv: &serving.abv, values: serving.abvValues(stepPermille: 5))
+        #expect(serving.abv == 0.0525)
+    }
+
     @Test func test_secondTap_afterACoarserPrecision_setsTheNearestOption() {
         var toggle = LowAlcoholToggle()
         var abv = 0.068
