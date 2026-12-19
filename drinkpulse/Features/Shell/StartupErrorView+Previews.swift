@@ -51,6 +51,15 @@ private enum StartupErrorPreviewModels {
     )
 }
 
+#Preview("Corrupt file, copy not saved") {
+    StartupErrorView(
+        model: StartupErrorPreviewModels.model(
+            .corrupt(.badHeader), state: .init(exportFailed: true), exportItems: [StartupErrorPreviewModels.sampleItem]
+        ),
+        onEvent: { _ in }
+    )
+}
+
 #Preview("Low space") {
     StartupErrorView(model: StartupErrorPreviewModels.model(.lowSpace(neededMB: 120)), onEvent: { _ in })
 }

@@ -22,6 +22,10 @@ struct StoreOpenCoordinator {
             throw failure(.locked, diagnostics, state: nil)
         }
         let load = StoreStateFile.load(at: env.stateURL)
+        guard !losesTrackOfCopies(load) else {
+            log.error("Store open blocked — state unreadable, store absent, copies on disk")
+            throw failure(.unknown, state: nil)
+        }
         var state = if case .loaded(let loaded) = load { loaded } else { StoreState() }
 
         if let journal = state.journal, case .rollingBack = journal.phase {

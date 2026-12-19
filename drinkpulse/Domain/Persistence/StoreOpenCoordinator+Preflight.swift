@@ -7,6 +7,22 @@ private nonisolated let log = Logger(subsystem: "com.drinkpulse.app", category: 
 /// here moves or deletes a store file.
 extension StoreOpenCoordinator {
 
+    /// An unreadable state file may name an unfinished rollback. With no live store and a backup or
+    /// recovered folder on disk, an open would show an empty app although the data still exists.
+    /// A folder that cannot be listed counts as holding copies.
+    func losesTrackOfCopies(_ load: StoreStateFile.LoadResult) -> Bool {
+        guard load == .unreadable, !env.ops.exists(env.storeURL) else { return false }
+        return [env.backup.root, env.recoveryRoot].contains { root in
+            guard env.ops.exists(root) else { return false }
+            do {
+                return try !env.ops.listDirectory(root).isEmpty
+            } catch {
+                log.error("Recovery folder could not be listed")
+                return true
+            }
+        }
+    }
+
     /// D-07/D-08: `migrationFailed` blocks the same build without any file action; `outOfSpace`
     /// allows one retry per build. Returns true when this launch uses that retry; it is recorded
     /// only once the preflight passed, still before the open (final review I3).

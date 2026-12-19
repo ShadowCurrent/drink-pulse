@@ -20,6 +20,9 @@ struct StartupErrorView: View {
                     if model.showsStillCouldntOpen {
                         Text(StartupErrorScreenModel.stillCouldntOpenText)
                     }
+                    if model.showsExportFailed {
+                        Text(StartupErrorScreenModel.exportFailedText)
+                    }
                     if let address = model.supportAddressText {
                         Text(address).textSelection(.enabled)
                     }
@@ -33,8 +36,8 @@ struct StartupErrorView: View {
                 }
             }
         }
-        .fileExporter(isPresented: $isExporting, items: model.exportItems) { _ in
-            onEvent(.exportFinished)
+        .fileExporter(isPresented: $isExporting, items: model.exportItems) { result in
+            onEvent(model.exportEvent(for: result))
         } onCancellation: {
             onEvent(.exportFinished)
         }
@@ -65,8 +68,10 @@ struct StartupErrorView: View {
             }
             .accessibilityLabel(action.accessibilityLabel)
         case .saveCopy:
-            Button(action.title) { isExporting = true }
-                .accessibilityLabel(action.accessibilityLabel)
+            Button(action.title) {
+                if StoreCopyExport.prepare(model.exportItems) { isExporting = true } else { onEvent(.exportFailed) }
+            }
+            .accessibilityLabel(action.accessibilityLabel)
         case .copyAddress:
             Button(action.title) { onEvent(.copyAddress) }
                 .accessibilityLabel(action.accessibilityLabel)

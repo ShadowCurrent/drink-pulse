@@ -11,6 +11,7 @@ nonisolated enum StartupErrorEvent: Equatable, Sendable {
     case mailHandoff(accepted: Bool)
     case copyAddress
     case exportFinished
+    case exportFailed
 }
 
 /// Screen feedback owned by the loader, not by the view (D-10, D-12).
@@ -18,6 +19,7 @@ nonisolated struct StartupErrorScreenState: Equatable, Sendable {
     var isRetrying = false
     var retryFailedAgain = false
     var mailUnavailable = false
+    var exportFailed = false
 }
 
 /// Everything the blocking screen shows, decided here so the view only renders it (owner scope
@@ -33,6 +35,7 @@ struct StartupErrorScreenModel: Equatable {
     let updateURL: URL?
     let supportAddressText: String?
     let showsStillCouldntOpen: Bool
+    let showsExportFailed: Bool
     let isRetrying: Bool
     let exportItems: [StoreFileCopyItem]
 
@@ -71,6 +74,7 @@ struct StartupErrorScreenModel: Equatable {
             ? String(localized: "startup.error.mailUnavailable \(links.supportEmail)")
             : nil
         self.showsStillCouldntOpen = state.retryFailedAgain
+        self.showsExportFailed = state.exportFailed
         self.isRetrying = state.isRetrying
         self.exportItems = exportItems
     }
@@ -101,7 +105,16 @@ struct StartupErrorScreenModel: Equatable {
         }
     }
 
+    /// Finished only when every store file was saved: a store without its `-wal` is incomplete.
+    func exportEvent(for result: Result<[URL], any Error>) -> StartupErrorEvent {
+        switch result {
+        case .success(let urls) where !urls.isEmpty && urls.count >= exportItems.count: .exportFinished
+        case .success, .failure: .exportFailed
+        }
+    }
+
     static var stillCouldntOpenText: String { String(localized: "startup.error.stillCouldntOpen") }
+    static var exportFailedText: String { String(localized: "startup.error.exportFailed") }
     static var retryInProgressText: String { String(localized: "startup.error.retry.inProgress") }
 }
 

@@ -4018,6 +4018,17 @@
         }
       }
     },
+    "startup.error.exportFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The copy wasn't saved. Your data file is unchanged."
+          }
+        }
+      }
+    },
     "startup.error.locked.body" : {
       "extractionState" : "manual",
       "localizations" : {

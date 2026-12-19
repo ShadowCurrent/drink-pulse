@@ -56,8 +56,8 @@ final class ContainerLoader {
         case .retry: retry()
         case .mailHandoff(let accepted): screenState.mailUnavailable = !accepted
         case .copyAddress: pasteboard?.copy(links.supportEmail)
-        case .exportFinished:
-            if let items = exportCache?.items { StoreCopyExport.cleanUp(items) }
+        case .exportFinished: endExport(failed: false)
+        case .exportFailed: endExport(failed: true)
         }
     }
 
@@ -86,6 +86,13 @@ final class ContainerLoader {
     }
 
     // MARK: - Private
+
+    /// Removes the temporary copies; a failed save is shown and announced, never silent.
+    private func endExport(failed: Bool) {
+        if let items = exportCache?.items { StoreCopyExport.cleanUp(items) }
+        screenState.exportFailed = failed
+        if failed { announce(StartupErrorScreenModel.exportFailedText) }
+    }
 
     private func exportItems(for error: StartupError) -> [StoreFileCopyItem] {
         guard error.variant == .corruptFile, let storeURL = error.storeURL else { return [] }

@@ -76,4 +76,31 @@ extension StoreOpenCoordinatorFailureTests {
             #expect(harness.snapshot() == snapshot)
         }
     }
+
+    // MARK: - Unreadable state file (14-VERIFICATION W3)
+
+    /// The rollback was killed between the evidence move and the restore, and the state file that
+    /// names it cannot be read: the app must not open an empty store as if nothing happened.
+    @Test func unreadableState_absentStore_withBackup_isBlocked_andTouchesNothing() throws {
+        try Self.pendingHarness { harness in
+            try Self.prepareFailedMigration(harness)
+            try Self.simulateKill(at: .afterEvidenceMove, harness)
+            try Data("garbage".utf8).write(to: harness.stateURL)
+            let openCalls = harness.openCalls
+            let snapshot = harness.snapshot()
+
+            let error = try #require(harness.launchError())
+            #expect(error.diagnostics.diagnosis == .unknown)
+            #expect(harness.openCalls == openCalls)
+            #expect(harness.snapshot() == snapshot)
+        }
+    }
+
+    @Test func unreadableState_absentStore_withoutAnyCopy_opensAFreshStore() throws {
+        try StoreOpenHarness.with { harness in
+            try Data("garbage".utf8).write(to: harness.stateURL)
+            guard case .success = harness.launch() else { Issue.record("open failed"); return }
+            #expect(harness.loadState()?.schemaMarker != nil)
+        }
+    }
 }

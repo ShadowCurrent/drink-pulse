@@ -38,6 +38,17 @@ final class StartupErrorVariantsUITests: XCTestCase {
         XCTAssertTrue(app.buttons[Label.retry].exists)
     }
 
+    /// Review WR-01: the source file cannot be read, so the system exporter reports a failure.
+    func test_corrupt_failedSaveCopy_showsThatNothingWasSaved() throws {
+        let app = launch("corruptunreadable")
+        let saveCopy = app.buttons[Label.saveCopy]
+        XCTAssertTrue(saveCopy.waitForExistence(timeout: 10))
+        saveCopy.tap()
+        XCTAssertTrue(app.staticTexts["The copy wasn't saved. Your data file is unchanged."]
+                        .waitForExistence(timeout: 15),
+                      "A failed export must be reported on the screen")
+    }
+
     func test_lowSpace_showsRetryAndShare_noEmail() throws {
         let app = launch("lowspace")
         XCTAssertTrue(app.staticTexts["Not enough storage"].waitForExistence(timeout: 10))

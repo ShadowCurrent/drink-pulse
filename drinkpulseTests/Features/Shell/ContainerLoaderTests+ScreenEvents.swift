@@ -39,6 +39,23 @@ extension ContainerLoaderTests {
         #expect(!FileManager.default.fileExists(atPath: item.exportFolder.path))
     }
 
+    /// Review WR-01: a failed "Save a copy" must not look like a success.
+    @Test func exportFailed_showsAndAnnouncesTheFailure() async {
+        let loader = makeLoader(ScriptedOpen([.unknown]))
+        await loader.loadIfNeeded()
+        loader.handle(.exportFailed)
+        #expect(loader.screenState.exportFailed)
+        #expect(announcements.texts == [StartupErrorScreenModel.exportFailedText])
+    }
+
+    @Test func exportFinished_afterAFailure_clearsTheMessage() async {
+        let loader = makeLoader(ScriptedOpen([.unknown]))
+        await loader.loadIfNeeded()
+        loader.handle(.exportFailed)
+        loader.handle(.exportFinished)
+        #expect(!loader.screenState.exportFailed)
+    }
+
     @Test func screenModel_isCachedPerError_forExportItems() async throws {
         let store = FileManager.default.temporaryDirectory.appendingPathComponent("cache-\(UUID().uuidString).store")
         try Data([1]).write(to: store)

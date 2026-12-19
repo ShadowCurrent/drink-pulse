@@ -561,7 +561,9 @@ REC-15, REC-16). All types live in `Domain/Persistence/` unless noted.
      (`locked`).
   2. State load: one atomic JSON file next to the store (`StoreStateFile`, `StoreState`): schema
      marker (`appSchema` from `MigrationPlan.schemas.last` plus the `Z_METADATA` digest),
-     migration journal, failure marker.
+     migration journal, failure marker. An unreadable state file with no live store, while a backup
+     or recovery folder still holds files, stops here as `unknown`: the file may have named an
+     unfinished rollback, and an open would show an empty app. No file is touched.
   3. A `rollingBack` journal left by an earlier process is finished first (restore, then report).
   4. Block checks: a `migrationFailed` marker blocks the same build without any file action; an
      `outOfSpace` marker allows one retry per build. Builds are told apart by `BuildIdentity`

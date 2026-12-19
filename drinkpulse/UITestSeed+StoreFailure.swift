@@ -10,7 +10,7 @@ enum UITestOpenURLMode: String, Sendable {
 
 #if DEBUG
 extension UITestSeed {
-    /// Test hook: `-dp_uitest_force_store_failure <YES|unknown|lowspace|cannotopen|migrationfailed|corrupt|locked>`,
+    /// Test hook: `-dp_uitest_force_store_failure <YES|unknown|lowspace|cannotopen|migrationfailed|corrupt|corruptunreadable|locked>`,
     /// honored only with `-dp_uitest`. `YES` keeps the older tests on the unknown variant.
     static let forcedStartupError: StartupError? = {
         guard isActive, let value = argument(after: "-dp_uitest_force_store_failure")?.lowercased() else { return nil }
@@ -24,6 +24,9 @@ extension UITestSeed {
         case "corrupt":
             diagnosis = .corrupt(.badHeader)
             storeURL = syntheticCorruptStore()
+        case "corruptunreadable":
+            diagnosis = .corrupt(.badHeader)
+            storeURL = syntheticCorruptStore(readable: false)
         case "locked": diagnosis = .locked
         default: return nil
         }
@@ -48,13 +51,20 @@ extension UITestSeed {
         return args[idx + 1]
     }
 
-    /// A temp file of fixed non-PII bytes so "Save a copy" has an item to export.
-    private static func syntheticCorruptStore() -> URL? {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("UITestCorruptStore", isDirectory: true)
+    /// Temp store files of fixed non-PII bytes so "Save a copy" has an item to export. Without read
+    /// permission the main file is present but cannot be copied, so the real export fails.
+    private static func syntheticCorruptStore(readable: Bool = true) -> URL? {
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent(readable ? "UITestCorruptStore" : "UITestUnreadableStore", isDirectory: true)
         let url = folder.appendingPathComponent("default.store")
         do {
+            // An unreadable file left by an earlier run cannot be overwritten, only removed.
+            if FileManager.default.fileExists(atPath: folder.path) { try FileManager.default.removeItem(at: folder) }
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try Data("not a database".utf8).write(to: url)
+            for suffix in StoreFileSet.suffixes {
+                try Data("not a database".utf8).write(to: URL(fileURLWithPath: url.path + suffix))
+            }
+            if !readable { try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: url.path) }
             return url
         } catch {
             return nil

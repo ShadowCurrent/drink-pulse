@@ -55,4 +55,34 @@ struct StoreCopyExportTests {
         }
     }
 
+
+    // MARK: - Copies before the exporter (review WR-01)
+
+    @Test func prepare_copiesEveryItem() throws {
+        try StoreFailureFixture.withTemporaryDirectory { dir in
+            let store = dir.appendingPathComponent("default.store")
+            try Data([1, 2]).write(to: store)
+            try Data([3]).write(to: URL(fileURLWithPath: store.path + "-wal"))
+            let items = StoreCopyExport.items(for: store, tempRoot: dir)
+            #expect(StoreCopyExport.prepare(items))
+            let folder = try #require(items.first?.exportFolder)
+            #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted()
+                    == ["default.store", "default.store-wal"])
+        }
+    }
+
+    /// SwiftUI presents the exporter without the file when an item cannot be loaded (measured on
+    /// iOS 27.3), so the app has to find out before it presents anything.
+    @Test func prepare_unreadableSource_isFalse() throws {
+        try StoreFailureFixture.withTemporaryDirectory { dir in
+            let store = dir.appendingPathComponent("default.store")
+            try Data([1, 2]).write(to: store)
+            try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: store.path)
+            #expect(!StoreCopyExport.prepare(StoreCopyExport.items(for: store, tempRoot: dir)))
+        }
+    }
+
+    @Test func prepare_nothingToCopy_isFalse() {
+        #expect(!StoreCopyExport.prepare([]))
+    }
 }

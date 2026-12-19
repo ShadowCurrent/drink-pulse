@@ -181,4 +181,18 @@ struct StartupErrorScreenModelTests {
         #expect(first.mailURL == second.mailURL)
         #expect(first.diagnosticsText == second.diagnosticsText)
     }
+
+    @Test func exportFailed_isShownOnlyWhenTheStateSaysSo() {
+        #expect(!Self.model(.corrupt(.badHeader)).showsExportFailed)
+        #expect(Self.model(.corrupt(.badHeader), state: StartupErrorScreenState(exportFailed: true)).showsExportFailed)
+    }
+
+    @Test func exportEvent_finishedOnlyWhenEveryFileWasSaved() {
+        let model = Self.model(.corrupt(.badHeader), exportItems: [Self.exportItem, Self.exportItem])
+        let url = URL(fileURLWithPath: "/tmp/saved")
+        #expect(model.exportEvent(for: .success([url, url])) == .exportFinished)
+        #expect(model.exportEvent(for: .success([url])) == .exportFailed)
+        #expect(model.exportEvent(for: .success([])) == .exportFailed)
+        #expect(model.exportEvent(for: .failure(CocoaError(.fileWriteOutOfSpace))) == .exportFailed)
+    }
 }
