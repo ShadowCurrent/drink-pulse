@@ -1,8 +1,20 @@
 ---
 phase: 14-store-recovery-hardening-safety-net
-verified: 2026-12-19T20:25:43Z
-status: human_needed
-score: 4/5 roadmap success criteria verified (SC2 UNCERTAIN, owner decision); 0 must-have truths FAILED; 34/34 plan artifacts present and substantive
+verified: 2026-12-19T20:53:34Z
+status: gaps_found
+score: 4/5 roadmap success criteria verified (SC3 FAILED on one path); 63/64 must-have truths verified, 1 FAILED; 34/34 plan artifacts present and substantive
+re_verification:
+  previous_status: human_needed
+  previous_score: "4/5 roadmap success criteria verified (SC2 UNCERTAIN); 0 must-have truths FAILED"
+  gaps_closed:
+    - "H1 (SC2 timing): owner chose option (a) on 2026-12-19; the backup is restored on the next launch, before any container opens. ROADMAP SC2 amended (59bdbcf7); UAT test 30 records it; ADR-0017 is frozen and already documents the timing."
+    - "W3: unreadable state file with no live store and copies on disk is blocked as unknown (StoreOpenCoordinator.open, losesTrackOfCopies). Store-absent variant only."
+    - "WR-01: failed or partial Save a copy is reported on screen and announced (StoreCopyExport.prepare, StartupErrorScreenModel.exportEvent, ContainerLoader.endExport, StartupErrorView)."
+    - "W4 (SC2 and SC4 wording): ROADMAP SC2 and SC4 amended; architecture.md updated. The Phase 14 checkbox at ROADMAP.md line 75 is still unchecked (see W4 below)."
+  gaps_remaining:
+    - "SC3 / 14-02 unreadable-state truth, store-present variant: a previous backup is removed under an unreadable state (BLOCKER, see gaps)."
+    - "W4 checkbox, W5, W6, IN-01, IN-02 (see Warnings)."
+  regressions: []
 covered_files:
   - ".planning/phases/14-store-recovery-hardening-safety-net/14-01-PLAN.md"
   - ".planning/phases/14-store-recovery-hardening-safety-net/14-01-SUMMARY.md"
@@ -39,6 +51,7 @@ covered_files:
   - "drinkpulse/Domain/Persistence/StoreStateFile.swift"
   - "drinkpulse/Features/Shell/ContainerLoader.swift"
   - "drinkpulse/Features/Shell/StartupErrorScreenModel.swift"
+  - "drinkpulse/Features/Shell/StartupErrorView+Previews.swift"
   - "drinkpulse/Features/Shell/StartupErrorView.swift"
   - "drinkpulse/Features/Shell/SupportLinks.swift"
   - "drinkpulse/Localizable.xcstrings"
@@ -67,10 +80,12 @@ covered_files:
   - "drinkpulseTests/Domain/Persistence/StoreDiagnosisTests.swift"
   - "drinkpulseTests/Domain/Persistence/StoreDiskUsageTests.swift"
   - "drinkpulseTests/Domain/Persistence/StoreOpenCoordinatorEndToEndTests.swift"
+  - "drinkpulseTests/Domain/Persistence/StoreOpenCoordinatorFailureTests+Resume.swift"
   - "drinkpulseTests/Domain/Persistence/StoreOpenCoordinatorFailureTests.swift"
   - "drinkpulseTests/Domain/Persistence/StoreOpenCoordinatorTests.swift"
   - "drinkpulseTests/Domain/Persistence/StoreOpenFailureTests.swift"
   - "drinkpulseTests/Domain/Persistence/StoreStateTests.swift"
+  - "drinkpulseTests/Features/Shell/ContainerLoaderTests+ScreenEvents.swift"
   - "drinkpulseTests/Features/Shell/ContainerLoaderTests.swift"
   - "drinkpulseTests/Features/Shell/StartupErrorScreenModelTests.swift"
   - "drinkpulseTests/Services/FakePasteboard.swift"
@@ -78,177 +93,155 @@ covered_files:
   - "drinkpulseTests/Services/FakeStorageCapacity.swift"
   - "drinkpulseUITests/Features/Shell/StartupErrorUITests.swift"
   - "drinkpulseUITests/Features/Shell/StartupErrorVariantsUITests.swift"
-covered_digest: "v4:sha256:d874ae1f15af521ed8e1d69bb8f14a8d881fa35bc034bff7cef74bbbdf6eebca"
+covered_digest: "v4:sha256:3e42aeab5eb7a9de64cc4b2176912a5eaad08c0e109a825c134a2a6d46f1c39d"
 behavior_unverified: 0
 overrides_applied: 0
+gaps:
+  - truth: "An unreadable state file is never permission to delete or move a file (14-02 must-have, REC-06); a recovery event recorded on disk survives a killed process (roadmap SC3); the app never silently loses data (phase goal)"
+    status: failed
+    reason: "When the state file is unreadable and the live store EXISTS (for example a half-restored store or a failed-migration store left by a kill), the open treats the state as fresh, and the pre-migration backup step creates a new backup named 'unknown' and then removes every other backup folder. The previous verified pre-migration backup, the only complete pre-migration copy, is deleted without any message. Not covered by the W3 guard (store-absent only) and not covered by any test. Deterministic by code reading; not executed."
+    artifacts:
+      - path: "drinkpulse/Domain/Persistence/StoreOpenCoordinator+Preflight.swift"
+        issue: "prepareMigration (lines 84-85) calls ensureBackup with fromSchema 'unknown' (no schema marker when the state is unreadable) and existing nil (no lastBackup), so the backup is not reused and is not checked against the old one."
+      - path: "drinkpulse/Domain/Persistence/PreMigrationBackup.swift"
+        issue: "ensureBackup swaps the new folder in and calls removeOtherFolders(keeping: fromSchema) (line 58, function at line 147), which deletes the previous backup folder with no check that the state was readable."
+      - path: "drinkpulse/Domain/Persistence/StoreOpenCoordinator.swift"
+        issue: "open() turns an unreadable state into StoreState() (fresh) when a live store exists; losesTrackOfCopies blocks only when the store is absent."
+    missing:
+      - "While the state file is unreadable, never delete an existing backup or recovery folder: keep the previous backup, add the new one under its own name, and prune only after a readable state confirms it. Alternatively, block as unknown whenever an unreadable state coexists with any backup or recovery folder (the same rule as W3, which is safer but less available). Owner chooses the trade-off."
+      - "A test: store present, state file garbage, a previous backup folder present; after the open attempt the previous folder is byte-identical and nothing else is removed."
+      - "Precondition for a real failure: a kill during the restore or migration window plus an undecodable state file. Likelihood is low, but the goal says 'can never'."
+warnings:
+  - "14-03 must-have (StartupErrorView holds no business branching): the view now calls StoreCopyExport.prepare and branches on it (StartupErrorView.swift, saveCopy button). No forbidden type is referenced and the branch only routes an event, so this is a wording drift, not a break. Move the preparation into ContainerLoader (a save-copy event) to restore the wording."
+  - "W4 remainder: ROADMAP.md line 75 still shows the Phase 14 checkbox as '[ ]' although all five plans are executed and REC-01 to REC-16 are Complete."
+  - "W5: SupportLinks.production has appStoreID nil, so Check for update is hidden in the shipped build (owner amendment 2026-12-11). Enable before release."
+  - "W6: placeholder support address support@example.invalid cannot receive mail. Owner input pending. Release blocker."
+  - "IN-01 and IN-02 remain open in 14-REVIEW-DISPOSITION.md (test without assertion; try? in StoreBootstrap.swift lines 102 and 114 without a reason comment)."
 deferred:
-  - truth: "Delete All Data also removes recovery snapshots and pre-migration backups (REC-14). Today it clears RecoveredStores only; the single pre-migration backup, a full copy of the store, stays after Delete All Data until Phase 15."
+  - truth: "Delete All Data also removes recovery snapshots and pre-migration backups (REC-14). Interim: a full store copy stays in PreMigrationBackups after Delete All Data until Phase 15."
     addressed_in: "Phase 15"
-    evidence: "ROADMAP Phase 15 success criterion 5: 'Delete All Data also removes recovery snapshots and pre-migration backups'; REQUIREMENTS REC-14 is unchecked; DeleteAllData.swift calls StoreBootstrap.clearRecoveredStores only."
-human_verification:
-  - test: "Decide the SC2 timing for a failed migration. Options: (a) accept the current behaviour (the backup is restored on the next launch, before any container opens) as meeting SC2, and amend ROADMAP SC2 to say so; (b) require the restore in the launch whose open failed, accepting the lingering-handle risk recorded in the 14-04 final review I2; (c) defer the decision to Phase 15 planning."
-    expected: "Owner records one of (a), (b) or (c) in ADR-0017 and in the ROADMAP SC2 wording. No code change before the choice."
-    why_human: "This is a contract-wording and data-safety trade-off. The current behaviour is documented in ADR-0017 (line 79) and in the 14-04 deviation list. The 14-05 reviewer explicitly left 'the deferred-restore wording' for owner judgment. UAT item 19 passed the automated next-process assertion, but its expectation text does not state timing, so this decision is not recorded there."
+    evidence: "ROADMAP Phase 15 success criterion 5; REQUIREMENTS REC-14 unchecked; DeleteAllData.swift calls StoreBootstrap.clearRecoveredStores only."
+human_verification: []
 ---
 
-# Phase 14: Store recovery hardening: safety net, Verification Report
+# Phase 14: Store recovery hardening: safety net, Re-verification Report
 
 **Phase Goal:** Opening or migrating the store can never silently lose data: nothing moves the store aside automatically, every migration has a restorable backup, every recovery event survives a killed process, and the user sees a blocking screen with a clear next step.
-**Verified:** 2026-12-19T20:25:43Z
-**Status:** human_needed
-**Re-verification:** No (no previous VERIFICATION.md; initial verification)
-**HEAD at verification:** 87126cbc (working tree clean; the commits since the measured 544bda31 are docs-only)
+**Verified:** 2026-12-19T20:53:34Z (after HEAD 59bdbcf7)
+**Status:** gaps_found
+**Re-verification:** Yes. Previous status human_needed (VERIFICATION of 87126cbc).
 
-## Verification Scope and Evidence Basis
+## Scope and Evidence Basis
 
-- **Test evidence (orchestrator, measured today, 2026-12-19, iPhone 18 Pro simulator, iOS 27.3):** all drinkpulseTests unit suites, 1542 test functions (1960 cases), 0 failed, 0 skipped. BuildProject succeeded with no errors; warnings were not measured. No Swift file exceeds 300 lines (the one scan line that matched was the `wc` total).
-- **Not run today:** UI tests (drinkpulseUITests), the full suite, xcodebuild, coverage. UI test results cited below come from the plan SUMMARY files and the owner's UAT, not from this session.
-- **This verifier ran no build or test.** Behavioural evidence comes from (1) the orchestrator's unit run, (2) the existence of named tests (checked by grep), (3) code reading, and (4) owner device and simulator checks in 14-UAT.md (29 of 29 passed). Items 1 to 29 of 14-UAT.md are not repeated as human verification.
-- **Apple API sources (AGENTS.md):** `fileExporter` completion semantics checked with Xcode DocumentationSearch on 2026-12-19. The other Apple API sources are recorded in ADR-0017 and were cited in the plans, not re-searched here.
+- **Diff reviewed:** 87126cbc..59bdbcf7 (commits d08c0a0e, dfb90b57, 59bdbcf7). Code changes: `StoreOpenCoordinator.swift`, `StoreOpenCoordinator+Preflight.swift`, `StoreCopyExport.swift`, `ContainerLoader.swift`, `StartupErrorScreenModel.swift`, `StartupErrorView.swift`, `StartupErrorView+Previews.swift`, `UITestSeed+StoreFailure.swift` (DEBUG only), `Localizable.xcstrings`, and the matching tests. Docs: ROADMAP SC2 and SC4, UAT test 30, review disposition, architecture.md.
+- **Test evidence (reported by the coordinator; not re-run by this verifier):**
+  - New tests were run to fail first for the expected reason, then to pass.
+  - Final coordinator code, iPhone 18 Pro simulator, iOS 27.3: `StoreOpenCoordinator*`, `StoreDiskUsage`, `StoreState`, `StoreBootstrap`, `StoreOpenFailure` suites passed.
+  - Final screen and export code: `StoreCopyExportTests`, `ContainerLoaderTests`, `StartupErrorScreenModelTests`, and UI class `StartupErrorVariantsUITests` passed.
+  - The 1542-function unit run was measured BEFORE the fixes and was not repeated. The full suite, including all UI tests, was not run (owner's choice). The unit pass is therefore established for the touched areas only.
+  - `StartupErrorUITests` (the other UI class) was not re-run after the fixes. Its tests do not exercise Save a copy, so the change does not reach them.
+  - Last Xcode build succeeded, 0 warnings in the log.
+- **This verifier ran no build or test and edited no source.**
+- **Diff reading:** I read every code hunk in the range. Test names were checked by grep. The blocking finding was traced by reading the code path; it was not executed.
+
+## Verdicts on the Requested Items
+
+### H1 (SC2 timing): RESOLVED
+
+The owner chose option (a) on 2026-12-19: the backup is restored on the next launch, before any container opens. Code agrees: a `rollingBack` journal is finished first in `StoreOpenCoordinator.open()`, before any block check or open. ROADMAP SC2 is amended. UAT test 30 records the decision. ADR-0017 line 79 documents the timing. This item is no longer a human verification item.
+
+### W3 (unreadable state file, store absent): CLOSED
+
+- Fix: `losesTrackOfCopies(load)` runs in `open()` after the protected-data guard and before the state fallback. It blocks with `.unknown` (`failure(.unknown, state: nil)`) only when the state is unreadable, the live store is absent, and the backup root or the recovery root is non-empty (or cannot be listed). No file is touched.
+- Tests: `unreadableState_absentStore_withBackup_isBlocked_andTouchesNothing` (asserts `.unknown`, no open call, identical snapshot) and `unreadableState_absentStore_withoutAnyCopy_opensAFreshStore`.
+- Must-haves: the 14-02 truth (unreadable is pending-unknown, never permission to delete) is satisfied on this branch. The guard deletes nothing. The 14-04 edge "no store file, fresh store" still holds when no copy exists. The change to the case with copies on disk is deliberate policy and is recorded in architecture.md.
+- Effect for the user: the blocking screen shows `unknown` with Retry, Email, Check for update (if an ID is set) and Share. Retry cannot change the file, so it blocks until the owner acts. This is a clear next step (contact the developer), not silent loss.
+
+### WR-01 (silent failed export): CLOSED
+
+- Fix path: the Save button calls `StoreCopyExport.prepare(items)`, which makes every temporary copy before the exporter opens. Failure sends `.exportFailed` (cleanup, message, announcement). The exporter result goes through `exportEvent(for:)`: `.success` with URLs and a count at least equal to the item count is `.exportFinished`; empty, short or `.failure` is `.exportFailed`. Cancellation still sends `.exportFinished` with no message, which is correct.
+- Every failure path that the review named is now visible: copy creation failure, write failure, partial result and empty result. Temporary copies are removed on every path (`endExport` calls `cleanUp`). The live store and the backup are never touched on this path.
+- Must-haves: the 14-03 truth "corruptFile -> Save a copy to Files" is unchanged in behaviour. The screen action table is unchanged.
+- Tests: `prepare_copiesEveryItem`, `prepare_unreadableSource_isFalse`, `prepare_nothingToCopy_isFalse`, `exportFailed_showsAndAnnouncesTheFailure`, `exportFinished_afterAFailure_clearsTheMessage`, `exportFailed_isShownOnlyWhenTheStateSaysSo`, `exportEvent_finishedOnlyWhenEveryFileWasSaved`, and UI test `test_corrupt_failedSaveCopy_showsThatNothingWasSaved` (reported passing).
+- Residual, informational: `prepare` copies on the main actor. Store files on a corrupt-store screen are small enough that this is acceptable.
+
+### Does the diff break a must-have?
+
+No must-have is broken by the W3 or WR-01 fixes. One literal wording drift (warning, below): the 14-03 view truth says the view "holds no business branching". The view now calls `StoreCopyExport.prepare` and branches on the result. I did not classify this as FAILED: the view references none of the forbidden types, and the branch only routes an event to the loader.
+
+### Known deferred minor: unreadable state with the store PRESENT: BLOCKER
+
+The owner asked for a judgment and warned against passing this item because it is listed as deferred. My judgment: it blocks the phase goal as written. Reasons:
+
+1. **The code path is deterministic and reachable.** The W3 guard covers only the store-absent case. With the store present, `open()` builds a fresh `StoreState()` (`StoreOpenCoordinator.swift`). `prepareMigration` then takes `pendingReason == .stateUnreadable` and calls `ensureBackup(of:, fromSchema: "unknown", fromDigest:, existing: nil)` (`StoreOpenCoordinator+Preflight.swift` lines 84-85). The new copy is verified and swapped into `unknown`. Then `removeOtherFolders(keeping: "unknown")` (`PreMigrationBackup.swift` lines 58 and 147) deletes the previous backup folder. The previous backup is the only complete pre-migration copy.
+2. **It needs two faults, but they are not exotic.** The state file must be undecodable (no shipped format change exists; this is corruption), and a kill must land in the restore window (main copied, `-wal` not yet) or the migration window (journal written, live store changed). Under that double fault the replacement is silent. Restore copies the main file before the `-wal`, so a kill in the window leaves a main-only store, and the new backup records that partial state as the pre-migration copy.
+3. **Consequence:** pre-migration `-wal` content in the old backup is lost, the journal and failure marker are lost with the unreadable file, and the user sees nothing. This breaks SC3 ("a recovery event recorded on disk survives a killed process") on that path, and the 14-02 must-have that an unreadable state is never permission to delete a file.
+4. **The goal is absolute.** "Can never silently lose data" does not allow a deterministic silent-loss path, however narrow. The phase already applied this rule to the sibling case (W3), so leaving the store-present case open is inconsistent.
+5. **No later phase covers it.** The Phase 15 success criteria cover the recovery card, snapshot view, merge, onboarding consistency and Delete All Data. None mentions the state file or the backup swap.
+6. **Gate (re-verification evidence rule):** this predates the fixes, but the flagged file `StoreOpenCoordinator+Preflight.swift` was git-modified after the prior verified timestamp (commit dfb90b57, 21:50 +01:00, after 21:25:43 +01:00). The blocker therefore blocks unconditionally, and the path is reproducible by reading.
+
+Fix options for the owner to choose between: (a) never delete an existing backup folder while the state is unreadable (keep the previous folder, prune only after a readable state), which keeps the app openable; or (b) extend `losesTrackOfCopies` to any unreadable state with a backup or recovery folder present, which blocks as `unknown` and is safer but less available. Either needs a test with the store present, an unreadable state and a previous backup folder, asserting that the previous folder is byte-identical afterwards.
 
 ## Goal Achievement
 
-### Roadmap Success Criteria (Phase 14)
+### Roadmap Success Criteria
 
 | # | Success criterion | Status | Evidence |
 |---|-------------------|--------|----------|
-| SC1 | Never moves the store aside; corrupt store shows blocking screen with Save a copy; newer store says update the app; locked and low-space leave every file untouched | VERIFIED | `StoreBootstrap.recoverStore` has one production caller, `StoreRollback.run`, which runs only on the journal-active failure path when the live set differs from the verified backup (`StoreOpenCoordinator+Failure.swift`). The classify path (`StoreOpenCoordinator.classify`) and the early exits (`checkBlocks`, `prepareMigration`, locked guard in `open()`) perform no file action. `StoreDiagnosis.classify` checks the version error first, then protected data, then corruption evidence. The screen actions (`StartupErrorScreenModel`) contain no set-aside or start-fresh action. Owner device checks: UAT 1, 2, 14, 21, 25, 26. |
-| SC2 | Pre-migration copy of `.sqlite`, `-wal`, `-shm`; no migration if the copy fails; on failed migration the backup is put back, failed files kept as evidence, same build does not retry, new build retries on first launch | UNCERTAIN (human decision H1) | Copy, verify, swap and "no migration if copy fails" are verified (`PreMigrationBackup.ensureBackup`, `prepareMigration` throws before `open`; UAT 15, 23). Evidence folder, marker, same-build block and new-build retry are verified (`checkBlocks`, `StoreRollback`; UAT 16, 19, 24). Kill points finish once (`killDuringRollback_nextLaunchFinishesItExactlyOnce`, UAT 17). The backup is put back in the next process, before any container opens, not in the failing launch (`journalFailure` calls `StoreRollback.run(restoreNow: false)`; the restore runs in `resumeRollback` at the next launch). In the failing launch the live store is absent and the screen is the blocked `migrationFailed` screen. No data is lost: backup and evidence both stay on disk. The timing is documented (ADR-0017 line 79; 14-04 deviation 4), but it is not the literal SC2 wording, so the owner decides (see H1). |
-| SC3 | Recovery event survives a killed process and a failed second open; snapshot with data never deleted automatically; retention rule documented | VERIFIED (see W9) | Journal is saved before `env.open()`, and rollback saves `rollingBack` before the evidence move (`StoreRollback.run`). State file is written atomically (`StoreStateFile`, `data.write(options: .atomic)`). Five kill points are tested (UAT 17). `RecoveryRetention.isDeletable`: evidence goes only after a successful open on a different build; a snapshot only when `handledAt + 30 days` has passed; a missing or undecodable manifest reads as a snapshot and is kept. Trim removed (`recoverStore` never deletes older folders). Retention rule documented in ADR-0017 and `docs/architecture.md`. |
-| SC4 | Blocking screen offers Check for update (openURL), Email the developer (mailto with no personal or health data), and Share Diagnostic Details; app makes no network request | VERIFIED with owner amendment (W5, W6) | `SupportLinks.updateURL` is nil while `appStoreID` is nil, and the shipped `SupportLinks.production` has `appStoreID: nil`, so the button is hidden in the shipped build. This is the owner's REC-15 amendment of 2026-12-11 (REQUIREMENTS.md line 38); ROADMAP SC4 still carries the original wording (W4). `mailURL` is built with `URLComponents`; the address is a placeholder (W6). Diagnostics text uses enum names and buckets only (`StartupDiagnostics+Text.swift`). No `URLSession`, `URLRequest` or socket in `drinkpulse/`; the only `URL(string:)` hits are the pre-existing Settings links. UAT 24 to 28. |
-| SC5 | Each failure class has a retry policy; test proves peak extra disk within 4.5 x S and persistent within 3 x S | VERIFIED against the owner-amended bounds | `StoragePreflight.requiredBytes` = max(4.5 x S, 50 MB), saturating. `StoreDiskUsageTests`: `peakBound = 4.5`, `persistentBound = 3.0`, with successful, unchanged-failed, changed-failed and three-retry cases. Unit run passed today. Owner accepted the amended bounds and the sampled measurement (UAT 10, 20). Retry policy per class: `StartupError` (`allowsManualRetry`, `autoRetryTrigger`), `ContainerLoader`, and the screen action table (UAT 21, 22). The measurement counts store-directory files only (ADR-0017 item 6, I2). |
+| SC1 | No move-aside; corrupt store shows blocking screen with Save a copy; newer store says update the app; locked and low-space leave files untouched | VERIFIED | `recoverStore` is called only from `StoreRollback.run` (journal-active, live set differs from backup). Classify and the early exits perform no file action. WR-01 fix keeps and reports the save action. UAT 1, 2, 14, 21, 25, 26. |
+| SC2 | Pre-migration copy; no migration if copy fails; on failed migration the backup is restored at the latest on the next launch, failed files kept as evidence, same build blocked, new build retries (as amended 2026-12-19) | VERIFIED on readable-state paths (H1 decided) | `ensureBackup` and `prepareMigration` (throws before open). Evidence and marker in `StoreRollback`. Same-build block in `checkBlocks`. Restore in `resumeRollback` before any open. Kill points tested (UAT 17). The double-fault path above also damages the backup; it is charged to SC3. |
+| SC3 | A recovery event on disk survives a killed process and a failed second open; a snapshot with data is never deleted automatically; retention documented | FAILED on the store-present unreadable-state path (BLOCKER); VERIFIED on all readable-state paths | Journal saved before open; atomic state file; five kill points tested; retention rule in `RecoveryRetention`, ADR-0017 and architecture.md. The gap is the unreadable state with the store present (see gaps). |
+| SC4 | Check for update (openURL), Email developer (mailto, no personal or health data), Share Diagnostic Details; no network request (as amended 2026-12-19) | VERIFIED with owner amendment | Check for update is hidden while `appStoreID` is nil (REC-15 amendment 2026-12-11; ROADMAP SC4 now says so). The address is a placeholder (W6). No network request in `drinkpulse/`. |
+| SC5 | Documented retry policy per class; test proves peak extra disk within 4.5 x S and persistent within 3 x S | VERIFIED against the owner-amended bounds | `StoragePreflight` (4.5 x S, saturating). `StoreDiskUsageTests` (peak 4.5, persistent 3.0). UAT 10, 20, 21, 22. |
 
-**Roadmap score:** 4 VERIFIED, 1 UNCERTAIN (SC2), 0 FAILED.
+**Roadmap score:** 4 VERIFIED, 1 FAILED (SC3, one path), 0 UNCERTAIN.
 
-### Must-have truths by plan (64 truths across five plans)
+### Must-have truths
 
-No truth is FAILED. Truths are grouped by plan with the evidence used.
+64 truths across five plans. 63 VERIFIED. 1 FAILED: the 14-02 truth that an unreadable state file is never permission to delete or move a file (store-present variant). The 14-04 edge "no store file, fresh store" is unchanged for the case without copies on disk. The W3 fix is a deliberate policy change for the copies-on-disk case; it does not contradict any truth as written.
 
-| Plan | Truths | Evidence basis | Status |
-|------|--------|----------------|--------|
-| 14-01 (diagnose, never move) | 13 | Classifier order and D-02 preconditions read in `StoreDiagnosis.classify`; probe path opens read-only through `StoreMetadataReader` with a `.plain` target (`StoreProbe.run` passes no target, default `.plain(url)`); trim removed; typed `StartupError` with retry policy; named tests in `StoreDiagnosisTests`, `StartupErrorTests`, `StoreOpenFailureTests`; UAT 1 to 4. | VERIFIED. Deviation: `QuiescentStoreReader` (digest and backup `quick_check`, not the classifier probe) uses `immutable=1` with `SQLITE_OPEN_URI` only when `-wal` is absent or empty, so no WAL content is skipped. The literal D-01 wording ("never with the URI flag") does not describe that reader; the intent holds. Info I1. |
-| 14-02 (state, backup, retention, preflight) | 17 | `StoreState`/`StoreStateFile` atomic; `ensureBackup` copy, verify, swap, reuse, remove older folders only after success; `isIdentical` compares main and `-wal` only (`-shm` ignored, reason in code comment; the plan says every file); manifest and retention rules; preflight 4.5 x S after the owner's 2026-12-13 amendment (the plan text still says 3 x S); export via temp copies only (`StoreCopyExport`); named tests in `PreMigrationBackupTests`, `StoragePreflightTests`, `RecoveryRetentionTests`, `StoreStateTests`; UAT 6 to 10. | VERIFIED with two documented deviations (see I2 and I3). |
-| 14-03 (blocking screen, loader, wiring) | 13 | D-09 action table (`StartupErrorScreenModel`, lines 81 to 85); `ContainerLoader` single-flight, locked waiter cancelled on manual retry, foreground retry for low space, Retry disabled in flight; `StartupErrorView` takes model and `onEvent` only; named tests `overlappingLoads_openOnce`, `locked_manualRetry_cancelsWaiter_laterSignalDoesNotOpen`, `lowSpace_reopensOnlyOnReturnToActive`, `retryWhileRetrying_isIgnored`, `automaticAttempt_marksRetrying_andIgnoresManualRetry`; per-variant UI test files exist; UAT 13, 21, 22, 27, 28. | VERIFIED. Check for update conditional on App Store ID (W5). |
-| 14-04 (open coordinator, rollback) | 14 | Pipeline order in `StoreOpenCoordinator.open()`: protected data, state load, rollback resume, block checks, pending check, preflight, backup, journal save, open; success writes marker and clears journal in one save; completed-migration guard; `RollbackGate` allows one restructuring per process; kill points tested; `StoreBootstrap.makeContainer` routes through the coordinator. Restore deferred to the next process (I2 of the final review; H1). | VERIFIED except the SC2 timing (H1). Two plan key links name `StoreBootstrap` for logic that 14-04 moved to the coordinator (I4). |
-| 14-05 (real-file e2e, disk proof, docs) | 7 | `StoreOpenCoordinatorEndToEndTests` (real V1 migration, rollback, same-build block, new-build retry); `StoreDiskUsageTests` (bounds 4.5 and 3.0); ADR-0017 exists with status Accepted; `docs/architecture.md` describes the safety net as built (lines 539 to 590); REQUIREMENTS.md amendments recorded; ROADMAP SC5 amended. The plan-level "backup restored" truth predates the deferred restore (14-05 ruling 1). | VERIFIED. ROADMAP SC4 and the Phase 14 checkbox are not updated (W4). The sampled-measurement limit is a `backstop` truth, disclosed in ADR-0017 item 6 and accepted through UAT 20 (I2). |
-
-**Must-have score:** 64 truths, 0 FAILED, 0 PRESENT_BEHAVIOR_UNVERIFIED. Every behaviour-dependent truth I checked has a named test (`ContainerLoaderTests`, `StoreOpenCoordinatorFailureTests+Resume`, `StoreOpenCoordinatorEndToEndTests`, `PreMigrationBackupTests`, `StoreDiskUsageTests`). Those tests are part of the orchestrator's passing unit run. They were not run individually by this verifier.
-
-### Deferred Items
-
-Items not yet met, addressed in a later milestone phase. These do not change the status.
-
-| # | Item | Addressed In | Evidence |
-|---|------|--------------|----------|
-| 1 | Delete All Data also clears pre-migration backups (REC-14). Interim: a full store copy stays in `PreMigrationBackups` after Delete All Data until Phase 15 ships. Phase 14 `clearRecoveredStores` covers `RecoveredStores` only. | Phase 15 | ROADMAP Phase 15 SC5; REQUIREMENTS REC-14 unchecked; `DeleteAllData.swift` line 67. |
-
-The owner should know about the interim exposure: it exists only after a pending migration has created a backup.
+`behavior_unverified: 0`. Behaviour-dependent truths have named tests (`ContainerLoaderTests`, `StoreOpenCoordinatorFailureTests+Resume`, `StoreOpenCoordinatorEndToEndTests`, `PreMigrationBackupTests`, `StoreDiskUsageTests`), reported as passing in the scoped runs, except the FAILED path, which has no test.
 
 ### Requirements Coverage
 
-Every ID declared in the plan frontmatter (union of the five plans) is in the Phase 14 traceability rows. No orphaned requirement: the nine IDs in the phase requirement list are all declared by at least one plan.
+Unchanged from the prior verification except REC-05 (H1 decided: SATISFIED with the owner-approved next-launch restore) and REC-06 (SATISFIED for readable state; the store-present unreadable-state path is the open gap). REC-01, REC-02, REC-03, REC-04, REC-11, REC-15, REC-16 unchanged. All nine phase IDs are declared by at least one plan; no orphans.
 
-| Requirement | Source Plans | Description (short) | Status | Evidence |
-|-------------|--------------|---------------------|--------|----------|
-| REC-01 | 14-01, 14-05 | Never move the store aside; corrupt screen with Save a copy | SATISFIED | SC1 evidence; REQUIREMENTS line 22 (amended per D-14). |
-| REC-02 | 14-01 | Newer-store file untouched; update message | SATISFIED | `StoreDiagnosis.classify` first branch; UAT 1. |
-| REC-03 | 14-01, 14-03, 14-04 | Locked or low-space never modifies the store | SATISFIED | Locked guard before any read or write; `StartupErrorScreenModel` locked and low-space variants; UAT 14, 25. |
-| REC-04 | 14-02, 14-04, 14-05 | Full file-set backup before migration; no migration if copy fails | SATISFIED | `ensureBackup` and `prepareMigration`; UAT 15, 23; E2E tests. |
-| REC-05 | 14-02, 14-04, 14-05 | Failed migration: backup back, evidence kept, same build blocked, new build retries | SATISFIED with H1 (timing) | `journalFailure`, `StoreRollback`, `checkBlocks`; UAT 16, 19, 24. |
-| REC-06 | 14-02, 14-04, 14-05 | Recovery state on disk survives killed process | SATISFIED | Atomic `StoreState`; journal before open; UAT 17. Edge W3 noted. |
-| REC-11 | 14-01, 14-02, 14-05 | Data-bearing snapshot never auto-deleted; retention documented | SATISFIED | `RecoveryRetention`, manifest rules, ADR-0017, architecture.md; UAT 5, 9. |
-| REC-15 | 14-03, 14-05 | Check for update, Email developer (mailto), Share diagnostics; no network | SATISFIED per owner amendment 2026-12-11 | Update hidden while App Store ID is nil (W5); placeholder address (W6); UAT 21, 26 to 28. |
-| REC-16 | 14-02, 14-03, 14-04, 14-05 | Retry policy per class; disk bounds proven | SATISFIED per owner-amended bounds (2026-12-13) | Preflight 4.5 x S; `StoreDiskUsageTests` (3 x S persistent); UAT 10, 20, 21. REQUIREMENTS line 40 records the amendment. |
+### Artifacts and Key Links
 
-### Required Artifacts (verify.artifacts, all five plans)
+Artifacts: 34 of 34 present, unchanged (the three new files in the covered list are test or preview additions). Key links: 14 of 16 literal, with the two plan-01 links relocated to `StoreOpenCoordinator.swift` and `StoreOpenEnvironment.swift` by plan 14-04 (wiring confirmed).
 
-| Plan | Result | Notes |
-|------|--------|-------|
-| 14-01 | 8 of 8 exist, no issues | `StartupError.swift`, `StartupDiagnostics.swift`, `StoreDiagnosis.swift`, `StoreProbe.swift`, `StoreMetadataReader.swift`, `ProtectedDataService.swift`, two test files. |
-| 14-02 | 10 of 10 exist, no issues | State, backup, manifest, retention, preflight, export, capacity service. |
-| 14-03 | 7 of 7 exist, no issues | Screen model, loader, diagnostics text, support links, view, debug hooks, variant UI tests. |
-| 14-04 | 5 of 5 exist, no issues | Coordinator, environment, preflight, failure, rollback. |
-| 14-05 | 4 of 4 exist, no issues | E2E tests, throwing fixture, disk test, ADR-0017. |
+### Behavioral Spot-Checks and Probes
 
-Level 3 (wired) and Level 4 (data flows) were checked by reading the code. The loader is created in `drinkpulseApp.swift`, its `open` closure calls `StoreBootstrap.makeContainer` with `SystemProtectedData`, and `SystemStorageCapacity` and `StoreProbe` supply real values. The UI-test seed (`UITestSeed`, `UITestSeed+StoreFailure`) is gated by `#if DEBUG` and `-dp_uitest`; the non-DEBUG branch sets `isActive = false`.
+Spot-checks: SKIPPED (no test or build run by this verifier). Probes: none declared or present (`scripts/*/tests/probe-*.sh` absent).
 
-### Key Link Verification (verify.key-links, literal result)
+### Anti-Patterns
 
-| Plan | Result | Detail |
-|------|--------|--------|
-| 14-01 | 1 of 3 literal | Two links name `StoreBootstrap.swift` for `StoreDiagnosis.classify` and `protectedData.isAvailable`. Plan 14-04 moved both: `StoreOpenCoordinator.swift:97` calls `StoreDiagnosis.classify`; `StoreOpenEnvironment.swift:62` reads `protectedData.isAvailable`. Wiring confirmed, path changed. |
-| 14-02 | 3 of 3 | Backup to file set, retention to manifest, preflight to capacity service. |
-| 14-03 | 4 of 4 | App to loader, app to view, loader to protected-data waiter, screen model to diagnostics text. |
-| 14-04 | 4 of 4 | Bootstrap to coordinator, preflight to backup, rollback to recover-store, coordinator to state-file save. |
-| 14-05 | 2 of 2 | E2E tests to coordinator; disk test to file-set operations. |
+- `StartupErrorView.swift` (saveCopy button): business branch on `StoreCopyExport.prepare` (warning, above).
+- `StoreBootstrap.swift` lines 102 and 114: `try?` without a reason comment (IN-02, open).
+- `StoreBootstrapTests.swift` (`makeContainer_opensCleanStore`): no assertion (IN-01, open).
+- `StoreCopyExport.prepare` and the copy path run on the main actor (informational).
+- Compliance: no `print`, no network request, log lines use constant text or case names, no Swift file over 300 lines (only the `wc` total line matched the scan).
+- UIKit in `ProtectedDataService.swift` and `PasteboardService.swift`: owner-approved use behind Services protocols (unchanged; recorded in ADR-0017 item 7).
 
-### Behavioral Spot-Checks
+## Warnings (no status change)
 
-SKIPPED. The task forbids any test run or build in this session. Behavioural evidence is the orchestrator's unit run today plus the named tests listed above, and UAT for device behaviour.
-
-### Probe Execution
-
-No probe scripts. `find scripts -path '*/tests/probe-*.sh'` returned nothing, and no probe is declared in the phase plans.
-
-### Anti-Patterns and Findings
-
-| Location | Finding | Severity | Notes |
-|----------|---------|----------|-------|
-| `drinkpulse/Features/Shell/StartupErrorView.swift` (`.fileExporter` closure) | WR-01: the `Result` of the export is discarded (`{ _ in onEvent(.exportFinished) }`). A failed copy gives no feedback. | WARNING | Judgment below. |
-| `drinkpulse/Domain/Persistence/StoreBootstrap.swift:114` | `try?` in `clearRecoveredStores` has no reason comment. `DeleteAllData` reports `.deleted` even if the folder removal fails (review IN-02; Phase 15 owns the behaviour). | INFO | AGENTS.md requires a reason comment. |
-| `drinkpulse/Domain/Persistence/StoreBootstrap.swift:102` | `try?` in `recoverStore` rollback has a nearby comment about when to remove, not why failure is harmless (review IN-02). | INFO | |
-| `drinkpulseTests/Domain/Persistence/StoreBootstrapTests.swift` (`makeContainer_opensCleanStore`) | No assertion; uses the test seam (review IN-01). | INFO | Low value, not a coverage hole. |
-| `drinkpulse/Features/Shell/SupportLinks.swift` | Placeholder address `support@example.invalid` in `SupportLinks.production` (intentional, owner input pending). | WARNING (release blocker) | W6. |
-| `drinkpulse/Domain/Persistence/StoreStateFile.swift` and `StoreOpenCoordinator.open()` | Undecodable state file is treated as fresh state, which can ignore a `rollingBack` journal (W3). | WARNING | Reading only; no test covers it. |
-| `drinkpulse/Features/Shell/RootShellView.swift:257` | `try!` inside `#Preview`. | none | Allowed (previews only). |
-
-Compliance checks that passed: no `print` in the phase files; no `URLSession`, `URLRequest` or socket in `drinkpulse/`; log lines carry constant text, enum case names or booleans (`StoreOpenCoordinator.classify` logs `kind.caseName` and `diagnosis.caseName` only); no Swift file over 300 lines. UIKit: `ProtectedDataService.swift` and `PasteboardService.swift` import UIKit outside the three ADR areas. The owner accepted the API use behind a Services protocol (RESEARCH A8, 2026-12-11; 14-03 Task 1 for `UIPasteboard`) and ADR-0017 item 7 records the rationale. The approval is on record, so this is not a finding.
-
-**WR-01 judgment (requested by orchestrator).** WR-01 does not break a must-have or SC1 as written, but it weakens the "clear next step" for one failure case. Reasoning:
-
-1. The must-have for `corruptFile` requires that "Save a copy to Files" is present and wired. It is: the `fileExporter` modifier, `StoreCopyExport` temp copies and `exportFinished` cleanup. The happy path was device-verified (UAT 26).
-2. SC1 requires that the user is "let[] to save a copy to Files". The capability exists and works on the happy path. The defect is the missing failure feedback.
-3. Apple's documentation (fileExporter, checked 2026-12-19) says `onCompletion` is invoked "when the operation has succeeded or failed". It does not say the system shows a failure alert. The review's concern is therefore real, and the code cannot assume the system reports the failure.
-4. No data-loss path: the export never touches the live store or the backup. It writes temp copies in one folder, and `exportFinished` (and the cancellation path) still runs `StoreCopyExport.cleanUp`. No store file is moved or deleted by this path.
-5. Verdict: WARNING, not BLOCKER. Fix per the review (add an `exportFailed` event and a message, with a `ContainerLoaderTests` case) before release.
-
-## Requirement and Must-Have Gaps
-
-None are BLOCKER.
+- **Business branch in the view (14-03 wording).** Move `prepare` into the loader as a save-copy event.
+- **W4 checkbox.** `.planning/ROADMAP.md` line 75 still shows Phase 14 as `[ ]`.
+- **W5.** Check for update is hidden in the shipped build (`appStoreID` nil). Enable before release.
+- **W6.** Placeholder support address. Release blocker; owner input pending.
+- **IN-01, IN-02.** Open in the review disposition.
 
 ## Human Verification Required
 
-### 1. SC2 timing for a failed migration (H1)
-
-**Test:** Decide the SC2 timing. Options: (a) accept the next-launch restore (current behaviour, ADR-0017 line 79) as meeting SC2, and amend ROADMAP SC2 to say so; (b) require the restore in the launch whose open failed, accepting the lingering-handle risk recorded in the 14-04 final review I2 (a SQLite handle may delete the restored `-wal` by name on close); (c) defer to Phase 15 planning.
-**Expected:** The owner records (a), (b) or (c) in ADR-0017 and the ROADMAP SC2 wording. No code change before the choice.
-**Why human:** A contract-wording and data-safety trade-off. The 14-05 reviewer left "the deferred-restore wording" for owner judgment. UAT item 19 passed the automated next-process assertion, but its expectation text does not state timing, so the decision is not recorded there.
-
-## Warnings (no status change; resolve before release)
-
-- **W1 (WR-01), silent export failure.** See judgment above.
-- **W3, unreadable state file with an absent store can drop a rollback.** `StoreStateFile.load` returns `.unreadable` for an undecodable file (`StoreStateFile.swift` lines 29 to 37). `open()` then starts from `StoreState()`, so a `rollingBack` journal in that file is never resumed. `prepareMigration` returns early when the store file is absent (`guard env.ops.exists(env.storeURL) else { return false }`), so the app opens a fresh empty store, and `finishSuccess` overwrites the unreadable state file. The backup and evidence folders stay on disk, so no data is deleted, but the user sees an empty app and the record is gone. Trigger: an undecodable state file plus an absent live store, which is narrow. No coordinator test covers it (the only unreadable-state test is `StoreStateTests.pending_stateUnreadable_isStateUnreadable`). This comes from code reading and was not executed. Suggested fix: treat unreadable state with an absent store as blocked (`unknown`), and add a test.
-- **W4, living-doc drift.** ROADMAP SC4 still says the screen "offers Check for update", while REQUIREMENTS REC-15 carries the owner amendment. ROADMAP SC2 needs the H1 outcome. The Phase 14 checkbox at ROADMAP.md line 75 is still `[ ]` although all five plans are checked and REC-01 to REC-16 are marked Complete. Update after H1 is decided.
-- **W5, Check for update is hidden in the shipped build.** `SupportLinks.production` has `appStoreID: nil`. This is the owner's amendment, but the button must be enabled before release, or the screen offers no update path.
-- **W6, placeholder support address.** `support@example.invalid` (reserved `.invalid` TLD) cannot receive mail. "Email the developer" must not ship with it. Owner input pending (RESEARCH open question (a)).
-- **W9, latest-only evidence.** `StoreRollback.removeOlderEvidence` deletes an earlier evidence folder when a later rollback creates a new one. REC-16 mandates "only the latest failed copy kept", so this follows the requirement. It does mean the first failure's evidence does not survive a later failed open; the marker and journal do.
-
-## Informational
-
-- **I1.** The `immutable=1` URI path in `QuiescentStoreReader` (digest and backup `quick_check`) is guarded to empty or absent `-wal`. The classifier probes (`StoreProbe`) use the plain read-only target. The literal D-01 wording is therefore met for the classifier and intent-met for the digest reader.
-- **I2.** `PreMigrationBackup.isIdentical` ignores `-shm` (code comment: it holds no data and SQLite rewrites it). The plan says every file is compared. The effect is that a differing `-shm` alone is treated as identical; data is still byte-equal in the files that carry it.
-- **I3.** Preflight and disk bounds are 4.5 x S and 3 x S (owner amendment 2026-12-13). The plan frontmatter still says 3 x S and 2 x S in places. Plans are frozen; the amendment is recorded in REQUIREMENTS line 40 and ADR-0017.
-- **I4.** Plan 14-01 key links name `StoreBootstrap` for logic moved to the coordinator in 14-04 (see Key Link table).
-- **I5.** The disk-usage proof samples the store directory only and does not count SQLite-internal temp files (ADR-0017 item 6). The owner accepted the sampled measurement through UAT 20.
-- **I6.** Device checks used a forced `migrationFailed` marker (UAT 24) and a debug hook for corrupt, locked and cannot-open variants. A real failed migration on a device was not exercised; the rollback path is covered by simulator tests on real files (E2E).
+None. H1 is decided by the owner. The remaining items are a fix decision for the blocker and the pre-release items above.
 
 ## Gaps Summary
 
-No BLOCKER. Phase 14 delivers the safety net as the goal describes: no automatic move-aside (SC1, verified), a pre-migration backup that blocks migration when it fails (SC2, partly), recovery state on disk (SC3, verified), the blocking screen with its actions (SC4, verified under the owner's App Store ID amendment), and disk and retry policy with tests (SC5, verified under the owner's amended bounds).
+One BLOCKER: when the state file is unreadable and the live store exists, the open replaces the previous pre-migration backup with a new one and deletes the old folder, silently. Fix: the owner chooses option (a) or (b) above, then a test pins the previous backup. Until then the phase goal "can never silently lose data" is not achieved on that path.
 
-Status is `human_needed` because of one decision: whether the next-launch restore meets SC2's wording (H1). Warnings W1, W3, W4, W5 and W6 must be handled before release. Deferred item: REC-14 (Phase 15).
+Closed since the prior verification: W3 (store-absent variant), WR-01, H1 (owner decision), W4 for SC2 and SC4 wording.
 
 ---
 
-_Verified: 2026-12-19T20:25:43Z_
+_Verified: 2026-12-19 (re-verification after HEAD 59bdbcf7)_
 _Verifier: Claude (gsd-verifier)_
