@@ -34,7 +34,7 @@ extension DrinkTypePreset {
         ],
         abvValues: fullAbvRange,
         defaultVolumeMl: 200,
-        defaultABVIndex: 29
+        defaultABV: 0.15
     )
 
     // MARK: - Fortified wine
@@ -54,7 +54,7 @@ extension DrinkTypePreset {
         ],
         abvValues: fullAbvRange,
         defaultVolumeMl: 75,
-        defaultABVIndex: 35
+        defaultABV: 0.18
     )
 
     // MARK: - Hot drink
@@ -77,6 +77,6 @@ extension DrinkTypePreset {
         ],
         abvValues: fullAbvRange,
         defaultVolumeMl: 200,
-        defaultABVIndex: 23
+        defaultABV: 0.12
     )
 }

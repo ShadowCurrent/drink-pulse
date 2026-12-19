@@ -34,7 +34,7 @@ struct DrinkServingOptionsTests {
         let preset = DrinkTypePreset(
             category: .beer, name: "Test", icon: "🍺",
             volumes: [.init(descriptor: "Only metric", volumeMl: 250, regions: [.metric])],
-            abvValues: [0.05], defaultVolumeMl: 250, defaultABVIndex: 0
+            abvValues: [0.05], defaultVolumeMl: 250, defaultABV: 0.05
         )
         let options = DrinkServingOptions.volumeOptions(for: preset, in: .imperial, keeping: nil)
         #expect(options.map(\.volumeMl) == [250])
@@ -45,10 +45,19 @@ struct DrinkServingOptionsTests {
     @Test func test_abvValues_followStep() {
         let fine = DrinkServingOptions.abvValues(for: .wine, stepPermille: 5)
         let coarse = DrinkServingOptions.abvValues(for: .wine, stepPermille: 10)
-        #expect(fine.count == 200)
-        #expect(fine.prefix(2) == [0.005, 0.010])
-        #expect(coarse.count == 100)
-        #expect(coarse.prefix(2) == [0.005, 0.015])
+        #expect(fine.count == 201)
+        #expect(fine.prefix(2) == [0, 0.005])
+        #expect(coarse.count == 101)
+        #expect(coarse.prefix(2) == [0, 0.01])
+    }
+
+    @Test func test_abvValues_ofEveryType_startAtZero() {
+        for preset in DrinkTypePreset.all {
+            let coarse = DrinkServingOptions.abvValues(for: preset, stepPermille: 5)
+            let fine = DrinkServingOptions.abvValues(for: preset, stepPermille: 1)
+            #expect(coarse.prefix(3) == [0, 0.005, 0.01], "\(preset.name)")
+            #expect(fine.prefix(6) == [0, 0.001, 0.002, 0.003, 0.004, 0.005], "\(preset.name)")
+        }
     }
 
     // MARK: - abvValues(keeping:)
@@ -86,7 +95,7 @@ struct DrinkServingOptionsTests {
         let preset = DrinkTypePreset(
             category: .beer, name: "Test", icon: "🍺",
             volumes: [.init(descriptor: "Can", volumeMl: 500, regions: [.metric])],
-            abvValues: [0.04, 0.045, 0.05], defaultVolumeMl: 500, defaultABVIndex: 0
+            abvValues: [0.04, 0.045, 0.05], defaultVolumeMl: 500, defaultABV: 0.04
         )
         let values = DrinkServingOptions.abvValues(for: preset, stepPermille: 5, keeping: 0.08)
         #expect(values == [0.04, 0.045, 0.05, 0.08])
@@ -99,7 +108,7 @@ struct DrinkServingOptionsTests {
 
     // MARK: - startingStrength
 
-    @Test(arguments: [0.051, 0.0537, 0.0525, 0.05, 0.05.nextUp])
+    @Test(arguments: [0.051, 0.0537, 0.0525, 0.05, 0.05.nextUp, 0.0, 0.003])
     func test_startingStrength_prefill_isExact(stored: Double) {
         let value = DrinkServingOptions.startingStrength(prefill: stored, for: .beer, stepPermille: 5)
         #expect(value == stored)
@@ -130,6 +139,18 @@ struct DrinkServingOptionsTests {
         #expect(DrinkServingOptions.nearest(0.0537, in: grid) == 0.055)
     }
 
+    /// A drink with alcohol must not become alcohol-free because of a coarser precision.
+    @Test(arguments: [0.001, 0.002, 0.004])
+    func test_nearest_aboveZero_neverBecomesZero(abv: Double) {
+        let grid = DrinkServingOptions.abvValues(for: .beer, stepPermille: 5)
+        #expect(DrinkServingOptions.nearest(abv, in: grid) == 0.005)
+    }
+
+    @Test func test_nearest_zero_staysZero() {
+        let grid = DrinkServingOptions.abvValues(for: .beer, stepPermille: 5)
+        #expect(DrinkServingOptions.nearest(0, in: grid) == 0)
+    }
+
     @Test func test_nearest_emptyGrid_returnsInput() {
         #expect(DrinkServingOptions.nearest(0.0537, in: []) == 0.0537)
     }
@@ -147,7 +168,7 @@ struct DrinkServingOptionsTests {
     @Test func test_strength_presetDefault_landsOnItsGrid() {
         let beer = DrinkTypePreset.beer
         let value = DrinkServingOptions.strength(
-            beer.abvValues[beer.defaultABVIndex], for: beer, stepPermille: 5)
+            beer.defaultABV, for: beer, stepPermille: 5)
         #expect(value == 0.05)
     }
 }

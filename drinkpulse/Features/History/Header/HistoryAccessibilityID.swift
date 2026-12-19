@@ -12,4 +12,14 @@ enum HistoryAccessibilityID {
     static let searchResultsHost = "history.search.resultsHost"
     /// The SwiftUI `List` of the paginated History list.
     static let list = "history.list"
+
+    /// A History row with the low-alcohol capsule. The capsule is hidden from VoiceOver (the row
+    /// speaks the strength), so UI tests find it through the row. Empty for every other row.
+    static func row(marker: LowAlcoholChoice?) -> String {
+        switch marker {
+        case .zero: "history.row.zero"
+        case .low: "history.row.low"
+        case nil: ""
+        }
+    }
 }

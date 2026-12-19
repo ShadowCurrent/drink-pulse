@@ -57,14 +57,16 @@ enum DrinkServingOptions {
         stepPermille: Int
     ) -> Double {
         prefill
-            ?? strength(preset.abvValues[preset.defaultABVIndex], for: preset, stepPermille: stepPermille)
+            ?? strength(preset.defaultABV, for: preset, stepPermille: stepPermille)
     }
 
     /// A preset's range limit in whole tenths of a percent, the finest step of the grid.
     private static func permille(_ abv: Double) -> Int { Int((abv * 1000).rounded()) }
 
-    /// The grid value closest to `abv`, or `abv` itself when the grid is empty.
+    /// The grid value closest to `abv`, or `abv` itself when the grid is empty. A strength above
+    /// 0 % never becomes 0 %: that would turn a drink with alcohol into an alcohol-free one.
     static func nearest(_ abv: Double, in values: [Double]) -> Double {
-        values.min(by: { abs($0 - abv) < abs($1 - abv) }) ?? abv
+        let hasAlcohol = LowAlcoholChoice(abv: abv) != .zero
+        return values.filter { !hasAlcohol || LowAlcoholChoice(abv: $0) != .zero }.min(by: { abs($0 - abv) < abs($1 - abv) }) ?? abv
     }
 }

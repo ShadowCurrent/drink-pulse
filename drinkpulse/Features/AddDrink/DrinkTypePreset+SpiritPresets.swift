@@ -30,7 +30,7 @@ extension DrinkTypePreset {
         volumes: shotVolumes,
         abvValues: fullAbvRange,
         defaultVolumeMl: 50,
-        defaultABVIndex: 79
+        defaultABV: 0.4
     )
 
     // MARK: - Brandy & Cognac (one picker row; `.cognac` stays for existing events)
@@ -40,7 +40,7 @@ extension DrinkTypePreset {
         volumes: shotVolumes,
         abvValues: fullAbvRange,
         defaultVolumeMl: 40,
-        defaultABVIndex: 75
+        defaultABV: 0.38
     )
 
     // MARK: - Cognac
@@ -50,7 +50,7 @@ extension DrinkTypePreset {
         volumes: shotVolumes,
         abvValues: fullAbvRange,
         defaultVolumeMl: 40,
-        defaultABVIndex: 79
+        defaultABV: 0.4
     )
 
     // MARK: - Vodka
@@ -60,7 +60,7 @@ extension DrinkTypePreset {
         volumes: shotVolumes,
         abvValues: fullAbvRange,
         defaultVolumeMl: 40,
-        defaultABVIndex: 74
+        defaultABV: 0.375
     )
 
     // MARK: - Whiskey
@@ -70,7 +70,7 @@ extension DrinkTypePreset {
         volumes: shotVolumes,
         abvValues: fullAbvRange,
         defaultVolumeMl: 40,
-        defaultABVIndex: 79
+        defaultABV: 0.4
     )
 
     // MARK: - Tequila
@@ -80,7 +80,7 @@ extension DrinkTypePreset {
         volumes: shotVolumes,
         abvValues: fullAbvRange,
         defaultVolumeMl: 40,
-        defaultABVIndex: 75
+        defaultABV: 0.38
     )
 
     // MARK: - Shot
@@ -90,7 +90,7 @@ extension DrinkTypePreset {
         volumes: shotVolumes,
         abvValues: fullAbvRange,
         defaultVolumeMl: 40,
-        defaultABVIndex: 79
+        defaultABV: 0.4
     )
 
     // MARK: - Liqueur
@@ -100,6 +100,6 @@ extension DrinkTypePreset {
         volumes: shotVolumes,
         abvValues: fullAbvRange,
         defaultVolumeMl: 50,
-        defaultABVIndex: 39
+        defaultABV: 0.2
     )
 }

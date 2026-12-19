@@ -18,3 +18,29 @@ Append-only. Never edit or delete previous entries.
 
 ### Deviations from plan
 - None. The two spoken capsule labels are in the catalog already; the form uses them in Task 2.
+
+## 2026-12-19 — Task 2: strength from 0 % and the capsules in both forms
+
+### Done
+- The default strengths of all 17 types were pinned by a test first (green), then the presets got `defaultABV` in place of
+  `defaultABVIndex`, then the range started at 0. The pin stayed green all the way.
+- `LowAlcoholToggle` (state of both forms), `LowAlcoholRow`, caption under the card. Every strength the user picks, from the
+  wheel, the AX5 rows or a capsule, goes through one setter that remembers the old strength and animates only when the
+  capsule changes.
+- Red: 15 of 97 results on skeletons, then 2 of 47 (see below). Green: all.
+- `LowAlcoholUITests`: three flows (log and edit back, 0.1 % precision, type change while a capsule is on).
+
+### Deviations from plan
+- **Found while implementing:** with 0 % in the range, a strength of 0.1 or 0.2 % snapped to 0 % when the precision changed
+  to 0.5 %, so a drink with alcohol became alcohol-free. `DrinkServingOptions.nearest` now never turns a strength above 0 %
+  into 0 %. Test first (red: 0.1 and 0.2 %).
+- `record(_:)` gets the strength from before each change, not every new one, so nothing has to watch the value.
+- The History row has the identifiers `history.row.zero` and `history.row.low`: the capsule is hidden from VoiceOver, so the
+  UI test finds it through its row.
+- **Audit, for the owner to confirm:** `dynamicType` on the row title. One cause was real and is fixed: two titles in an
+  `if`/`else` (now one title in `DPAdaptiveStack`). In Edit Drink it stayed: the audit enlarges the text and the sections
+  above push the row off the screen. Checked by experiment: without the wheel/row swap it still fails, without the two
+  sections above it passes. New exemption for this one text and type in the Edit Drink standard and dark audits, counted
+  as a warning; Add Drink step 2 audits the same row without an exemption.
+- Runs on the final code: `LowAlcoholUITests` with the five unit classes 100/100, `DrinkServingRowsUITests` green, the Add Drink
+  step 2 audits 3/3 and Edit Drink audits 3/3, `EditStrengthIntegrityUITests` 2/2, `AddDrinkTypeListUITests` 9/9.

@@ -160,6 +160,39 @@
         }
       }
     },
+    "addDrink.lowAlcohol" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Low or No Alcohol"
+          }
+        }
+      }
+    },
+    "addDrink.lowAlcohol.low.caption" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logged as %@. Counts as alcohol."
+          }
+        }
+      }
+    },
+    "addDrink.lowAlcohol.zero.caption" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doesn’t count as alcohol."
+          }
+        }
+      }
+    },
     "addDrink.price" : {
       "extractionState" : "manual",
       "localizations" : {

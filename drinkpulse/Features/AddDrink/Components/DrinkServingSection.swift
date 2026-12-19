@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Volume, strength and count, shared by Add Drink step 2 and Edit Drink (plan 0047).
+/// Volume, strength and count, shared by Add Drink step 2 and Edit Drink (plan 0047), with the
+/// "Low or No Alcohol" capsules and the caption that says how such a drink counts (plan 0054).
 ///
 /// Three `.wheel` pickers side by side (SwiftUI has no multi-component picker). At
 /// accessibility sizes the wheels cannot show their values, so `ServingOptionRow`s with visible
@@ -9,10 +10,15 @@ struct DrinkServingSection: View {
     @Binding var volumeMl: Double
     @Binding var abv: Double
     @Binding var count: Int
+    /// Owned by the form: `.id(serving.category)` rebuilds this section on a type change.
+    @Binding var lowAlcohol: LowAlcoholToggle
     let volumeOptions: [DrinkTypePreset.VolumeOption]
     let abvValues: [Double]
     let unitSystem: UnitSystem
+    /// The strength after turning a capsule off when there is no earlier one.
+    let defaultABV: Double
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .callout) private var wheelHeight: Double = 160
     @ScaledMetric(relativeTo: .callout) private var strengthWidth: Double = 88
@@ -32,6 +38,10 @@ struct DrinkServingSection: View {
                 .labelsHidden()
                 .frame(height: wheelHeight)
             }
+            LowAlcoholRow(selection: LowAlcoholChoice(abv: abv)) { choice in
+                setStrength(lowAlcohol.strength(
+                    tapping: choice, current: abv, values: abvValues, defaultABV: defaultABV))
+            }
         } header: {
             if dynamicTypeSize.isAccessibilitySize {
                 Text(String(localized: "addDrink.serving")).foregroundStyle(Color.dpSecondaryText)
@@ -48,8 +58,30 @@ struct DrinkServingSection: View {
                 // Contrast-safe ink on the Frost tint (plan 0043: system grey is 3.2:1).
                 .foregroundStyle(Color.dpSecondaryText)
             }
+        } footer: {
+            // One text for both captions, so a change between them fades in place.
+            if let caption = LowAlcoholToggle.caption(abv: abv) {
+                Text(caption)
+                    .foregroundStyle(Color.dpSecondaryText)
+                    .contentTransition(.opacity)
+            }
         }
         .brandRowBackground()
+    }
+
+    private var strength: Binding<Double> {
+        Binding(get: { abv }, set: { setStrength($0) })
+    }
+
+    /// Every strength the user picks, from the wheel or a capsule. Animated only when another
+    /// capsule (or none) comes on, so turning the wheel between other strengths stays plain.
+    private func setStrength(_ new: Double) {
+        lowAlcohol.record(abv)
+        if LowAlcoholChoice(abv: new) == LowAlcoholChoice(abv: abv) {
+            abv = new
+        } else {
+            withMotion(reduceMotion: reduceMotion) { abv = new }
+        }
     }
 
     @ViewBuilder
@@ -62,7 +94,7 @@ struct DrinkServingSection: View {
         ServingOptionRow(
             title: String(localized: "addDrink.strength"),
             options: abvValues.map { ServingOption(value: $0, label: AlcoholStrength.label($0)) },
-            selection: $abv
+            selection: strength
         )
         ServingOptionRow(
             title: String(localized: "addDrink.amount"),
@@ -84,7 +116,7 @@ struct DrinkServingSection: View {
     }
 
     private var strengthPicker: some View {
-        Picker(String(localized: "addDrink.strength"), selection: $abv) {
+        Picker(String(localized: "addDrink.strength"), selection: strength) {
             ForEach(abvValues, id: \.self) { value in
                 // An imported strength can have more decimals than the column fits ("5.333333%").
                 Text(AlcoholStrength.label(value)).font(.callout).lineLimit(1).minimumScaleFactor(0.6)
@@ -106,16 +138,18 @@ private struct ServingPreviewHost: View {
     @State var volumeMl = 500.0
     @State var abv = 0.05
     @State var count = 1
+    @State private var lowAlcohol = LowAlcoholToggle()
 
     var body: some View {
         NavigationStack {
             Form {
                 DrinkServingSection(
-                    volumeMl: $volumeMl, abv: $abv, count: $count,
+                    volumeMl: $volumeMl, abv: $abv, count: $count, lowAlcohol: $lowAlcohol,
                     volumeOptions: DrinkServingOptions.volumeOptions(
                         for: .beer, in: .metric, keeping: volumeMl),
                     abvValues: DrinkServingOptions.abvValues(for: .beer, stepPermille: 5, keeping: abv),
-                    unitSystem: .metric
+                    unitSystem: .metric,
+                    defaultABV: DrinkTypePreset.beer.defaultABV
                 )
             }
             .brandListBackground()
@@ -127,3 +161,6 @@ private struct ServingPreviewHost: View {
 #Preview("Dark") { ServingPreviewHost().preferredColorScheme(.dark) }
 #Preview("AX5") { ServingPreviewHost().dynamicTypeSize(.accessibility5) }
 #Preview("Kept volume and strength") { ServingPreviewHost(volumeMl: 345, abv: 0.05333333333) }
+#Preview("0.0%") { ServingPreviewHost(abv: 0) }
+#Preview("Up to 0.5% · Dark") { ServingPreviewHost(abv: 0.005).preferredColorScheme(.dark) }
+#Preview("0.0% · AX5") { ServingPreviewHost(abv: 0).dynamicTypeSize(.accessibility5) }

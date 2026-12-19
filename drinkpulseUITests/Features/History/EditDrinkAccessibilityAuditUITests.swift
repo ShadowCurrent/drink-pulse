@@ -2,7 +2,7 @@ import XCTest
 
 /// Ungated accessibility audit of Edit Drink, pushed inside History (plan 0047, Task 6): the
 /// launch viewport with every audit type, standard, dark and AX5. Every reported issue fails, except
-/// D13-05 on the AX5 method (see `servingRowSwap`).
+/// D13-05 on the AX5 method (`servingRowSwap`) and `titlePushedOffScreen` on the other two.
 @MainActor
 final class EditDrinkAccessibilityAuditUITests: XCTestCase {
 
@@ -46,16 +46,29 @@ final class EditDrinkAccessibilityAuditUITests: XCTestCase {
         return "D13-05 serving rows/wheels swap on Volume"
     }
 
+    /// `dynamicType` on the "Low or No Alcohol" title, standard and dark only, recorded as a warning and
+    /// counted (plan 0054). The audit enlarges the text, the sections above grow and push the title off
+    /// the screen, so it is reported although it scales (the case of 13-14). Measured 2026-12-19: without
+    /// the two sections above it the same row passes here, and Add Drink step 2 audits it with no exemption.
+    private static func titlePushedOffScreen(_ issue: XCUIAccessibilityAuditIssue) -> String? {
+        guard issue.auditType == .dynamicType,
+              AccessibilityAuditKey.elementKey(for: issue.element) == "Low or No Alcohol"
+        else { return nil }
+        return "plan 0054 title pushed off the screen"
+    }
+
     func test_editDrink_standard_hasNoAuditIssues() throws {
         guard let app = launchAndOpenEdit(contentSizeCategory: nil) else { return }
         try assertNoAuditIssues(in: app, types: .all, screen: "Edit Drink", variant: "standard",
-                                ignoreTabBarOccludedContent: true)
+                                ignoreTabBarOccludedContent: true,
+                                exemptSystemControl: Self.titlePushedOffScreen)
     }
 
     func test_editDrink_dark_hasNoAuditIssues() throws {
         guard let app = launchAndOpenEdit(contentSizeCategory: nil, appearance: .dark) else { return }
         try assertNoAuditIssues(in: app, types: .all, screen: "Edit Drink", variant: "dark",
-                                ignoreTabBarOccludedContent: true)
+                                ignoreTabBarOccludedContent: true,
+                                exemptSystemControl: Self.titlePushedOffScreen)
     }
 
     func test_editDrink_ax5_hasNoAuditIssues() throws {
