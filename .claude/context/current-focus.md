@@ -9,7 +9,9 @@ Guideline Comparison on the weekly limit with six guidelines. Scoped tests and a
 on a real iPhone; merged locally into `gsd/v1.5-reliability-hardening`, pushed on the same day.
 
 - The owner decided to skip the full suite.
-- **Next task:** alcohol-free drinks, prompt in `.planning/prompts/alcohol-free-drinks-superpowers.md`.
+- **Next task:** alcohol-free drinks. All decisions are made and two prototypes accepted (2026-12-19, local branch
+  `proto/alcohol-free-toggle`, not for merge). Next step: the plan, on `feature/alcohol-free-drinks`, with the prompt in
+  `.planning/prompts/alcohol-free-drinks-superpowers.md`.
 
 ## Earlier task: bold match in search results (2026-12-18)
 

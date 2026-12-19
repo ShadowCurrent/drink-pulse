@@ -22,7 +22,7 @@ an import today; a card alone would be empty for almost everyone.
    logged one. Shown from the first such drink. No badges, no records.
 3. A period with only 0 % drinks shows the Your Drinks card in Insights too (plan 0053 hides it).
 
-## Open decisions
+## Decisions
 
 - Decided (owner, 2026-12-18): only 0 % is alcohol-free. A label with "<0.5 %" is logged as 0.5 %, the upper limit (500 ml:
   at most 1.97 g), and ends an alcohol-free day as today. `AlcoholFreeDayRule` does not change.
@@ -37,6 +37,9 @@ an import today; a card alone would be empty for almost everyone.
   proposed in the plan. "Alcohol-free" is only used for 0 %.
 - Decided (owner, 2026-12-19): a 0 % drink is not written to Apple Health. Changing a drink to 0 % removes its sample,
   changing it from 0 % to a higher strength writes one. Drinks above 0 % are written as today.
-- Open: what the Insights card shows when the period has only 0 % drinks.
+- Decided (owner, 2026-12-19): the Your Drinks card lists drinks with alcohol and shows "3 alcohol-free drinks on 2 days"
+  under them whenever the period has 0 % drinks; with only 0 % drinks it shows that sentence alone. Pattern: `b346fd1d` on
+  `proto/alcohol-free-toggle`.
+- For the plan: whether the "Drinks" tile on Today counts 0 % drinks, as it does now.
 
 Prompt for a new session: `.planning/prompts/alcohol-free-drinks-superpowers.md`.
