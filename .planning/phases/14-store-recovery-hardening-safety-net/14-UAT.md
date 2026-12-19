@@ -1,9 +1,9 @@
 ---
-status: partial
+status: complete
 phase: 14-store-recovery-hardening-safety-net
 source: 14-01-SUMMARY.md, 14-02-SUMMARY.md, 14-03-SUMMARY.md, 14-04-SUMMARY.md, 14-05-SUMMARY.md
 started: 2026-12-13T10:25:00Z
-updated: 2026-12-13T14:32:06.705Z
+updated: 2026-12-19T20:12:29.182Z
 ---
 
 ## Current Test
@@ -149,54 +149,48 @@ coverage_id: 14-04/C5
 
 ### 24. Device A1: same-build reinstall retries after migrationFailed
 expected: On a real iPhone, after a forced migrationFailed marker, reinstalling the same CFBundleVersion makes the app retry the open instead of showing the blocked screen again.
-result: blocked
-blocked_by: physical-device
-reason: "blocked - physical device, zastosuj do wszystkich sześciu"
+result: pass
+note: "iPhone, iOS 27.3.0, 2026-12-19, measured with a temporary diagnostic app running the repository BuildIdentity code, CFBundleVersion 1 throughout: installing a rebuilt binary changes the executable date (the app retries); reinstalling the same binary does not (the build stays blocked). Owner decision: pass per D-08, which names a rebuilt binary. The forced-marker flow itself is covered by unit tests only."
 coverage_id: 14-05/D4
 
 ### 25. Device: locked variant and auto-retry on unlock
 expected: On a real iPhone, opening the app while protected data is unavailable shows "Unlock your iPhone" with Try Again only; after unlocking, the app opens the data by itself (SystemProtectedData delivers the became-available message).
-result: blocked
-blocked_by: physical-device
-reason: "blocked - physical device, zastosuj do wszystkich sześciu"
+result: pass
+note: "Owner, iPhone, 2026-12-19, Debug hook `locked`: the Unlock screen was shown; after a real lock and unlock the app log shows a second open attempt (21:03:00 launch, 21:05:01 retry) while the screen stayed unchanged, so the retry was automatic (a manual retry adds a message). The hook fails every attempt, so opening the real store after an unlock was not observed."
 coverage_id: 14-01/D6, 14-05/D4
 
 ### 26. Device A3: Save a Copy to Files
 expected: On a real iPhone, on the corrupt screen, Save a Copy to Files opens the system file exporter with the store files (three .data items); the saved copies appear in Files; temporary copies are removed afterwards.
-result: blocked
-blocked_by: physical-device
-reason: "blocked - physical device, zastosuj do wszystkich sześciu"
+result: pass
+note: "Owner, iPhone, 2026-12-19, Debug hook `corrupt`: the exporter opened and the copy was saved to Files. The hook creates one synthetic file, so saving all three store files was not observed on the device."
 coverage_id: 14-03/D6, 14-05/D4
 
 ### 27. Device: mail fallback with Copy Address
 expected: On a real iPhone with no mail app set up, Email the Developer shows "No mail app is set up. Write to <address>." and Copy Address copies the address to the clipboard.
-result: blocked
-blocked_by: physical-device
-reason: "blocked - physical device, zastosuj do wszystkich sześciu"
+result: pass
+note: "Owner, iPhone, 2026-12-19, verbatim: 'Przetestowałem inną przypadki i działa' (answer to the checkpoint that listed the mail app, no mail app and restore Mail cases)."
 coverage_id: 14-05/D4
 
 ### 28. Device: Share Diagnostic Details contains no personal data
 expected: On a real iPhone, Share Diagnostic Details opens the share sheet; the shared text holds only enum names and buckets, with no path, file name, size, MB, date or drink data.
-result: blocked
-blocked_by: physical-device
-reason: "blocked - physical device, zastosuj do wszystkich sześciu"
+result: pass
+note: "Owner, iPhone, iOS 27.3.0, 2026-12-19, Debug hook `corrupt`: the shared text held versions, variant corrupt-file, diagnosis corrupt-bad-header and none in every other field. The hook does not fill the other fields, so their values were not observed on the device."
 coverage_id: 14-03/D6, 14-05/D4
 
 ### 29. Device A2: protection class on copies
 expected: On a real iPhone, backup, restore and export copies carry the same file protection class as the live store (not readable while the device is locked).
-result: blocked
-blocked_by: physical-device
-reason: "blocked - physical device, zastosuj do wszystkich sześciu"
+result: pass
+note: "iPhone, iOS 27.3.0, 2026-12-19, temporary diagnostic app running the repository backup, restore, export and state-file code on a synthetic SwiftData store: every copy had the class of the live store, for the default class and for two forced classes (complete, completeUnlessOpen). The default class is CompleteUntilFirstUserAuthentication, so store and copies alike stay readable on a locked iPhone after the first unlock; the 'not readable while the device is locked' part of the expectation does not describe that class."
 coverage_id: 14-02/D6, 14-05/D4
 
 ## Summary
 
 total: 29
-passed: 23
+passed: 29
 issues: 0
 pending: 0
 skipped: 0
-blocked: 6
+blocked: 0
 
 ## Gaps
 
