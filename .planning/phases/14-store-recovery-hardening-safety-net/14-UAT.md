@@ -3,7 +3,7 @@ status: complete
 phase: 14-store-recovery-hardening-safety-net
 source: 14-01-SUMMARY.md, 14-02-SUMMARY.md, 14-03-SUMMARY.md, 14-04-SUMMARY.md, 14-05-SUMMARY.md
 started: 2026-12-13T10:25:00Z
-updated: 2026-12-19T20:12:29.182Z
+updated: 2026-12-19T20:27:26Z
 ---
 
 ## Current Test
@@ -183,12 +183,17 @@ result: pass
 note: "iPhone, iOS 27.3.0, 2026-12-19, temporary diagnostic app running the repository backup, restore, export and state-file code on a synthetic SwiftData store: every copy had the class of the live store, for the default class and for two forced classes (complete, completeUnlessOpen). The default class is CompleteUntilFirstUserAuthentication, so store and copies alike stay readable on a locked iPhone after the first unlock; the 'not readable while the device is locked' part of the expectation does not describe that class."
 coverage_id: 14-02/D6, 14-05/D4
 
+### 30. Decide the SC2 timing for a failed migration
+expected: The owner accepts the current behaviour (the backup is restored on the next launch, before any container opens) and ROADMAP SC2 is amended, or requires the restore in the failing launch, or defers the decision to Phase 15. The choice is recorded in ADR-0017 follow-up notes and ROADMAP SC2.
+result: [pending]
+source: 14-VERIFICATION.md H1
+
 ## Summary
 
-total: 29
+total: 30
 passed: 29
 issues: 0
-pending: 0
+pending: 1
 skipped: 0
 blocked: 0
 
