@@ -96,6 +96,22 @@ extension StoreOpenCoordinatorFailureTests {
         }
     }
 
+    /// The restore was killed half way, so the older backup is the only complete copy: an
+    /// unreadable state file is never permission to delete it (owner decision 2026-12-19).
+    @Test func unreadableState_storePresent_keepsTheOlderBackup() throws {
+        try Self.pendingHarness { harness in
+            try Self.prepareFailedMigration(harness)
+            try Self.simulateKill(at: .afterPartialRestore, harness)
+            try Data("garbage".utf8).write(to: harness.stateURL)
+            let older = harness.snapshot().filter { $0.key.contains("/SchemaV4/") }
+            #expect(!older.isEmpty)
+
+            _ = harness.launch()
+            #expect(harness.snapshot().filter { $0.key.contains("/SchemaV4/") } == older)
+            #expect(harness.loadState() != nil)
+        }
+    }
+
     @Test func unreadableState_absentStore_withoutAnyCopy_opensAFreshStore() throws {
         try StoreOpenHarness.with { harness in
             try Data("garbage".utf8).write(to: harness.stateURL)

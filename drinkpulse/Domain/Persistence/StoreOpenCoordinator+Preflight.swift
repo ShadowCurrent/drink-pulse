@@ -82,7 +82,7 @@ extension StoreOpenCoordinator {
         do {
             record = try env.backup.ensureBackup(
                 of: set, fromSchema: state.schemaMarker?.appSchema ?? "unknown",
-                fromDigest: digest, existing: state.lastBackup
+                fromDigest: digest, existing: state.lastBackup, keepingOlder: load == .unreadable
             )
         } catch {
             throw backupFailed(error, reason: reason, state: state)

@@ -7235,3 +7235,15 @@ criterion 2 says so now. Rejected: a restore in the same process (open SQLite ha
 `StartupErrorVariantsUITests`, test first. The owner chose unit tests only; the full suite was not run.
 
 **Open:** 14-04 deferred minor: an unreadable state file while a half-restored store is present can still replace the good backup.
+
+## 2026-12-19 22:45 — Unreadable state file no longer costs a backup
+
+**What changed:** The minor left open above. The verifier rated it a blocker for "can never silently lose data". While the state
+file is unreadable, no existing pre-migration backup is replaced or removed. A backup identical to the live store is reused, so
+repeated launches do not fill the disk.
+
+**Decision (owner):** keep the old backup and open the app. Rejected: the blocking screen, because a damaged state file alone
+would then lock out a healthy store. Accepted: after a restore cut off half way the app can open without the newest entries;
+the complete copy stays on disk until the next migration.
+
+**Verification:** test first, scoped unit tests.

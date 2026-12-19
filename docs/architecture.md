@@ -575,7 +575,10 @@ REC-15, REC-16). All types live in `Domain/Persistence/` unless noted.
      `StorageCapacityService`; an unreadable value proceeds.
   7. Verified backup (`PreMigrationBackup`): copy the file set into `PreMigrationBackups/.incoming-*`,
      check sizes and a read-only `quick_check`, rename to `<fromSchema>/`, then remove the older
-     folder (single latest copy, D-18). A failed copy stops before the open (`lowSpace`, `locked`
+     folder (single latest copy, D-18). While the state file is unreadable no existing backup is
+     replaced or removed: an identical one is reused, otherwise the copy gets its own folder. The
+     next migration with a readable state goes back to one copy, so until then the disk use can be
+     above the REC-16 bound. A failed copy stops before the open (`lowSpace`, `locked`
      when protected data went away, a corrupt source, otherwise `unknown`).
   8. Journal write, then the plain `openContainer` (`ModelContainer` with `MigrationPlan`).
 - **Success** writes the schema marker, clears the journal and any failure marker in one save,

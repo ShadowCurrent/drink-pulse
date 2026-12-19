@@ -30,8 +30,11 @@ nonisolated struct PreMigrationBackup: Sendable {
 
     func folder(_ name: String) -> URL { root.appendingPathComponent(name, isDirectory: true) }
 
+    /// With `keepingOlder` (the state file is unreadable, so nothing says which backup still
+    /// matters) no existing backup is replaced or removed: a backup identical to the live set is
+    /// reused, otherwise the copy gets a folder name of its own.
     func ensureBackup(
-        of set: StoreFileSet, fromSchema: String, fromDigest: String?, existing: BackupRecord?
+        of set: StoreFileSet, fromSchema: String, fromDigest: String?, existing: BackupRecord?, keepingOlder: Bool = false
     ) throws(BackupError) -> BackupRecord {
         let mainName = set.storeURL.lastPathComponent
         if let existing, existing.fromSchema == fromSchema, let fromDigest, existing.fromDigest == fromDigest,
@@ -40,6 +43,13 @@ nonisolated struct PreMigrationBackup: Sendable {
         }
         let present = set.presentFiles(using: ops)
         guard present.contains(set.storeURL) else { throw .sourceMissing }
+        var folderName = fromSchema
+        if keepingOlder {
+            if let same = identicalBackup(to: set) {
+                return BackupRecord(folderName: same, fromSchema: fromSchema, fromDigest: fromDigest)
+            }
+            if ops.exists(folder(fromSchema)) { folderName = "\(fromSchema)-\(Self.shortID())" }
+        }
 
         let incoming = folder(".incoming-\(Self.shortID())")
         do {
@@ -49,14 +59,14 @@ nonisolated struct PreMigrationBackup: Sendable {
         }
         do throws(BackupError) {
             try copyVerified(present, into: incoming, protectionFrom: set.storeURL)
-            try swap(incoming, into: fromSchema)
+            try swap(incoming, into: folderName)
         } catch {
             try? ops.remove(incoming) // Best effort: a leftover .incoming is removed by the next backup.
             log.error("Pre-migration backup failed")
             throw error
         }
-        removeOtherFolders(keeping: fromSchema)
-        return BackupRecord(folderName: fromSchema, fromSchema: fromSchema, fromDigest: fromDigest)
+        if !keepingOlder { removeOtherFolders(keeping: folderName) }
+        return BackupRecord(folderName: folderName, fromSchema: fromSchema, fromDigest: fromDigest)
     }
 
     /// Copies the backup to the live paths; never overwrites an existing live file. All or
@@ -102,6 +112,16 @@ nonisolated struct PreMigrationBackup: Sendable {
             if liveExists, !ops.contentsEqual(live, backup) { return false }
         }
         return ops.exists(set.storeURL)
+    }
+
+    /// The finished backup folder that already holds the live set; `.incoming-*` and
+    /// `.outgoing-*` folders never count.
+    private func identicalBackup(to set: StoreFileSet) -> String? {
+        let names = (try? ops.listDirectory(root)) ?? [] // No root yet: nothing to reuse.
+        return names.sorted().first { name in
+            !name.hasPrefix(".")
+                && isIdentical(BackupRecord(folderName: name, fromSchema: name, fromDigest: nil), to: set)
+        }
     }
 
     // MARK: - Steps
