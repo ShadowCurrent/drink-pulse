@@ -7195,3 +7195,12 @@ rule, because it repeats an exact serving. The History day header keeps counting
 
 **What changed:** Only the two captions. The owner did not understand the line and the minutes a day while testing on the
 iPhone. The titles stay (owner). **Verification:** scoped unit and UI runs.
+
+## 2026-12-19 15:20 — Plan 0054 merged into the milestone branch
+
+**What changed:** Local merge of `feature/alcohol-free-drinks` after the owner tried it on a real iPhone. Not pushed.
+
+**Decisions (owner):** The Edit Drink audit exemption stays. The drawing in In Your Glass stays, although its bottom layer looks
+smaller than the true share; the figures are right. Rejected: a layer sized by area and the percentage in the caption.
+
+**Open:** the full suite was not run.

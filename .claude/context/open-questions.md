@@ -4,14 +4,6 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ---
 
-## Plan 0054: confirm one audit exemption (2026-12-19)
-
-The Edit Drink audit (standard and dark) reports `dynamicType` on the title "Low or No Alcohol". The text scales: the audit
-enlarges it and the sections above push it off the screen. Without those sections the same row passes, and Add Drink step 2
-audits it with no exemption. The exemption covers this one text and type and is counted as a warning. Owner: keep it or not?
-
----
-
 ## Accepted next task: Add Drink draft (owner, 2026-12-18)
 
 An Add Drink draft that lives until save or until the sheet closes. Today, going back from step 2 to step 1 loses

@@ -104,3 +104,9 @@ Asked for after the review; it changes the Most Logged rule of plan 0053.
 
 - "Weekend or Week" and "A Long Walk" say what the figure is and what the line and the minutes mean. The titles and the
   calculations stay. Rejected by the owner: new titles ("Weekend Share", "Walking It Off").
+
+## 2026-12-19 — Accepted and merged locally (owner)
+
+- Tried on the owner's iPhone, then merged into `gsd/v1.5-reliability-hardening`. The Edit Drink audit exemption stays.
+- In Your Glass checked on request: the figures are right. The drawn bottom layer looks smaller than the share (about 2.7 % of
+  the visible drink at 5 %), because the glass narrows and its outline covers the bottom. The owner leaves it as it is.

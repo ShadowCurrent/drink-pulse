@@ -2,15 +2,15 @@
 
 _Update this file at the end of every session._
 
-## Alcohol-free drinks built, waiting for the owner (2026-12-19)
+## Alcohol-free drinks merged locally (2026-12-19)
 
-Plan 0054 is built on the local branch `feature/alcohol-free-drinks`, not merged and not pushed: strength from 0 %, "Low or
-No Alcohol" capsules in Add and Edit Drink, a label in History, no Apple Health sample at 0 %, and alcohol-free drinks in
-Your Drinks. Rules in `docs/domain.md`.
+Plan 0054 is merged into the local `gsd/v1.5-reliability-hardening`, not pushed: strength from 0 %, "Low or No Alcohol"
+capsules in Add and Edit Drink, a label in History, no Apple Health sample at 0 %, and alcohol-free drinks in Your Drinks.
+Most Logged now groups by category, name and strength. Rules in `docs/domain.md`. The owner tried it on a real iPhone.
 
-- **Owner:** check the figures by hand (plan, "Calculations to verify by hand"), confirm the Edit Drink audit exemption
-  (open-questions.md), decide about the full suite, and allow the local merge into `gsd/v1.5-reliability-hardening`.
-- After the merge the local prototype branch `proto/alcohol-free-toggle` is no longer needed.
+- The full suite was not run (owner: scoped only); recommended before the milestone closes.
+- The local prototype branch `proto/alcohol-free-toggle` is no longer needed.
+- Next: the Add Drink draft (open-questions.md).
 
 ## Earlier task: Your Drinks built and accepted (2026-12-18)
 
