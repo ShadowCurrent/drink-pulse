@@ -5,7 +5,7 @@ titles: json
 findings:
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "\"Save a copy\" ignores the export result, so a failed rescue export is silent"
   - id: IN-01
     severity: info
@@ -21,7 +21,7 @@ findings:
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| WR-01 | warning | open | 14-REVIEW.md |
+| WR-01 | warning | fixed | 14-REVIEW.md |
 | IN-01 | info | open | 14-REVIEW.md |
 | IN-02 | info | open | 14-REVIEW.md |
 

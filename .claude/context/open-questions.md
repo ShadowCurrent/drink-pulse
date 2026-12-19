@@ -191,7 +191,7 @@ owner to peak 4.5 x / persistent 3 x the store size, preflight 4.5 x.
 - Restoring a pre-v1.5 `RecoveredStores/` snapshot from the app (Phase 15) and the onboarding /
   missing-profile case (OBS-C).
 - Not observed on a device (the six owner checks passed on 2026-12-19, 14-UAT.md): Save a Copy with all
-  three store files (the Debug hook creates one) and opening the real store after an unlock.
+  three store files (works on the simulator since 2026-12-19) and opening the real store after an unlock.
 - Deferred minors from the 14-04 and 14-05 final reviews (14-04-SUMMARY.md, 14-05-SUMMARY.md,
   "Deferred minors").
 

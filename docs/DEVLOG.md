@@ -7215,3 +7215,23 @@ reinstalling the same binary does not. Rejected: a retry after every reinstall.
 
 **Open:** not observed on a device: Save a Copy with three files, opening the real store after an unlock. New question: a backup
 export file was found in the app's temporary folder (open-questions.md).
+
+## 2026-12-19 21:55 — Phase 14 verification: two gaps closed
+
+**What changed:**
+- An unreadable state file with no live store, while a backup or recovery folder holds files, now shows the blocking screen.
+  Before, a rollback that was cut off at that point opened an empty app without a word (the copies stayed on disk).
+- "Save a Copy to Files" reports a failure ("The copy wasn't saved. Your data file is unchanged.") and announces it. The app
+  makes the temporary copies before it shows the system exporter, and counts a partly saved set as a failure.
+
+**Why the copies come first:** measured on iOS 27.3, SwiftUI `fileExporter(isPresented:items:)` only logs an item it cannot load
+and still presents the exporter without the file, so `onCompletion` alone does not report it. Apple's documentation says only that
+`onCompletion` runs when the operation succeeded or failed.
+
+**Decision (owner):** the backup is restored on the next launch after a failed migration, not in the failing one. ROADMAP success
+criterion 2 says so now. Rejected: a restore in the same process (open SQLite handles can damage the restored files).
+
+**Verification:** all unit tests before the fixes (1542 functions, 0 failed); after the fixes the changed classes and
+`StartupErrorVariantsUITests`, test first. The owner chose unit tests only; the full suite was not run.
+
+**Open:** 14-04 deferred minor: an unreadable state file while a half-restored store is present can still replace the good backup.

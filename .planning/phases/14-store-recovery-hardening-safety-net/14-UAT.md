@@ -184,16 +184,17 @@ note: "iPhone, iOS 27.3.0, 2026-12-19, temporary diagnostic app running the repo
 coverage_id: 14-02/D6, 14-05/D4
 
 ### 30. Decide the SC2 timing for a failed migration
-expected: The owner accepts the current behaviour (the backup is restored on the next launch, before any container opens) and ROADMAP SC2 is amended, or requires the restore in the failing launch, or defers the decision to Phase 15. The choice is recorded in ADR-0017 follow-up notes and ROADMAP SC2.
-result: [pending]
+expected: The owner accepts the current behaviour (the backup is restored on the next launch, before any container opens) and ROADMAP SC2 is amended, or requires the restore in the failing launch, or defers the decision to Phase 15. The choice is recorded in ROADMAP SC2.
+result: pass
+note: "Owner, 2026-12-19: accepted the current behaviour; the restore stays on the next launch. ROADMAP SC2 amended. No code change. ADR-0017 is frozen and already documents the timing."
 source: 14-VERIFICATION.md H1
 
 ## Summary
 
 total: 30
-passed: 29
+passed: 30
 issues: 0
-pending: 1
+pending: 0
 skipped: 0
 blocked: 0
 
