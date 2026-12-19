@@ -26,6 +26,16 @@ an import today; a card alone would be empty for almost everyone.
 
 - Decided (owner, 2026-12-18): only 0 % is alcohol-free. A label with "<0.5 %" is logged as 0.5 %, the upper limit (500 ml:
   at most 1.97 g), and ends an alcohol-free day as today. `AlcoholFreeDayRule` does not change.
-- Whether a 0 % drink is written to Apple Health (its count would be 0).
+- Decided (owner, 2026-12-19): the strength wheel starts at 0 %, and a row "Low or No Alcohol" under the wheels has two
+  capsules, "0.0%" and "≤0.5%". At most one is on; a second tap turns it off and brings back the last normal strength. The
+  capsules are derived from the strength and nothing new is stored. Pattern: local branch `proto/alcohol-free-toggle`
+  (`7069aaf1`), not for merge; the real version is written again, test first.
+  - Caption under the card: "Doesn't count as alcohol." at 0 %, "Logged as 0.5%. Counts as alcohol." up to 0.5 %. The text
+    change is animated. The caption replaces the planned hint about labels with "<0.5%".
+  - Still to check: VoiceOver, narrow iPhones, the 0.1 % precision.
+- Added (owner, 2026-12-19): a small marker on History rows that tells 0 % drinks from drinks up to 0.5 %. Its look is
+  proposed in the plan. "Alcohol-free" is only used for 0 %.
+- Open: whether a 0 % drink is written to Apple Health (its count would be 0).
+- Open: what the Insights card shows when the period has only 0 % drinks.
 
 Prompt for a new session: `.planning/prompts/alcohol-free-drinks-superpowers.md`.
