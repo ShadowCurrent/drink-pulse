@@ -99,3 +99,8 @@ Asked for after the review; it changes the Most Logged rule of plan 0053.
 - Owner: the History day header keeps counting 0 % drinks.
 - Verified: 112 of 112 unit, `YourDrinksUITests` 9 of 9, Your Drinks audits 4 of 4, screenshots in Light, Dark and AX5.
   `month_workedExample` now compares the shown names, because a whiskey named "Whiskey" has no name of its own any more.
+
+## 2026-12-19 — Clearer captions in Your Drinks (owner)
+
+- "Weekend or Week" and "A Long Walk" say what the figure is and what the line and the minutes mean. The titles and the
+  calculations stay. Rejected by the owner: new titles ("Weekend Share", "Walking It Off").

@@ -7190,3 +7190,8 @@ unnamed one; a wine named "Beer" is no longer added to the beer. Stored data is 
 rule, because it repeats an exact serving. The History day header keeps counting 0 % drinks (owner).
 
 **Verification:** scoped unit and UI runs, test first. The full suite was not run (owner: scoped only).
+
+## 2026-12-19 15:00 — Clearer captions for Weekend or Week and A Long Walk
+
+**What changed:** Only the two captions. The owner did not understand the line and the minutes a day while testing on the
+iPhone. The titles stay (owner). **Verification:** scoped unit and UI runs.

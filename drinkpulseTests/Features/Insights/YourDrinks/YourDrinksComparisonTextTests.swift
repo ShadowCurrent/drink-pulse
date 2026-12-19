@@ -118,8 +118,8 @@ struct YourDrinksComparisonTextTests {
     @Test func walk_namesItsBasis_andThePreviousPeriod() {
         #expect(example.walkFigure(example.yourDrinks) == .init(
             value: "About 5 h", unit: "of walking",
-            caption: "equals the calories from alcohol, or 16 minutes a day. "
-                + "An estimate for a person of 70 kg (154 lb). Last month: about 6 h."))
+            caption: "to burn the calories from the alcohol you drank. Spread over this period, that is 16 minutes a day. "
+                + "Estimate for a person of 70 kg (154 lb). Last month: about 6 h."))
     }
 
     @Test func walk_shortOne_isInMinutes_withoutAPreviousPeriod() {
@@ -127,8 +127,8 @@ struct YourDrinksComparisonTextTests {
         let vm = Fixture.viewModel([Fixture.event(Fixture.whiskey, Fixture.now)])
         #expect(vm.walkFigure(vm.yourDrinks) == .init(
             value: "About 20 min", unit: "of walking",
-            caption: "equals the calories from alcohol, or 20 minutes a day. "
-                + "An estimate for a person of 70 kg (154 lb)."))
+            caption: "to burn the calories from the alcohol you drank. Spread over this period, that is 20 minutes a day. "
+                + "Estimate for a person of 70 kg (154 lb)."))
     }
 
     @Test func walk_halfHours_keepOneDecimal() {

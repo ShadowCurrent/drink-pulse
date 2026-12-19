@@ -2544,7 +2544,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "equals the calories from alcohol, or %@ a day. An estimate for a person of 70 kg (154 lb)."
+            "value" : "to burn the calories from the alcohol you drank. Spread over this period, that is %@ a day. Estimate for a person of 70 kg (154 lb)."
           }
         }
       }
@@ -2621,7 +2621,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The line marks %@: the share if every day were the same."
+            "value" : "How your alcohol splits between weekend and week. The line shows %@, the weekend share if you drank the same amount every day."
           }
         }
       }

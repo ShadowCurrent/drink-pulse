@@ -90,7 +90,9 @@ struct YourDrinksTextTests {
     @Test func weekend_sharesAddUpTo100() throws {
         let share = try #require(example.yourDrinks.weekend)
         #expect(example.weekendFigure(share) == .init(
-            value: "68%", unit: "Fri – Sun", caption: "The line marks 39%: the share if every day were the same."))
+            value: "68%", unit: "Fri – Sun",
+            caption: "How your alcohol splits between weekend and week. "
+                + "The line shows 39%, the weekend share if you drank the same amount every day."))
         #expect(example.weekdaysText(share) == "32% Mon – Thu")
     }
 
