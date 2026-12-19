@@ -41,4 +41,26 @@ struct LoggedDrinkTests {
         #expect(LoggedDrink(event(name: " Tyskie "), calendar: Fixture.calendar)?.name == "Tyskie")
         #expect(LoggedDrink(event(name: "  "), calendar: Fixture.calendar)?.name == nil)
     }
+
+    // MARK: - Without alcohol (plan 0054)
+
+    @Test(arguments: [0.0, -0.05])
+    func alcoholFree_withoutAlcohol_givesASnapshot(abv: Double) throws {
+        let drink = try #require(
+            LoggedDrink.alcoholFree(event(abv: abv, quantity: 2, name: " Lager Zero "), calendar: Fixture.calendar))
+        #expect(drink.name == "Lager Zero")
+        #expect(drink.count == 2)
+        #expect(drink.day == Fixture.day(2026, 12, 5))
+        #expect(drink.pureMl == 0)
+    }
+
+    @Test(arguments: [0.001, 0.005, 0.05])
+    func alcoholFree_withAnyAlcohol_givesNothing(abv: Double) {
+        #expect(LoggedDrink.alcoholFree(event(abv: abv), calendar: Fixture.calendar) == nil)
+        #expect(LoggedDrink(event(abv: abv), calendar: Fixture.calendar) != nil)
+    }
+
+    @Test func alcoholFree_withoutPortions_givesNothing() {
+        #expect(LoggedDrink.alcoholFree(event(abv: 0, quantity: 0), calendar: Fixture.calendar) == nil)
+    }
 }

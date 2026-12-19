@@ -148,7 +148,7 @@ enum UITestSeed {
             return
         }
 
-        if datasetArgument == "yourdrinks" || datasetArgument == "yourdrinkshistory" {
+        if isYourDrinksDataset {
             seedYourDrinks(into: context)
             return
         }

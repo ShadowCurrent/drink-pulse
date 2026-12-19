@@ -67,6 +67,8 @@ enum DrinkServingOptions {
     /// 0 % never becomes 0 %: that would turn a drink with alcohol into an alcohol-free one.
     static func nearest(_ abv: Double, in values: [Double]) -> Double {
         let hasAlcohol = LowAlcoholChoice(abv: abv) != .zero
-        return values.filter { !hasAlcohol || LowAlcoholChoice(abv: $0) != .zero }.min(by: { abs($0 - abv) < abs($1 - abv) }) ?? abv
+        return values
+            .filter { !hasAlcohol || LowAlcoholChoice(abv: $0) != .zero }
+            .min(by: { abs($0 - abv) < abs($1 - abv) }) ?? abv
     }
 }

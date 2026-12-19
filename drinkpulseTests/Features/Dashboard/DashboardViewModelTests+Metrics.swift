@@ -44,6 +44,19 @@ extension DashboardViewModelTests {
         #expect(vm.todayDrinkCount == 2)
     }
 
+    /// D0054-1: a 0 % log is not a drink on this tile; a low-alcohol one is.
+    @Test func todayDrinkCount_ignoresZeroPercentOnly() {
+        let vm = DashboardViewModel()
+        vm.now = .now
+        func log(_ abv: Double) -> ConsumptionEvent {
+            ConsumptionEvent(consumptionDate: vm.now, volumeMl: 500, abv: abv, quantity: 2, category: .beer, icon: "🍺")
+        }
+        vm.events = [log(0)]
+        #expect(vm.todayDrinkCount == 0)
+        vm.events = [log(0), log(0.005), log(0.05)]
+        #expect(vm.todayDrinkCount == 2)
+    }
+
     // MARK: - effectiveDailyLimitGrams
 
     @Test func effectiveDailyLimit_usesActualDailyWhenNonZero() throws {

@@ -1,7 +1,7 @@
 import Foundation
 
-/// A logged drink with alcohol, as the Your Drinks statistics see it (plan 0053). A drink without
-/// alcohol gives no snapshot, so no figure can count it.
+/// A logged drink as the Your Drinks statistics see it (plan 0053). `init?` gives no snapshot for a
+/// drink without alcohol, so no figure about alcohol can count it; those have `alcoholFree` (plan 0054).
 nonisolated struct LoggedDrink: Equatable, Sendable {
     /// Start of the local calendar day.
     let day: Date
@@ -25,10 +25,23 @@ nonisolated struct LoggedDrink: Equatable, Sendable {
 extension LoggedDrink {
     @MainActor
     init?(_ event: ConsumptionEvent, calendar: Calendar) {
-        guard event.volumeMl > 0, event.abv > 0, event.quantity > 0 else { return nil }
+        guard LowAlcoholChoice(abv: event.abv) != .zero else { return nil }
+        self.init(anyStrength: event, calendar: calendar)
+    }
+
+    /// The other half of `init?`: a snapshot of a 0 % drink, `nil` for a drink with any alcohol.
+    @MainActor
+    static func alcoholFree(_ event: ConsumptionEvent, calendar: Calendar) -> LoggedDrink? {
+        guard LowAlcoholChoice(abv: event.abv) == .zero else { return nil }
+        return LoggedDrink(anyStrength: event, calendar: calendar)
+    }
+
+    @MainActor
+    private init?(anyStrength event: ConsumptionEvent, calendar: Calendar) {
+        guard event.volumeMl > 0, event.quantity > 0 else { return nil }
         let name = event.customName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         self.init(day: calendar.startOfDay(for: event.consumptionDate), date: event.consumptionDate,
                   name: name.isEmpty ? nil : name, category: event.category, icon: event.icon,
-                  volumeMl: event.volumeMl, abv: event.abv, count: event.quantity)
+                  volumeMl: event.volumeMl, abv: max(0, event.abv), count: event.quantity)
     }
 }

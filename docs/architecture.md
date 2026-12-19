@@ -133,7 +133,9 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
 - **Your Drinks** (plan 0053): `YourDrinksCard` in Insights pushes `YourDrinksView` (inline title). Both read
   `InsightsViewModel.yourDrinks`, a `YourDrinksReport`: one value with every figure, built from `LoggedDrink` snapshots
   by the types in `Domain/DrinkStatistics/`. A part that is hidden is `nil`, so the views hold no rules. The report is
-  cached by event list, profile, period, offset and day (`YourDrinksCache`). Words are in
+  cached by event list, profile, period, offset and day (`YourDrinksCache`).
+  0 % drinks have their own snapshot list (`LoggedDrink.alcoholFree`), so only `AlcoholFreeDrinks` can count them; with nothing
+  else in the period the card shows just their sentence (`YourDrinksReport.showsCard`, plan 0054). Words are in
   `InsightsViewModel+YourDrinksText` and `+YourDrinksComparison`, strings in the catalog under `insights.yourDrinks.*`.
 - **Settings** (plan 0043) is the reference `Form` screen: `SettingsView` owns the `@Query`;
   each section is a small view in `Features/Settings/Components/` returning
@@ -369,6 +371,11 @@ fails; quick 261205-fjy)
   Both confirm with `Button(role: .confirm)` (identifier `drinkForm.confirm`); there is no
   custom sheet-action bar (`SheetActionsModifier` is gone). Row labels use explicit primary
   ink and drop the decorative emoji at accessibility sizes (audit, plan 0047 Task 6).
+- Low or No Alcohol (plan 0054): `DrinkServingSection` ends with `LowAlcoholRow`, two capsules whose state is derived from the
+  strength (`LowAlcoholChoice`, Domain). `LowAlcoholToggle`, a value type owned by both forms outside the section that a type
+  change rebuilds, remembers the last strength above 0.5 % for the second tap. Wheel, accessibility rows and capsules change the
+  strength through one setter, which animates only when the capsule changes. History rows show `LowAlcoholMarker`, hidden from
+  VoiceOver because the row already speaks the strength; the row identifier is `history.row.zero` or `history.row.low`.
 - In-tab controls: Insights keeps its period picker as the first content row, the navigator
   under it, and a "Today" toolbar button (`.topBarLeading`) off the current period (plan 0046). "Today" here and in
   the History calendar is the shared `TodayToolbarItem`: the word in a horizontal bar; in iPhone Duo's
@@ -481,7 +488,8 @@ Decided in [ADR-0013](decisions/0013-accessibility-motion-and-adaptive-layout.md
     audit call, also when it is zero (13-14).
   - Single-method exemptions (Phase 13, owner): D13-04 (replaces D0043-4), element-less `textClipped`
     in the `SettingsDynamicTypeUITests` AX5 audit (`SettingsAuditExemptions`); D13-05, `dynamicType` and
-    `textClipped` on `Volume` in the Edit Drink AX5 audit.
+    `textClipped` on `Volume` in the Edit Drink AX5 audit; plan 0054 (owner to confirm), `dynamicType` on
+    "Low or No Alcohol" in the Edit Drink standard and dark audits (pushed off the screen by the growing text).
   - Element-less `contrast` with the tab bar shown (D11-31, `ignoreTabBarElementlessContrast`) is ignored
     only on the History list, Insights standard and dark, Today dark over limit (D13-02: there the
     source is app content, a known gap) and Settings AX5 (D13-01). History calendar and search do not

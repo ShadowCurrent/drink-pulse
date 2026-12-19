@@ -1574,6 +1574,28 @@
         }
       }
     },
+    "insights.yourDrinks.alcoholFreeDrinks.caption" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On %1$@. Most logged: %2$@."
+          }
+        }
+      }
+    },
+    "insights.yourDrinks.alcoholFreeDrinks.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcohol-Free Drinks"
+          }
+        }
+      }
+    },
     "insights.yourDrinks.axis.change" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2065,6 +2087,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "of drinks in total"
+          }
+        }
+      }
+    },
+    "insights.yourDrinks.phrase.alcoholFreeDrinks %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alcohol-free drink"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alcohol-free drinks"
+                }
+              }
+            }
           }
         }
       }

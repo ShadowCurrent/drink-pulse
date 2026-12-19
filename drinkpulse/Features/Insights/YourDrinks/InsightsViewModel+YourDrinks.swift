@@ -15,7 +15,13 @@ struct YourDrinksCache {
         let density: Double
     }
 
-    var snapshots: (key: SnapshotKey, drinks: [LoggedDrink])?
+    struct Snapshots {
+        let drinks: [LoggedDrink]
+        /// The 0 % drinks.
+        let alcoholFree: [LoggedDrink]
+    }
+
+    var snapshots: (key: SnapshotKey, value: Snapshots)?
     var report: (key: ReportKey, value: YourDrinksReport)?
 }
 
@@ -29,8 +35,9 @@ extension InsightsViewModel {
             today: today, density: modeDensity)
         if let cached = yourDrinksCache.report, cached.key == key { return cached.value }
         let previous = isAllTime ? nil : period.dateRange(offset: activeOffset - 1, now: now, calendar: calendar)
+        let snapshots = snapshots(for: key.snapshots)
         let report = YourDrinksReport(
-            drinks: snapshots(for: key.snapshots), period: period,
+            drinks: snapshots.drinks, alcoholFree: snapshots.alcoholFree, period: period,
             window: yourDrinksWindow(today: today, calendar: calendar), previous: previous, today: today,
             rule: alcoholFreeDayRule, density: key.density, calendar: calendar)
         yourDrinksCache.report = (key, report)
@@ -46,10 +53,12 @@ extension InsightsViewModel {
         return start <= end ? start...end : nil
     }
 
-    private func snapshots(for key: YourDrinksCache.SnapshotKey) -> [LoggedDrink] {
-        if let cached = yourDrinksCache.snapshots, cached.key == key { return cached.drinks }
-        let drinks = events.compactMap { LoggedDrink($0, calendar: key.calendar) }
-        yourDrinksCache.snapshots = (key, drinks)
-        return drinks
+    private func snapshots(for key: YourDrinksCache.SnapshotKey) -> YourDrinksCache.Snapshots {
+        if let cached = yourDrinksCache.snapshots, cached.key == key { return cached.value }
+        let snapshots = YourDrinksCache.Snapshots(
+            drinks: events.compactMap { LoggedDrink($0, calendar: key.calendar) },
+            alcoholFree: events.compactMap { LoggedDrink.alcoholFree($0, calendar: key.calendar) })
+        yourDrinksCache.snapshots = (key, snapshots)
+        return snapshots
     }
 }

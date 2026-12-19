@@ -9,6 +9,8 @@ files:
   - drinkpulse/Domain/AlcoholFreeDayRule.swift
 ---
 
+**Status:** built as plan 0054 (2026-12-19) on `feature/alcohol-free-drinks`. The final rules are in `docs/domain.md`.
+
 ## Problem
 
 The owner wants to honour alcohol-free drinks (beer, whiskey and so on) in Insights: they are a good sign. Your Drinks

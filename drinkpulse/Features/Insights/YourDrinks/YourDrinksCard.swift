@@ -1,17 +1,25 @@
 import SwiftUI
 
-/// The entry card in Insights: the three most logged drinks of the period. The whole card opens
-/// `YourDrinksView`.
+/// The entry card in Insights: the three most logged drinks of the period, then its alcohol-free
+/// drinks in one sentence. The whole card opens `YourDrinksView`.
 struct YourDrinksCard: View {
     let vm: InsightsViewModel
 
     var body: some View {
+        let report = vm.yourDrinks
         NavigationLink {
             YourDrinksView(vm: vm)
         } label: {
             GroupBox {
                 VStack(spacing: 12) {
-                    ForEach(vm.yourDrinks.top.prefix(3), id: \.self) { row($0) }
+                    ForEach(report.top.prefix(3), id: \.self) { row($0) }
+                    if let drinks = report.alcoholFreeDrinks {
+                        if report.hasDrinks { Divider() }
+                        Text(vm.alcoholFreeDrinksTotals(drinks))
+                            .foregroundStyle(report.hasDrinks ? Color.dpSecondaryText : .primary)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
                 .padding(.top, 4)
             } label: {
@@ -44,6 +52,18 @@ struct YourDrinksCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "\(vm.drinkName(drink)), \(vm.loggedText(drink))"))
+    }
+}
+
+#Preview("With alcohol-free drinks") {
+    NavigationStack {
+        ScrollView { YourDrinksCard(vm: .alcoholFreePreview(withOtherDrinks: true)).padding() }.brandBackground()
+    }
+}
+
+#Preview("Only alcohol-free drinks") {
+    NavigationStack {
+        ScrollView { YourDrinksCard(vm: .alcoholFreePreview(withOtherDrinks: false)).padding() }.brandBackground()
     }
 }
 

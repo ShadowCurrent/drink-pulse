@@ -72,6 +72,31 @@ extension InsightsViewModel {
         return String(format: tenths == tenths.rounded() ? "%.0f" : "%.1f", tenths)
     }
 
+    // MARK: - Alcohol-free drinks
+
+    /// The drinks with alcohol, or the alcohol-free ones when there is nothing else.
+    func yourDrinksHeading(_ report: YourDrinksReport) -> String {
+        if !report.hasDrinks, let drinks = report.alcoholFreeDrinks { return alcoholFreeDrinksTotals(drinks) }
+        return yourDrinksTotals(report)
+    }
+
+    /// "3 alcohol-free drinks on 2 days"
+    func alcoholFreeDrinksTotals(_ drinks: AlcoholFreeDrinks) -> String {
+        String(format: String(localized: "insights.yourDrinks.totals"),
+               String(localized: "insights.yourDrinks.phrase.alcoholFreeDrinks \(drinks.count)"),
+               String(localized: "insights.yourDrinks.phrase.days \(drinks.days)"))
+    }
+
+    func alcoholFreeDrinksFigure(_ drinks: AlcoholFreeDrinks) -> YourDrinksFigure {
+        YourDrinksFigure(
+            value: "\(drinks.count)",
+            unit: drinks.count == 1 ? String(localized: "insights.yourDrinks.unit.drink")
+                : String(localized: "insights.yourDrinks.unit.drinks"),
+            caption: String(format: String(localized: "insights.yourDrinks.alcoholFreeDrinks.caption"),
+                            String(localized: "insights.yourDrinks.phrase.days \(drinks.days)"),
+                            drinkName(drinks.top)))
+    }
+
     // MARK: - How you drink
 
     func typicalDayFigure(_ habits: DrinkingHabits) -> YourDrinksFigure {

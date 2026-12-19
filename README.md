@@ -17,17 +17,19 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 - Drum-roll pickers for volume, ABV, and quantity with a live Pure Alcohol readout
 - Optional price field per entry, with a per-drink currency override (saved with the price)
 - Optional custom name per drink (generic placeholder; overrides the serving-derived name)
+- Low- and no-alcohol drinks: strength from 0 %, with one-tap "0.0%" and "≤0.5%" that bring back the earlier strength
 - ABV precision configurable (0.5 % or 0.1 % steps); a stored strength such as 5.25 % is always shown and kept exactly
 
 ### Today
 - Hero with pure alcohol today, the daily limit, today's status (Within / Close to / Over Limit) and a risk-coloured arc
-- Calories and drink-count tiles; alcohol-free streak and alcohol-free-days-this-month tiles
+- Calories and drink-count tiles (0 % drinks are not counted); alcohol-free streak and alcohol-free-days-this-month tiles
 - Guideline Limits: Today / 7-day / 30-day gauges vs guideline limit
 - This Week bar chart with risk colours, daily-% annotations and a daily-limit line
 - Over Weekly Limit card when the rolling 7-day total is over the weekly limit
 
 ### History
 - Consumption events grouped by day, newest first, with each day's drink count and total
+- Drinks with 0 % and up to 0.5 % carry a small "0.0%" or "≤0.5%" label
 - Tap to open Edit Drink (pushed, with Log Again and Delete); swipe right to Log Again, swipe left to Delete; long-press for Log Again / Delete
 - Search the list by drink name across your whole history, with All / Named / Unnamed scopes
 - Calendar view with a risk mark per day (system calendar)
@@ -38,7 +40,7 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 - Health Impact (heavy days, calories, alcohol-free days, longest streak, highest day, spend),
   weekday patterns, guideline comparison gauges (WHO, UK, DE, US, AU, CA)
 - Your Drinks: a card with the most logged drinks opens a screen with what and how you drink, how it is going
-  (change by drink type, alcohol-free time, lightest and heaviest month) and two converters (a walk, a glass)
+  (change by drink type, alcohol-free time, alcohol-free drinks, lightest and heaviest month) and two converters (a walk, a glass)
 - Empty state with Log a Drink before the first drink; VoiceOver announces each period change
 
 ### Settings
@@ -49,7 +51,7 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 - Currency (default for new drink prices; overridable per drink)
 - ABV picker precision
 - Notifications: opt-in log reminder with a time and weekday picker and opt-in weekly summary (both off by default)
-- Apple Health: opt-in write-back of logged drinks as Alcohol Consumption (off by default; also offered during onboarding)
+- Apple Health: opt-in write-back of logged drinks as Alcohol Consumption (off by default; also offered during onboarding; 0 % drinks are not written)
 - Data: export all data (JSON), import DrinkPulse backup, import from DrinkControl, delete all data
 - App version: version and build number at the bottom of Settings (Debug builds also show a Debug marker and the build time)
 

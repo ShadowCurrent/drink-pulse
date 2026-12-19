@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-/// Where the difference came from, alcohol-free time, lightest and heaviest month.
+/// Where the difference came from, alcohol-free time and drinks, lightest and heaviest month.
 struct HowItsGoingSection: View {
     let vm: InsightsViewModel
     let report: YourDrinksReport
@@ -10,6 +10,7 @@ struct HowItsGoingSection: View {
         StatSection(title: "insights.yourDrinks.section.going") {
             if let change = report.change { whatChanged(change) }
             if let time = report.alcoholFree { alcoholFree(time) }
+            if let drinks = report.alcoholFreeDrinks { AlcoholFreeDrinksCard(vm: vm, drinks: drinks) }
             if let extremes = report.extremes { lightestAndHeaviest(extremes) }
         }
     }

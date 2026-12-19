@@ -44,3 +44,28 @@ Append-only. Never edit or delete previous entries.
   as a warning; Add Drink step 2 audits the same row without an exemption.
 - Runs on the final code: `LowAlcoholUITests` with the five unit classes 100/100, `DrinkServingRowsUITests` green, the Add Drink
   step 2 audits 3/3 and Edit Drink audits 3/3, `EditStrengthIntegrityUITests` 2/2, `AddDrinkTypeListUITests` 9/9.
+
+## 2026-12-19 — Task 3: Insights, Today, docs
+
+### Done
+- `AlcoholFreeDrinks` and `LoggedDrink.alcoholFree`, the report, the card under Alcohol-Free Time, the sentence on the entry
+  card, the heading, and the Today tile (D0054-1).
+- Red: 13 of 31 on skeletons, all in the new behaviour. Green: 132 of 132 with the older Your Drinks and Dashboard classes.
+- The UI flow of the plan (`test_alcoholFreeDrinks_areCountedApart_andKeepTheStreak`) was written with the views and passed on
+  its first run, so it was never seen red.
+
+### Deviations from plan
+- `LoggedDrink.init?` asks `LowAlcoholChoice` instead of `abv > 0`, so `init?` and `alcoholFree` can never both take a drink.
+- New dataset `alcoholfreedrinks`. `yourdrinkshistory` also got 2 Lager Zero yesterday, so the Your Drinks audit sees the card.
+- New class `HistoryLowAlcoholAuditUITests`: no earlier audit had a 0 % row. With a two-row list it reported the old
+  "No earlier entries" footer as `dynamicType`, not the row. It now uses a longer list, with no new exemption.
+
+### Verification (iPhone 18 Pro simulator, scoped runs)
+- Unit: 294/294. Coverage 100 % for `LowAlcoholChoice`, `AlcoholFreeDrinks`, `LoggedDrink`, `LowAlcoholToggle`,
+  `DrinkServingOptions`, `EventRowStrings`, `YourDrinksReport`, the report part of the view model and `DashboardViewModel`.
+- UI: `YourDrinksUITests` 7/7, `DashboardAlcoholFreeUITests` 1/1, two `DashboardUITests`, audits of Your Drinks 4/4, Insights 4/4,
+  History with a 0 % row 3/3, History 7/7.
+- `test_historyCalendar_standard_hasNoAuditIssues` failed once and passed on the repeat: `dynamicType` on the days 27 to 31 after
+  scrolling. The plan does not touch the calendar; the cause is not proven.
+- Two runs were cancelled because the Mac went to sleep; they were repeated.
+- Previews on iPhone 17e: form at XXX Large, Dark and AX5, History Dark, the Insights card Dark at AX5. Nothing is clipped.

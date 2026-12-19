@@ -100,7 +100,42 @@ final class YourDrinksUITests: XCTestCase {
         assertTotals("3 drinks on 1 day")
     }
 
+    /// Plan 0054: 1 Lager 3 days ago and 2 Lager Zero yesterday, then one more 0 % beer today.
+    func test_alcoholFreeDrinks_areCountedApart_andKeepTheStreak() throws {
+        launchAndOpenInsights(dataset: "alcoholfreedrinks")
+        app.segmentedControls.firstMatch.buttons.element(boundBy: 3).tap()
+        assertCard(contains: "2 alcohol-free drinks on 1 day")
+
+        app.buttons["Add Drink"].firstMatch.tap()
+        let beer = app.buttons["Beer"]
+        XCTAssertTrue(beer.waitForExistence(timeout: 5))
+        beer.tap()
+        let zero = app.buttons["drinkForm.zero"]
+        XCTAssertTrue(zero.waitForExistence(timeout: 5))
+        zero.tap()
+        app.buttons["drinkForm.confirm"].tap()
+        XCTAssertTrue(app.navigationBars["Insights"].waitForExistence(timeout: 5))
+        assertCard(contains: "3 alcohol-free drinks on 2 days")
+
+        openScreen()
+        assertTotals("1 drink on 1 day")
+        XCTAssertTrue(reveal(containing: "On 2 days. Most logged: Lager Zero.").exists)
+        assertNoRawStringKeys()
+
+        app.navigationBars["Your Drinks"].buttons["BackButton"].tap()
+        app.dpTab(UITestTabs.today).tap()
+        let streak = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH 'Alcohol-Free Streak'")).firstMatch
+        XCTAssertTrue(scroll(to: streak).exists)
+        XCTAssertTrue(streak.label.contains("2 days"), "A 0 % drink keeps the streak, got '\(streak.label)'")
+    }
+
     // MARK: - Helpers
+
+    private func assertCard(contains text: String, line: UInt = #line) {
+        let changed = expectation(for: NSPredicate(format: "label CONTAINS %@", text), evaluatedWith: card)
+        XCTAssertEqual(XCTWaiter().wait(for: [changed], timeout: 10), .completed, "Got '\(card.label)'", line: line)
+    }
 
     private var card: XCUIElement { app.buttons["insights.yourDrinks"] }
 
