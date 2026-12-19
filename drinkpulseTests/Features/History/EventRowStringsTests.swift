@@ -114,14 +114,48 @@ struct EventRowStringsTests {
         #expect(strings.accessibilityLabel.contains("5.25 percent ABV"))
     }
 
-    @Test func zeroAbvEvent_stillYieldsWellFormedStrings() throws {
+    @Test func zeroAbvEvent_stillYieldsAnAmount() throws {
         let c = try makeContainer()
-        let event = beer(abv: 0.0, in: c.mainContext)
-        let strings = EventRowStrings(event: event, unitContext: metricWho)
+        let strings = EventRowStrings(event: beer(abv: 0, in: c.mainContext), unitContext: metricWho)
 
-        #expect(!strings.amount.isEmpty)
-        #expect(!strings.subtitle.isEmpty)
         #expect(strings.amount == AlcoholUnit.standardDrinks.formattedValue(0, guideline: .who))
-        #expect(strings.subtitle.contains(String(format: "%.1f%%", 0.0)))
+    }
+
+    // MARK: - Low-alcohol marker
+
+    @Test(arguments: [
+        (0.0, LowAlcoholChoice.zero, "0.0 percent ABV"),
+        (0.005, LowAlcoholChoice.low, "0.5 percent ABV"),
+        (0.005.nextUp, LowAlcoholChoice.low, "0.5 percent ABV"),
+    ])
+    func marker_replacesTheStrength_whenItSaysTheSame(
+        abv: Double, marker: LowAlcoholChoice, spoken: String
+    ) throws {
+        let c = try makeContainer()
+        let event = beer(abv: abv, in: c.mainContext)
+        let strings = EventRowStrings(event: event, unitContext: metricWho)
+        let time = event.consumptionDate.formatted(.dateTime.hour().minute())
+
+        #expect(strings.marker == marker)
+        #expect(strings.subtitle == "\(UnitSystem.metric.formatVolume(500)) · \(time)")
+        #expect(strings.accessibilityLabel.components(separatedBy: spoken).count == 2)
+        #expect(strings.accessibilityLabel.components(separatedBy: "percent").count == 2)
+    }
+
+    @Test func marker_keepsTheRealStrength_belowHalfAPercent() throws {
+        let c = try makeContainer()
+        let strings = EventRowStrings(event: beer(abv: 0.003, in: c.mainContext), unitContext: metricWho)
+
+        #expect(strings.marker == .low)
+        #expect(strings.subtitle.contains(" · 0.3% · "))
+        #expect(strings.accessibilityLabel.components(separatedBy: "0.3 percent ABV").count == 2)
+    }
+
+    @Test func marker_isAbsent_forOtherStrengths() throws {
+        let c = try makeContainer()
+        let strings = EventRowStrings(event: beer(abv: 0.006, in: c.mainContext), unitContext: metricWho)
+
+        #expect(strings.marker == nil)
+        #expect(strings.subtitle.contains(" · 0.6% · "))
     }
 }

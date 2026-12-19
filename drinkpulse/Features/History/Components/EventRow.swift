@@ -33,15 +33,22 @@ struct EventRow: View {
                 .frame(width: iconWidth)
 
             VStack(alignment: .leading, spacing: 2) {
+                // A long name wraps; the capsule keeps its size. At AX sizes it goes under the name.
                 HStack(spacing: 4) {
                     Text(AttributedString(strings.name, emphasizing: searchQuery))
                         .font(.body)
+                    if let marker = strings.marker, !dynamicTypeSize.isAccessibilitySize {
+                        LowAlcoholMarker(choice: marker).padding(.leading, 2)
+                    }
                     if event.notes?.isEmpty == false {
                         Image(systemName: "note.text")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                             .accessibilityHidden(true)
                     }
+                }
+                if let marker = strings.marker, dynamicTypeSize.isAccessibilitySize {
+                    LowAlcoholMarker(choice: marker)
                 }
                 Text(strings.subtitle)
                     .font(.caption)
@@ -81,3 +88,23 @@ struct EventRow: View {
         EventRow(event: .previewSpirits, unitContext: RowUnitContext(nil))
     }
 }
+
+private struct LowAlcoholRowsPreview: View {
+    private let rows: [(String, Double)] = [
+        ("Lager Zero", 0), ("Light Beer", 0.005), ("Kombucha", 0.003),
+        ("A Very Long Name of an Alcohol-Free Beer", 0), ("Lager", 0.05),
+    ]
+
+    var body: some View {
+        List(rows, id: \.0) { name, abv in
+            EventRow(event: ConsumptionEvent(volumeMl: 500, abv: abv, category: .beer, icon: "🍺", customName: name),
+                     unitContext: RowUnitContext(alcoholUnit: .standardDrinks, guideline: .who, unitSystem: .metric))
+                .brandRowBackground()
+        }
+        .brandListBackground()
+    }
+}
+
+#Preview("Low alcohol") { LowAlcoholRowsPreview() }
+#Preview("Low alcohol · Dark") { LowAlcoholRowsPreview().preferredColorScheme(.dark) }
+#Preview("Low alcohol · AX5") { LowAlcoholRowsPreview().dynamicTypeSize(.accessibility5) }

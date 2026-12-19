@@ -57,3 +57,4 @@ Next number: **0054**
 | [0051](0051-cleanup/) | Port step 11: cleanup (delete unused glass / colour / title tokens, test-only VM members and 21 dead catalog keys; `Calendar.days(in:)` to Domain; plan 0050 minors; living docs; scoped tests only, no merge to `main`) | completed | small | 2026-11-26 |
 | [0052](0052-developer-menu/) | Debug-only Developer menu (Replay Onboarding as a rehearsal: no profile write, first-run entrance replays) and Debug-only `UITestSeed` (Release stub) | completed | small | 2026-11-26 |
 | [0053](0053-your-drinks/) | Your Drinks: Insights card and screen with drink statistics computed from the log; Guideline Comparison on the weekly limit with six guidelines | completed | large | 2026-12-18 |
+| [0054](0054-alcohol-free-drinks/) | Alcohol-free drinks: strength from 0 %, "Low or No Alcohol" capsules in Add / Edit Drink, marker in History, no Apple Health sample at 0 %, sentence and card in Your Drinks | in-progress | medium | 2026-12-19 |

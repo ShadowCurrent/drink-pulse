@@ -2595,6 +2595,28 @@
     "List" : {
 
     },
+    "lowAlcohol.low.accessibilityLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to 0.5 percent"
+          }
+        }
+      }
+    },
+    "lowAlcohol.zero.accessibilityLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 percent, alcohol-free"
+          }
+        }
+      }
+    },
     "onboarding.back" : {
       "extractionState" : "manual",
       "localizations" : {
