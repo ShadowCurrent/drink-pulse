@@ -7204,3 +7204,14 @@ iPhone. The titles stay (owner). **Verification:** scoped unit and UI runs.
 smaller than the true share; the figures are right. Rejected: a layer sized by area and the percentage in the caption.
 
 **Open:** the full suite was not run.
+
+## 2026-12-19 21:12 — Phase 14 device checks passed, UAT complete
+
+**What changed:** The six open UAT tests (24 to 29) were run on the owner's iPhone; 29 of 29 pass. No production code changed.
+File protection and the build identity were measured with a temporary diagnostic app, removed afterwards.
+
+**Decision (owner):** Test 24 passes per D-08. A rebuilt binary with the same `CFBundleVersion` retries a failed migration;
+reinstalling the same binary does not. Rejected: a retry after every reinstall.
+
+**Open:** not observed on a device: Save a Copy with three files, opening the real store after an unlock. New question: a backup
+export file was found in the app's temporary folder (open-questions.md).

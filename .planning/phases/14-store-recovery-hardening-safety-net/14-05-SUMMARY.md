@@ -197,14 +197,14 @@ status: complete
 
 ## Device checklist (owner, real iPhone)
 
-Each item is pending; the results go here and into open-questions.md.
+Done on 2026-12-19 (iPhone, iOS 27.3.0); details and limits are in 14-UAT.md, tests 24 to 29.
 
-1. A1: same `CFBundleVersion` reinstall after a forced `migrationFailed` marker retries.
-2. The locked variant.
-3. A3: Save a copy to Files.
-4. The mail fallback with Copy address.
-5. Share diagnostics contain no personal data.
-6. A2: the protection class on copies.
+1. A1: same `CFBundleVersion` reinstall after a forced `migrationFailed` marker retries. Passed for a rebuilt binary (D-08); reinstalling the same binary keeps the block.
+2. The locked variant. Passed with the Debug hook: the app retried by itself after a real unlock.
+3. A3: Save a copy to Files. Passed with the one synthetic file of the Debug hook.
+4. The mail fallback with Copy address. Passed.
+5. Share diagnostics contain no personal data. Passed.
+6. A2: the protection class on copies. Passed: every copy has the class of the live store.
 
 ## Next Phase Readiness
 

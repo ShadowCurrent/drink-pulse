@@ -190,16 +190,20 @@ owner to peak 4.5 x / persistent 3 x the store size, preflight 4.5 x.
 - REC-17 and Phase 15.1 await owner approval (14-CONTEXT "Deferred Ideas").
 - Restoring a pre-v1.5 `RecoveredStores/` snapshot from the app (Phase 15) and the onboarding /
   missing-profile case (OBS-C).
-- Owner device checks (iPhone, not the simulator), each recorded in 14-05-SUMMARY.md when done:
-  (1) research A1: reinstall the same CFBundleVersion from Xcode after a forced `migrationFailed`
-  marker and confirm the app retries; (2) locked device: launch via a background event before
-  first unlock if feasible, otherwise confirm the Unlock variant is unreachable in normal use;
-  (3) research A3: on a corrupt-file screen (Debug hook), Save a copy to Files writes the store
-  files into one Files folder; (4) with no mail account, Email the developer shows the support
-  address and Copy address; (5) Share Diagnostic Details opens the share sheet with text
-  containing no personal data; (6) research A2: copies carry the live store's protection class.
+- Not observed on a device (the six owner checks passed on 2026-12-19, 14-UAT.md): Save a Copy with all
+  three store files (the Debug hook creates one) and opening the real store after an unlock.
 - Deferred minors from the 14-04 and 14-05 final reviews (14-04-SUMMARY.md, 14-05-SUMMARY.md,
   "Deferred minors").
+
+## Backup export files may stay in the temporary folder (2026-12-19)
+
+**Question**: Does the Settings export still leave its JSON file, with the full history, in the app's `tmp` folder?
+
+**Current state**: `drinkpulse-backup-2026-11-25.json` (75 KB) was found there on the owner's iPhone on 2026-12-19.
+Only the name and size were read. `BackupExport` writes to the temporary folder. Whether the current flow removes the
+file was not tested. The folder is inside the app container and iOS may purge it at any time.
+
+**To resolve**: reproduce on the simulator with a test, then remove the file after the export ends or is cancelled.
 
 ## Weekly summary natural delivery not yet observed on device
 

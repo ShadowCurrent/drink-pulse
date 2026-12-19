@@ -68,8 +68,8 @@ evidence, per-build block, new-build retry) and the REC-16 disk use is measured 
 peak 4.5 x / persistent 3 x, preflight 4.5 x). Fixes: locked during the backup copy -> `locked`; a failed custom
 last stage is rolled back. ADR-0017, architecture, requirement and roadmap amendments written.
 
-- **Next:** close Phase 14 with `/gsd-verify-work 14`; owner device checks (open-questions.md); full-suite
-  decision; then Phase 15 (recovered-data UI).
+- **Done 2026-12-19:** UAT 29 of 29, device checks included.
+- **Next:** the phase verifier (14-VERIFICATION.md), full-suite decision, then Phase 15 (recovered-data UI).
 - **Open:** support address and App Store ID constant (release blockers); REC-17 and Phase 15.1 approval.
 
 ## Historical: v1.5 Phase 14, 14-04 (2026-12-12)
