@@ -7247,3 +7247,9 @@ would then lock out a healthy store. Accepted: after a restore cut off half way 
 the complete copy stays on disk until the next migration.
 
 **Verification:** test first, scoped unit tests.
+
+## 2026-12-20 — Phase 14: single-backup rule accepted after an unreadable state
+
+**Decision (owner):** a backup kept because the state file was unreadable is removed by the next migration with a readable state,
+which returns to one copy. This matters only after a restore cut off half way, when the older backup is the only complete copy.
+Rejected: protecting it until the user has handled it, now or before SchemaV6 (Phase 17). No code change.

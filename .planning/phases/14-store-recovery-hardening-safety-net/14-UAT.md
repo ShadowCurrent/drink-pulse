@@ -189,10 +189,16 @@ result: pass
 note: "Owner, 2026-12-19: accepted the current behaviour; the restore stays on the next launch. ROADMAP SC2 amended. No code change. ADR-0017 is frozen and already documents the timing."
 source: 14-VERIFICATION.md H1
 
+### 31. Decide whether the next migration may remove a backup kept under an unreadable state
+expected: The owner accepts that the next migration with a readable state goes back to a single backup, or asks for a longer protection.
+result: pass
+note: "Owner, 2026-12-20: accepted, no code change. Recorded in docs/DEVLOG.md."
+source: 14-VERIFICATION.md
+
 ## Summary
 
-total: 30
-passed: 30
+total: 31
+passed: 31
 issues: 0
 pending: 0
 skipped: 0
