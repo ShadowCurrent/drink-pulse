@@ -2,6 +2,16 @@
 
 _Update this file at the end of every session._
 
+## Quick task 261220-o00 done: unsaved changes in Add and Edit Drink (2026-12-20)
+
+Add Drink keeps a draft until the sheet closes, and closing it, or leaving Edit Drink, with unsaved changes asks first. A change
+that is put back does not ask. Edit Drink stores untouched fields exactly as they were. Rules in `docs/architecture.md`, decisions
+in `docs/DEVLOG.md`. Local commits, not pushed. Scoped tests green.
+
+- **Next:** Phase 15 (restore and surfacing): `/gsd-discuss-phase 15`.
+- The full suite was not run (recommended, owner decides); accessibility audits and `DrinkServingRowsUITests` not run either.
+- Open: VoiceOver escape gesture on a device (open-questions.md).
+
 ## Phase 14 complete: store recovery safety net (2026-12-20)
 
 Code review, all unit tests (before the last fixes) and verification are done; UAT 31 of 31. Verification found three gaps,
@@ -20,7 +30,6 @@ Most Logged now groups by category, name and strength. Rules in `docs/domain.md`
 
 - The full suite was not run (owner: scoped only); recommended before the milestone closes.
 - The local prototype branch `proto/alcohol-free-toggle` is no longer needed.
-- Next: the Add Drink draft (open-questions.md).
 
 ## Earlier task: Your Drinks built and accepted (2026-12-18)
 
@@ -38,7 +47,6 @@ The stored ABV is never rounded: History, Recent, history search and the wheels 
 untouched value is saved as it was. A type change in Edit Drink changes only the type and icon. All unit tests and
 the Add / Edit Drink accessibility audits are green; pushed.
 
-- **Next (accepted by the owner):** the Add Drink draft, see open-questions.md.
 - **Open:** the full UI suite was not run.
 
 ## Earlier quick task: 261218-ifg Add Drink history search (2026-12-18)

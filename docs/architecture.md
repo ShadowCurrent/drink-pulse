@@ -364,8 +364,25 @@ fails; quick 261205-fjy)
   another pick or a precision change (`DrinkServingOptions.abvValues(keeping:)`). `AlcoholStrength`
   (`Domain/`) is the only formatter (full value, at least one decimal, at most six, which drops
   floating-point noise) and gives the key that compares two strengths.
+- Unsaved changes (quick 261220-o00): both forms describe themselves as `DrinkFormValues`, and "changed" means that Save
+  would store something else (`isUnchanged(from:)`): trimmed name and notes, parsed price (`DrinkPrice`), the currency only with a
+  price, the date by minute, the strength by `AlcoholStrength.comparisonKey`. A change that is put back is no change. Both forms
+  save through the same `saved…` values, so the comparison and Save cannot drift apart.
+- Add Drink draft: `AddDrinkView` owns `AddDrinkDraft` (`@Observable`, in memory only) until the sheet closes; the list and step 2
+  read it from the environment. Going back to the list never asks and loses nothing. The same type or the same Recent / history row
+  again shows everything as it was; another type takes its own defaults plus every field the user changed; a row wins with its
+  volume, strength and name, but only on its own form: Beer at 12 %, then a row, then Beer shows 12 % again. While the draft
+  remembers any change, also one the open form does not show, the close button asks.
+- Guards: with changes, Add's close button (`DrinkTypeListView`) and Edit's Back button (`UnsavedEditGuard`) show an anchored
+  `confirmationDialog` with the one action "Discard Changes"; a tap outside cancels. The swipe down (`blocksSwipeToClose`,
+  `interactiveDismissDisabled`) and the swipes back (`navigationBarBackButtonHidden`) are blocked without a question. The HIG
+  (Sheets) wants a question there; this is a deliberate deviation, because SwiftUI does not report a blocked swipe. Without changes
+  everything closes at once. Edit's guard clears the focus first, because at AX5 the question does not fit above the keyboard.
 - Edit Drink's type, volume and strength live in `EditDrinkServing`, a value type. A type change changes only
-  the type and icon; a volume the new type lacks is offered as "Current". Step 2 and Edit share `DrinkServingSection` (wheels; at accessibility sizes
+  the type and icon; a volume the new type lacks is offered as "Current". The row of the stored type brings back the stored
+  category, icon and volume option ("Brandy & Cognac" stays Cognac for a Cognac event). Save (`DrinkFormValues.write(to:)`) writes
+  strength, date, price, name and notes only when they changed, so an untouched field keeps its exact stored value (seconds, a
+  price longer than its text). Step 2 and Edit share `DrinkServingSection` (wheels; at accessibility sizes
   `ServingOptionRow`s that push a `ServingOptionList`, value in `Color.dpSecondaryText`, 13-13), `DrinkServingOptions` (servings, kept "Current" volume, strength grid)
   and `PureAlcoholRow` (display-unit figure, numeric-text roll, none under Reduce Motion).
   Both confirm with `Button(role: .confirm)` (identifier `drinkForm.confirm`); there is no
@@ -394,7 +411,8 @@ fails; quick 261205-fjy)
   Edit Drink is pushed on History's stack (plan 0047): rows push `EditEventRoute(uuid:)`
   (the event's stable `uuid`; a fresh event's `persistentModelID` is temporary and changes on
   save), resolved by `EditEventDestination` with a live `@Query` on the `uuid` ("Drink
-  Deleted" placeholder if it is gone). Edit has system Back, a confirm button, Log Again (logs
+  Deleted" placeholder if it is gone). Edit has Back (the system button without changes, its own
+  asking button with changes), a confirm button, Log Again (logs
   the stored drink, discards unsaved edits) and Delete Drink (`confirmationDialog`), and pushes
   its type list through the History navigator (a UIKit push; Save, Log Again and Delete pop).
 - History container (plan 0045): an inset-grouped `List` with one `Section` per day; the header

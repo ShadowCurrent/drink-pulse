@@ -15,6 +15,7 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 - The same search finds drinks you named before, across your whole history, and reopens them with
   their usual volume, strength and name; the matching part of a name is bold, also in the History search
 - Drum-roll pickers for volume, ABV, and quantity with a live Pure Alcohol readout
+- Going back to the list keeps what you entered; closing with unsaved changes asks first
 - Optional price field per entry, with a per-drink currency override (saved with the price)
 - Optional custom name per drink (generic placeholder; overrides the serving-derived name)
 - Low- and no-alcohol drinks: strength from 0 %, with one-tap "0.0%" and "≤0.5%" that bring back the earlier strength
@@ -31,6 +32,7 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 - Consumption events grouped by day, newest first, with each day's drink count and total
 - Drinks with 0 % and up to 0.5 % carry a small "0.0%" or "≤0.5%" label
 - Tap to open Edit Drink (pushed, with Log Again and Delete); swipe right to Log Again, swipe left to Delete; long-press for Log Again / Delete
+- Leaving Edit Drink with unsaved changes asks first
 - Search the list by drink name across your whole history, with All / Named / Unnamed scopes
 - Calendar view with a risk mark per day (system calendar)
 

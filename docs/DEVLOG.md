@@ -7253,3 +7253,40 @@ the complete copy stays on disk until the next migration.
 **Decision (owner):** a backup kept because the state file was unreadable is removed by the next migration with a readable state,
 which returns to one copy. This matters only after a restore cut off half way, when the older backup is the only complete copy.
 Rejected: protecting it until the user has handled it, now or before SchemaV6 (Phase 17). No code change.
+
+## 2026-12-20 18:15 — Unsaved changes protection in Add Drink and Edit Drink (quick 261220-o00)
+
+**What changed:** Going back from step 2 of Add Drink lost every entry, and both forms closed without a word. Add Drink now keeps a
+draft until the sheet closes, and both forms ask before they drop changes.
+
+**Decisions (owner):**
+- D-01: pure SwiftUI, no new UIKit.
+- D-02: `confirmationDialog` anchored to X (Add) and Back (Edit), one action "Discard Changes"; a tap outside cancels.
+- D-03: with changes, the swipe down (Add) and the swipe back (Edit) are blocked without a question, a deliberate deviation from HIG
+  Sheets.
+- D-04: going back from step 2 to the list never asks; the draft lives until save or until the sheet closes.
+- D-05: without changes everything closes at once. Log Again still discards edits without asking (D0047-9).
+- D-06: the same entry again restores all changes; an entry wins with volume, strength and name only when the user comes from
+  another entry or from a plain type.
+- D-07: a change that is put back is no change, for every field.
+- D-08: X asks as long as the draft remembers any change, also when the form opened last is untouched.
+- D-09: touch and hold on Back in Edit's pushed lists is only checked and recorded.
+
+**Rejected:** an alert; asking on a swipe (SwiftUI does not report a blocked one); `dismissalConfirmationDialog` (not presented for a
+sheet swipe on iOS 27.3); dropping the user's picks after a detour through a Recent row; closing without a question after such a detour.
+
+**Fixed on the way, test first:** in Edit Drink, another type and back lost the stored icon; a Cognac event became Brandy through the
+"Brandy & Cognac" row; the stored volume left the wheel after another pick; saving dropped the seconds of the date and shortened a
+long price. "nan" and "inf" no longer count as a price. At AX5 the open keyboard cut off the message of Edit's question; the guard
+closes the keyboard first (a focus binding on the form did not clear it, on the form's rows it does).
+
+**Device checks (simulator, iOS 27.3):** iPhone 18 Pro at standard size and AX5, and iPhone Duo: both questions are anchored and fully
+readable, tabs stay hidden on Edit Drink. A minute changed and put back on the date picker leaves without a question. D-09 is no
+bypass: with changes the Back menu of the type list offers only "Edit Drink" ("History" appears only without changes), and at AX5 the
+Volume list shows the enlarged Back symbol instead of a menu.
+
+**Verification:** 169 unit tests of nine classes, 100 % line coverage of the seven logic files, `UnsavedChangesUITests`,
+`UnsavedEditUITests`, `AddDrinkFlowUITests` and `EditDrinkPushUITests` green, zero warnings. Not run: the full suite (proposed to the
+owner), the accessibility audits and `DrinkServingRowsUITests`.
+
+**Open:** VoiceOver escape gesture on a device; recheck `dismissalConfirmationDialog` on every new iOS (open-questions.md).

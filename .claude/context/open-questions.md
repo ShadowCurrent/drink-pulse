@@ -4,16 +4,13 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ---
 
-## Accepted next task: Add Drink draft (owner, 2026-12-18)
+## Unsaved changes: two rechecks (quick 261220-o00, 2026-12-20)
 
-An Add Drink draft that lives until save or until the sheet closes. Today, going back from step 2 to step 1 loses
-every change. Accepted behaviour after going back and choosing again:
-
-- **Same type:** all changes return.
-- **Other type:** volume and ABV that the user did not touch take the new type's defaults; every changed field stays.
-- **Recent or history row:** its volume, ABV and name win; notes, price, date and count stay.
-
-Not started. It follows the exact-strength task of 2026-12-18 (see DEVLOG).
+1. **On every new iOS: does `dismissalConfirmationDialog` (iOS 27.0) work for a sheet swipe?** Apple documents it for the window of a
+   view. On iOS 27.3 it is not presented for a swipe on a sheet, also not together with `interactiveDismissDisabled`. If it works one
+   day, the blocked swipe down in Add Drink can ask instead, as the HIG (Sheets) wants.
+2. **On a device: the VoiceOver escape gesture** (two-finger Z) must not skip the question, in Add Drink and in Edit Drink with
+   changes. Not checked; the simulator has no VoiceOver gestures. Only unsaved input is at risk.
 
 ---
 
