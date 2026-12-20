@@ -173,8 +173,8 @@ still open and now run on `main`. The onboarding audit class fails 3 of 4
   Drink step 2 placeholders at AX5); OBS-A and OBS-C briefs pending.
 - Code-review debt DL-O26 to DL-O35 (D11-35); WR-06 (colliding weekday
   axis initials at accessibility sizes) is a live accessibility defect.
-- Phase 10 WR-04: store recovery still fires on any `ModelContainer` open
-  error (owner decision pending).
+- Phase 10 WR-04 (store recovery fires on any `ModelContainer` open error) is
+  resolved since v1.5 Phase 14: no open error moves the store.
 
 **Older known tech debt (accepted, non-blocking):**
 - `DrinkTypePreset` `nonisolated` marking incomplete/inconsistent across
@@ -365,7 +365,9 @@ suppress entrance animation on first render of progress indicators (see
 Milestone v1.5 Reliability Hardening (scoped requirements in
 `.planning/REQUIREMENTS.md`):
 
-- [ ] Store recovery hardening (audit L1)
+- [ ] Store recovery hardening (audit L1) — safety net done in Phase 14
+      (REC-01..06, REC-11, REC-15, REC-16; 2026-12-20); restore and surfacing
+      remain for Phase 15
 - [ ] `HealthWriteHooks` save error handling (audit L2)
 - [x] Failing and flaky UI tests (audit L3) — Phase 13 (UIT-01..03; 2026-12-11)
 - [ ] Dashboard flash after Add Drink dismissal (audit L4, D1)
@@ -491,7 +493,9 @@ Milestone v1.5 Reliability Hardening (scoped requirements in
 | Phase 07 D-05: B9-3 guideline-picker Liquid Glass conversion runs inside 07-04 (not its own plan) | Small enough to sequence as 07-04's Task 4 rather than a separate wave | ✓ Good — shipped Phase 07 |
 | Phase 10 R1-WR-01: `HealthService.performUpdate` resolves the current Health sample by event uuid before updating (`e3359cd`) | Round-1 review found the update path could keep a stale sample; the F2 query-first fix had only been applied to remove | ✓ Good — owner accepted against prohibitions 10-05 P1 and 10-08 P1 (UAT round 2, 2026-11-10) |
 | Phase 10 WR-02/WR-03: weekly-summary scheduling skips the reschedule on fetch failure and uses a half-open week boundary (`f4e7e03`, `130589d`) | `try?` fetch failures produced wrong notification content or a silent cancel; the closed boundary left a 1-second gap | ✓ Good — owner accepted against prohibitions 10-06 P1 and 10-09 P1 (UAT round 2) |
-| Phase 10 WR-04: store recovery still fires on any `ModelContainer` open error | Collision and partial-move parts fixed (`cebe16b`); narrowing the trigger to an allowlist is a product decision | ⏳ Deferred — owner decision recorded; tracked in `.claude/context/open-questions.md` |
+| Phase 10 WR-04: store recovery still fires on any `ModelContainer` open error | Collision and partial-move parts fixed (`cebe16b`); narrowing the trigger to an allowlist is a product decision | ✓ Resolved — v1.5 Phase 14 (ADR-0017): no open error moves the store |
+| v1.5 Phase 14 (ADR-0017): diagnose a failed open, never move the store aside; verified backup before every migration; restore on the next launch | A failed container may still hold SQLite handles, so a restore in the same process can damage the files | ✓ Good — owner accepted the timing 2026-12-19 |
+| v1.5 Phase 14: an unreadable state file never costs an existing backup; the next migration with a readable state returns to one copy | A damaged state file alone must not lock out a healthy store | ✓ Good — owner accepted 2026-12-19 and 2026-12-20 |
 | v1.4 MOD-05: substantial API replacements need an owner-discussed decision brief before planning | Prevents silent rewrites during a platform migration; later discoveries return to the same gate | ✓ Good — C001–C013 and F2–F4 all went through briefs |
 | Phase 09 C013: revert the Dashboard container only; defer D1 | Root cause of the cross-tab glass flicker stayed inconclusive; no cure proposed | ⚠️ Revisit — flicker and simulator crash still open |
 | Phase 10 F2/F3: Health remove queries the current sample first; notification services use a lifecycle epoch | Edit-then-delete orphaned a Health sample; cancel-while-scheduling could remove a later request | ✓ Good — regression tests and Thread Sanitizer clean |
@@ -519,4 +523,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-11 after Phase 13*
+*Last updated: 2026-12-20 after Phase 14*

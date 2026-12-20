@@ -2,7 +2,17 @@
 
 _Update this file at the end of every session._
 
-## Alcohol-free drinks merged locally (2026-12-19)
+## Phase 14 complete: store recovery safety net (2026-12-20)
+
+Code review, all unit tests (before the last fixes) and verification are done; UAT 31 of 31. Verification found three gaps,
+fixed test-first on 2026-12-19: an empty open after a lost rollback, a silent failure of "Save a Copy to Files", and the
+loss of an older backup while the state file is unreadable. Details in `docs/DEVLOG.md`. Local commits, not pushed.
+
+- **Next:** Phase 15 (restore and surfacing): `/gsd-discuss-phase 15`.
+- The full suite was not run (owner: unit tests only); recommended before the milestone closes.
+- Release blockers: support address and App Store ID (open-questions.md).
+
+## Earlier task: alcohol-free drinks merged locally (2026-12-19)
 
 Plan 0054 is merged into the local `gsd/v1.5-reliability-hardening`, not pushed: strength from 0 %, "Low or No Alcohol"
 capsules in Add and Edit Drink, a label in History, no Apple Health sample at 0 %, and alcohol-free drinks in Your Drinks.

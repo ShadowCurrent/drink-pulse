@@ -2,46 +2,46 @@
 gsd_state_version: "1.0"
 milestone: v1.5
 milestone_name: Reliability Hardening
-current_phase: 14
-current_phase_name: "Store recovery hardening: safety net"
-status: verifying
-stopped_at: Completed 14-05-PLAN.md
-last_updated: "2026-12-18T12:36:25.820Z"
-last_activity: 2026-12-18
-last_activity_desc: Completed 14-01 (diagnose-only store open)
-state_head: c0dfe18ad95b9403263b9108b054fdbfe7c9ba5e
+current_phase: 15
+current_phase_name: "Store recovery: restore and surfacing"
+status: planning
+stopped_at: Phase 14 complete, ready to plan Phase 15
+last_updated: "2026-12-20T06:36:55.068Z"
+last_activity: 2026-12-20
+last_activity_desc: Phase 14 complete, transitioned to Phase 15
+state_head: 1e990cb2d7f089f5ef4584aaa65e885415e4a42c
 progress:
   total_phases: 7
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 26
   completed_plans: 26
-  percent: 29
+  percent: 43
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-11)
+See: .planning/PROJECT.md (updated 2026-12-20)
 
 **Core value:** Every logged drink and every guideline comparison stays accurate and private — on-device by default, with no account ever required.
-**Current focus:** Phase 14 — Store recovery hardening: safety net
+**Current focus:** Phase 15 — Store recovery: restore and surfacing
 
 ## Current Position
 
-Phase: 14 (Store recovery hardening: safety net) — EXECUTING
-Plan: 5 of 5 (14-01, 14-02 complete)
-Status: Phase complete — ready for verification
-Last activity: 2026-12-18 - Completed quick task 261218-ifg: Add Drink history search
+Phase: 15 — Store recovery: restore and surfacing
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-20 — Phase 14 complete, transitioned to Phase 15
 
-Progress: [███░░░░░░░] 29%
+Progress: [████░░░░░░] 43%
 
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 85 (GSD-tracked; 36 pre-GSD plans exist under docs/plans/)
+- Total plans completed: 90 (GSD-tracked; 36 pre-GSD plans exist under docs/plans/)
 - Average duration: N/A
 - Total execution time: N/A
 
@@ -62,6 +62,7 @@ Progress: [███░░░░░░░] 29%
 | 11 | 24 | - | - |
 | 12 | 6 | - | - |
 | 13 | 15 | - | - |
+| 14 | 5 | - | - |
 
 **Recent Trend:**
 
@@ -355,13 +356,11 @@ Items acknowledged and deferred at milestone close, most recent first.
 ## Session Continuity
 
 Last session: 2026-12-13T09:38:40.496Z
-Stopped at: Completed 14-05-PLAN.md
+Stopped at: Phase 14 complete, ready to plan Phase 15
 Resume file: None
 
 ## Operator Next Steps
 
-- Phase 14: 14-01 and 14-02 done (2026-12-12); next execute 14-03 inline in a new session
-- Phase 13: run the full suite in a new session (owner decision 2026-12-10), record it in 13-15-SUMMARY.md, then GSD verify Phase 13
-- Then Phase 14 (store recovery safety net)
-- Discuss Phase 12 with /gsd-discuss-phase 12 (owner decision D1 on read-only probes first), then /gsd-plan-phase 12
+- Phase 15: /gsd-discuss-phase 15, then /gsd-plan-phase 15
+- Full suite: recommended before the milestone closes (owner decides)
 - A3-1 (`#Index` on `consumptionDate`) is now Phase 17 as `SchemaV6` + `MigrationStage`, strictly after Phases 14 and 15

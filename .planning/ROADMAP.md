@@ -72,7 +72,7 @@ Full detail: `.planning/milestones/v1.4-ROADMAP.md`
 
 - [x] **Phase 12: Test foundation and error characterization** - Store-failure fixtures, measured iOS 27.2 error shapes, golden schema hashes and migration-plan tests (completed 2026-12-11)
 - [x] **Phase 13: UI-test stabilization** - Every failing or flaky L3 UI test classified and fixed or exempted with a stated reason; system UI matched by identifier (completed 2026-12-11)
-- [ ] **Phase 14: Store recovery hardening: safety net** - No automatic move-aside; classifier, pre-migration backup with rollback, persistent recovery state, retry and disk policy, blocking screen
+- [x] **Phase 14: Store recovery hardening: safety net** - No automatic move-aside; classifier, pre-migration backup with rollback, persistent recovery state, retry and disk policy, blocking screen (completed 2026-12-20)
 - [ ] **Phase 15: Store recovery: restore and surfacing** - Recovery notice, snapshot preview, merge restore, export, OBS-C empty state, profile consistency, Delete All Data cleanup
 - [ ] **Phase 16: Apple Health write reliability** - Save failures caught and logged by category, interleaved update/remove proven safe, explicit removal of all DrinkPulse samples
 - [ ] **Phase 17: SchemaV6 consumption-date index** - `SchemaV6` with a `MigrationStage` adds the `consumptionDate` index; fresh and upgraded installs match
@@ -179,7 +179,7 @@ Plans:
   4. The blocking screen offers "Check for update" (App Store page through `openURL`; hidden until the App Store ID is set, REC-15 as amended 2026-12-11), "Email the developer" (`mailto:` with diagnostics that contain no personal or health data) and "Share Diagnostic Details"; the app itself makes no network request.
   5. Each failure class has its documented retry policy, and a test proves peak extra disk usage during migration and repeated retries stays within 4.5 x the store size and persistent extra usage within 3 x (one verified backup, single latest copy, and only the latest failed copy).
 **Owner decisions (discuss-phase)**: D1 (probes; the newer-store guard is weaker without them, C4/C14), D2 (settled by REC-01: always ask first), D3 (recovery folders in device backups), D6 (retention rule), D8 (settled by REC-04: no migration without a backup), D9 (set-aside action for `unknown` failures), REC-16 retry policy per class and the 2–3× free-space factor; C13 (locked-device and disk-full shapes unverified, default "do not move").
-**Plans**: 5/5 plans executed
+**Plans**: 5/5 plans complete
 
 Plans:
 **Wave 1**
@@ -251,7 +251,7 @@ Plans:
 |-------|-----------|----------------|--------|-----------|
 | 12. Test foundation and error characterization | v1.5 | 6/6 | Complete    | 2026-12-11 |
 | 13. UI-test stabilization | v1.5 | 15/15 | Complete    | 2026-12-11 |
-| 14. Store recovery hardening: safety net | v1.5 | 5/5 | In Progress | - |
+| 14. Store recovery hardening: safety net | v1.5 | 5/5 | Complete    | 2026-12-20 |
 | 15. Store recovery: restore and surfacing | v1.5 | 0/TBD | Not started | - |
 | 16. Apple Health write reliability | v1.5 | 0/TBD | Not started | - |
 | 17. SchemaV6 consumption-date index | v1.5 | 0/TBD | Not started | - |

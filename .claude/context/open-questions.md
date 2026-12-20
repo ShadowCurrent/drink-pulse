@@ -173,7 +173,7 @@ container; recheck the manifest if that source changes.
 
 Phase 11 (2026-11-16): Listed in the Phase 11 debt ledger as DL-M01; not resolved in Phase 11.
 
-## Store recovery: what is left after Phase 14 (updated 2026-12-13)
+## Store recovery: what is left after Phase 14 (updated 2026-12-20)
 
 **Resolved by Phase 14 (ADR-0017):** "Store recovery fires on any ModelContainer open error" — no
 open error moves the store aside any more; a failed open shows a typed blocking screen; a migration
@@ -193,7 +193,9 @@ owner to peak 4.5 x / persistent 3 x the store size, preflight 4.5 x.
 - Not observed on a device (the six owner checks passed on 2026-12-19, 14-UAT.md): Save a Copy with all
   three store files (works on the simulator since 2026-12-19) and opening the real store after an unlock.
 - Deferred minors from the 14-04 and 14-05 final reviews (14-04-SUMMARY.md, 14-05-SUMMARY.md,
-  "Deferred minors").
+  "Deferred minors"), except the unreadable-state one, which was fixed on 2026-12-19.
+- Code review infos IN-01 and IN-02 (14-REVIEW.md), not scheduled.
+- `StartupErrorView` calls `StoreCopyExport.prepare` itself; the 14-03 rule wants that branch in the loader.
 
 ## Backup export files may stay in the temporary folder (2026-12-19)
 
