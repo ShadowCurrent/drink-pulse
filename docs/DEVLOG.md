@@ -7339,3 +7339,6 @@ body; added NFD, CRLF and ZWJ cases. Not run: the full suite (proposed to the ow
 
 **Open:** search speed on a device with a large history (macOS: 11.6 ms per keystroke for 1000 distinct non-ASCII names).
 Known limits: Danish "aa" = "å" and Cyrillic or Greek transliteration are not covered.
+
+**Owner decision (2026-12-20):** full suite skipped; all unit tests (1619) and the scoped UI classes above were green. Pushed and
+built on the owner's iPhone.
