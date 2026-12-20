@@ -26,6 +26,16 @@ import Testing
     }
 
     @Test(arguments: [
+        (ColorScheme.light, ColorSchemeContrast.standard, 0.06),
+        (.dark, .standard, 0.07),
+        (.light, .increased, 0.0),
+        (.dark, .increased, 0.0),
+    ])
+    func test_tintFraction_inSheet(_ scheme: ColorScheme, _ contrast: ColorSchemeContrast, _ expected: Double) {
+        #expect(Brand.tintFraction(scheme: scheme, contrast: contrast, isInSheet: true) == expected)
+    }
+
+    @Test(arguments: [
         (ColorScheme.light, ColorSchemeContrast.standard, 0.0),
         (.dark, .standard, 0.07),
         (.light, .increased, 0.0),

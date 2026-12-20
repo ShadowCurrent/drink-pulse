@@ -28,9 +28,14 @@ nonisolated enum Brand {
 
     /// Share of the accent mixed into the grouped page background: 6 % Light, 18 % Dark (the
     /// Dark base is pure black, so 10 % was invisible). Increase Contrast removes the tint.
-    static func tintFraction(scheme: ColorScheme, contrast: ColorSchemeContrast) -> Double {
+    /// A Dark sheet takes 7 %, like its rows: iOS gives it a brighter base (HIG Dark Mode,
+    /// "elevated"), on which 18 % turned slate blue and hid the rows (owner decision 2026-12-20).
+    static func tintFraction(
+        scheme: ColorScheme, contrast: ColorSchemeContrast, isInSheet: Bool = false
+    ) -> Double {
         guard contrast != .increased else { return 0 }
-        return scheme == .dark ? 0.18 : 0.06
+        guard scheme == .dark else { return 0.06 }
+        return isInSheet ? 0.07 : 0.18
     }
 
     /// Share of the accent mixed into the card / row surface: 7 % in Dark only (a neutral
@@ -38,6 +43,18 @@ nonisolated enum Brand {
     static func surfaceFraction(scheme: ColorScheme, contrast: ColorSchemeContrast) -> Double {
         guard contrast != .increased, scheme == .dark else { return 0 }
         return 0.07
+    }
+
+    /// The page colour, drawn by `BrandBackdrop`.
+    static func page(scheme: ColorScheme, contrast: ColorSchemeContrast, isInSheet: Bool = false) -> Color {
+        Color(uiColor: .systemGroupedBackground)
+            .mix(with: accent, by: tintFraction(scheme: scheme, contrast: contrast, isInSheet: isInSheet))
+    }
+
+    /// The card / row colour, drawn by `BrandSurface`.
+    static func surface(scheme: ColorScheme, contrast: ColorSchemeContrast) -> Color {
+        Color(uiColor: .secondarySystemGroupedBackground)
+            .mix(with: accent, by: surfaceFraction(scheme: scheme, contrast: contrast))
     }
 
     private static func hex(_ value: UInt32) -> Color {

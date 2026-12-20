@@ -20,6 +20,7 @@ struct AddDrinkView: View {
                 .presentationDragIndicator(.visible)
         }
         .environment(draft)
+        .environment(\.isInSheet, true)
     }
 }
 

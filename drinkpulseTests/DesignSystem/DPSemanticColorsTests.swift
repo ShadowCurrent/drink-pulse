@@ -10,8 +10,7 @@ import UIKit
 
     /// The Frost page as `BrandBackdrop` draws it with standard contrast.
     private func page(_ scheme: ColorScheme) -> Color.Resolved {
-        let fraction = Brand.tintFraction(scheme: scheme, contrast: .standard)
-        return resolved(Color(uiColor: .systemGroupedBackground).mix(with: Brand.accent, by: fraction), scheme)
+        resolved(Brand.page(scheme: scheme, contrast: .standard), scheme)
     }
 
     @Test(arguments: [ColorScheme.light, .dark])

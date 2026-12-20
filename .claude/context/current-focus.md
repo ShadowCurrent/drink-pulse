@@ -9,7 +9,8 @@ that is put back does not ask. Edit Drink stores untouched fields exactly as the
 in `docs/DEVLOG.md`. Local commits, not pushed. Scoped tests green.
 
 - **Next:** Phase 15 (restore and surfacing): `/gsd-discuss-phase 15`.
-- The full suite was not run (recommended, owner decides); accessibility audits and `DrinkServingRowsUITests` not run either.
+- Follow-up the same evening: in Dark Mode the Add Drink sheet takes a weaker tint, so its rows stand out (DEVLOG 21:05).
+- The full suite was not run (recommended, owner decides). The Add and Edit Drink audits and `DrinkServingRowsUITests` are green.
 - Open: VoiceOver escape gesture on a device (open-questions.md).
 
 ## Phase 14 complete: store recovery safety net (2026-12-20)

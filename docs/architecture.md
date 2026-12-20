@@ -52,6 +52,10 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   `brandListBackground()` + `brandRowBackground()` (List / Form screens). The page mixes the
   grouped background with the accent by `Brand.tintFraction`, the card / row surface by
   `Brand.surfaceFraction`. Increase Contrast removes both (fraction 0).
+- **Sheets are one step brighter in Dark** (HIG Dark Mode, "elevated" backgrounds), so their page takes
+  a smaller share of the accent (7 %, not 18 %). Set `.environment(\.isInSheet, true)` on the
+  `NavigationStack` of every sheet with the Frost background; today only Add Drink is one. Pinned by
+  `BrandSheetColorsTests` and `AddDrinkColorsUITests`.
 - **Hero** colours: `Brand.heroMesh(for:)` and `Brand.ink(for:)` (navy on the Light mesh, >= 7:1;
   white on the Dark mesh, >= 4.5:1).
 - **Icons** keep their natural colours; one colour per concept.

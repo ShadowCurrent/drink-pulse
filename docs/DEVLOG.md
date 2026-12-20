@@ -7290,3 +7290,19 @@ Volume list shows the enlarged Back symbol instead of a menu.
 owner), the accessibility audits and `DrinkServingRowsUITests`.
 
 **Open:** VoiceOver escape gesture on a device; recheck `dismissalConfirmationDialog` on every new iOS (open-questions.md).
+
+## 2026-12-20 21:05 — Add Drink colours in Dark Mode
+
+**What changed:** In Dark Mode the Add Drink page was slate blue (#242E3E) and its rows (#2E323A) hardly stood out (1.07:1). Add
+Drink is a sheet, and iOS gives sheets brighter "elevated" system backgrounds; our 18 % accent tint was chosen for the black page of
+a pushed screen. A Dark sheet now takes 7 %, like its rows: page #1F232A, rows #2E323A. Pushed screens, Light and Increase Contrast
+are unchanged. The bug was older than quick 261220-o00 (screenshots of 8845d302 show the same colours).
+
+**Decision (owner):** keep the elevated colours with a weaker tint. Rejected: the exact colours of Edit Drink in the sheet. It was
+built and tested first, but HIG Dark Mode prefers the system backgrounds, and a black sheet hardly separates from the dimmed screen.
+
+**Sources:** HIG Dark Mode (base and elevated backgrounds); Material 2 dark theme (higher surfaces are lighter; 8 % brand overlay in
+its example); WCAG 1.4.3 and 1.4.11. `EnvironmentValues` has no value for the elevated level, so `AddDrinkView` sets `isInSheet`.
+
+**Contrast in the sheet (page / row):** primary text 15.8 / 12.9; rows against the page 1.23:1, the system's own sheets 1.22:1.
+Placeholders stay at the system's level (about 2.4:1), also before this change.
