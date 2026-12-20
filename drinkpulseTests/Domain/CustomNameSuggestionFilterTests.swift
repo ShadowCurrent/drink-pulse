@@ -25,6 +25,18 @@ struct CustomNameSuggestionFilterTests {
         #expect(result.isEmpty)
     }
 
+    // MARK: - Same matching as the other searches (SearchTextMatcher)
+
+    @Test func suggestions_ignoreDiacritics() {
+        let result = CustomNameSuggestionFilter.suggestions(for: "zyw", in: ["Żywiec", "Tyskie"])
+        #expect(result == ["Żywiec"])
+    }
+
+    @Test func suggestions_matchSpelledOutUmlauts() {
+        let result = CustomNameSuggestionFilter.suggestions(for: "koest", in: ["Köstritzer", "Tyskie"])
+        #expect(result == ["Köstritzer"])
+    }
+
     // MARK: - Case-insensitive duplicate collapse
 
     @Test func suggestions_collapsesCaseInsensitiveDuplicates() {

@@ -23,6 +23,8 @@ import Testing
         ("Tyskie", "  tys ", "Tys"),       // the filters trim the query too
         ("Tyskie", "tyskie", "Tyskie"),
         ("Pils Pils", "pils", "Pils"),     // first match only
+        ("Köstritzer", "koest", "Köst"),   // umlaut spelled out (SearchTextMatcher)
+        ("Łomża", "lomza", "Łomża"),       // letter without a decomposition
     ])
     func matchIsBold_inTheNamesOwnSpelling(name: String, query: String, expected: String) {
         #expect(boldParts(name, query: query) == [expected])

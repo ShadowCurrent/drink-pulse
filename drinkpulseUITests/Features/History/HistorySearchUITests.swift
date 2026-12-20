@@ -2,7 +2,7 @@ import XCTest
 
 /// History List search by custom name (plan-0039). The search is a UISearchController since ADR-0015.
 ///
-/// Dataset `search`: "Guinness" today (500 ml), "Tyskie" 200 days ago
+/// Dataset `search`: "Guinness" today (500 ml), "Tyskie" and "Köstritzer" 200 days ago
 /// (500 ml, outside the list window) and an unnamed 330 ml beer today.
 /// System search controls (clear, Cancel) are matched by element type and position, never by
 /// label (the simulator locale is Polish); the field and the List / Calendar control are matched
@@ -97,6 +97,15 @@ final class HistorySearchUITests: XCTestCase {
         search("tysk")
         XCTAssertTrue(row(containing: "Tyskie").waitForExistence(timeout: 5),
                       "Search should find Tyskie, logged 200 days ago (outside the list window)")
+    }
+
+    /// Spelled-out umlauts match (SearchTextMatcher): "koest" finds "Köstritzer", not "Tyskie".
+    func test_search_spelledOutUmlaut_findsUmlautName() throws {
+        launchAndOpenHistory()
+        search("koest")
+        XCTAssertTrue(row(containing: "Köstritzer").waitForExistence(timeout: 5),
+                      "Search 'koest' should find Köstritzer")
+        XCTAssertFalse(row(containing: "Tyskie").exists, "Search 'koest' should not list Tyskie")
     }
 
     func test_returnKey_dismissesKeyboard_andKeepsQuery() throws {

@@ -183,14 +183,14 @@ extension UITestSeed {
         }
     }
 
-    /// Dataset `search` (plan-0039): "Guinness" today, "Tyskie" 200 days ago
+    /// Dataset `search` (plan-0039): "Guinness" today, "Tyskie" and "Köstritzer" 200 days ago
     /// (outside the 90-day list window) and an unnamed 330 ml beer today.
     @MainActor
     static func seedSearchEvents(into context: ModelContext) {
         let cal = Calendar.current
         let startOfToday = cal.startOfDay(for: .now)
         let seeds: [(name: String?, daysAgo: Int, volumeMl: Double)] = [
-            ("Guinness", 0, 500), ("Tyskie", 200, 500), (nil, 0, 330),
+            ("Guinness", 0, 500), ("Tyskie", 200, 500), ("Köstritzer", 200, 500), (nil, 0, 330),
         ]
         for seed in seeds {
             guard

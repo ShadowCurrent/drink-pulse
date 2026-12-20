@@ -1,8 +1,8 @@
 import SwiftUI
 import SwiftData
 
-/// Unpaginated History results for an active search. The predicate comes
-/// from `HistorySearchFilter` and covers the whole history (no list window).
+/// Unpaginated History results for an active search. The fetch and the text match come
+/// from `HistorySearchFilter` and cover the whole history (no list window).
 struct HistorySearchResultsQueryView: View {
     @Query private var events: [ConsumptionEvent]
 
@@ -30,9 +30,14 @@ struct HistorySearchResultsQueryView: View {
 
     private var unitContext: RowUnitContext { RowUnitContext(profile) }
 
+    /// The fetched events whose name matches the text. The text match runs in memory, so the
+    /// fetch does not change while the user types: the sections follow this list, not `events`.
+    private var matchingEvents: [ConsumptionEvent] { filter.apply(to: events) }
+
     var body: some View {
+        let matches = matchingEvents
         Group {
-            if events.isEmpty {
+            if matches.isEmpty {
                 // A ScrollView, not a List overlay, so the empty state can
                 // grow with Dynamic Type instead of clipping (audit). Anchored to the top:
                 // the page does not move above the keyboard (13-13, V4).
@@ -48,10 +53,10 @@ struct HistorySearchResultsQueryView: View {
             }
         }
         .accessibilityIdentifier("history.search.results")
-        .onChange(of: events.map(\.uuid), initial: true) { _, _ in refreshSections() }
-        .onChange(of: events.map(\.modifiedDate)) { _, _ in refreshSections() }
+        .onChange(of: matches.map(\.uuid), initial: true) { _, _ in refreshSections(matches) }
+        .onChange(of: matches.map(\.modifiedDate)) { _, _ in refreshSections(matches) }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
-            refreshSections()
+            refreshSections(matches)
         }
     }
 
@@ -113,8 +118,8 @@ struct HistorySearchResultsQueryView: View {
         }
     }
 
-    private func refreshSections() {
-        sections = vm.daySections(events)
+    private func refreshSections(_ matches: [ConsumptionEvent]) {
+        sections = vm.daySections(matches)
     }
 }
 

@@ -93,6 +93,19 @@ final class AddDrinkTypeListUITests: XCTestCase {
                        "A history match is a result, also when no type matches")
     }
 
+    /// Spelled-out umlauts match (SearchTextMatcher). No type matches "koest", so this also pins
+    /// that the no-results overlay stays away while the history has a match.
+    func test_search_spelledOutUmlaut_listsPastDrink_withoutEmptyState() throws {
+        launch(extraArguments: ["-dp_uitest_dataset", "historysearch"])
+        openAddDrink()
+        search(for: "koest")
+        let row = historyRows.matching(NSPredicate(format: "label CONTAINS %@", "Köstritzer")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "'koest' should list the past Köstritzer")
+        XCTAssertEqual(historyRows.count, 1, "Only Köstritzer should match 'koest'")
+        XCTAssertFalse(app.descendants(matching: .any)["addDrink.searchEmpty"].exists,
+                       "A history match is a result: no empty state")
+    }
+
     func test_historyRow_opensStep2_withNameServingAndStrength() throws {
         launch(extraArguments: ["-dp_uitest_dataset", "historysearch"])
         openAddDrink()

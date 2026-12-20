@@ -22,12 +22,12 @@ extension DrinkTypeGroup {
         }
     }
 
-    /// The group's presets whose name contains `query` (case- and diacritic-insensitive, locale
-    /// aware). A blank query matches everything.
+    /// The group's presets whose name contains `query` by the `SearchTextMatcher` rules (case,
+    /// diacritics, spelled-out umlauts, locale). A blank query matches everything.
     func presets(matching query: String) -> [DrinkTypePreset] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return presets }
-        return presets.filter { $0.name.localizedStandardContains(trimmed) }
+        return presets.filter { SearchTextMatcher.matches($0.name, query: trimmed) }
     }
 
     /// The category whose row represents `category` in the list: `.cognac` is shown as the

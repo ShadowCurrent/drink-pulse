@@ -18,7 +18,7 @@ nonisolated enum CustomNameSuggestionFilter {
             let dedupKey = trimmed.lowercased()
             guard !seen.contains(dedupKey) else { continue }
 
-            guard trimmed.localizedCaseInsensitiveContains(query) else { continue }
+            guard SearchTextMatcher.matches(trimmed, query: query) else { continue }
             guard trimmed.caseInsensitiveCompare(query) != .orderedSame else { continue }
 
             seen.insert(dedupKey)
