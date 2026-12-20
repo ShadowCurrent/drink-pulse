@@ -359,7 +359,15 @@ fails; quick 261205-fjy)
   used one on a tie); newest first, at most 10. `ContentUnavailableView.search` shows only when neither
   the types nor the history match (`HistoryNoMatchOverlay`). In every search result row (types, "From your
   history", History List search) the first match in the name is bold: `AttributedString(_:emphasizing:)`
-  (`DesignSystem/`), same matching rules as the filters. Step 2
+  (`DesignSystem/`). Every name search (types, "From your history", History List search, the
+  custom-name suggestions in Edit Drink) and the bold part use one match, `SearchTextMatcher`
+  (`Domain/`, quick 261220-umx): first `localizedStandardRange(of:)` (case, diacritics, locale),
+  then text and query folded by the ICU `de-ASCII` transform, so a spelled-out umlaut matches
+  ("koest" finds "Köstritzer", "weiss" finds "Weiß") and so do letters with no decomposition
+  ("lomza" finds "Łomża"). The bold range maps back to the name's own spelling; a folded hit must
+  start at a character's start ("e" does not match the "oe" of "ö"). A SwiftData predicate cannot
+  call the matcher, so `HistorySearchFilter.predicate` narrows by scope only (a text query fetches
+  named events) and `HistorySearchFilter.apply(to:)` matches the text in memory. Step 2
   `DrinkDetailInputView(preset:prefill:dismissSheet:)` takes an optional `DrinkPrefill` (volume,
   strength, name) from a Recent or history row.
 - Stored strength (owner decision 2026-12-18): the stored ABV is the truth and is never rounded; the

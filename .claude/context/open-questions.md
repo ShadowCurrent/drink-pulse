@@ -4,6 +4,13 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ---
 
+## Search speed on a device (quick 261220-umx, 2026-12-20)
+
+History and the Add Drink "From your history" search now fetch every named event and match the text in memory
+(`SearchTextMatcher`, each distinct name once). On macOS: 1.2 ms per keystroke for 1000 distinct ASCII names, 11.6 ms for 1000
+distinct non-ASCII names. Not measured on an iPhone. Check once with a large history (Instruments, Time Profiler); if it stutters,
+cache the folded form per name.
+
 ## Unsaved changes: two rechecks (quick 261220-o00, 2026-12-20)
 
 1. **On every new iOS: does `dismissalConfirmationDialog` (iOS 27.0) work for a sheet swipe?** Apple documents it for

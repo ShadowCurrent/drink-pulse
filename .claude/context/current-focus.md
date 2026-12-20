@@ -2,7 +2,16 @@
 
 _Update this file at the end of every session._
 
-## Quick task 261220-o00 done: unsaved changes in Add and Edit Drink (2026-12-20)
+## Quick task 261220-umx done: search matches spelled-out umlauts (2026-12-20)
+
+Every name search and its bold part use `SearchTextMatcher`: "koest" finds "Köstritzer", "lomza" finds "Łomża". History matches the
+text in memory after a scope-only fetch. Rules in `docs/architecture.md`, decisions in `docs/DEVLOG.md`. Local commit, not pushed.
+
+- **Next:** Phase 15 (restore and surfacing): `/gsd-discuss-phase 15`.
+- The full suite was not run (proposed, owner decides). All unit tests and the scoped UI classes are green.
+- Open: search speed on a device with a large history (open-questions.md).
+
+## Earlier quick task: 261220-o00 unsaved changes in Add and Edit Drink (2026-12-20)
 
 Add Drink keeps a draft until the sheet closes, and closing it, or leaving Edit Drink, with unsaved changes asks first. A change
 that is put back does not ask. Edit Drink stores untouched fields exactly as they were. Rules in `docs/architecture.md`, decisions

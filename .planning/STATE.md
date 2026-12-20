@@ -8,7 +8,7 @@ status: planning
 stopped_at: Phase 14 complete, ready to plan Phase 15
 last_updated: "2026-12-20T17:24:15.902Z"
 last_activity: 2026-12-20
-last_activity_desc: Completed quick task 261220-o00 (unsaved changes protection)
+last_activity_desc: Completed quick task 261220-umx (search matches spelled-out umlauts)
 state_head: b2a79d7dce3a602ab227f373dc6d3dd5763caa5b
 progress:
   total_phases: 7
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 Phase: 15 — Store recovery: restore and surfacing
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-20 - Completed quick task 261220-o00: Unsaved changes protection in Add Drink and Edit Drink
+Last activity: 2026-12-20 - Completed quick task 261220-umx: Search matches spelled-out umlauts
 
 Progress: [████░░░░░░] 43%
 
@@ -303,6 +303,7 @@ Recent decisions affecting future work:
 | 261216-i0q | Weekday picker for the log reminder (Settings > Notifications) | 2026-12-16 | 07a0dd09 | [261216-i0q-reminder-weekdays-picker](./quick/261216-i0q-reminder-weekdays-picker/) |
 | 261218-ifg | Add Drink search finds past drinks from the history; step 2 keeps their strength | 2026-12-18 | c0dfe18a | [261218-ifg-add-drink-search-past-drinks-from-histor](./quick/261218-ifg-add-drink-search-past-drinks-from-histor/) |
 | 261220-o00 | Unsaved changes protection in Add Drink and Edit Drink: finish the existing prototype | 2026-12-20 | b2a79d7d | [261220-o00-unsaved-changes-protection-in-add-drink-](./quick/261220-o00-unsaved-changes-protection-in-add-drink-/) |
+| 261220-umx | Search matches spelled-out umlauts (oe = ö) and letters like ł, with the bold part, in every name search | 2026-12-20 | b2e61177 | [261220-umx-search-matches-spelled-out-umlauts](./quick/261220-umx-search-matches-spelled-out-umlauts/) |
 
 ### Roadmap Evolution
 

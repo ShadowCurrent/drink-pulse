@@ -14,6 +14,7 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
   and up to three Recent drinks that reopen with their serving and strength
 - The same search finds drinks you named before, across your whole history, and reopens them with
   their usual volume, strength and name; the matching part of a name is bold, also in the History search
+- Searches ignore case and accents and accept spelled-out umlauts: "koest" finds "Köstritzer", "lomza" finds "Łomża"
 - Drum-roll pickers for volume, ABV, and quantity with a live Pure Alcohol readout
 - Going back to the list keeps what you entered; closing with unsaved changes asks first
 - Optional price field per entry, with a per-drink currency override (saved with the price)

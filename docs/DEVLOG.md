@@ -7306,3 +7306,36 @@ its example); WCAG 1.4.3 and 1.4.11. `EnvironmentValues` has no value for the el
 
 **Contrast in the sheet (page / row):** primary text 15.8 / 12.9; rows against the page 1.23:1, the system's own sheets 1.22:1.
 Placeholders stay at the system's level (about 2.4:1), also before this change.
+
+## 2026-12-20 22:46 — Search matches spelled-out umlauts (quick task 261220-umx)
+
+**What changed:** every name search (Add Drink types, "From your history", History List search, Edit Drink name suggestions) and
+the bold part of a result use one match, `SearchTextMatcher` (`Domain/`). "koest" finds "Köstritzer" and bolds "Köst"; "weiss"
+finds "Weiß"; "köst" finds "Koestritzer"; "lomza" finds "Łomża". Before, only diacritics without their marks matched ("kost").
+
+**How:** first `localizedStandardRange(of:)`, then text and query folded by the ICU `de-ASCII` transform, the text one character
+at a time with a map back to the original characters, so the bold range keeps the name's own spelling. A folded hit must start at
+a character's start ("e" alone does not find "Köln") and may end inside one ("loewenbra" keeps "Löwenbräu" while typing).
+
+**Decisions:**
+- Owner: the custom-name suggestions use the same match (they now also ignore diacritics).
+- A SwiftData predicate cannot call the matcher, so `HistorySearchFilter.predicate` narrows by scope only (a text query fetches
+  named events) and `apply(to:)` matches in memory, each distinct name once. Rejected: storing a folded copy of each name (a
+  schema change and a migration for a search detail).
+- `de-ASCII` alone: in a check it folded ł, ø and æ like `Latin-ASCII` does. Rejected: a second `Latin-ASCII` pass.
+- ASCII skips ICU; folded characters are cached behind a `Mutex` (cleared at 512). Rejected: folding the whole text first as a
+  pre-check (slower: 24 ms against 10 ms per 1000 names).
+
+**Sources (Xcode MCP DocumentationSearch):** NSString `localizedStandardRange(of:)`, `range(of:options:range:locale:)`,
+`applyingTransform(_:reverse:)`; NSMutableString `applyTransform(_:reverse:range:updatedRange:)` (any valid ICU transform ID; the
+string stays unchanged on failure); Synchronization `Mutex`. All available on iOS 27.
+
+**Verification:** TDD (each new test seen failing first). 1618 unit tests green; then, after a last change to `fold`, the five
+search classes again plus the full unit run below. 100 % line coverage of `SearchTextMatcher`, `HistorySearchFilter`,
+`CustomNameSuggestionFilter`, `AttributedString+SearchMatch` and `DrinkTypeGroup+Presets`. UI: `HistorySearchUITests` 11/11,
+`AddDrinkTypeListUITests` 10/10, `HistoryInteractionUITests/test_calendar_todayButton_returnsFromEarlierMonth`. Zero warnings.
+One fresh reviewer: no Critical; fixed the missing Add Drink UI test, the overlay scan (now dedupes names) and a double match per
+body; added NFD, CRLF and ZWJ cases. Not run: the full suite (proposed to the owner).
+
+**Open:** search speed on a device with a large history (macOS: 11.6 ms per keystroke for 1000 distinct non-ASCII names).
+Known limits: Danish "aa" = "å" and Cyrillic or Greek transliteration are not covered.
