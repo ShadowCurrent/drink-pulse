@@ -55,6 +55,23 @@ final class UnsavedEditUITests: XCTestCase {
         XCTAssertTrue(editBar.waitForNonExistence(timeout: 5), "Without changes the same swipe goes back")
     }
 
+    /// At AX5 the keyboard leaves no room for the whole message (seen 2026-12-20, iPhone 18 Pro).
+    func test_editDrink_backWhileTyping_closesTheKeyboardBeforeAsking() throws {
+        openEdit()
+        let name = app.textFields["Custom Name"]
+        name.tapWhenHittable()
+        name.typeText(drinkName)
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+
+        guardedBack.tapWhenHittable()
+        XCTAssertTrue(app.discardChangesButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5), "The question gets the whole screen")
+        XCTAssertTrue(app.discardChangesButton.exists, "Closing the keyboard keeps the question open")
+
+        app.cancelDiscardByTappingOutside()
+        XCTAssertEqual(name.value as? String, drinkName, "Cancelling keeps the edit")
+    }
+
     // MARK: - Helpers
 
     private var editBar: XCUIElement { app.navigationBars["Edit Drink"] }

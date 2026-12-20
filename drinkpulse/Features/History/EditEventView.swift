@@ -14,6 +14,7 @@ struct EditEventView: View {
     @Query private var profiles: [UserProfile]
 
     @State var showDeleteConfirmation = false
+    @FocusState private var isTyping: Bool
     /// The form's values when it was opened. State, because saving changes the event while the
     /// form is still on screen.
     @State private var baseline: DrinkFormValues
@@ -165,6 +166,8 @@ struct EditEventView: View {
                 )
             }
             .brandRowBackground()
+            // On the rows, not on the form: there, clearing it left the keyboard open (iOS 27.3).
+            .focused($isTyping)
         }
         .brandListBackground()
         .scrollDismissesKeyboard(.interactively)
@@ -186,7 +189,7 @@ struct EditEventView: View {
         } message: {
             Text(String(localized: "editDrink.deleteConfirm.message"))
         }
-        .modifier(UnsavedEditGuard(hasChanges: !formValues.isUnchanged(from: startValues)))
+        .modifier(UnsavedEditGuard(hasChanges: !formValues.isUnchanged(from: startValues), isTyping: $isTyping))
         .onChange(of: abvStepPermille) { _, step in serving.applyPrecision(stepPermille: step) }
     }
 }

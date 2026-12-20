@@ -5,6 +5,8 @@ import SwiftUI
 /// a swipe does nothing until the drink is saved or put back to its stored values.
 struct UnsavedEditGuard: ViewModifier {
     let hasChanges: Bool
+    /// True while a field of the form has the focus.
+    let isTyping: FocusState<Bool>.Binding
 
     @Environment(\.historyNavigation) private var navigation
     @State private var asksToDiscard = false
@@ -21,6 +23,8 @@ struct UnsavedEditGuard: ViewModifier {
 
     private var backButton: some View {
         Button {
+            // At AX5 the message does not fit above the keyboard.
+            isTyping.wrappedValue = false
             asksToDiscard = true
         } label: {
             Label(UnsavedChangesText.back, systemImage: "chevron.backward")
@@ -39,10 +43,11 @@ struct UnsavedEditGuard: ViewModifier {
 }
 
 #Preview("With changes") {
+    @Previewable @FocusState var isTyping: Bool
     NavigationStack {
         Form { Text(verbatim: "Edit Drink") }
             .navigationTitle(String(localized: "editDrink.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .modifier(UnsavedEditGuard(hasChanges: true))
+            .modifier(UnsavedEditGuard(hasChanges: true, isTyping: $isTyping))
     }
 }
