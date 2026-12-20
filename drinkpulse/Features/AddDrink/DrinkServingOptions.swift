@@ -8,21 +8,29 @@ enum DrinkServingOptions {
     static func volumeOptions(
         for preset: DrinkTypePreset,
         in unitSystem: UnitSystem,
-        keeping volumeMl: Double?
+        keeping volumesMl: [Double]
     ) -> [DrinkTypePreset.VolumeOption] {
         var options = preset.category == .custom
             ? DrinkTypePreset.customVolumes(for: unitSystem)
             : preset.volumes(for: unitSystem)
         if options.isEmpty { options = preset.volumes }
-        guard let volumeMl, !options.contains(where: { $0.volumeMl == volumeMl }) else {
-            return options
+        let listed = options.count
+        for volumeMl in volumesMl where !options.contains(where: { $0.volumeMl == volumeMl }) {
+            options.append(.init(
+                descriptor: String(localized: "editDrink.currentServing"),
+                volumeMl: volumeMl,
+                regions: [unitSystem]
+            ))
         }
-        options.append(.init(
-            descriptor: String(localized: "editDrink.currentServing"),
-            volumeMl: volumeMl,
-            regions: [unitSystem]
-        ))
-        return options.sorted { $0.volumeMl < $1.volumeMl }
+        return options.count == listed ? options : options.sorted { $0.volumeMl < $1.volumeMl }
+    }
+
+    static func volumeOptions(
+        for preset: DrinkTypePreset,
+        in unitSystem: UnitSystem,
+        keeping volumeMl: Double?
+    ) -> [DrinkTypePreset.VolumeOption] {
+        volumeOptions(for: preset, in: unitSystem, keeping: volumeMl.map { [$0] } ?? [])
     }
 
     /// The preset's strength range on the user's precision grid (`stepPermille`). The exact

@@ -1,8 +1,8 @@
 import SwiftUI
 import SwiftData
 
-/// Edit Drink, pushed inside History (plan 0047, D0047-8): system Back, one confirm action,
-/// Log Again and Delete Drink at the bottom of the form.
+/// Edit Drink, pushed inside History (plan 0047, D0047-8): Back, which asks when there are unsaved
+/// changes (`UnsavedEditGuard`), one confirm action, Log Again and Delete Drink at the bottom of the form.
 struct EditEventView: View {
     let event: ConsumptionEvent
 
@@ -14,6 +14,9 @@ struct EditEventView: View {
     @Query private var profiles: [UserProfile]
 
     @State var showDeleteConfirmation = false
+    /// The form's values when it was opened. State, because saving changes the event while the
+    /// form is still on screen.
+    @State private var baseline: DrinkFormValues
 
     @State var serving: EditDrinkServing
     @State var count: Int
@@ -30,15 +33,21 @@ struct EditEventView: View {
     init(event: ConsumptionEvent) {
         self.event = event
 
+        let start = DrinkFormValues(
+            category: event.category, volumeMl: event.volumeMl, abv: event.abv, lastNormalABV: nil,
+            count: max(event.quantity, 1), date: event.consumptionDate,
+            customName: event.customName ?? "", notes: event.notes ?? "",
+            priceText: event.price.map { String(format: "%g", $0) } ?? "",
+            currency: event.priceCurrency, profileCurrency: CurrencyCatalog.defaultCode
+        )
+        _baseline       = State(initialValue: start)
         _serving        = State(initialValue: EditDrinkServing(event: event))
-        _count          = State(initialValue: max(event.quantity, 1))
-        _date           = State(initialValue: event.consumptionDate)
-        _customNameText = State(initialValue: event.customName ?? "")
-        _priceText      = State(initialValue: event.price.map {
-            String(format: "%g", $0)
-        } ?? "")
-        _chosenCurrency = State(initialValue: event.priceCurrency)
-        _notesText      = State(initialValue: event.notes ?? "")
+        _count          = State(initialValue: start.count)
+        _date           = State(initialValue: start.date)
+        _customNameText = State(initialValue: start.customName)
+        _priceText      = State(initialValue: start.priceText)
+        _chosenCurrency = State(initialValue: start.currency)
+        _notesText      = State(initialValue: start.notes)
     }
 
     // MARK: - Derived state
@@ -48,9 +57,9 @@ struct EditEventView: View {
     private var guideline: GuidelineChoice { profiles.first?.guidelineChoice ?? .who }
     var unitSystem: UnitSystem { profiles.first?.unitSystem ?? .metric }
 
-    var priceCurrency: String {
-        chosenCurrency ?? profiles.first?.currency ?? CurrencyCatalog.defaultCode
-    }
+    private var profileCurrency: String { profiles.first?.currency ?? CurrencyCatalog.defaultCode }
+
+    var priceCurrency: String { chosenCurrency ?? profileCurrency }
 
     private var currencyBinding: Binding<String> {
         Binding(get: { priceCurrency }, set: { chosenCurrency = $0 })
@@ -65,6 +74,23 @@ struct EditEventView: View {
             if let newCategory = tapped { servingBinding.wrappedValue.changeType(to: newCategory) }
             navigation.pop()
         }))
+    }
+
+    var formValues: DrinkFormValues {
+        DrinkFormValues(
+            category: serving.category, volumeMl: serving.volumeMl, abv: serving.abv,
+            lastNormalABV: lowAlcohol.lastNormalABV, count: count, date: date,
+            customName: customNameText, notes: notesText, priceText: priceText,
+            currency: chosenCurrency, profileCurrency: profileCurrency
+        )
+    }
+
+    /// The opened values with the current profile currency, which the form follows too: a change
+    /// of the profile is not a change of the drink.
+    var startValues: DrinkFormValues {
+        var values = baseline
+        values.profileCurrency = profileCurrency
+        return values
     }
 
     private var previewMassGrams: Double {
@@ -160,6 +186,7 @@ struct EditEventView: View {
         } message: {
             Text(String(localized: "editDrink.deleteConfirm.message"))
         }
+        .modifier(UnsavedEditGuard(hasChanges: !formValues.isUnchanged(from: startValues)))
         .onChange(of: abvStepPermille) { _, step in serving.applyPrecision(stepPermille: step) }
     }
 }

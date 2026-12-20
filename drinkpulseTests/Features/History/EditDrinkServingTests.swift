@@ -81,4 +81,45 @@ struct EditDrinkServingTests {
         serving.changeType(to: .beer)
         #expect(serving.icon == "🍻")
     }
+
+    // MARK: - Back to the stored type
+
+    @Test func test_backToTheStoredType_bringsBackTheStoredIcon() {
+        var serving = serving(icon: "🍻")
+        serving.changeType(to: .wine)
+        #expect(serving.icon == DrinkTypePreset.wine.icon)
+        serving.changeType(to: .beer)
+        #expect(serving.category == .beer)
+        #expect(serving.icon == "🍻")
+    }
+
+    /// The list has one row for Brandy and Cognac, which picks `.brandy`.
+    @Test(arguments: [DrinkCategory.cognac, .brandy])
+    func test_theBrandyRow_bringsBackTheStoredType(stored: DrinkCategory) {
+        var serving = serving(category: stored, icon: "🥂")
+        serving.changeType(to: .wine)
+        serving.changeType(to: .brandy)
+        #expect(serving.category == stored)
+        #expect(serving.icon == "🥂")
+    }
+
+    @Test func test_theBrandyRow_isBrandy_forAnotherStoredType() {
+        var serving = serving()
+        serving.changeType(to: .brandy)
+        #expect(serving.category == .brandy)
+        #expect(serving.icon == DrinkTypePreset.brandy.icon)
+    }
+
+    @Test func test_theStoredVolume_isOfferedAgain_onlyOnTheStoredType() {
+        var serving = serving(volumeMl: 345)
+        serving.changeType(to: .wine)
+        serving.volumeMl = 150
+        serving.changeType(to: .beer)
+        let onBeer = serving.volumeOptions(in: .metric).map(\.volumeMl)
+        #expect(onBeer.contains(345))
+        #expect(onBeer.contains(150))
+        serving.changeType(to: .wine)
+        #expect(!serving.volumeOptions(in: .metric).contains { $0.volumeMl == 345 },
+                "Another type offers only the volume selected when it was chosen")
+    }
 }

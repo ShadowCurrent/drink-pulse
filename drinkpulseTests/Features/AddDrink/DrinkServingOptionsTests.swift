@@ -40,6 +40,17 @@ struct DrinkServingOptionsTests {
         #expect(options.map(\.volumeMl) == [250])
     }
 
+    @Test func test_volumeOptions_twoForeignVolumes_areBothAddedInOrder() {
+        let options = DrinkServingOptions.volumeOptions(for: .beer, in: .metric, keeping: [345, 150])
+        #expect(options.filter { $0.name(in: .metric) == "Current" }.map(\.volumeMl) == [150, 345])
+        #expect(options.map(\.volumeMl) == options.map(\.volumeMl).sorted())
+    }
+
+    @Test func test_volumeOptions_knownOrRepeatedVolume_addsNothing() {
+        let options = DrinkServingOptions.volumeOptions(for: .beer, in: .metric, keeping: [345, 500, 345])
+        #expect(options.count == DrinkTypePreset.beer.volumes(for: .metric).count + 1)
+    }
+
     // MARK: - abvValues
 
     @Test func test_abvValues_followStep() {
