@@ -6,9 +6,10 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ## Unsaved changes: two rechecks (quick 261220-o00, 2026-12-20)
 
-1. **On every new iOS: does `dismissalConfirmationDialog` (iOS 27.0) work for a sheet swipe?** Apple documents it for the window of a
-   view. On iOS 27.3 it is not presented for a swipe on a sheet, also not together with `interactiveDismissDisabled`. If it works one
-   day, the blocked swipe down in Add Drink can ask instead, as the HIG (Sheets) wants.
+1. **On every new iOS: does `dismissalConfirmationDialog` (iOS 27.0) work for a sheet swipe?** Apple documents it for
+   exactly this ("Protecting Against Accidental Dismissal", read through Xcode MCP 2026-12-20). On the iOS 27.3 simulator the swipe
+   closes the sheet without a question, in Add Drink (modifier on and inside the `NavigationStack`) and in Apple's own example; with
+   `interactiveDismissDisabled` the sheet stays open, also without a question. Not tested on a device. If it works one day, the blocked swipe down in Add Drink can ask instead, as the HIG (Sheets) wants.
 2. **On a device: the VoiceOver escape gesture** (two-finger Z) must not skip the question, in Add Drink and in Edit Drink with
    changes. Not checked; the simulator has no VoiceOver gestures. Only unsaved input is at risk.
 
