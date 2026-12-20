@@ -3,10 +3,12 @@ import SwiftData
 
 struct AddDrinkView: View {
     @Environment(\.dismiss) private var dismissSheet
+    @State private var draft = AddDrinkDraft()
 
     var body: some View {
         NavigationStack {
             DrinkTypeListView(dismissSheet: dismissSheet)
+                .blocksSwipeToClose(draft)
                 // Presented from RootShellView. With these modifiers on the NavigationStack, closing and
                 // quickly reopening the sheet sometimes lost the grabber (seen on a physical device).
                 // On the root content view inside the stack, with an explicit large detent, it stays
@@ -17,6 +19,7 @@ struct AddDrinkView: View {
                 // so swipe-to-dismiss is discoverable on both steps.
                 .presentationDragIndicator(.visible)
         }
+        .environment(draft)
     }
 }
 

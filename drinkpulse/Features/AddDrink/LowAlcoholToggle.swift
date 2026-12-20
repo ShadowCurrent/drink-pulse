@@ -5,7 +5,11 @@ import Foundation
 /// is on is not stored here; `LowAlcoholChoice` derives it from the strength.
 struct LowAlcoholToggle: Equatable {
     /// The last strength above 0.5 %; `nil` when the form started at 0.5 % or less.
-    private var lastNormalABV: Double?
+    private(set) var lastNormalABV: Double?
+
+    init(lastNormalABV: Double? = nil) {
+        self.lastNormalABV = lastNormalABV
+    }
 
     /// Call with the old strength before every strength the user picks. A change of the precision
     /// setting is not a pick, so it keeps the memory.

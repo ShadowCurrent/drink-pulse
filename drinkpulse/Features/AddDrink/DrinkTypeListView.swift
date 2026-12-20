@@ -18,6 +18,8 @@ struct DrinkTypeListView: View {
     @Query(DrinkTypeListView.recentDescriptor) private var recentEvents: [ConsumptionEvent]
     @Query private var profiles: [UserProfile]
     @State var search = ""
+    @Environment(AddDrinkDraft.self) private var draft: AddDrinkDraft?
+    @State private var asksToDiscard = false
 
     private var unitSystem: UnitSystem { profiles.first?.unitSystem ?? .metric }
     private var isSearching: Bool { !search.trimmingCharacters(in: .whitespaces).isEmpty }
@@ -82,7 +84,18 @@ struct DrinkTypeListView: View {
         }
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(role: .cancel) { dismissSheet() }
+                Button(role: .cancel) {
+                    if draft?.hasChanges == true { asksToDiscard = true } else { dismissSheet() }
+                }
+                .confirmationDialog(
+                    UnsavedChangesText.addTitle,
+                    isPresented: $asksToDiscard,
+                    titleVisibility: .visible
+                ) {
+                    Button(UnsavedChangesText.discard, role: .destructive) { dismissSheet() }
+                } message: {
+                    Text(UnsavedChangesText.addMessage)
+                }
             }
         }
     }

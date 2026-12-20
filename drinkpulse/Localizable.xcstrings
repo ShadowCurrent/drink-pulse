@@ -4321,6 +4321,72 @@
         }
       }
     },
+    "unsaved.add.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This drink hasn’t been logged yet."
+          }
+        }
+      }
+    },
+    "unsaved.add.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard This Drink?"
+          }
+        }
+      }
+    },
+    "unsaved.back" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        }
+      }
+    },
+    "unsaved.discard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard Changes"
+          }
+        }
+      }
+    },
+    "unsaved.edit.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The changes to this drink haven’t been saved."
+          }
+        }
+      }
+    },
+    "unsaved.edit.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard Your Changes?"
+          }
+        }
+      }
+    },
     "volume.format.flOz" : {
       "comment" : "Serving volume in fluid ounces, one decimal place. %.1f is the oz value.",
       "extractionState" : "manual",

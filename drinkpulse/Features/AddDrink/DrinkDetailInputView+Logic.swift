@@ -33,24 +33,18 @@ extension DrinkDetailInputView {
         }
     }
 
-    /// A new precision keeps the prefilled strength among the options, so it stays selected; any
-    /// other pick moves to the nearest option.
+    /// A new precision keeps the strength the form opened with among the options, so it stays
+    /// selected; any other pick moves to the nearest option.
     func syncAbvValues() {
         let values = DrinkServingOptions.abvValues(
-            for: preset, stepPermille: abvStepPermille, keeping: prefill?.abv)
+            for: preset, stepPermille: abvStepPermille, keeping: keptABV)
         guard values != abvValues else { return }
         abvValues = values
         abvValue = DrinkServingOptions.nearest(abvValue, in: values)
     }
 
-    var parsedPrice: Double? {
-        let normalized = priceText.replacingOccurrences(of: ",", with: ".")
-        return Double(normalized)
-    }
-
     func save() {
-        let trimmedNotes = notesText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedCustomName = customNameText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let values = formValues
         let event = ConsumptionEvent(
             consumptionDate: date,
             volumeMl: selectedVolumeMl,
@@ -59,10 +53,10 @@ extension DrinkDetailInputView {
             enteredUnit: unitSystem,
             category: preset.category,
             icon: preset.icon,
-            customName: trimmedCustomName.isEmpty ? nil : trimmedCustomName,
-            notes: trimmedNotes.isEmpty ? nil : trimmedNotes,
-            price: parsedPrice,
-            priceCurrency: parsedPrice == nil ? nil : priceCurrency
+            customName: values.savedName,
+            notes: values.savedNotes,
+            price: values.savedPrice,
+            priceCurrency: values.savedCurrency
         )
         withMotion(reduceMotion: reduceMotion) {
             modelContext.insert(event)

@@ -54,6 +54,13 @@ struct LowAlcoholToggleTests {
         #expect(abv == 0.125)
     }
 
+    @Test func test_memory_canBeHandedOver() {
+        var toggle = LowAlcoholToggle()
+        toggle.record(0.07)
+        #expect(toggle.lastNormalABV == 0.07)
+        #expect(LowAlcoholToggle(lastNormalABV: toggle.lastNormalABV) == toggle)
+    }
+
     @Test func test_memory_survivesATypeChange() {
         var toggle = LowAlcoholToggle()
         var serving = EditDrinkServing(event: ConsumptionEvent(

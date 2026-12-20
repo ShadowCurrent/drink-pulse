@@ -13,6 +13,12 @@ struct DrinkDetailInputView: View {
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @Environment(\.drinkLogged) var drinkLogged
 
+    /// Optional, because previews show this form without the sheet that owns the draft.
+    @Environment(AddDrinkDraft.self) private var draft: AddDrinkDraft?
+    /// The volume and strength the form opened with, which the wheels must offer.
+    @State private var openedVolumeMl: Double?
+    @State private var openedABV: Double?
+
     @Query private var profiles: [UserProfile]
 
     @State var volumeMl: Double
@@ -29,8 +35,7 @@ struct DrinkDetailInputView: View {
     @State var chosenCurrency: String?
     @State var notesText = ""
     /// `onAppear` runs again when a pushed `.navigationLink` picker pops back (accessibility
-    /// sizes); the defaults are applied only on the first appearance so they never overwrite a
-    /// choice or a prefill.
+    /// sizes); the form is filled only on the first appearance, so that never overwrites a choice.
     @State private var didAppear = false
 
     init(preset: DrinkTypePreset, prefill: DrinkPrefill? = nil, dismissSheet: DismissAction) {
@@ -51,15 +56,17 @@ struct DrinkDetailInputView: View {
     var unitSystem: UnitSystem { profiles.first?.unitSystem ?? .metric }
 
     var volumeOptions: [DrinkTypePreset.VolumeOption] {
-        DrinkServingOptions.volumeOptions(for: preset, in: unitSystem, keeping: prefill?.volumeMl)
+        DrinkServingOptions.volumeOptions(for: preset, in: unitSystem, keeping: prefill?.volumeMl ?? openedVolumeMl)
     }
+
+    var keptABV: Double? { prefill?.abv ?? openedABV }
 
     var selectedVolumeMl: Double { volumeMl }
     var selectedABV: Double { abvValue }
 
-    var priceCurrency: String {
-        chosenCurrency ?? profiles.first?.currency ?? CurrencyCatalog.defaultCode
-    }
+    private var profileCurrency: String { profiles.first?.currency ?? CurrencyCatalog.defaultCode }
+
+    var priceCurrency: String { chosenCurrency ?? profileCurrency }
 
     private var currencyBinding: Binding<String> {
         Binding(get: { priceCurrency }, set: { chosenCurrency = $0 })
@@ -67,6 +74,43 @@ struct DrinkDetailInputView: View {
 
     var alcoholUnit: AlcoholUnit { profiles.first?.alcoholUnit ?? .standardDrinks }
     var guideline: GuidelineChoice { profiles.first?.guidelineChoice ?? .who }
+
+    var formValues: DrinkFormValues {
+        DrinkFormValues(
+            category: preset.category, volumeMl: volumeMl, abv: abvValue,
+            lastNormalABV: lowAlcohol.lastNormalABV, count: count, date: date,
+            customName: customNameText, notes: notesText, priceText: priceText,
+            currency: chosenCurrency, profileCurrency: profileCurrency
+        )
+    }
+
+    /// Fills the form on its first appearance: the defaults for the user's settings or the past
+    /// drink, with what the draft remembers.
+    private func openForm() {
+        let start = DrinkFormValues(
+            category: preset.category,
+            volumeMl: prefill?.volumeMl ?? preset.defaultVolumeMl(for: unitSystem),
+            abv: DrinkServingOptions.startingStrength(
+                prefill: prefill?.abv, for: preset, stepPermille: abvStepPermille),
+            lastNormalABV: nil, count: 1, date: .now,
+            customName: prefill?.customName ?? "", notes: "", priceText: "",
+            currency: nil, profileCurrency: profileCurrency
+        )
+        let values = draft?.open(start, prefill: prefill) ?? start
+        openedVolumeMl = values.volumeMl
+        openedABV = values.abv
+        volumeMl = values.volumeMl
+        abvValue = values.abv
+        abvValues = DrinkServingOptions.abvValues(
+            for: preset, stepPermille: abvStepPermille, keeping: prefill?.abv ?? values.abv)
+        lowAlcohol = LowAlcoholToggle(lastNormalABV: values.lastNormalABV)
+        count = values.count
+        date = values.date
+        customNameText = values.customName
+        notesText = values.notes
+        priceText = values.priceText
+        chosenCurrency = values.currency
+    }
 
     var body: some View {
         Form {
@@ -110,13 +154,11 @@ struct DrinkDetailInputView: View {
         .onAppear {
             guard !didAppear else { return }
             didAppear = true
-            abvValues = DrinkServingOptions.abvValues(
-                for: preset, stepPermille: abvStepPermille, keeping: prefill?.abv)
-            abvValue = DrinkServingOptions.startingStrength(
-                prefill: prefill?.abv, for: preset, stepPermille: abvStepPermille)
-            if prefill == nil {
-                volumeMl = preset.defaultVolumeMl(for: unitSystem)
-            }
+            openForm()
+        }
+        .blocksSwipeToClose(draft)
+        .onChange(of: formValues) { _, values in
+            draft?.update(values)
         }
         .onChange(of: abvStepPermille) { _, _ in syncAbvValues() }
         .onChange(of: unitSystem) { _, _ in resolveVolumeForUnit() }
