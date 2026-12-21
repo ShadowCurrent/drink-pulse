@@ -72,6 +72,10 @@ final class HistoryHostingController: UIHostingController<HistoryRootView> {
         control.selectedSegmentIndex = state.segmentIndex
         control.accessibilityLabel = String(localized: "history.segment.picker")
         control.accessibilityIdentifier = HistoryAccessibilityID.segment
+        // The default control is 48 pt tall and overhangs the 44 pt title row by 2 pt. An
+        // interactive pop clips bar content to the bar, which cut the control's top edge while
+        // swiping back from Edit Drink. 44 pt also matches the bar's Add button.
+        control.heightAnchor.constraint(equalToConstant: 44).isActive = true
         return control
     }
 

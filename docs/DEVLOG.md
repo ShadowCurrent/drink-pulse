@@ -7380,3 +7380,29 @@ card uses `NavigationCard`, and the accent may mark a tappable card's title + ch
 
 **Verification:** build without new warnings; previews rendered (Light, Dark, pressed state through a temporary preview that
 was removed). `YourDrinksUITests` 9/9 green on the iPhone 18 Pro simulator. Pure presentation: no unit tests. Not run: the full suite.
+
+## 2026-12-21 14:50 — History segment no longer cut while swiping back
+
+**What:** swiping back from Edit Drink to the History List showed the List / Calendar control with a flat, cut top edge
+until the swipe ended. Cause, measured on the iPhone 18 Pro simulator (iOS 27.3): the `UISegmentedControl` in
+`navigationItem.titleView` is 48 pt tall, centred on the 44 pt title row, so it starts at y = 60 while the bar starts at
+y = 62. At rest the bar does not clip, but during the interactive pop UIKit clips bar content to the bar frame, which cut
+2 pt of the capsule plus its rim (seen frame by frame in a `simctl` recording). Fix: `HistoryHostingController` fixes the
+control's height at 44 pt (`heightAnchor` constraint); it now starts at y = 62 and matches the bar's 44 pt Add button.
+
+**Apple API:** no new API. `UINavigationItem.titleView` docs (Xcode MCP `DocumentationSearch`, UIKit): "Custom title views
+are centered on the navigation bar and may be resized to fit"; the title view is sized by Auto Layout through the control's
+height constraint. `UISegmentedControl` (iOS 14+ initializer already in use, ADR-0015). Rationale: keep the control inside
+the bar frame so the system's transition clipping has nothing to cut.
+
+**Decisions:**
+- Four options tried, each with a slow-swipe recording: (1) 44 pt height — fixes, chosen by the owner after a device build;
+  (2) `titlePositionAdjustment` +2 pt — no effect on a title view; (3) a 2 pt `transform` — reset by the bar, still cut;
+  (4) a taller wrapper with the control pinned to its bottom — fixes, but the control sits ~2 pt below the Add button.
+- The control does not scale with Dynamic Type (160 × 48 pt also at AX XXXL), so the fixed height clips no text. 44 pt is
+  the HIG minimum hit target. ADR-0015 (frozen) still says "tappable at 48 pt"; this entry supersedes that detail.
+
+**Verification:** TDD — new `HistorySegmentBarFitUITests` (List with the stacked search bar, Calendar) failed first with
+"60.0 is less than 62.0", passes with the fix. `EditDrinkPushUITests` 6/6 green, and `HistoryInteractionUITests` 18/18 green
+with the same constraint during the experiments (before the comment was added), on the iPhone 18 Pro simulator. Build without compiler warnings. Owner checked the swipe on their iPhone. Not run: the full suite
+(proposed to the owner; a one-line UI change, no Domain code).

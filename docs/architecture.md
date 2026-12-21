@@ -422,7 +422,9 @@ fails; quick 261205-fjy)
   plain state change (no slide). Since quick 261129-ggr (ADR-0015) the control is a
   `UISegmentedControl` in `navigationItem.titleView` of a UIKit navigation controller whose root is
   `HistoryHostingController` (a `UIHostingController` subclass), and the swap is immediate (no delay,
-  no mirror state): `HistoryHeaderState` is written by the bar items and read by the page. History
+  no mirror state): `HistoryHeaderState` is written by the bar items and read by the page. The
+  control is fixed at 44 pt: the default 48 pt overhangs the bar, and an interactive pop clips bar
+  content to the bar, which cut its top edge mid-swipe (`HistorySegmentBarFitUITests`). History
   List search is a native `UISearchController` with the All / Named / Unnamed scope bar and a
   results controller shown only while a filter is active; it is attached only on List with at
   least one event. The calendar mode has no search. The no-results state is top-anchored and
