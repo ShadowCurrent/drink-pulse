@@ -1,42 +1,28 @@
 import SwiftUI
 
 /// The entry card in Insights: the three most logged drinks of the period, then its alcohol-free
-/// drinks in one sentence. The whole card opens `YourDrinksView`.
+/// drinks in one sentence. A `NavigationCard`: the whole card opens `YourDrinksView`.
 struct YourDrinksCard: View {
     let vm: InsightsViewModel
 
     var body: some View {
         let report = vm.yourDrinks
-        NavigationLink {
+        NavigationCard("insights.yourDrinks.title") {
             YourDrinksView(vm: vm)
-        } label: {
-            GroupBox {
-                VStack(spacing: 12) {
-                    let rows = Array(report.top.prefix(3))
-                    ForEach(rows, id: \.self) { row($0, among: rows) }
-                    if let drinks = report.alcoholFreeDrinks {
-                        if report.hasDrinks { Divider() }
-                        Text(vm.alcoholFreeDrinksTotals(drinks))
-                            .foregroundStyle(report.hasDrinks ? Color.dpSecondaryText : .primary)
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
-                .padding(.top, 4)
-            } label: {
-                HStack {
-                    CardTitle("insights.yourDrinks.title")
-                    Spacer()
-                    Image(systemName: "chevron.forward")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.dpSecondaryText)
-                        .accessibilityHidden(true)
+        } content: {
+            VStack(spacing: 12) {
+                let rows = Array(report.top.prefix(3))
+                ForEach(rows, id: \.self) { row($0, among: rows) }
+                if let drinks = report.alcoholFreeDrinks {
+                    if report.hasDrinks { Divider() }
+                    Text(vm.alcoholFreeDrinksTotals(drinks))
+                        .foregroundStyle(report.hasDrinks ? Color.dpSecondaryText : .primary)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .contentShape(.rect)
+            .padding(.top, 4)
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
         .accessibilityIdentifier("insights.yourDrinks")
     }
 

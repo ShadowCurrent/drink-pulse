@@ -45,7 +45,15 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   matches the iOS 27 inset-grouped section corner; re-check after each major iOS release) and
   `CardMetrics.padding`.
 - **Frost accent** (`AccentColor` asset, `Brand.accent`; Light `#2F6CC2`, Dark `#3F86E8`) is
-  only for the primary action, selection and amount charts. Never for risk.
+  only for the primary action, selection, amount charts and the title + chevron of a tappable
+  card (`NavigationCard`). Never for risk.
+- **Tappable cards are `NavigationCard`** (`DesignSystem/NavigationCard.swift`, owner decision
+  2026-12-21): a card that opens another screen uses it, never a hand-built `NavigationLink` +
+  `GroupBox`. Title and `chevron.forward` (title size) in the accent, the whole card is the hit
+  area, `CardPressStyle` darkens it with `.systemFill` while pressed (no scale or offset, so
+  nothing for Reduce Motion), one accessibility element. Cards that do not navigate keep the
+  plain `CardTitle` in the primary colour, so the accent title alone says "tappable". First
+  user: Insights "Your drinks".
 - **One risk palette.** `RiskLevel.tone` (`RiskLow` / `RiskModerate` / `RiskHigh` assets) for
   every risk mark and risk text. Never colour alone: pair it with text or a symbol.
 - **Tint on every screen**, sheets too: `brandBackground()` (card screens) or

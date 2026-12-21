@@ -7362,3 +7362,21 @@ covering every guideline in both units and the no-profile fallback) and
 the iPhone 18 Pro simulator. Build without compiler warnings. Not run: the full suite (proposed to the owner).
 
 **Open:** should the Add Drink "Pure Alcohol" row follow the same rule?
+
+## 2026-12-21 11:55 — Tappable cards: `NavigationCard`
+
+**What:** the Insights "Your drinks" card opens a screen, but only a small grey footnote chevron said so. New shared
+component `DesignSystem/NavigationCard.swift` (`NavigationLink` + `GroupBox`): title and `chevron.forward` in `Brand.accent`,
+chevron at the title's size, whole card as hit area, one accessibility element. New `DesignSystem/CardPressStyle.swift`
+(`ButtonStyle`): while pressed, a `.systemFill` overlay in the `CardMetrics` corner shape; no scale or offset, so nothing for
+Reduce Motion. `YourDrinksCard` now uses `NavigationCard`. `docs/architecture.md` design-system rules: every future tappable
+card uses `NavigationCard`, and the accent may mark a tappable card's title + chevron.
+
+**Decisions:**
+- Owner asked for HIG and web research first. HIG Lists and tables (disclosure indicator = navigation), HIG Buttons (colour and
+  style mark what acts); Health Summary cards use a coloured title + chevron. Owner chose accent title + chevron and press
+  feedback (options 1 + 2), then made it the pattern for all future tappable cards.
+- Rejected: a "See all drinks ›" footer (repeats the header once the header is tinted).
+
+**Verification:** build without new warnings; previews rendered (Light, Dark, pressed state through a temporary preview that
+was removed). `YourDrinksUITests` 9/9 green on the iPhone 18 Pro simulator. Pure presentation: no unit tests. Not run: the full suite.
