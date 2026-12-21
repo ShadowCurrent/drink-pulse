@@ -95,4 +95,41 @@ extension DashboardViewModelTests {
             #expect(vm.limitRuleCaption == "Daily average", "for \(choice)")
         }
     }
+
+    // MARK: - heroEyebrow (the hero's heading names the display unit)
+
+    @Test(arguments: GuidelineChoice.allCases)
+    func heroEyebrow_isPureAlcoholToday_inGramsMode(choice: GuidelineChoice) throws {
+        let c = try makeContainer()
+        let profile = UserProfile(guidelineChoice: choice, alcoholUnit: .grams)
+        c.mainContext.insert(profile)
+        let vm = DashboardViewModel()
+        vm.profile = profile
+        #expect(vm.heroEyebrow == "Pure alcohol today")
+    }
+
+    @Test(arguments: GuidelineChoice.allCases.filter { $0 != .uk })
+    func heroEyebrow_isStandardDrinksToday_inStandardDrinksMode(choice: GuidelineChoice) throws {
+        let c = try makeContainer()
+        let profile = UserProfile(guidelineChoice: choice, alcoholUnit: .standardDrinks)
+        c.mainContext.insert(profile)
+        let vm = DashboardViewModel()
+        vm.profile = profile
+        #expect(vm.heroEyebrow == "Standard drinks today")
+    }
+
+    @Test func heroEyebrow_isUnitsToday_inStandardDrinksMode_withUKGuideline() throws {
+        let c = try makeContainer()
+        let profile = UserProfile(guidelineChoice: .uk, alcoholUnit: .standardDrinks)
+        c.mainContext.insert(profile)
+        let vm = DashboardViewModel()
+        vm.profile = profile
+        #expect(vm.heroEyebrow == "Units today")
+    }
+
+    @Test func heroEyebrow_isStandardDrinksToday_whenNoProfile() {
+        let vm = DashboardViewModel()
+        vm.profile = nil
+        #expect(vm.heroEyebrow == "Standard drinks today")
+    }
 }

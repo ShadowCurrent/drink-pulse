@@ -29,13 +29,13 @@ final class DashboardUITests: XCTestCase {
 
     // MARK: - Hero
 
-    func test_hero_showsPureAlcoholToday_andCloseToLimit() throws {
+    func test_hero_showsStandardDrinksToday_andCloseToLimit() throws {
         launchApp()
         waitForToday()
         let hero = app.descendants(matching: .any)["today.hero"]
         XCTAssertTrue(hero.waitForExistence(timeout: 10), "Hero card should be visible on Today")
         let label = hero.label
-        XCTAssertTrue(label.contains("Pure alcohol today"), "Hero eyebrow missing in '\(label)'")
+        XCTAssertTrue(label.contains("Standard drinks today"), "Hero eyebrow should name the std unit in '\(label)'")
         XCTAssertTrue(label.contains("2.0"), "Hero value should be 2.0 std, got '\(label)'")
         XCTAssertTrue(label.contains("std"), "Hero value should carry the unit, got '\(label)'")
         XCTAssertTrue(label.contains("Close to Limit"), "100 % of the daily limit is Close to Limit, got '\(label)'")

@@ -4,6 +4,11 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ---
 
+## Add Drink "Pure Alcohol" row in standard drinks (2026-12-21)
+
+The Today hero heading now names the display unit ("Standard drinks today", "Units today"). The Add Drink
+`PureAlcoholRow` still reads "Pure Alcohol" above "1.4 std". Owner to decide whether it follows the same rule.
+
 ## Search speed on a device (quick 261220-umx, 2026-12-20)
 
 History and the Add Drink "From your history" search now fetch every named event and match the text in memory

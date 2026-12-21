@@ -430,6 +430,28 @@
         }
       }
     },
+    "dashboard.hero.eyebrow.standardDrinks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard drinks today"
+          }
+        }
+      }
+    },
+    "dashboard.hero.eyebrow.units" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units today"
+          }
+        }
+      }
+    },
     "dashboard.hero.gaugeLabel" : {
       "extractionState" : "manual",
       "localizations" : {

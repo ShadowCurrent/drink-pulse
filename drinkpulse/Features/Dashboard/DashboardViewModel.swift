@@ -159,6 +159,19 @@ struct WeekBarEntry: Identifiable {
 
     var unitLabel: String { alcoholUnit.unitLabel(for: guidelineChoice) }
 
+    /// The hero's heading names the display unit, picked the way `AlcoholUnit.unitLabel(for:)`
+    /// picks its abbreviation.
+    var heroEyebrow: String {
+        switch alcoholUnit {
+        case .grams:
+            return String(localized: "dashboard.hero.eyebrow")
+        case .standardDrinks:
+            return guidelineChoice == .uk
+                ? String(localized: "dashboard.hero.eyebrow.units")
+                : String(localized: "dashboard.hero.eyebrow.standardDrinks")
+        }
+    }
+
     func formattedAlcohol(_ grams: Double) -> String {
         "\(alcoholUnit.formattedValue(grams, guideline: guidelineChoice)) \(unitLabel)"
     }

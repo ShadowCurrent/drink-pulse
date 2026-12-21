@@ -23,7 +23,7 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 - ABV precision configurable (0.5 % or 0.1 % steps); a stored strength such as 5.25 % is always shown and kept exactly
 
 ### Today
-- Hero with pure alcohol today, the daily limit, today's status (Within / Close to / Over Limit) and a risk-coloured arc
+- Hero with today's alcohol in the chosen unit (its heading names the unit: pure alcohol, standard drinks or UK units), the daily limit, today's status (Within / Close to / Over Limit) and a risk-coloured arc
 - Calories and drink-count tiles (0 % drinks are not counted); alcohol-free streak and alcohol-free-days-this-month tiles
 - Guideline Limits: Today / 7-day / 30-day gauges vs guideline limit
 - This Week bar chart with risk colours, daily-% annotations and a daily-limit line

@@ -55,7 +55,7 @@ struct TodayHeroCard: View {
 
     private var figures: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(String(localized: "dashboard.hero.eyebrow"))
+            Text(vm.heroEyebrow)
                 .font(.subheadline)
             Text(vm.formattedAlcohol(vm.todayGrams))
                 .font(.largeTitle.bold())
@@ -94,7 +94,7 @@ struct TodayHeroCard: View {
     }
 
     private var accessibilityText: String {
-        [String(localized: "dashboard.hero.eyebrow"),
+        [vm.heroEyebrow,
          vm.formattedAlcohol(vm.todayGrams),
          vm.todayRiskLevel.statusTitle].joined(separator: ", ")
     }

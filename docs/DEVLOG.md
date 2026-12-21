@@ -7342,3 +7342,23 @@ Known limits: Danish "aa" = "å" and Cyrillic or Greek transliteration are not c
 
 **Owner decision (2026-12-20):** full suite skipped; all unit tests (1619) and the scoped UI classes above were green. Pushed and
 built on the owner's iPhone.
+
+## 2026-12-21 08:50 — Today hero heading names the display unit
+
+**What:** the Today hero always read "Pure alcohol today", also above "2.0 std" or "2.5 units". `DashboardViewModel.heroEyebrow`
+now picks the heading by unit, the way `AlcoholUnit.unitLabel(for:)` picks the abbreviation: grams "Pure alcohol today",
+standard drinks "Standard drinks today", standard drinks with the UK guideline "Units today". The VoiceOver label of the hero
+uses the same text. New keys `dashboard.hero.eyebrow.standardDrinks` and `dashboard.hero.eyebrow.units`; the grams text keeps
+`dashboard.hero.eyebrow`. No calculation changed.
+
+**Decisions:**
+- Owner chose a unit-specific heading (option A), the pattern Insights already uses for its axis titles and announcements.
+  Rejected: one neutral heading for all units (option B).
+- The Add Drink "Pure Alcohol" row has the same mismatch; left unchanged, the owner did not decide on it yet.
+
+**Verification:** TDD (the four new `heroEyebrow` tests failed to compile first: no member). `DashboardViewModelTests` (88,
+covering every guideline in both units and the no-profile fallback) and
+`DashboardUITests/test_hero_showsStandardDrinksToday_andCloseToLimit` (renamed, now expects "Standard drinks today") green on
+the iPhone 18 Pro simulator. Build without compiler warnings. Not run: the full suite (proposed to the owner).
+
+**Open:** should the Add Drink "Pure Alcohol" row follow the same rule?
