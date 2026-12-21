@@ -48,5 +48,8 @@ final class HistorySegmentBarFitUITests: XCTestCase {
         XCTAssertLessThanOrEqual(segment.maxY, barFrame.maxY,
                                  "Segment \(segment) overhangs the bar bottom \(barFrame)",
                                  file: file, line: line)
+        XCTAssertGreaterThanOrEqual(segment.height, 44,
+                                    "Segment \(segment) is below the 44 pt minimum hit target",
+                                    file: file, line: line)
     }
 }

@@ -7406,3 +7406,10 @@ the bar frame so the system's transition clipping has nothing to cut.
 "60.0 is less than 62.0", passes with the fix. `EditDrinkPushUITests` 6/6 green, and `HistoryInteractionUITests` 18/18 green
 with the same constraint during the experiments (before the comment was added), on the iPhone 18 Pro simulator. Build without compiler warnings. Owner checked the swipe on their iPhone. Not run: the full suite
 (proposed to the owner; a one-line UI change, no Domain code).
+
+## 2026-12-21 14:50 — Review follow-up: History segment height
+
+One fresh reviewer: ready to keep, no critical or important findings. Applied two minor points: the 44 pt height constraint
+now has priority `.required - 1`, so a shorter title row could never log an unsatisfiable constraint (it still beats the
+control's intrinsic 48 pt); `HistorySegmentBarFitUITests` also asserts the control keeps the 44 pt minimum hit target.
+Still green (2/2) on the iPhone 18 Pro simulator. Untested: iPad (the bar there is at least 50 pt tall).
