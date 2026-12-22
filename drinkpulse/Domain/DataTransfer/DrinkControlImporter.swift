@@ -51,7 +51,8 @@ struct DrinkControlImporter {
         guard fields.count >= 7 else { throw ParseError.insufficientFields }
 
         guard let timestamp = formatter.date(from: fields[1])
-                           ?? formatter.date(from: fields[0]) else {
+                           ?? formatter.date(from: fields[0]),
+              ImportValidation.isValidDate(timestamp) else {
             throw ParseError.invalidDate(fields[1])
         }
         let categoryName = fields[2].lowercased()

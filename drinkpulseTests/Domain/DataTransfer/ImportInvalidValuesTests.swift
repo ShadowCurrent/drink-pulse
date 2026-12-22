@@ -55,7 +55,37 @@ struct ImportInvalidValuesTests {
         #expect(try context.fetchCount(FetchDescriptor<ConsumptionEvent>()) == 0)
     }
 
+    // MARK: - Date
+
+    @Test(arguments: ["26-01-02 12:00:00", "9999-01-01 12:00:00"])
+    func csvImport_dateOutsideLimits_countsAsFailed(date: String) throws {
+        let result = DrinkControlImporter().importCSV(csv(date: date), into: context)
+
+        #expect(result.failed == 1)
+        #expect(try context.fetchCount(FetchDescriptor<ConsumptionEvent>()) == 0)
+    }
+
+    @Test(arguments: ["0001-01-01T00:00:00Z", "9999-01-01T12:00:00Z"])
+    func jsonImport_dateOutsideLimits_countsAsFailed(date: String) throws {
+        let result = try DataImporter().importData(json(date: date), into: context)
+
+        #expect(result.errors == ["Invalid value in field 'timestamp'"])
+        #expect(try context.fetchCount(FetchDescriptor<ConsumptionEvent>()) == 0)
+    }
+
     // MARK: - Stored data stays
+
+    @Test func jsonImport_invalidDrink_doesNotStopTheOthers() throws {
+        let valid = ConsumptionEvent(volumeMl: 330, abv: 0.05, category: .beer, icon: "🍺")
+        let invalid = ConsumptionEvent(volumeMl: 1e300, abv: 0.05, category: .beer, icon: "🍺")
+        let data = try BackupExport(events: [invalid, valid], profile: nil).encoded()
+
+        let result = try DataImporter().importData(data, into: context)
+
+        #expect(result.imported == 1)
+        #expect(result.failed == 1)
+        #expect(try context.fetch(FetchDescriptor<ConsumptionEvent>()).map(\.volumeMl) == [330])
+    }
 
     @Test func jsonImport_invalidNewerRecord_doesNotOverwriteTheStoredDrink() throws {
         let stored = ConsumptionEvent(volumeMl: 330, abv: 0.05, category: .beer, icon: "🍺")
@@ -115,11 +145,11 @@ struct ImportInvalidValuesTests {
         return viewModel.todayCaloriesKcal
     }
 
-    private func csv(volume: String = "500", abv: String = "0.05", count: String = "1") -> String {
+    private func csv(volume: String = "500", abv: String = "0.05", count: String = "1", date: String? = nil) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
-        let now = formatter.string(from: .now)
+        let now = date ?? formatter.string(from: .now)
         return """
         AccountedForDate;RegisteredDate;Name;Serving;DrinkSizeInMl;AlcoholVolumePercentage;NumberOfDrinks
         \(now);\(now);"beer";"Bottle";\(volume);\(abv);\(count)
@@ -128,14 +158,14 @@ struct ImportInvalidValuesTests {
 
     private func json(
         volume: String = "500", abv: String = "0.05", quantity: String = "1",
-        uuid: UUID = UUID(), templates: String = "[]", profile: String = "null"
+        date: String? = nil, uuid: UUID = UUID(), templates: String = "[]", profile: String = "null"
     ) -> Data {
         let now = Date.now.ISO8601Format()
         return Data("""
         {
           "version": 2, "exportedAt": "\(now)",
           "events": [{
-            "uuid": "\(uuid.uuidString)", "timestamp": "\(now)", "modifiedDate": "2100-01-01T00:00:00Z",
+            "uuid": "\(uuid.uuidString)", "timestamp": "\(date ?? now)", "modifiedDate": "2100-01-01T00:00:00Z",
             "volumeMl": \(volume), "abv": \(abv), "quantity": \(quantity), "category": "beer", "icon": "🍺"
           }],
           "templates": \(templates), "profile": \(profile)

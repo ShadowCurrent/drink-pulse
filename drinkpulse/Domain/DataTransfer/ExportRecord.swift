@@ -46,6 +46,7 @@ nonisolated struct ExportRecord: Codable {
 extension ExportRecord {
     /// The name of the first field the app cannot use, `nil` for a valid record.
     nonisolated var invalidField: String? {
+        if !ImportValidation.isValidDate(consumptionDate) { return CodingKeys.consumptionDate.rawValue }
         if !ImportValidation.isValidVolume(volumeMl) { return "volumeMl" }
         if !ImportValidation.isValidStrength(abv) { return "abv" }
         if !ImportValidation.quantities.contains(quantity) { return "quantity" }

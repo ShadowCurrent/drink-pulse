@@ -528,6 +528,7 @@ The limits are far wider than what the forms offer; they keep out what would cra
 
 | Value | Accepted | Otherwise |
 |-------|----------|-----------|
+| Drink date | from 1900 to one day after now | the drink is not stored and counts as failed |
 | Drink volume | above 0, at most 100 000 ml | the drink is not stored and counts as failed |
 | Drink strength (fraction) | 0...1 | the drink is not stored and counts as failed |
 | Drink quantity | 1...1000 | the drink is not stored and counts as failed |

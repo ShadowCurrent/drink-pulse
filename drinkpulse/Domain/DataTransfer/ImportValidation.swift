@@ -11,6 +11,15 @@ nonisolated enum ImportValidation {
     /// The two steps in Settings. A step of 0 would trap when the strength wheel is built.
     static let abvPrecisionsPermille: Set<Int> = [1, 5]
 
+    /// 1900-01-01 00:00 UTC. A year like 26 would make Insights walk every day since then.
+    private static let earliestDate = Date(timeIntervalSince1970: -2_208_988_800)
+    /// The forms allow no future date; one day covers files written in another time zone.
+    private static let futureTolerance: TimeInterval = 86_400
+
+    static func isValidDate(_ date: Date, now: Date = .now) -> Bool {
+        date >= earliestDate && date <= now.addingTimeInterval(futureTolerance)
+    }
+
     /// NaN fails both comparisons and infinity the second.
     static func isValidVolume(_ ml: Double) -> Bool { ml > 0 && ml <= maxVolumeMl }
 
