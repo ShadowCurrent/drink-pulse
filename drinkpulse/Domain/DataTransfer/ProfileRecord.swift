@@ -14,7 +14,6 @@ nonisolated struct ProfileRecord: Codable, Equatable {
     var alcoholUnit: AlcoholUnit
     var modifiedDate: Date?
 
-    @MainActor
     init(from profile: UserProfile) {
         bodyWeightKg          = profile.bodyWeightKg
         biologicalSex         = profile.biologicalSex

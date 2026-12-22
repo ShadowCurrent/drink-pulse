@@ -33,8 +33,7 @@ nonisolated struct TemplateRecord: Codable {
 }
 
 extension TemplateRecord {
-    @MainActor
-    init(from template: DrinkTemplate) {
+    nonisolated init(from template: DrinkTemplate) {
         uuid            = template.uuid
         name            = template.name
         category        = template.category.rawValue

@@ -56,8 +56,7 @@ extension ExportRecord {
         return nil
     }
 
-    @MainActor
-    init(from event: ConsumptionEvent) {
+    nonisolated init(from event: ConsumptionEvent) {
         uuid        = event.uuid
         consumptionDate = event.consumptionDate
         creationDate = event.creationDate
