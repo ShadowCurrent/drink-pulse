@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 15
 current_phase_name: "Store recovery: restore and surfacing"
 status: executing
-stopped_at: Completed 15-02-PLAN.md
-last_updated: "2026-12-22T20:18:18.528Z"
+stopped_at: Completed 15-01-PLAN.md
+last_updated: "2026-12-22T21:05:51.605Z"
 last_activity: 2026-12-22
-last_activity_desc: Completed 15-02 (no profile); 15-01 waits for the owner's container copy
-state_head: d5801310b63f0635150947feddebc9499d3b407f
+last_activity_desc: Completed 15-01 (reading layer for recovered copies); wave 1 done, next is wave 2 (15-03)
+state_head: bb7185ee7a9fc3c9ec47621e0c608da588f596b2
 progress:
   total_phases: 8
   completed_phases: 3
   total_plans: 31
-  completed_plans: 27
+  completed_plans: 28
   percent: 38
 ---
 
@@ -30,9 +30,9 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 ## Current Position
 
 Phase: 15 (Store recovery: restore and surfacing) — EXECUTING
-Plan: 2 of 5
+Plan: 3 of 5
 Status: Ready to execute
-Last activity: 2026-12-22 — Completed 15-02 (no profile), run before 15-01, which waits for the owner's container copy
+Last activity: 2026-12-22 — Completed 15-01 (reading layer for recovered copies); wave 1 done, next is wave 2 (15-03)
 
 Progress: [████░░░░░░] 38%
 
@@ -123,6 +123,7 @@ Progress: [████░░░░░░] 38%
 | Phase 14 P04 | 75min | 3 tasks | 26 files |
 | Phase 14 P05 | 75min | 5 tasks | 21 files |
 | Phase 15 P02 | 47min | 4 tasks | 56 files |
+| Phase 15 P01 | 18min | 5 tasks | 24 files |
 
 ## Accumulated Context
 
@@ -247,6 +248,10 @@ Recent decisions affecting future work:
 - [Phase 15]: 15-02: without a profile a limit is nil, never 0, and amounts are grams at 0.789 through AlcoholDisplay (D-16, D-17)
 - [Phase 15]: 15-02: UserProfileStore.fetchOrCreate removed; no code path creates a default profile (D-15)
 - [Phase 15]: 15-02: MetricTile textClipped is a strict expected failure and D11-31 is used on Today without a profile; owner to confirm both
+- [Phase 15]: 15-01: stored identity of a recovered copy is decided by its model-version digest against a run-time SchemaV1 digest, never by version identifiers (production stores always carry 1.0.0); an unreadable digest fails the read
+- [Phase 15]: 15-01: the owner accepted the content match for rows without a stored uuid only (RecoveredRecords.assignedIdentity); ADR 0018 stays Proposed until 15-05
+- [Phase 15]: D-21 and D-23 changed with the owner's approval (2026-12-22): no real recovered copy exists; 15-05 rehearses the full restore on the simulator with the pre-migration backup placed as a recovered copy; on the iPhone the owner checks only that the app works normally and shows no recovery card
+- [Phase 15]: The container copy stays with the owner until the acceptance in 15-05 and is then deleted (D-22)
 
 ### Pending Todos
 
@@ -365,8 +370,8 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-22T20:18:18.330Z
-Stopped at: Completed 15-02-PLAN.md
+Last session: 2026-12-22T21:05:51.401Z
+Stopped at: Completed 15-01-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
