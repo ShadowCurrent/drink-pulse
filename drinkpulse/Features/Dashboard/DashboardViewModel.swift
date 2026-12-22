@@ -17,18 +17,19 @@ struct WeekBarEntry: Identifiable {
 
     // MARK: - Guideline limits
 
-    private var limits: GuidelineLimits {
-        guard let p = profile else { return GuidelineLimits(dailyGrams: 20, weeklyGrams: 100) }
-        return p.guidelineChoice.effectiveLimits(weeklyGoalGrams: p.weeklyGoalGrams, for: p.biologicalSex)
+    /// Everything that compares with a limit is nil without a profile (15 D-16): absent, not zero,
+    /// so no view can compare an amount with a limit nobody chose.
+    private var limits: GuidelineLimits? {
+        profile.map { $0.guidelineChoice.effectiveLimits(weeklyGoalGrams: $0.weeklyGoalGrams, for: $0.biologicalSex) }
     }
 
-    var dailyLimitGrams: Double { limits.dailyGrams }
-    var weeklyLimitGrams: Double { limits.weeklyGrams }
-    var thirtyDayLimitGrams: Double { weeklyLimitGrams * 30 / 7 }
-    var effectiveDailyLimitGrams: Double { limits.effectiveDailyGrams }
-    var limitRuleCaption: String { LimitRuleCaption.text(dailyLimitGrams: dailyLimitGrams) }
+    var dailyLimitGrams: Double? { limits?.dailyGrams }
+    var weeklyLimitGrams: Double? { limits?.weeklyGrams }
+    var thirtyDayLimitGrams: Double? { weeklyLimitGrams.map { $0 * 30 / 7 } }
+    var effectiveDailyLimitGrams: Double? { limits?.effectiveDailyGrams }
+    var limitRuleCaption: String? { dailyLimitGrams.map(LimitRuleCaption.text(dailyLimitGrams:)) }
 
-    var modeDensity: Double { alcoholUnit.density(for: guidelineChoice) }
+    var modeDensity: Double { display.density }
 
     func fraction(consumedGrams: Double, limitGrams: Double) -> Double {
         guard limitGrams > 0 else { return 0 }
@@ -39,9 +40,11 @@ struct WeekBarEntry: Identifiable {
         RiskLevel.from(pct: fraction(consumedGrams: consumedGrams, limitGrams: limitGrams))
     }
 
-    var todayPct: Double { fraction(consumedGrams: todayGrams, limitGrams: effectiveDailyLimitGrams) }
+    var todayPct: Double? {
+        effectiveDailyLimitGrams.map { fraction(consumedGrams: todayGrams, limitGrams: $0) }
+    }
 
-    var todayRiskLevel: RiskLevel { RiskLevel.from(pct: todayPct) }
+    var todayRiskLevel: RiskLevel? { todayPct.map(RiskLevel.from(pct:)) }
 
     // MARK: - Today
 
@@ -87,12 +90,11 @@ struct WeekBarEntry: Identifiable {
             .reduce(0) { $0 + $1.alcoholGrams(density: modeDensity) }
     }
 
-    var weeklyPct: Double {
-        guard weeklyLimitGrams > 0 else { return 0 }
-        return sevenDayGrams / weeklyLimitGrams
+    var weeklyPct: Double? {
+        weeklyLimitGrams.map { fraction(consumedGrams: sevenDayGrams, limitGrams: $0) }
     }
 
-    var riskLevel: RiskLevel { RiskLevel.from(pct: weeklyPct) }
+    var riskLevel: RiskLevel? { weeklyPct.map(RiskLevel.from(pct:)) }
 
     // MARK: - Week bar chart
 
@@ -152,22 +154,27 @@ struct WeekBarEntry: Identifiable {
 
     // MARK: - Display helpers
 
-    var alcoholUnit: AlcoholUnit { profile?.alcoholUnit ?? .standardDrinks }
-    var guidelineChoice: GuidelineChoice { profile?.guidelineChoice ?? .who }
+    private var display: AlcoholDisplay { AlcoholDisplay(profile: profile) }
 
-    var guidelineDisplayName: String { guidelineChoice.displayName }
+    var alcoholUnit: AlcoholUnit { display.unit }
+    var guidelineChoice: GuidelineChoice? { profile?.guidelineChoice }
 
-    /// `date · guideline` (D0046-1).
+    var guidelineDisplayName: String? { guidelineChoice?.displayName }
+
+    /// `date · guideline` (D0046-1); the date only without a profile.
     var subtitle: String {
         let date = now.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
-        return "\(date) · \(guidelineDisplayName)"
+        return [date, guidelineDisplayName].compactMap(\.self).joined(separator: " · ")
     }
 
+    /// Top of the This Week scale: the highest day, and at least the limit when there is one. With
+    /// neither it is 1, so that the chart keeps a valid scale.
     var weekChartMax: Double {
-        max(weekBarData.map(\.grams).max() ?? 0, effectiveDailyLimitGrams > 0 ? effectiveDailyLimitGrams : 20)
+        let top = max(weekBarData.map(\.grams).max() ?? 0, effectiveDailyLimitGrams ?? 0)
+        return top > 0 ? top : 1
     }
 
-    var unitLabel: String { alcoholUnit.unitLabel(for: guidelineChoice) }
+    var unitLabel: String { display.unitLabel }
 
     /// The hero's heading names the display unit, picked the way `AlcoholUnit.unitLabel(for:)`
     /// picks its abbreviation.
@@ -176,17 +183,17 @@ struct WeekBarEntry: Identifiable {
         case .grams:
             return String(localized: "dashboard.hero.eyebrow")
         case .standardDrinks:
-            return guidelineChoice == .uk
+            return display.guideline == .uk
                 ? String(localized: "dashboard.hero.eyebrow.units")
                 : String(localized: "dashboard.hero.eyebrow.standardDrinks")
         }
     }
 
     func formattedAlcohol(_ grams: Double) -> String {
-        "\(alcoholUnit.formattedValue(grams, guideline: guidelineChoice)) \(unitLabel)"
+        "\(display.formattedValue(grams)) \(unitLabel)"
     }
 
     func formattedNumber(_ grams: Double) -> String {
-        alcoholUnit.formattedValue(grams, guideline: guidelineChoice)
+        display.formattedValue(grams)
     }
 }

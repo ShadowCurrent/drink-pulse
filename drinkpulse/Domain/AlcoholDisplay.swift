@@ -1,5 +1,11 @@
 import Foundation
 
+/// The one rule for how the app shows an amount of alcohol: the unit, the density behind the
+/// amount, and the label.
+///
+/// With a profile, it follows the profile's unit and guideline. Without one, amounts are grams of
+/// pure alcohol at density 0.789, because every other unit depends on a guideline the user has not
+/// chosen (15 D-17).
 nonisolated struct AlcoholDisplay: Sendable, Equatable {
     let unit: AlcoholUnit
     let guideline: GuidelineChoice
@@ -10,7 +16,12 @@ nonisolated struct AlcoholDisplay: Sendable, Equatable {
     }
 
     @MainActor init(profile: UserProfile?) {
-        self.init(unit: profile?.alcoholUnit ?? .standardDrinks, guideline: profile?.guidelineChoice ?? .who)
+        if let profile {
+            self.init(unit: profile.alcoholUnit, guideline: profile.guidelineChoice)
+        } else {
+            // The type needs a guideline; in grams it changes nothing.
+            self.init(unit: .grams, guideline: .who)
+        }
     }
 
     var density: Double { unit.density(for: guideline) }

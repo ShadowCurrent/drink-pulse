@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Guideline Limits card (plan 0046, D0046-5): Today, 7 Days and 30 Days as `LimitGaugeRow`s on
-/// the existing view-model values. Today's rows keep the `overviewBar` Reduce Motion probe.
+/// the existing view-model values. Without a profile Today shows `ProfilePromptCard` in its place,
+/// and this card has no rows. Today's rows keep the `overviewBar` Reduce Motion probe.
 struct GuidelineLimitsCard: View {
     let vm: DashboardViewModel
 
@@ -18,15 +19,18 @@ struct GuidelineLimitsCard: View {
         }
     }
 
-    private func row(_ title: String, _ consumed: Double, _ limit: Double) -> some View {
-        LimitGaugeRow(
-            title: title,
-            consumedGrams: consumed,
-            limitGrams: limit,
-            format: { vm.formattedNumber($0) },
-            unitLabel: vm.unitLabel,
-            motionProbeSite: "overviewBar"
-        )
+    @ViewBuilder
+    private func row(_ title: String, _ consumed: Double, _ limit: Double?) -> some View {
+        if let limit {
+            LimitGaugeRow(
+                title: title,
+                consumedGrams: consumed,
+                limitGrams: limit,
+                format: { vm.formattedNumber($0) },
+                unitLabel: vm.unitLabel,
+                motionProbeSite: "overviewBar"
+            )
+        }
     }
 }
 
@@ -44,7 +48,9 @@ struct GuidelineLimitsCard: View {
 }
 
 #Preview("Empty · AX5") {
-    GuidelineLimitsCard(vm: DashboardViewModel())
+    let vm = DashboardViewModel()
+    vm.profile = UserProfile.preview
+    return GuidelineLimitsCard(vm: vm)
         .padding()
         .brandBackground()
         .dynamicTypeSize(.accessibility5)

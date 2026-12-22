@@ -2981,6 +2981,61 @@
         }
       }
     },
+    "profileSetup.action" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Up Profile"
+          }
+        }
+      }
+    },
+    "profileSetup.prompt.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your sex and guideline to compare your drinks with a limit."
+          }
+        }
+      }
+    },
+    "profileSetup.prompt.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Up Your Profile"
+          }
+        }
+      }
+    },
+    "profileSetup.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Profile"
+          }
+        }
+      }
+    },
+    "profileSetup.saveFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your profile wasn't saved. Please try again."
+          }
+        }
+      }
+    },
     "reminder.notification.body" : {
       "extractionState" : "manual",
       "localizations" : {

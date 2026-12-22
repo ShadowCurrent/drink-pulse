@@ -6,7 +6,8 @@ import SwiftUI
 ///
 /// "Over the limit" is `RiskLevel.isOverLimit(pct:)` applied to `DashboardViewModel.todayPct`, the
 /// value the Today hero shows, so the haptic agrees with the hero status and no limit formula or
-/// threshold is duplicated here.
+/// threshold is duplicated here. Without a profile there is no limit to cross: always `.success`
+/// (15 D-16).
 @MainActor
 enum LogFeedback {
 
@@ -18,16 +19,18 @@ enum LogFeedback {
         now: Date,
         calendar: Calendar
     ) -> SensoryFeedback {
+        guard let profile else { return .success }
         let after = todayPct(todayEvents, profile: profile, now: now, calendar: calendar)
         let before = todayPct(
             todayEvents.filter { $0 !== logged }, profile: profile, now: now, calendar: calendar
         )
+        guard let before, let after else { return .success }
         return !RiskLevel.isOverLimit(pct: before) && RiskLevel.isOverLimit(pct: after) ? .warning : .success
     }
 
     private static func todayPct(
-        _ events: [ConsumptionEvent], profile: UserProfile?, now: Date, calendar: Calendar
-    ) -> Double {
+        _ events: [ConsumptionEvent], profile: UserProfile, now: Date, calendar: Calendar
+    ) -> Double? {
         let model = DashboardViewModel()
         model.events = events
         model.profile = profile

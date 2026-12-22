@@ -79,7 +79,7 @@ extension DashboardViewModelTests {
         let vm = DashboardViewModel()
         vm.profile = profile
         #expect(vm.dailyLimitGrams == 0)
-        #expect(abs(vm.effectiveDailyLimitGrams - vm.weeklyLimitGrams / 7) < 0.001)
+        #expect(try abs(#require(vm.effectiveDailyLimitGrams) - #require(vm.weeklyLimitGrams) / 7) < 0.001)
     }
 
     // MARK: - todayPct
@@ -100,7 +100,7 @@ extension DashboardViewModelTests {
         vm.profile = profile
         vm.events = [event(daysAgo: 0, grams: 10, in: c.mainContext)]
         vm.now = .now
-        #expect(abs(vm.todayPct - 0.5) < 0.001)
+        #expect(try abs(#require(vm.todayPct) - 0.5) < 0.001)
     }
 
     @Test func todayPct_exceedsOne_whenOverDailyLimit() throws {
@@ -111,7 +111,7 @@ extension DashboardViewModelTests {
         vm.profile = profile
         vm.events = [event(daysAgo: 0, grams: 30, in: c.mainContext)]
         vm.now = .now
-        #expect(vm.todayPct > 1.0)
+        #expect(try #require(vm.todayPct) > 1.0)
     }
 
     @Test func todayPct_usesEffectiveDailyLimit_forUKGuideline() throws {
@@ -122,7 +122,7 @@ extension DashboardViewModelTests {
         vm.profile = profile
         vm.events = [event(daysAgo: 0, grams: 8.0, in: c.mainContext)]
         vm.now = .now
-        #expect(abs(vm.todayPct - 0.5) < 0.001)
+        #expect(try abs(#require(vm.todayPct) - 0.5) < 0.001)
     }
 
     // MARK: - todayPct exactness across display units (plan-0029: clean math, no drift)
@@ -138,7 +138,7 @@ extension DashboardViewModelTests {
         vm.events = [e]
         vm.now = .now
         #expect(abs(vm.todayGrams - 20.0) < 1e-9)
-        #expect(abs(vm.todayPct - 1.0) < 1e-9)
+        #expect(try abs(#require(vm.todayPct) - 1.0) < 1e-9)
         #expect(vm.formattedNumber(vm.todayGrams) == "2.0")
         #expect(vm.todayRiskLevel == .caution)
     }
@@ -154,7 +154,7 @@ extension DashboardViewModelTests {
         vm.events = [e]
         vm.now = .now
         #expect(abs(vm.todayGrams - 200.0) < 1e-9)
-        #expect(abs(vm.todayPct - 10.0) < 1e-9)
+        #expect(try abs(#require(vm.todayPct) - 10.0) < 1e-9)
         #expect(vm.formattedNumber(vm.todayGrams) == "20.0")
     }
 
@@ -169,7 +169,7 @@ extension DashboardViewModelTests {
         vm.events = [e]
         vm.now = .now
         #expect(abs(vm.todayGrams - 19.725) < 1e-9)
-        #expect(abs(vm.todayPct - 0.98625) < 1e-6)
+        #expect(try abs(#require(vm.todayPct) - 0.98625) < 1e-6)
         #expect(vm.formattedNumber(vm.todayGrams) == "19.7")
     }
 
@@ -199,7 +199,7 @@ extension DashboardViewModelTests {
         let vm = DashboardViewModel()
         vm.profile = profile
         #expect(vm.weeklyLimitGrams == 140)
-        #expect(abs(vm.dailyLimitGrams - 140.0 / 7) < 0.001)
+        #expect(try abs(#require(vm.dailyLimitGrams) - 140.0 / 7) < 0.001)
     }
 
     @Test func limits_customGuideline_zeroGoal_doesNotReturnZeroWeeklyLimit() throws {
@@ -208,7 +208,7 @@ extension DashboardViewModelTests {
         c.mainContext.insert(profile)
         let vm = DashboardViewModel()
         vm.profile = profile
-        #expect(vm.weeklyLimitGrams > 0)
+        #expect(try #require(vm.weeklyLimitGrams) > 0)
     }
 
     @Test func riskLevel_notSafe_whenDrinking_customGuidelineZeroGoal() throws {

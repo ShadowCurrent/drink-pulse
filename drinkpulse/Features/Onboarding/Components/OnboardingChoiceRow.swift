@@ -2,8 +2,8 @@ import SwiftUI
 
 /// One choice inside an `OnboardingCard`: a title, an optional detail line and a checkmark when
 /// selected. A plain button with the `.isSelected` trait, so VoiceOver reads "Selected"; it grows
-/// with Dynamic Type. Shared by the guideline list and the About You sex choice at accessibility
-/// sizes (D0048-7).
+/// with Dynamic Type. Shared by the guideline list, the sex choice at accessibility sizes
+/// (D0048-7) and the profile sheet.
 struct OnboardingChoiceRow: View {
     let title: String
     var detail: String?
@@ -21,7 +21,7 @@ struct OnboardingChoiceRow: View {
                     if let detail {
                         Text(detail)
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.dpSecondaryText)
                     }
                 }
                 Spacer()

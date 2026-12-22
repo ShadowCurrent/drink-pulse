@@ -27,7 +27,7 @@ extension DashboardViewModelTests {
         vm.profile = profile
         vm.events = [event(daysAgo: 0, grams: 10, in: c.mainContext)]
         vm.now = .now
-        #expect(abs(vm.todayPct - 0.5) < 0.01)
+        #expect(try abs(#require(vm.todayPct) - 0.5) < 0.01)
     }
 
     @Test func todayPct_exceedsOneWhenOverDailyLimit_rawNotClamped() throws {
@@ -38,8 +38,8 @@ extension DashboardViewModelTests {
         vm.profile = profile
         vm.events = [event(daysAgo: 0, grams: 40, in: c.mainContext)]
         vm.now = .now
-        #expect(vm.todayPct > 1.0)
-        #expect(abs(vm.todayPct - 2.0) < 0.01)
+        #expect(try #require(vm.todayPct) > 1.0)
+        #expect(try abs(#require(vm.todayPct) - 2.0) < 0.01)
     }
 
     // MARK: - todayRiskLevel
@@ -123,7 +123,7 @@ extension DashboardViewModelTests {
             ConsumptionEvent(volumeMl: 355, abv: 0.05, category: .beer, icon: "🍺")
         }
         vm.now = .now
-        #expect(abs(vm.todayPct - 1.00033929) < 0.000001)
+        #expect(try abs(#require(vm.todayPct) - 1.00033929) < 0.000001)
         #expect(vm.todayRiskLevel == .caution)
     }
 

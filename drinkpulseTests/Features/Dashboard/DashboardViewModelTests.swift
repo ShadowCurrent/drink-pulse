@@ -84,7 +84,7 @@ struct DashboardViewModelTests {
         vm.events = [event(daysAgo: 0, grams: 25, in: c.mainContext)]
         vm.now = .now
         let todayEntry = vm.weekBarData.first(where: \.isToday)!
-        #expect(todayEntry.grams > vm.effectiveDailyLimitGrams)
+        #expect(try todayEntry.grams > #require(vm.effectiveDailyLimitGrams))
         #expect(vm.effectiveDailyLimitGrams == 20)
     }
 

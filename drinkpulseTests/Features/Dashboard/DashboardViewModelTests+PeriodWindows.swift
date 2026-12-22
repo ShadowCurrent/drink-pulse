@@ -43,7 +43,7 @@ extension DashboardViewModelTests {
         c.mainContext.insert(profile)
         let vm = DashboardViewModel()
         vm.profile = profile
-        #expect(abs(vm.thirtyDayLimitGrams - 100.0 * 30 / 7) < 0.001)
+        #expect(try abs(#require(vm.thirtyDayLimitGrams) - 100.0 * 30 / 7) < 0.001)
     }
 
     // MARK: - weeklyGrams

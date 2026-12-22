@@ -3,7 +3,8 @@ import SwiftUI
 /// Today hero (plan 0046, D0046-2; prototype `TodayHeroCard`): the one branded surface. A
 /// `MeshGradient` in the content layer carries the brand colour (HIG Branding); text uses the
 /// brand ink. The risk status keeps its semantic colour in the glyph and the arc only. Status is
-/// today's level; the weekly level stays with the 7-day gauge and the weekly alert card.
+/// today's level; the weekly level stays with the 7-day gauge and the weekly alert card. Without a
+/// profile the card shows the amount only: no limit, status or gauge (15 D-16).
 struct TodayHeroCard: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.colorScheme) private var scheme
@@ -62,10 +63,14 @@ struct TodayHeroCard: View {
                 .fontDesign(.rounded)
                 .monospacedDigit()
                 .contentTransition(.numericText(value: vm.todayGrams))
-            Text(limitCopy)
-                .font(.subheadline)
-            HeroStatusLabel(level: vm.todayRiskLevel)
-                .font(.subheadline.weight(.semibold))
+            if let limitCopy {
+                Text(limitCopy)
+                    .font(.subheadline)
+            }
+            if let level = vm.todayRiskLevel {
+                HeroStatusLabel(level: level)
+                    .font(.subheadline.weight(.semibold))
+            }
         }
         // A new drink: the figure counts up and the glyph swaps with Replace, in step with the
         // arc's sweep. Off under Reduce Motion, and not on the initial load (as `DPArcProgress`):
@@ -81,13 +86,17 @@ struct TodayHeroCard: View {
         return DPMotion.animation(.snappy, reduceMotion: reduceMotion)
     }
 
+    @ViewBuilder
     private var gauge: some View {
-        HeroGauge(fraction: vm.todayPct, tone: vm.todayRiskLevel.tone, ink: ink)
+        if let fraction = vm.todayPct, let level = vm.todayRiskLevel {
+            HeroGauge(fraction: fraction, tone: level.tone, ink: ink)
+        }
     }
 
-    private var limitCopy: String {
-        let formatted = vm.formattedAlcohol(vm.effectiveDailyLimitGrams)
-        let format = vm.dailyLimitGrams > 0
+    private var limitCopy: String? {
+        guard let daily = vm.dailyLimitGrams, let effective = vm.effectiveDailyLimitGrams else { return nil }
+        let formatted = vm.formattedAlcohol(effective)
+        let format = daily > 0
             ? String(localized: "dashboard.hero.dailyLimit")
             : String(localized: "dashboard.hero.dailyAvg")
         return String(format: format, formatted)
@@ -96,23 +105,21 @@ struct TodayHeroCard: View {
     private var accessibilityText: String {
         [vm.heroEyebrow,
          vm.formattedAlcohol(vm.todayGrams),
-         vm.todayRiskLevel.statusTitle].joined(separator: ", ")
+         vm.todayRiskLevel?.statusTitle].compactMap(\.self).joined(separator: ", ")
     }
 }
 
-#Preview("Hero") {
-    TodayHeroCard(vm: DashboardViewModel())
-        .padding()
+private func heroPreview(profile: UserProfile? = .preview) -> some View {
+    let vm = DashboardViewModel()
+    vm.profile = profile
+    vm.events = [ConsumptionEvent(volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺")]
+    return TodayHeroCard(vm: vm).padding()
 }
 
-#Preview("Hero · Dark") {
-    TodayHeroCard(vm: DashboardViewModel())
-        .padding()
-        .preferredColorScheme(.dark)
-}
+#Preview("Hero") { heroPreview() }
 
-#Preview("Hero · AX5") {
-    TodayHeroCard(vm: DashboardViewModel())
-        .padding()
-        .dynamicTypeSize(.accessibility5)
-}
+#Preview("Hero · Dark") { heroPreview().preferredColorScheme(.dark) }
+
+#Preview("Hero · AX5") { heroPreview().dynamicTypeSize(.accessibility5) }
+
+#Preview("Hero · No profile") { heroPreview(profile: nil) }

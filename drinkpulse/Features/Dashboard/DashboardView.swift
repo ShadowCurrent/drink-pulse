@@ -6,6 +6,7 @@ import SwiftData
 struct DashboardView: View {
     @State private var vm = DashboardViewModel()
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Query(sort: \ConsumptionEvent.consumptionDate, order: .reverse)
     private var allEvents: [ConsumptionEvent]
@@ -29,15 +30,23 @@ struct DashboardView: View {
                                identifier: "today.tile.drinks")
                 }
                 .firstRunReveal(1)
-                GuidelineLimitsCard(vm: vm)
-                    .firstRunReveal(2)
+                // From the query, not `vm.profile`: the view model is filled in `onChange`, so the
+                // prompt could flash at launch for a user with a profile.
+                Group {
+                    if profiles.isEmpty {
+                        ProfilePromptCard()
+                    } else {
+                        GuidelineLimitsCard(vm: vm)
+                    }
+                }
+                .firstRunReveal(2)
                 ThisWeekCard(vm: vm)
                     .firstRunReveal(3)
                 streakTiles
                     .firstRunReveal(4)
-                if vm.riskLevel == .exceeded {
-                    GuidelineAlertCard(weeklyPct: vm.weeklyPct,
-                                       guidelineName: vm.guidelineDisplayName)
+                if vm.riskLevel == .exceeded, let weeklyPct = vm.weeklyPct,
+                   let guidelineName = vm.guidelineDisplayName {
+                    GuidelineAlertCard(weeklyPct: weeklyPct, guidelineName: guidelineName)
                         .firstRunReveal(5)
                 }
             }
@@ -45,13 +54,19 @@ struct DashboardView: View {
         }
         .brandBackground()
         .brandNavigationTitle("tab.home")
-        .navigationSubtitle(subtitle)
+        .navigationSubtitle(vm.subtitle)
         .toolbar { AddDrinkToolbarItem() }
         .onChange(of: allEvents, initial: true) {
             vm.events = allEvents
         }
-        .onChange(of: profiles, initial: true) {
-            vm.profile = profiles.first
+        .onChange(of: profiles, initial: true) { old, new in
+            // A profile that appears or goes away changes the cards. At launch old and new are equal,
+            // so the first fill has no animation.
+            if old.isEmpty == new.isEmpty {
+                vm.profile = new.first
+            } else {
+                withMotion(reduceMotion: reduceMotion) { vm.profile = new.first }
+            }
         }
         .onChange(of: scenePhase) {
             if scenePhase == .active { vm.now = .now }
@@ -75,11 +90,5 @@ struct DashboardView: View {
                        value: "^[\(vm.soberDaysThisMonth) day](inflect: true)",
                        identifier: "today.tile.soberThisMonth")
         }
-    }
-
-    /// `date · guideline` (D0046-1).
-    private var subtitle: String {
-        let date = vm.now.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
-        return "\(date) · \(vm.guidelineDisplayName)"
     }
 }

@@ -7,11 +7,6 @@ struct ProfileStep: View {
     @Binding var sex: BiologicalSex?
     let onContinue: () -> Void
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    /// Domain `BiologicalSex` is not `CaseIterable`; the order matches Settings.
-    private static let sexOptions: [BiologicalSex] = [.male, .female]
-
     var body: some View {
         OnboardingStepLayout(
             buttonTitle: String(localized: "onboarding.step.continue"),
@@ -29,48 +24,12 @@ struct ProfileStep: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Label(String(localized: "onboarding.profile.sex"), systemImage: "person.fill")
                         .font(.headline)
-                    sexChoice
+                    SexChoice(selection: $sex)
                 }
             }
             .padding(.horizontal, 24)
 
             Spacer(minLength: 16)
-        }
-    }
-
-    /// A segmented control's labels do not grow with Dynamic Type, so at accessibility sizes the
-    /// same choice is a card of rows with a checkmark (round 21, D0048-7).
-    @ViewBuilder private var sexChoice: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            OnboardingCard {
-                ForEach(Self.sexOptions, id: \.self) { option in
-                    if option != Self.sexOptions.first {
-                        Divider().padding(.leading, CardMetrics.padding)
-                    }
-                    OnboardingChoiceRow(
-                        title: Self.title(for: option),
-                        isSelected: sex == option,
-                        identifier: "sexChoiceRow.\(option.rawValue)"
-                    ) {
-                        sex = option
-                    }
-                }
-            }
-        } else {
-            // `Optional` tags, so a nil selection shows no segment selected.
-            Picker(String(localized: "onboarding.profile.sex"), selection: $sex) {
-                ForEach(Self.sexOptions, id: \.self) { option in
-                    Text(Self.title(for: option)).tag(Optional(option))
-                }
-            }
-            .pickerStyle(.segmented)
-        }
-    }
-
-    private static func title(for sex: BiologicalSex) -> String {
-        switch sex {
-        case .male: String(localized: "settings.sex.male")
-        case .female: String(localized: "settings.sex.female")
         }
     }
 }

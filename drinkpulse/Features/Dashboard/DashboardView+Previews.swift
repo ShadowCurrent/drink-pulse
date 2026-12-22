@@ -112,6 +112,30 @@ import SwiftData
         .modelContainer(container)
 }
 
+/// Setup is done and there is no profile (15 D-16): grams, no comparison, the profile prompt.
+private struct NoProfilePreview: View {
+    private let container: ModelContainer
+
+    init() {
+        container = try! ModelContainer(
+            for: ConsumptionEvent.self, DrinkTemplate.self, UserProfile.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        container.mainContext.insert(ConsumptionEvent(consumptionDate: .now, volumeMl: 500, abv: 0.05,
+                                                      category: .beer, icon: "🍺"))
+    }
+
+    var body: some View {
+        NavigationStack { DashboardView() }.modelContainer(container)
+    }
+}
+
+#Preview("No profile") { NoProfilePreview() }
+
+#Preview("No profile · Dark") { NoProfilePreview().preferredColorScheme(.dark) }
+
+#Preview("No profile · AX5") { NoProfilePreview().dynamicTypeSize(.accessibility5) }
+
 /// First run (plan 0048, D0048-12 / D0048-13): Today starts hidden, as under the onboarding
 /// cover; "Reveal" plays the entrance (cards rise in order, the arc track draws).
 private struct FirstRunPreview: View {
