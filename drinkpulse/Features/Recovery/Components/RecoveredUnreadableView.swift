@@ -23,9 +23,9 @@ struct RecoveredUnreadableView: View {
                 ContentUnavailableView {
                     Label(String(localized: "recovered.unreadable.title"), systemImage: "questionmark.folder")
                 } description: {
-                    Text(String(localized: "recovered.unreadable.message"))
+                    Text(String(localized: "recovered.unreadable.message")).foregroundStyle(Color.dpSecondaryText)
                 } actions: {
-                    buttons.font(.headline).disabled(isBusy)
+                    buttons.font(.headline).controlSize(.large).disabled(isBusy)
                 }
             }
             .brandBackground()

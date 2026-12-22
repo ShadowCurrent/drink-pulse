@@ -14,15 +14,25 @@ struct RecoveredConfirmButton: View {
     let action: () -> Void
 
     @State private var isConfirming = false
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
-        Button(title, role: role) { isConfirming = true }
+        Button(role: role) { isConfirming = true } label: { label }
             .accessibilityIdentifier(identifier)
             .confirmationDialog(question, isPresented: $isConfirming, titleVisibility: .visible) {
                 Button(title, role: role, action: action).accessibilityIdentifier(identifier + ".confirm")
             } message: {
                 Text(message)
             }
+    }
+
+    /// The red of the system is below 4.5:1 on a white row; the failure red of the app is above it.
+    /// A color set here does not dim by itself, so the disabled button keeps the style of the system.
+    @ViewBuilder private var label: some View {
+        switch kind {
+        case .dismiss: Text(title)
+        case .delete: Text(title).foregroundStyle(isEnabled ? AnyShapeStyle(Color.dpDeniedText) : AnyShapeStyle(.primary))
+        }
     }
 
     private var title: String {
@@ -67,5 +77,22 @@ extension RecoveredConfirmButton.Kind {
     Form {
         RecoveredConfirmButton(kind: .dismissNow) {}
         RecoveredConfirmButton(kind: .delete(drinks: 142)) {}
+    }
+}
+
+#Preview("Disabled") {
+    Form {
+        RecoveredConfirmButton(kind: .dismissNow) {}
+        RecoveredConfirmButton(kind: .delete(drinks: 142)) {}
+        Group {
+            RecoveredConfirmButton(kind: .dismissNow) {}
+            RecoveredConfirmButton(kind: .delete(drinks: 142)) {}
+        }
+        .disabled(true)
+        Section {
+            RecoveredConfirmButton(kind: .delete(drinks: 142)) {}
+            RecoveredConfirmButton(kind: .delete(drinks: 142)) {}.disabled(true)
+        }
+        .buttonStyle(.bordered)
     }
 }

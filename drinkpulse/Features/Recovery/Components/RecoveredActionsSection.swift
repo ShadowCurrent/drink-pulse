@@ -8,10 +8,17 @@ struct RecoveredActionsSection: View {
     let deletedAfter: Date?
     let actions: RecoveredCopyActions
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         Section {
             Button(action: actions.export) {
-                Label(String(localized: "recovered.action.export"), systemImage: "square.and.arrow.up")
+                Label {
+                    Text(String(localized: "recovered.action.export"))
+                } icon: {
+                    // Dropped at accessibility sizes, as in the drink type rows: beside large text it takes the width.
+                    if !dynamicTypeSize.isAccessibilitySize { Image(systemName: "square.and.arrow.up") }
+                }
             }
             .accessibilityIdentifier("recovered.export")
             if !isHandled { RecoveredConfirmButton(kind: .dismissNow, action: actions.dismiss) }

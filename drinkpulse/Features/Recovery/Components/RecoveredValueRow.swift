@@ -12,15 +12,10 @@ struct RecoveredValueRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
-                    styledValue
-                }
-            } else {
-                LabeledContent { styledValue } label: { Text(title) }
-            }
+        // One pair of texts in both layouts, so a change of the text size keeps their identity.
+        layout {
+            Text(title)
+            styledValue.frame(maxWidth: .infinity, alignment: isStacked ? .leading : .trailing)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
@@ -28,11 +23,18 @@ struct RecoveredValueRow: View {
         .accessibilityIdentifier(identifier)
     }
 
+    private var isStacked: Bool { dynamicTypeSize.isAccessibilitySize }
+
+    private var layout: AnyLayout {
+        isStacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
+    }
+
     private var styledValue: some View {
         Text(value)
             .font(isEmphasized ? .headline : .body)
             .monospacedDigit()
             .foregroundStyle(isEmphasized ? Color.primary : Color.dpSecondaryText)
+            .multilineTextAlignment(isStacked ? .leading : .trailing)
     }
 }
 
