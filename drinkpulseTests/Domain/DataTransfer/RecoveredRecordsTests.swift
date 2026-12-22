@@ -21,7 +21,7 @@ struct RecoveredRecordsTests {
     static func records(
         events: [ExportRecord] = [], templates: [TemplateRecord] = [], profile: ProfileRecord? = nil
     ) -> RecoveredRecords {
-        RecoveredRecords(events: events, templates: templates, profile: profile)
+        RecoveredRecords(events: events, templates: templates, profile: profile, hasStoredIdentity: true)
     }
 
     // MARK: - Content
@@ -43,5 +43,99 @@ struct RecoveredRecordsTests {
     @Test func records_dateRange_isNil_withoutAValidDate() {
         #expect(Self.records(events: [Self.drink(on: .distantFuture)]).dateRange == nil)
         #expect(Self.records().dateRange == nil)
+    }
+
+    // MARK: - Derived identity
+
+    /// 500 ml of 5 % beer, two portions, 700,000,000 s after the reference date.
+    private static var goldenDrink: ExportRecord {
+        var record = drink(on: Date(timeIntervalSinceReferenceDate: 700_000_000))
+        record.quantity = 2
+        return record
+    }
+
+    private static func derived(_ events: [ExportRecord], templates: [TemplateRecord] = []) -> RecoveredRecords {
+        RecoveredRecords(events: events, templates: templates, profile: nil, hasStoredIdentity: false)
+    }
+
+    private static func uuids(_ records: RecoveredRecords) -> Set<UUID> { Set(records.events.compactMap(\.uuid)) }
+
+    /// The literals were computed outside the app from the written formula. If this test fails,
+    /// the formula changed and drinks that were already restored would look new again.
+    @Test func identity_matchesTheGoldenValue() {
+        #expect(Self.derived([Self.goldenDrink, Self.goldenDrink]).events.map(\.uuid?.uuidString) == [
+            "1AC705FF-76C7-FF06-6D36-C6180C1BC3C8", "22FD7656-9A4E-8037-6B36-E108C0E30F68"
+        ])
+        #expect(Self.derived([], templates: [Self.template(name: "Żywiec")]).templates.map(\.uuid?.uuidString) == [
+            "75DE9E28-B0BC-6BCE-FF02-1D3784D681A3"
+        ])
+    }
+
+    @Test func identity_doesNotDependOnRecordOrder() {
+        let drinks = (0..<20).map { index in
+            var record = Self.goldenDrink
+            record.consumptionDate.addTimeInterval(Double(index / 2))
+            return record
+        }
+        let expected = Self.uuids(Self.derived(drinks))
+        #expect(expected.count == 20)
+        #expect(Self.uuids(Self.derived(drinks.reversed())) == expected)
+        #expect(Self.uuids(Self.derived(drinks.shuffled())) == expected)
+    }
+
+    @Test(arguments: ["date", "volume", "strength", "quantity", "category"])
+    func identity_changesWithEachField(field: String) {
+        var changed = Self.goldenDrink
+        switch field {
+        case "date": changed.consumptionDate.addTimeInterval(0.001)
+        case "volume": changed.volumeMl += 1
+        case "strength": changed.abv += 0.001
+        case "quantity": changed.quantity += 1
+        default: changed.category = "cider"
+        }
+        #expect(Self.uuids(Self.derived([changed])) != Self.uuids(Self.derived([Self.goldenDrink])))
+    }
+
+    @Test func identity_isAssignedOnlyWhereNoneIsStored() throws {
+        var stored = Self.goldenDrink
+        stored.uuid = UUID()
+        var missing = Self.drink()
+        missing.uuid = nil
+        let records = RecoveredRecords(bundle: ExportBundle(events: [stored, missing]))
+        let assigned = try #require(records.events.last?.uuid)
+        #expect(records.events.map(\.uuid) == [stored.uuid, assigned])
+        #expect(records.assignedIdentity == [assigned])
+        #expect(records.templates.isEmpty)
+    }
+
+    @Test func templates_getTheSameTreatment() throws {
+        let lager = Self.template()
+        let first = Self.derived([], templates: [lager, lager])
+        #expect(Set(first.templates.map(\.uuid)).count == 2)
+        #expect(first.assignedIdentity == Set(first.templates.compactMap(\.uuid)))
+        #expect(Self.derived([], templates: [lager, lager]).assignedIdentity == first.assignedIdentity)
+
+        var changed = [Self.template(name: "Ale"), lager, lager, lager]
+        changed[1].category = "cider"
+        changed[2].defaultVolumeMl += 1
+        changed[3].abv += 0.001
+        let all = Self.derived([], templates: [lager] + changed)
+        #expect(all.assignedIdentity.count == 5)
+        #expect(all.assignedIdentity.isSuperset(of: Self.derived([], templates: [changed[0]]).assignedIdentity))
+
+        var missing = lager
+        missing.uuid = nil
+        let bundle = RecoveredRecords(bundle: ExportBundle(events: [], templates: [lager, missing]))
+        #expect(bundle.templates.first?.uuid == lager.uuid)
+        #expect(bundle.assignedIdentity == Set([try #require(bundle.templates.last?.uuid)]))
+    }
+
+    /// A text field cannot run into the next one: its length is part of the hash.
+    @Test func identity_keepsNeighbouringTextsApart() {
+        var first = Self.template(name: "ab")
+        first.category = "c"
+        var second = Self.template(name: "a")
+        second.category = "bc"
+        #expect(Self.derived([], templates: [first]).assignedIdentity != Self.derived([], templates: [second]).assignedIdentity)
     }
 }

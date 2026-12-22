@@ -6,7 +6,7 @@ private nonisolated let log = Logger(subsystem: "com.drinkpulse.app", category: 
 
 /// Why a recovered copy could not be read. The case name is the only detail that is logged.
 nonisolated enum RecoveredCopyReadError: String, Error, Equatable {
-    case notEnoughSpace, copyFailed, openFailed, fetchFailed
+    case notEnoughSpace, copyFailed, openFailed, versionUnreadable, fetchFailed
 }
 
 /// Reads one recovered copy into plain values (REC-08). The original files are only copied. The
@@ -26,7 +26,8 @@ nonisolated enum RecoveredCopyReader {
 
     /// `available` is the free space; nil when it is unknown, which does not stop the read.
     static func read(
-        storeURL: URL, scratchRoot: URL = .temporaryDirectory, available: Int64?, ops: StoreFileOps = .live
+        storeURL: URL, scratchRoot: URL = .temporaryDirectory, available: Int64?, ops: StoreFileOps = .live,
+        firstSchemaDigest: (URL) -> String? = { _ in nil }
     ) throws(RecoveredCopyReadError) -> RecoveredRecords {
         do throws(RecoveredCopyReadError) {
             let source = StoreFileSet(storeURL: storeURL)
@@ -59,6 +60,8 @@ nonisolated enum RecoveredCopyReader {
     }
 
     private static func records(at url: URL) throws(RecoveredCopyReadError) -> RecoveredRecords {
+        let identifiers = (try? StoreMetadataReader.read(at: url, target: QuiescentStoreReader.target(for: url)))?.identifiers ?? []
+        let hasStoredIdentity = !identifiers.isEmpty && !identifiers.contains { $0.hasPrefix("1.") }
         let container: ModelContainer
         do {
             let schema = Schema([DrinkTemplate.self, ConsumptionEvent.self, UserProfile.self])
@@ -77,7 +80,8 @@ nonisolated enum RecoveredCopyReader {
             return RecoveredRecords(
                 events: newestPerUUID(events, uuid: \.uuid, modifiedDate: \.modifiedDate),
                 templates: newestPerUUID(templates, uuid: \.uuid, modifiedDate: \.modifiedDate),
-                profile: profiles.max { ($0.modifiedDate ?? .distantPast) < ($1.modifiedDate ?? .distantPast) }
+                profile: profiles.max { ($0.modifiedDate ?? .distantPast) < ($1.modifiedDate ?? .distantPast) },
+                hasStoredIdentity: hasStoredIdentity
             )
         } catch {
             throw .fetchFailed
