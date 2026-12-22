@@ -5,11 +5,11 @@ milestone_name: Reliability Hardening
 current_phase: 15
 current_phase_name: "Store recovery: restore and surfacing"
 status: planning
-stopped_at: Phase 15 context gathered
-last_updated: "2026-12-22T16:41:39.209Z"
+stopped_at: Phase 15 UI-SPEC approved
+last_updated: "2026-12-22T17:04:19.498Z"
 last_activity: 2026-12-22
 last_activity_desc: Completed quick task 261220-umx (search matches spelled-out umlauts)
-state_head: 2506641bb7b363f412b8c81eac1dd232e604ac8c
+state_head: 1ff5f3de5ff5801854a2ac0ce92ceca6eb349c77
 progress:
   total_phases: 8
   completed_phases: 3
@@ -361,9 +361,9 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-22T16:41:38.966Z
-Stopped at: Phase 15 context gathered
-Resume file: .planning/phases/15-store-recovery-restore-and-surfacing/15-CONTEXT.md
+Last session: 2026-12-22T17:04:19.259Z
+Stopped at: Phase 15 UI-SPEC approved
+Resume file: .planning/phases/15-store-recovery-restore-and-surfacing/15-UI-SPEC.md
 
 ## Operator Next Steps
 
