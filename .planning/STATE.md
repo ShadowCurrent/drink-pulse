@@ -5,17 +5,17 @@ milestone_name: Reliability Hardening
 current_phase: 15
 current_phase_name: "Store recovery: restore and surfacing"
 status: planning
-stopped_at: Phase 14 complete, ready to plan Phase 15
-last_updated: "2026-12-22T12:16:51.465Z"
+stopped_at: Phase 15 context gathered
+last_updated: "2026-12-22T16:41:39.209Z"
 last_activity: 2026-12-22
 last_activity_desc: Completed quick task 261220-umx (search matches spelled-out umlauts)
-state_head: 5a8236bde2c8b76f9059d5a6a2f4cc8eb636a933
+state_head: 2506641bb7b363f412b8c81eac1dd232e604ac8c
 progress:
-  total_phases: 7
+  total_phases: 8
   completed_phases: 3
   total_plans: 26
   completed_plans: 26
-  percent: 43
+  percent: 38
 ---
 
 # Project State
@@ -34,7 +34,7 @@ Plan: Not started
 Status: Ready to plan
 Last activity: 2026-12-22 - Completed quick task 261222-o5y: Unknown ABV precision works as the default
 
-Progress: [████░░░░░░] 43%
+Progress: [████░░░░░░] 38%
 
 
 ## Performance Metrics
@@ -361,9 +361,9 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-13T09:38:40.496Z
-Stopped at: Phase 14 complete, ready to plan Phase 15
-Resume file: None
+Last session: 2026-12-22T16:41:38.966Z
+Stopped at: Phase 15 context gathered
+Resume file: .planning/phases/15-store-recovery-restore-and-surfacing/15-CONTEXT.md
 
 ## Operator Next Steps
 
