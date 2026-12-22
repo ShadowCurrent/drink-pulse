@@ -7451,3 +7451,13 @@ and allow no negative price in the forms or through an import.
 (iPhone 18 Pro simulator), including `UnusableStoredAmountUITests`, which opens every tab and deletes the drink. No build warnings.
 One fresh reviewer: no critical finding; the NaN, quantity, Edit and Log Again points come from the review. Full suite: owner
 decided it is not needed. Open: backup export with an infinite volume, and a stored ABV precision of 0 (open-questions.md).
+
+## 2026-12-22 17:20 — Backup leaves out drinks JSON cannot hold
+
+**What:** One stored drink with an infinite volume made the whole backup fail. `BackupExport` now leaves out drinks whose volume or
+strength is not finite, and the success alert says how many (owner decision).
+
+**Decisions:** A huge but finite volume is still exported, so the file loses nothing it can hold; the import rejects it later.
+Rejected: writing infinity as text (`nonConformingFloatEncodingStrategy`), because no import would accept it. The import needed no change.
+
+**Verification:** TDD, 49/49 scoped tests on the iPhone 18 Pro simulator, including two `ExportUITests`. No build warnings. Full suite not run.

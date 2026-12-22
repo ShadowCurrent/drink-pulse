@@ -8,7 +8,8 @@ Today, Insights, Your Drinks and History open with an unusable amount stored by 
 No form and no import stores a negative price. Rules in `docs/domain.md`, decisions in `docs/DEVLOG.md`. Local commits, not pushed.
 
 - **Next:** Phase 15 (restore and surfacing): `/gsd-discuss-phase 15`.
-- Full suite: not needed (owner decision). Open: backup export and ABV precision (open-questions.md).
+- The backup leaves out a drink with an infinite volume and says so (quick 261222-o0p).
+- Full suite: not needed (owner decision). Open: stored ABV precision (open-questions.md).
 
 ## Earlier quick task: 261222-i7l, import validation (2026-12-22)
 

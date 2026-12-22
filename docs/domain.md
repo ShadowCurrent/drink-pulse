@@ -540,6 +540,8 @@ The limits are far wider than what the forms offer; they keep out what would cra
 A value stored by an import before these limits existed (2026-12-22) stays in the store, and the app must open with it:
 - Grams that are not finite count as 0 (`ConsumptionEvent.alcoholGrams(density:)`).
 - Amounts become whole numbers through `Int(saturating:)`: not finite is 0, too large is the largest `Int`.
+- A backup leaves out a drink whose volume or strength is not finite, because JSON cannot hold it, and the success alert says how
+  many (`BackupExport.leftOutCount`).
 - Totals count at most 1000 portions per log (`ConsumptionEvent.countedQuantity`).
 - Edit shows an unusable price as an empty field and Save removes it; Log Again does not copy it. Until then it still counts
   in the spend total.
