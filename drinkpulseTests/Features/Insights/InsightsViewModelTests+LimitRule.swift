@@ -21,7 +21,7 @@ extension InsightsViewModelTests {
             c.mainContext.insert(profile)
             let vm = InsightsViewModel()
             vm.profile = profile
-            #expect(vm.effectiveDailyLimitGrams > 0)
+            #expect(try #require(vm.effectiveDailyLimitGrams) > 0)
             #expect(vm.limitRuleCaption == "Daily average", "for \(choice)")
         }
     }

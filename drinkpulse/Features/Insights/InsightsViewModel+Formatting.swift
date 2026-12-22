@@ -5,40 +5,31 @@ extension InsightsViewModel {
     // MARK: - Formatting
 
     func formattedValue(_ grams: Double) -> String {
-        guard let p = profile else { return String(format: "%.0f g", grams) }
-        let g = p.guidelineChoice
-        return p.alcoholUnit.formattedValue(grams, guideline: g) + " " + p.alcoholUnit.unitLabel(for: g)
+        display.formattedValue(grams) + " " + display.unitLabel
     }
 
-    var displayUnitDivisor: Double {
-        guard let p = profile else { return 1.0 }
-        return p.alcoholUnit.gramsPerUnit(for: p.guidelineChoice)
-    }
+    var displayUnitDivisor: Double { display.unit.gramsPerUnit(for: display.guideline) }
 
-    var displayUnitLabel: String {
-        let unit = profile?.alcoholUnit ?? .standardDrinks
-        return unit.unitLabel(for: guidelineChoice)
-    }
+    var displayUnitLabel: String { display.unitLabel }
 
     /// Y-axis title of the Insights charts: names the display unit the plotted values are in (B3,
-    /// quick-261206-k7q). Grams without a profile, matching divisor 1 and the grams formatter.
-    /// The UK split mirrors `AlcoholUnit.unitLabel(for:)`.
+    /// quick-261206-k7q). The UK split mirrors `AlcoholUnit.unitLabel(for:)`.
     var chartValueAxisTitle: String {
-        guard let p = profile, p.alcoholUnit == .standardDrinks else {
+        guard display.unit == .standardDrinks else {
             return String(localized: "insights.chart.axis.grams")
         }
-        return p.guidelineChoice == .uk
+        return display.guideline == .uk
             ? String(localized: "insights.chart.axis.units")
             : String(localized: "insights.chart.axis.standardDrinks")
     }
 
     /// A number in the user's unit without its label (the comparison gauges add the label).
     func formattedNumber(_ grams: Double) -> String {
-        (profile?.alcoholUnit ?? .standardDrinks).formattedValue(grams, guideline: guidelineChoice)
+        display.formattedValue(grams)
     }
 
     func formattedSpend(_ amount: Double) -> String {
-        let code = profile?.currency ?? "EUR"
+        let code = profile?.currency ?? CurrencyCatalog.defaultCode
         let fmt = NumberFormatter()
         fmt.numberStyle = .currency
         fmt.currencyCode = code

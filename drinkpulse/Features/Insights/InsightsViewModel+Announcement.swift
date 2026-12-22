@@ -11,14 +11,13 @@ extension InsightsViewModel {
     /// The total with the unit written out, picked the way `AlcoholUnit.unitLabel(for:)` picks
     /// its abbreviation.
     func spokenTotal(_ grams: Double) -> String {
-        let unit = profile?.alcoholUnit ?? .standardDrinks
-        let value = unit.formattedValue(grams, guideline: guidelineChoice)
+        let value = display.formattedValue(grams)
         let format: String
-        switch unit {
+        switch display.unit {
         case .grams:
             format = String(localized: "insights.announce.grams")
         case .standardDrinks:
-            format = guidelineChoice == .uk
+            format = display.guideline == .uk
                 ? String(localized: "insights.announce.units")
                 : String(localized: "insights.announce.standardDrinks")
         }

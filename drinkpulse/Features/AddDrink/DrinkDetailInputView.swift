@@ -72,8 +72,7 @@ struct DrinkDetailInputView: View {
         Binding(get: { priceCurrency }, set: { chosenCurrency = $0 })
     }
 
-    var alcoholUnit: AlcoholUnit { profiles.first?.alcoholUnit ?? .standardDrinks }
-    var guideline: GuidelineChoice { profiles.first?.guidelineChoice ?? .who }
+    var display: AlcoholDisplay { AlcoholDisplay(profile: profiles.first) }
 
     var formValues: DrinkFormValues {
         DrinkFormValues(
@@ -142,7 +141,7 @@ struct DrinkDetailInputView: View {
                 PriceCurrencySection(priceText: $priceText, currencyCode: currencyBinding)
 
                 Section {
-                    PureAlcoholRow(grams: previewMassGrams, alcoholUnit: alcoholUnit, guideline: guideline)
+                    PureAlcoholRow(grams: previewMassGrams, alcoholUnit: display.unit, guideline: display.guideline)
                 }
             }
             .brandRowBackground()

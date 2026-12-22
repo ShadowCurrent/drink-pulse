@@ -17,7 +17,8 @@ struct WeekdayBar: Identifiable {
     let weekdayIndex: Int
     let label: String
     let averageGrams: Double
-    let riskLevel: RiskLevel
+    /// Nil without a profile: there is no limit to compare with.
+    let riskLevel: RiskLevel?
     var id: Int { weekdayIndex }
 }
 

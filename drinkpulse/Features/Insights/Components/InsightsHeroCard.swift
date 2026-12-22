@@ -44,8 +44,9 @@ struct InsightsHeroCard: View {
                     period: vm.period,
                     selectedDate: $selectedDate,
                     unitDivisor: vm.displayUnitDivisor,
-                    dailyLimitGrams: vm.effectiveDailyLimitGrams,
-                    limitCaption: vm.limitRuleCaption,
+                    // No limit without a profile; the chart draws no rule at 0.
+                    dailyLimitGrams: vm.effectiveDailyLimitGrams ?? 0,
+                    limitCaption: vm.limitRuleCaption ?? "",
                     formattedValue: vm.formattedValue,
                     valueAxisTitle: vm.chartValueAxisTitle,
                     now: vm.now

@@ -42,9 +42,10 @@ struct HistoryCalendarQueryView: View {
 
     private var unitContext: RowUnitContext { RowUnitContext(profile) }
 
-    /// Physical-gram daily limit; 20 g without a profile (as the old grid).
+    /// Physical-gram daily limit. 0 without a profile, for which `HistoryCalendarMarks` gives no
+    /// marks (15 D-16).
     private var dailyLimit: Double {
-        guard let p = profile else { return 20 }
+        guard let p = profile else { return 0 }
         return p.guidelineChoice
             .effectiveLimits(weeklyGoalGrams: p.weeklyGoalGrams, for: p.biologicalSex)
             .effectiveDailyGrams

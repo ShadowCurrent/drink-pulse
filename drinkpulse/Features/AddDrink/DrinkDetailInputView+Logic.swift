@@ -23,7 +23,7 @@ extension DrinkDetailInputView {
             volumeMl: selectedVolumeMl,
             count: count,
             abv: selectedABV,
-            density: alcoholUnit.density(for: guideline)
+            density: display.density
         )
     }
 

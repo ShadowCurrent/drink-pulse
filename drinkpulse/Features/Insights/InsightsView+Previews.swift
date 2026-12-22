@@ -2,12 +2,12 @@ import SwiftUI
 import SwiftData
 
 @MainActor
-private func insightsContainer(withEvents: Bool) -> ModelContainer {
+private func insightsContainer(withEvents: Bool, withProfile: Bool = true) -> ModelContainer {
     let container = try! ModelContainer(
         for: DrinkTemplate.self, ConsumptionEvent.self, UserProfile.self,
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
-    container.mainContext.insert(UserProfile.preview)
+    if withProfile { container.mainContext.insert(UserProfile.preview) }
     if withEvents {
         for event in InsightsDataGenerator.previewEvents(days: 90) {
             container.mainContext.insert(event)
@@ -36,4 +36,9 @@ private func insightsContainer(withEvents: Bool) -> ModelContainer {
 #Preview("Insights · Empty") {
     NavigationStack { InsightsView() }
         .modelContainer(insightsContainer(withEvents: false))
+}
+
+#Preview("Insights · No profile") {
+    NavigationStack { InsightsView() }
+        .modelContainer(insightsContainer(withEvents: true, withProfile: false))
 }

@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 
 /// Insights (plan 0046): card screen on the Frost tint. Period switch + navigator, hero chart,
-/// Health Impact grid, weekday averages, guideline comparison. "Today" (jump to the current
+/// Health Impact grid, weekday averages, guideline comparison (without a profile the profile prompt,
+/// 15 D-16). "Today" (jump to the current
 /// period) is a toolbar button, as in Calendar. No events at all → one empty state.
 struct InsightsView: View {
     @State private var vm = InsightsViewModel()
@@ -37,7 +38,14 @@ struct InsightsView: View {
             AddDrinkToolbarItem()
         }
         .onChange(of: allEvents, initial: true) { vm.events = allEvents }
-        .onChange(of: profiles, initial: true) { vm.profile = profiles.first }
+        .onChange(of: profiles, initial: true) { old, new in
+            // As on Today: only a profile that appears or goes away animates.
+            if old.isEmpty == new.isEmpty {
+                vm.profile = new.first
+            } else {
+                withMotion(reduceMotion: reduceMotion) { vm.profile = new.first }
+            }
+        }
         .onChange(of: scenePhase) { if scenePhase == .active { vm.now = .now } }
         .dp_logViewLoad("Insights")
     }
@@ -56,7 +64,12 @@ struct InsightsView: View {
                                 unitDivisor: vm.displayUnitDivisor,
                                 formattedValue: vm.formattedValue,
                                 valueAxisTitle: vm.chartValueAxisTitle)
-                GuidelineComparisonCard(vm: vm)
+                // From the query, as on Today: `vm.profile` is filled later, in `onChange`.
+                if profiles.isEmpty {
+                    ProfilePromptCard()
+                } else {
+                    GuidelineComparisonCard(vm: vm)
+                }
             }
             .padding()
             .environment(\.numbersCountDown, countsDown)

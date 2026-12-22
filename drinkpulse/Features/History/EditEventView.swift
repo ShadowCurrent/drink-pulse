@@ -54,8 +54,7 @@ struct EditEventView: View {
     // MARK: - Derived state
 
     private var abvStepPermille: Int { profiles.first?.abvStepPermille ?? 5 }
-    private var alcoholUnit: AlcoholUnit { profiles.first?.alcoholUnit ?? .standardDrinks }
-    private var guideline: GuidelineChoice { profiles.first?.guidelineChoice ?? .who }
+    private var display: AlcoholDisplay { AlcoholDisplay(profile: profiles.first) }
     var unitSystem: UnitSystem { profiles.first?.unitSystem ?? .metric }
 
     private var profileCurrency: String { profiles.first?.currency ?? CurrencyCatalog.defaultCode }
@@ -97,7 +96,7 @@ struct EditEventView: View {
     private var previewMassGrams: Double {
         DrinkMassCalculator.massGrams(
             volumeMl: serving.volumeMl, count: count, abv: serving.abv,
-            density: alcoholUnit.density(for: guideline)
+            density: display.density
         )
     }
 
@@ -157,7 +156,7 @@ struct EditEventView: View {
                 PriceCurrencySection(priceText: $priceText, currencyCode: currencyBinding)
 
                 Section {
-                    PureAlcoholRow(grams: previewMassGrams, alcoholUnit: alcoholUnit, guideline: guideline)
+                    PureAlcoholRow(grams: previewMassGrams, alcoholUnit: display.unit, guideline: display.guideline)
                 }
 
                 EditEventActionSections(

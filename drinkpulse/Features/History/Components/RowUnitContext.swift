@@ -6,8 +6,9 @@ struct RowUnitContext: Equatable, Sendable {
     let unitSystem: UnitSystem
 
     init(_ profile: UserProfile?) {
-        self.alcoholUnit = profile?.alcoholUnit ?? .standardDrinks
-        self.guideline = profile?.guidelineChoice ?? .who
+        let display = AlcoholDisplay(profile: profile)
+        self.alcoholUnit = display.unit
+        self.guideline = display.guideline
         self.unitSystem = profile?.unitSystem ?? .metric
     }
 

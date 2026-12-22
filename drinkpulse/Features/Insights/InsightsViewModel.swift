@@ -10,9 +10,10 @@ import Foundation
     var now: Date = .now
     var period: InsightsPeriod = .week
 
-    var modeDensity: Double {
-        (profile?.alcoholUnit ?? .standardDrinks).density(for: profile?.guidelineChoice ?? .who)
-    }
+    /// How this screen shows amounts, with or without a profile (15 D-17).
+    var display: AlcoholDisplay { AlcoholDisplay(profile: profile) }
+
+    var modeDensity: Double { display.density }
 
     @ObservationIgnored private var gramsByDay: [Date: Double] = [:]
 
@@ -119,19 +120,19 @@ import Foundation
 
     // MARK: - Guideline helpers
 
-    var sex: BiologicalSex { profile?.biologicalSex ?? .male }
-    var guidelineChoice: GuidelineChoice { profile?.guidelineChoice ?? .who }
+    /// Everything that compares with a limit is nil or empty without a profile (15 D-16).
+    var guidelineChoice: GuidelineChoice? { profile?.guidelineChoice }
 
-    func limits(for guideline: GuidelineChoice) -> GuidelineLimits {
-        guideline.effectiveLimits(weeklyGoalGrams: profile?.weeklyGoalGrams ?? 100, for: sex)
+    func limits(for guideline: GuidelineChoice) -> GuidelineLimits? {
+        profile.map { guideline.effectiveLimits(weeklyGoalGrams: $0.weeklyGoalGrams, for: $0.biologicalSex) }
     }
 
-    var effectiveDailyLimitGrams: Double {
-        limits(for: guidelineChoice).effectiveDailyGrams
-    }
+    private var ownLimits: GuidelineLimits? { guidelineChoice.flatMap(limits(for:)) }
 
-    var limitRuleCaption: String {
-        LimitRuleCaption.text(dailyLimitGrams: limits(for: guidelineChoice).dailyGrams)
+    var effectiveDailyLimitGrams: Double? { ownLimits?.effectiveDailyGrams }
+
+    var limitRuleCaption: String? {
+        ownLimits.map { LimitRuleCaption.text(dailyLimitGrams: $0.dailyGrams) }
     }
 
     // MARK: - Data source
@@ -182,9 +183,8 @@ import Foundation
 
     // MARK: - Risk level
 
-    func riskLevel(for grams: Double) -> RiskLevel {
-        guard effectiveDailyLimitGrams > 0 else { return .safe }
-        return RiskLevel.from(pct: grams / effectiveDailyLimitGrams)
+    func riskLevel(for grams: Double) -> RiskLevel? {
+        effectiveDailyLimitGrams.map { $0 > 0 ? RiskLevel.from(pct: grams / $0) : .safe }
     }
 
     // MARK: - Guideline comparisons
@@ -192,13 +192,15 @@ import Foundation
     var guidelineComparisons: [GuidelineComparison] {
         let consumed = periodTotalGrams
         let days = activeDays.count
-        return [GuidelineChoice.who, .uk, .de, .us, .au, .ca].map { guideline in
-            GuidelineComparison(
-                guideline: guideline,
-                name: guidelineShortName(guideline),
-                consumedGrams: consumed,
-                limitGrams: limits(for: guideline).periodLimitGrams(days: days)
-            )
+        return [GuidelineChoice.who, .uk, .de, .us, .au, .ca].compactMap { guideline in
+            limits(for: guideline).map {
+                GuidelineComparison(
+                    guideline: guideline,
+                    name: guidelineShortName(guideline),
+                    consumedGrams: consumed,
+                    limitGrams: $0.periodLimitGrams(days: days)
+                )
+            }
         }
     }
 
