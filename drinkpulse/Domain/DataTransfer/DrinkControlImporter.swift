@@ -55,7 +55,9 @@ struct DrinkControlImporter {
             throw ParseError.invalidDate(fields[1])
         }
         let categoryName = fields[2].lowercased()
-        guard let sizeInMl = Double(fields[4]) else { throw ParseError.invalidNumber("DrinkSizeInMl") }
+        guard let sizeInMl = Double(fields[4]), ImportValidation.isValidVolume(sizeInMl) else {
+            throw ParseError.invalidNumber("DrinkSizeInMl")
+        }
         guard let abv      = Double(fields[5]) else { throw ParseError.invalidNumber("ABV") }
         guard let count    = Int(fields[6]), count >= 1 else { throw ParseError.invalidNumber("NumberOfDrinks") }
 

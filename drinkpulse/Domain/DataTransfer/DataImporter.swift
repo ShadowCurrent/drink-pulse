@@ -38,6 +38,12 @@ struct DataImporter {
                 continue
             }
 
+            if let field = record.invalidField {
+                failed += 1
+                errors.append("Invalid value in field '\(field)'")
+                continue
+            }
+
             if let uuid = record.uuid, let match = byUUID[uuid] {
                 let incoming = record.modifiedDate ?? .distantPast
                 if incoming > match.modifiedDate {

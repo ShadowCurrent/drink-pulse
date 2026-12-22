@@ -44,6 +44,12 @@ nonisolated struct ExportRecord: Codable {
 }
 
 extension ExportRecord {
+    /// The name of the first field the app cannot use, `nil` for a valid record.
+    nonisolated var invalidField: String? {
+        if !ImportValidation.isValidVolume(volumeMl) { return "volumeMl" }
+        return nil
+    }
+
     @MainActor
     init(from event: ConsumptionEvent) {
         uuid        = event.uuid
