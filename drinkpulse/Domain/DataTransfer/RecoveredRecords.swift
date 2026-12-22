@@ -6,22 +6,25 @@ nonisolated struct RecoveredRecords: Sendable {
     let events: [ExportRecord]
     let templates: [TemplateRecord]
     let profile: ProfileRecord?
-    /// The uuids this app derived from the content, because the source had none.
+    /// The uuids of drinks and templates that were derived from the content, because the source
+    /// stores none. Only for these rows may a restore also compare the content (ADR-0018).
     let assignedIdentity: Set<UUID>
 
+    /// `hasStoredIdentity` is false for a store of the first schema. The uuids its rows carry come
+    /// from the migration and differ at every read, so all of them are replaced.
+    ///
+    /// Every record has a uuid afterwards, and no two records of one type share it. Identity comes
+    /// first, so identical rows without a stored uuid are not merged into one.
     init(events: [ExportRecord], templates: [TemplateRecord], profile: ProfileRecord?, hasStoredIdentity: Bool) {
-        var events = events
-        var templates = templates
-        if !hasStoredIdentity {
-            for index in events.indices { events[index].uuid = UUID() }
-            for index in templates.indices { templates[index].uuid = UUID() }
-        }
-        self.events = events
-        self.templates = templates
+        let drinks = Self.identified(events, uuid: \.uuid, replacingAll: !hasStoredIdentity) { Self.content(of: $0) }
+        let presets = Self.identified(templates, uuid: \.uuid, replacingAll: !hasStoredIdentity) { Self.content(of: $0) }
+        self.events = Self.newestPerUUID(drinks.records, uuid: \.uuid, modifiedDate: \.modifiedDate)
+        self.templates = Self.newestPerUUID(presets.records, uuid: \.uuid, modifiedDate: \.modifiedDate)
         self.profile = profile
-        self.assignedIdentity = []
+        self.assignedIdentity = drinks.assigned.union(presets.assigned)
     }
 
+    /// A JSON file: only records without a uuid get a derived one.
     init(bundle: ExportBundle) {
         self.init(events: bundle.events, templates: bundle.templates ?? [], profile: bundle.profile, hasStoredIdentity: true)
     }
@@ -35,5 +38,24 @@ nonisolated struct RecoveredRecords: Sendable {
         let dates = events.map(\.consumptionDate).filter { ImportValidation.isValidDate($0) }
         guard let first = dates.min(), let last = dates.max() else { return nil }
         return first...last
+    }
+
+    /// One record per uuid, the one with the newest clock (the app's last-writer-wins rule), in
+    /// the order of first appearance.
+    private static func newestPerUUID<Record>(
+        _ records: [Record], uuid: (Record) -> UUID?, modifiedDate: (Record) -> Date?
+    ) -> [Record] {
+        var result: [Record] = []
+        var indexByUUID: [UUID?: Int] = [:]
+        for record in records {
+            if let index = indexByUUID[uuid(record)] {
+                let isNewer = (modifiedDate(record) ?? .distantPast) > (modifiedDate(result[index]) ?? .distantPast)
+                if isNewer { result[index] = record }
+            } else {
+                indexByUUID[uuid(record)] = result.count
+                result.append(record)
+            }
+        }
+        return result
     }
 }

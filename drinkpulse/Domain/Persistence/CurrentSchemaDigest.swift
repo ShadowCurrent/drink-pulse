@@ -4,14 +4,15 @@ import OSLog
 
 private nonisolated let log = Logger(subsystem: "com.drinkpulse.app", category: "persistence")
 
-/// The `Z_METADATA` digest of a store at the app's current schema, read from a throwaway store
-/// created in a scratch folder and removed again (plan 14-04, completed-migration guard). No
-/// digest table is hardcoded and no Core Data type is used. Called only after a failed open with
-/// an active journal, so the cost (one empty store) is paid only in that branch.
+/// The `Z_METADATA` digest of a store at a given schema, read from a throwaway store created in a
+/// scratch folder and removed again. No digest table is hardcoded and no Core Data type is used.
+/// The cost is one empty store. Two callers: the completed-migration guard (plan 14-04, current
+/// schema), only after a failed open with an active journal; and `RecoveredCopyReader` (plan
+/// 15-01, first schema), once per read of a recovered copy.
 ///
 /// Apple source (Xcode DocumentationSearch, 2026-12-12): `ModelConfiguration.init(_:schema:url:
 /// allowsSave:cloudKitDatabase:)`; `cloudKitDatabase: .none` keeps the scratch store out of sync.
-enum CurrentSchemaDigest {
+nonisolated enum CurrentSchemaDigest {
 
     static func read(schema: Schema, scratchRoot: URL = FileManager.default.temporaryDirectory) -> String? {
         let folder = scratchRoot.appendingPathComponent("schema-digest-\(PreMigrationBackup.shortID())", isDirectory: true)

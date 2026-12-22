@@ -45,6 +45,20 @@ struct RecoveredRecordsTests {
         #expect(Self.records().dateRange == nil)
     }
 
+    /// A record without a clock counts as the oldest.
+    @Test func records_keepTheNewest_ofEqualUUIDs() {
+        let clocks: [TimeInterval?] = [nil, 1_000, 3_000, 2_000, nil]
+        let drinks = clocks.enumerated().map { index, clock in
+            var record = Self.drink()
+            record.uuid = UUID(uuidString: "00000000-0000-0000-0000-000000000001")
+            record.volumeMl = Double(index)
+            record.modifiedDate = clock.map(Date.init(timeIntervalSince1970:))
+            return record
+        }
+        #expect(Self.records(events: drinks).events.map(\.volumeMl) == [2])
+        #expect(RecoveredRecords(bundle: ExportBundle(events: drinks)).events.map(\.volumeMl) == [2])
+    }
+
     // MARK: - Derived identity
 
     /// 500 ml of 5 % beer, two portions, 700,000,000 s after the reference date.
