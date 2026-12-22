@@ -96,6 +96,27 @@ final class NoProfileUITests: XCTestCase {
         XCTAssertFalse(app.navigationBars["Beer"].buttons["profile.setUp"].exists)
     }
 
+    func test_noProfile_calendarAndEditDrinkShowGrams() {
+        let app = launchWithoutProfile()
+        app.dpTab("History").tap()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS '500 ml'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+
+        app.segmentedControls.buttons["Calendar"].tap()
+        XCTAssertTrue(app.collectionViews.firstMatch.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !row.isHittable { app.swipeUp() }
+        XCTAssertGreaterThan(labels(containing: "19.7 g", in: app).count, 0, "The day of the calendar is in grams")
+        XCTAssertEqual(labels(containing: " std", in: app).count, 0, "No standard drinks without a profile")
+
+        row.tap()
+        XCTAssertTrue(app.navigationBars["Edit Drink"].waitForExistence(timeout: 5))
+        let pureAlcohol = labels(containing: "19.7 g", in: app).firstMatch
+        // Drag from the Date label, below the wheels: a swipe on a wheel changes the volume.
+        let start = app.staticTexts["Date"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -500)))
+        XCTAssertTrue(pureAlcohol.waitForExistence(timeout: 5), "Pure Alcohol is in grams")
+    }
+
     func test_noProfile_settingsShowsTheForm_andSetsUpTheProfile() {
         let app = launchWithoutProfile()
         app.dpTab("Settings").tap()
