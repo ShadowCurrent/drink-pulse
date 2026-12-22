@@ -162,6 +162,7 @@ struct DashboardViewModelTests {
     @Test func currentStreak_zeroWhenDrankToday() throws {
         let c = try makeContainer()
         let vm = DashboardViewModel()
+        vm.profile = UserProfile()
         vm.events = [event(daysAgo: 0, grams: 20, in: c.mainContext)]
         vm.now = .now
         #expect(vm.currentStreakDays == 0)
@@ -169,6 +170,7 @@ struct DashboardViewModelTests {
 
     @Test func currentStreak_zeroWhenNoHistory() {
         let vm = DashboardViewModel()
+        vm.profile = UserProfile()
         vm.events = []
         vm.now = .now
         #expect(vm.currentStreakDays == 0)
@@ -177,6 +179,7 @@ struct DashboardViewModelTests {
     @Test func currentStreak_twoWhenDrankThreeDaysAgo() throws {
         let c = try makeContainer()
         let vm = DashboardViewModel()
+        vm.profile = UserProfile()
         vm.events = [event(daysAgo: 3, grams: 20, in: c.mainContext)]
         vm.now = .now
         #expect(vm.currentStreakDays == 2)
@@ -185,6 +188,7 @@ struct DashboardViewModelTests {
     @Test func currentStreak_countsBrokenByDrinkYesterday() throws {
         let c = try makeContainer()
         let vm = DashboardViewModel()
+        vm.profile = UserProfile()
         vm.events = [event(daysAgo: 1, grams: 20, in: c.mainContext)]
         vm.now = .now
         #expect(vm.currentStreakDays == 0)
@@ -213,6 +217,7 @@ struct DashboardViewModelTests {
     @Test func sevenDayGrams_excludesEventFromDay7() throws {
         let c = try makeContainer()
         let vm = DashboardViewModel()
+        vm.profile = UserProfile()
         vm.events = [event(daysAgo: 7, grams: 20, in: c.mainContext)]
         vm.now = .now
         #expect(vm.sevenDayGrams == 0)
@@ -221,6 +226,7 @@ struct DashboardViewModelTests {
     @Test func sevenDayGrams_excludesEventFromDay8() throws {
         let c = try makeContainer()
         let vm = DashboardViewModel()
+        vm.profile = UserProfile()
         vm.events = [event(daysAgo: 8, grams: 20, in: c.mainContext)]
         vm.now = .now
         #expect(vm.sevenDayGrams == 0)
@@ -230,6 +236,7 @@ struct DashboardViewModelTests {
 
     @Test func soberDaysThisMonth_zeroWhenNoEvents() {
         let vm = DashboardViewModel()
+        vm.profile = UserProfile()
         vm.events = []
         vm.now = .now
         #expect(vm.soberDaysThisMonth == 0)
@@ -238,6 +245,7 @@ struct DashboardViewModelTests {
     @Test func soberDaysThisMonth_zeroWhenFirstAndOnlyEntryIsTodayWithDrink() throws {
         let c = try makeContainer()
         let vm = DashboardViewModel()
+        vm.profile = UserProfile()
         vm.events = [event(daysAgo: 0, grams: 20, in: c.mainContext)]
         vm.now = .now
         #expect(vm.soberDaysThisMonth == 0)
@@ -246,6 +254,7 @@ struct DashboardViewModelTests {
     @Test func soberDaysThisMonth_excludesTodayIfDrank_withPriorHistory() throws {
         let c = try makeContainer()
         let vm = DashboardViewModel()
+        vm.profile = UserProfile()
         vm.events = [
             event(daysAgo: 31, grams: 20, in: c.mainContext),
             event(daysAgo: 0,  grams: 20, in: c.mainContext),
@@ -260,6 +269,7 @@ struct DashboardViewModelTests {
     @Test func soberDaysThisMonth_countsFromFirstEntryWhenInCurrentMonth() throws {
         let c = try makeContainer()
         let vm = DashboardViewModel()
+        vm.profile = UserProfile()
         vm.calendar = .current
         vm.now = Self.nov26Morning
         vm.events = [event(daysAgo: 1, grams: 20, relativeTo: Self.nov26Morning, in: c.mainContext)]

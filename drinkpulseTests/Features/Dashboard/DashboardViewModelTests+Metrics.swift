@@ -11,6 +11,7 @@ extension DashboardViewModelTests {
     @Test func todayCaloriesKcal_20g_gives_142kcal() throws {
         let c = try makeContainer()
         let vm = DashboardViewModel()
+        vm.profile = UserProfile()
         vm.events = [event(daysAgo: 0, grams: 20, in: c.mainContext)]
         vm.now = .now
         #expect(vm.todayCaloriesKcal == 142)
@@ -18,6 +19,7 @@ extension DashboardViewModelTests {
 
     @Test func todayCaloriesKcal_zeroGrams_givesZero() {
         let vm = DashboardViewModel()
+        vm.profile = UserProfile()
         vm.events = []
         vm.now = .now
         #expect(vm.todayCaloriesKcal == 0)
@@ -27,6 +29,7 @@ extension DashboardViewModelTests {
 
     @Test func todayDrinkCount_zeroWithNoEventsToday() {
         let vm = DashboardViewModel()
+        vm.profile = UserProfile()
         vm.events = []
         vm.now = .now
         #expect(vm.todayDrinkCount == 0)
@@ -35,6 +38,7 @@ extension DashboardViewModelTests {
     @Test func todayDrinkCount_countsOnlyTodayEvents() throws {
         let c = try makeContainer()
         let vm = DashboardViewModel()
+        vm.profile = UserProfile()
         vm.events = [
             event(daysAgo: 0, grams: 20, in: c.mainContext),
             event(daysAgo: 0, grams: 20, in: c.mainContext),
@@ -82,6 +86,7 @@ extension DashboardViewModelTests {
 
     @Test func todayPct_isZero_whenNoEvents() {
         let vm = DashboardViewModel()
+        vm.profile = UserProfile()
         vm.events = []
         vm.now = .now
         #expect(vm.todayPct == 0)

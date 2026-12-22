@@ -52,13 +52,13 @@ import Testing
         #expect(feedback(today: [todayDrink], logged: yesterday, profile: femaleWHOGrams) == .success)
     }
 
-    /// No profile: view-model defaults (WHO, standard drinks at 0.8, daily 20 g).
-    /// 500 ml at 5 % = 20.0 g, exactly the limit; a second one crosses it.
-    @Test func test_feedback_isWarning_withoutProfile_usesViewModelDefaults() {
-        let first = beer(ml: 500, abv: 0.05, hoursAgo: 1)
-        #expect(feedback(today: [first], logged: first, profile: nil) == .success)
-        let second = beer(ml: 500, abv: 0.05)
-        #expect(feedback(today: [first, second], logged: second, profile: nil) == .warning)
+    /// No profile: there is no limit to cross (15 D-16), for one drink or for ten.
+    @Test(arguments: [1, 10]) func test_feedback_isSuccess_withoutProfile(count: Int) {
+        let drinks = (0..<count).map { _ in beer(ml: 500, abv: 0.05) }
+        #expect(feedback(today: drinks, logged: drinks[count - 1], profile: nil) == .success)
+        // The drink that would cross a 20 g limit.
+        let two = [beer(ml: 500, abv: 0.05, hoursAgo: 1), beer(ml: 500, abv: 0.05)]
+        #expect(feedback(today: two, logged: two[1], profile: nil) == .success)
     }
 
     /// WHO female, standard drinks (0.8): 250 ml at 5 % = 10.0 g, exactly the 10 g limit.

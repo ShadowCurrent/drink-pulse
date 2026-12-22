@@ -108,7 +108,7 @@ enum UITestSeed {
             guidelineChoice: resolvedGuideline(),
             unitSystem: unitSystem
         )
-        context.insert(profile)
+        if !noProfile { context.insert(profile) }
 
         if seedMultiDayFixture {
             seedMultiDayEvents(into: context)

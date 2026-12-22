@@ -23,18 +23,18 @@ extension DashboardViewModelTests {
         }
     }
 
-    // MARK: - alcoholUnit / guidelineChoice fallbacks
+    // MARK: - alcoholUnit / guidelineChoice without a profile
 
-    @Test func alcoholUnit_fallsBackToStandardDrinks_whenNoProfile() {
+    @Test func alcoholUnit_isGrams_whenNoProfile() {
         let vm = DashboardViewModel()
         vm.profile = nil
-        #expect(vm.alcoholUnit == .standardDrinks)
+        #expect(vm.alcoholUnit == .grams)
     }
 
-    @Test func guidelineChoice_fallsBackToWHO_whenNoProfile() {
+    @Test func guidelineChoice_isNil_whenNoProfile() {
         let vm = DashboardViewModel()
         vm.profile = nil
-        #expect(vm.guidelineChoice == .who)
+        #expect(vm.guidelineChoice == nil)
     }
 
     // MARK: - formattedAlcohol / formattedNumber (SB-5)
@@ -127,9 +127,9 @@ extension DashboardViewModelTests {
         #expect(vm.heroEyebrow == "Units today")
     }
 
-    @Test func heroEyebrow_isStandardDrinksToday_whenNoProfile() {
+    @Test func heroEyebrow_isPureAlcoholToday_whenNoProfile() {
         let vm = DashboardViewModel()
         vm.profile = nil
-        #expect(vm.heroEyebrow == "Standard drinks today")
+        #expect(vm.heroEyebrow == "Pure alcohol today")
     }
 }

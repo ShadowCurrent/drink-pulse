@@ -157,6 +157,16 @@ struct WeekBarEntry: Identifiable {
 
     var guidelineDisplayName: String { guidelineChoice.displayName }
 
+    /// `date · guideline` (D0046-1).
+    var subtitle: String {
+        let date = now.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        return "\(date) · \(guidelineDisplayName)"
+    }
+
+    var weekChartMax: Double {
+        max(weekBarData.map(\.grams).max() ?? 0, effectiveDailyLimitGrams > 0 ? effectiveDailyLimitGrams : 20)
+    }
+
     var unitLabel: String { alcoholUnit.unitLabel(for: guidelineChoice) }
 
     /// The hero's heading names the display unit, picked the way `AlcoholUnit.unitLabel(for:)`

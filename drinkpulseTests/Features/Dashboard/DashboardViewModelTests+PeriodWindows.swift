@@ -20,6 +20,7 @@ extension DashboardViewModelTests {
     @Test func thirtyDayGrams_excludesEventFromDay30() throws {
         let c = try makeContainer()
         let vm = DashboardViewModel()
+        vm.profile = UserProfile()
         vm.events = [event(daysAgo: 30, grams: 20, in: c.mainContext)]
         vm.now = .now
         #expect(vm.thirtyDayGrams == 0)
@@ -28,6 +29,7 @@ extension DashboardViewModelTests {
     @Test func thirtyDayGrams_excludesEventFromDay31() throws {
         let c = try makeContainer()
         let vm = DashboardViewModel()
+        vm.profile = UserProfile()
         vm.events = [event(daysAgo: 31, grams: 20, in: c.mainContext)]
         vm.now = .now
         #expect(vm.thirtyDayGrams == 0)
@@ -87,6 +89,7 @@ extension DashboardViewModelTests {
     @Test func weeklyGrams_excludesPrecedingSunday_whenWeekStartsMonday() throws {
         let c = try makeContainer()
         let vm = DashboardViewModel()
+        vm.profile = UserProfile()
         vm.calendar = calendar(firstWeekday: 2)
         vm.now = Calendar.current.date(from: DateComponents(year: 2026, month: 5, day: 27))!
         vm.events = [eventOnDate(DateComponents(year: 2026, month: 5, day: 24), grams: 20, in: c.mainContext)]
