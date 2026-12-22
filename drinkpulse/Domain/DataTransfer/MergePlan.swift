@@ -25,19 +25,21 @@ nonisolated struct MergePlan: Sendable {
     var addsNothing: Bool { newDrinks.isEmpty && newTemplates.isEmpty && newProfile == nil }
 
     static func make(records: RecoveredRecords, current: CurrentData) -> MergePlan {
-        let known = Set(current.drinks.map(\.uuid))
-        let recovered = Set(records.events.compactMap(\.uuid))
+        // `UUID?`, as in the records: `RecoveredRecords` gives every record a uuid, so nil never occurs.
+        let known = Set<UUID?>(current.drinks.map(\.uuid))
+        let assigned = Set<UUID?>(records.assignedIdentity)
+        let recovered = Set(records.events.map(\.uuid))
         var candidates = ContentCandidates(current.drinks.filter { !recovered.contains($0.uuid) })
         var new: [ExportRecord] = []
         var existing = 0
         var rejected = 0
         // A fixed order gives the same result for any order of the records, also at a second restore.
         for record in records.events.sorted(by: isDecidedBefore) {
-            if isKnown(record.uuid, in: known) {
+            if known.contains(record.uuid) {
                 existing += 1
             } else if DrinkCategory(rawValue: record.category) == nil || record.invalidField != nil {
                 rejected += 1
-            } else if isKnown(record.uuid, in: records.assignedIdentity), candidates.takeMatch(for: record) {
+            } else if assigned.contains(record.uuid), candidates.takeMatch(for: record) {
                 existing += 1
             } else {
                 new.append(record)
@@ -52,25 +54,22 @@ nonisolated struct MergePlan: Sendable {
 
     /// Invalid templates are left out without a count: the app shows templates nowhere.
     private static func newTemplates(_ records: RecoveredRecords, current: [CurrentTemplate]) -> [TemplateRecord] {
-        let known = Set(current.map(\.uuid))
+        let known = Set<UUID?>(current.map(\.uuid))
+        let assigned = Set<UUID?>(records.assignedIdentity)
         return records.templates.filter { record in
-            guard !isKnown(record.uuid, in: known), DrinkCategory(rawValue: record.category) != nil,
+            guard !known.contains(record.uuid), DrinkCategory(rawValue: record.category) != nil,
                   ImportValidation.isValidVolume(record.defaultVolumeMl),
                   ImportValidation.isValidStrength(record.abv) else { return false }
-            return !isKnown(record.uuid, in: records.assignedIdentity) || !current.contains {
+            return !assigned.contains(record.uuid) || !current.contains {
                 $0.name == record.name && $0.category == record.category
                     && $0.volumeMl == record.defaultVolumeMl && $0.abv == record.abv
             }
         }
     }
 
-    private static func isKnown(_ uuid: UUID?, in uuids: Set<UUID>) -> Bool {
-        uuid.map(uuids.contains) ?? false
-    }
-
     private static func isDecidedBefore(_ a: ExportRecord, _ b: ExportRecord) -> Bool {
         guard a.consumptionDate == b.consumptionDate else { return a.consumptionDate < b.consumptionDate }
-        return (a.uuid?.uuidString ?? "") < (b.uuid?.uuidString ?? "")
+        return String(describing: a.uuid) < String(describing: b.uuid)
     }
 }
 
