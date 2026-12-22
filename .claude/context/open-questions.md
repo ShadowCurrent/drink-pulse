@@ -199,8 +199,7 @@ owner to peak 4.5 x / persistent 3 x the store size, preflight 4.5 x.
 - **Release blocker:** set the App Store ID constant; until then Check for update is hidden.
 - Does the owner's pre-v1.5 snapshot open with the current `MigrationPlan`? It may come from an in-place schema amendment.
   Checked first in Phase 15, on a copy (15-CONTEXT D-23).
-- Restoring a pre-v1.5 `RecoveredStores/` snapshot from the app (Phase 15) and the onboarding /
-  missing-profile case (OBS-C).
+- Restoring a pre-v1.5 `RecoveredStores/` snapshot from the app (Phase 15).
 - Not observed on a device (the six owner checks passed on 2026-12-19, 14-UAT.md): Save a Copy with all
   three store files (works on the simulator since 2026-12-19) and opening the real store after an unlock.
 - Deferred minors from the 14-04 and 14-05 final reviews (14-04-SUMMARY.md, 14-05-SUMMARY.md,
@@ -557,16 +556,19 @@ chart labelled, one value formatter). Spoken-output proof stays with the M5 devi
 
 ---
 
-## Settings shows an endless spinner without a profile (OBS-C)
+## Accessibility findings of the no-profile screens (15-02, 2026-12-22)
 
-**Question**: Can a real user reach a store that has events but no `UserProfile`, and what should Settings show then?
+**Question**: Does the owner accept the audit records of `NoProfileUITests`, and when is the accent colour revised?
 
-**Current state**: Owner observation during the Phase 11 session (ledger DL-O14), brief
-`.planning/phases/11-ios-27-release-verification/11-DECISION-OBS-C.md`, decision pending. `SettingsView` shows a
-`ProgressView` when `profiles.first` is nil, so a missing profile looks like loading and gives no way out. Reachability
-by a real user is not established (ties to the store recovery entry above). Still pending on 2026-11-18 (plan 11-24, D11-27).
+**Current state**: simulator audit and pixel measurements; Accessibility Inspector was not used.
+- "Set Up Profile" (accent label on the bordered fill): Light renders at 4.45 to 4.51:1, borderline to the 4.5:1 target,
+  and the audit reports "nearly passed". Dark is about 3.0:1, the known accent limitation. 15-UI-SPEC forbids a local tint.
+- The `MetricTile` title "Alcohol-Free ..." reports `textClipped` at the standard size, also with a profile once the tiles
+  are in view. At AX5 the audit does not report it. Kept as a strict expected failure.
+- Element-less `contrast` on Today: 2 / 2 / 1 findings (standard / dark / AX5), ignored through D11-31 as in D13-02. It is
+  not the week chart (bars, axis) and not the tile icons or details: it stayed when each was removed.
 
-**To resolve**: Owner decision on the brief (retain, change or defer). A change touches a data-creating path.
+**To resolve**: owner confirms D11-31 for this screen, decides on the tile title, and plans the accent task.
 
 
 ## Report the cancelled-swipe Back button bug to Apple
@@ -606,9 +608,6 @@ on the device; the History UI tests are updated by quick task 261129-ggs.
 - (a) An equal `modifiedDate` keeps the first record the store returns. With CloudKit sync on, two devices could each
   keep a different copy of an equal-stamp pair and both deletes could sync, removing both copies. A deterministic
   tie-break is needed before sync is enabled (sync conflict resolution is proposed, not implemented, without the owner).
-- (b) If the profile fetch fails, `UserProfileStore.fetchOrCreate` inserts a default profile with `modifiedDate` set to
-  now. That profile would win the next de-dup and replace the user's real profile. The failure is now logged; the
-  behavior is unchanged and unfixed.
 - (c) Silent optional-try fetches remain outside this item: `DataImporter.swift` lines 30 and 122,
   `DrinkControlImporter.swift` line 20, `HealthSection.swift` line 106, `RootShellView.swift` line 247
   (`DataSection.swift` was audit item S1).
@@ -616,7 +615,8 @@ on the device; the History UI tests are updated by quick task 261129-ggs.
   (checked in every tie test by `fetchInStoreOrder`). That says nothing about the on-disk store or a CloudKit-synced
   store. No instability was seen in this task.
 
-**To resolve**: owner decides the tie-break (a) and whether (b) and (c) get a quick item.
+**To resolve**: owner decides the tie-break (a) and whether (c) gets a quick item. Item (b), a default profile after a
+failed fetch, was resolved by 15-02: the app can no longer create a default profile.
 
 ## UI test failures seen in the M10 full UI run (2026-12-05)
 

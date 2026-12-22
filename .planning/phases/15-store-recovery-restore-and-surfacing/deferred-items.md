@@ -1,0 +1,10 @@
+# Phase 15: deferred items
+
+Found during execution, not caused by the plan, not fixed.
+
+| Found in | Item | Evidence | Needs |
+|----------|------|----------|-------|
+| 15-02 | The `MetricTile` title "Alcohol-Free ..." on Today reports an element-less `textClipped` at the standard text size | The finding is gone when the title is short, and it appears with a profile too once the tiles are scrolled into view. Not reported at AX5. Strict expected failure in `NoProfileUITests` | Owner decision: change the tile or exempt it |
+| 15-02 | Element-less `contrast` on Today, the known gap D13-02 | Stayed when the week chart's bars and axis labels, the tile details and the tile icon colours were removed one at a time. With a profile and scrolled: 4 findings | Input for the pending todo `2026-12-11-localize-today-dark-over-limit-elementless-contrast.md` |
+| 15-02 | Runtime message `Invalid frame dimension (negative or non-finite)` in the Insights UI test after the profile is saved | `docs/DEVLOG.md` records the same message on untouched screens. Cause not traced | Separate investigation |
+| 15-02 | 13 actor-isolation warnings in `drinkpulseUITests/Features/History/HistorySegmentBarFitUITests.swift` (lines 13 to 23) | MCP build log of the test build. The file is unchanged since e8c676a0 (2026-12-21) | Small fix outside this phase |

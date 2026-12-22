@@ -287,8 +287,9 @@ calculation changes.
 ### UserProfile
 SwiftData singleton. `id = "singleton"` is **no longer** `@Attribute(.unique)` —
 the constraint was dropped for CloudKit (plan-0023 / SchemaV2), and the single-
-profile invariant is now enforced in code by `UserProfileStore` (fetch-or-create
-+ de-dupe keeping the newest `modifiedDate`).
+profile invariant is now enforced in code by `UserProfileStore` (de-dupe keeping
+the newest `modifiedDate`). It never creates a profile: only the user's own choice in
+onboarding or the profile sheet, or an import, does (see "Without a profile").
 Holds: `bodyWeightKg`, `biologicalSex`,
 `guidelineChoice`, `weeklyGoalGrams`, `unitSystem`
 (metric / usCustomary / imperial), `currency`, `abvPrecisionPermille`
@@ -470,6 +471,20 @@ Density used to convert volume → mass depends on the display mode and guidelin
 (`.grams` → 0.789 always; `.standardDrinks` → 0.789 for US/CA, 0.8 for
 WHO/DE/AU/UK/custom); physical mass (calories, future BAC) always uses **0.789 g/ml**
 (scientific ethanol density at 20 °C). See the Calculations section and ADR-0006.
+
+### Without a profile
+
+A profile may be absent while drinks exist, for example after a store recovery. This is a complete state, not
+loading and not an error (15 D-15 to D-18, REC-12 and REC-13):
+
+- Amounts are grams of pure alcohol at density 0.789 with one decimal. Every other unit depends on a guideline the
+  user has not chosen. Example: 500 ml × 5 % = 19.725 g, shown as 19.7 g. Calories do not change: they always use 0.789.
+- There is no limit, no percentage and no risk level. An absent limit is `nil`, never 0 and never a default guideline.
+- A default profile is never created. Sex and guideline decide health limits, so only the user can choose them.
+- Drinks can still be logged, edited and exported. Today and Insights show a prompt where the comparison would be,
+  and Settings shows the same prompt in place of the profile rows.
+
+The rule lives in one place, `AlcoholDisplay` (`Domain/AlcoholDisplay.swift`).
 
 ## Your Drinks statistics (domain rule, plan 0053)
 

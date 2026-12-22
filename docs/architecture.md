@@ -19,6 +19,7 @@ drinkpulse/
 │   ├── Dashboard/            # Today tab (type names stay Dashboard*): hero, tiles, limits, week chart
 │   ├── AddDrink/             # Two-step log-a-drink flow
 │   ├── History/              # Past events grouped by day; Header/ = UIKit-owned bar, search and push/pop (ADR-0015)
+│   ├── ProfileSetup/         # Prompt and short sheet for "drinks but no profile" (Today, Insights, Settings)
 │   ├── Insights/             # Trends tab: area chart, weekday bars, health metrics; YourDrinks/ = card and pushed statistics screen
 │   └── Settings/             # Form: profile, guideline, preferences, notifications, Health, privacy, data
 ├── Services/                 # Platform-capability wrappers behind protocols (notifications, …)
@@ -149,7 +150,15 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   0 % drinks have their own snapshot list (`LoggedDrink.alcoholFree`), so only `AlcoholFreeDrinks` can count them; with nothing
   else in the period the card shows just their sentence (`YourDrinksReport.showsCard`, plan 0054). Words are in
   `InsightsViewModel+YourDrinksText` and `+YourDrinksComparison`, strings in the catalog under `insights.yourDrinks.*`.
-- **Settings** (plan 0043) is the reference `Form` screen: `SettingsView` owns the `@Query`;
+- **No profile** (15-02; rule in `docs/domain.md`, "Without a profile"): `AlcoholDisplay` (`Domain/`) is the single place
+  for unit, density and label; build it from `UserProfile?` and never write `?? .standardDrinks` or `?? .who` in a feature.
+  View models expose limits, percentages and risk as optionals, and a view leaves out what is `nil`. `ProfilePromptCard`
+  (Today, Insights) and `ProfilePromptSection` (Settings) open `ProfileSetupSheet`; `ProfileSetupViewModel` inserts the
+  profile only after the user chose a sex, and rolls back and shows an alert if the save fails. The sheet reuses
+  `SexChoice` and `OnboardingChoiceRow` from onboarding.
+- **Settings** (plan 0043) is the reference `Form` screen: `SettingsView` owns the `@Query` and has one `Form` for both
+  states: without a profile, `ProfilePromptSection` replaces the profile and guideline sections, Preferences shows only
+  Appearance, and every other section stays;
   each section is a small view in `Features/Settings/Components/` returning
   `Section { } header: { } footer: { }`, with its feature state (`@AppStorage`, services,
   presentation modifiers) inside. Writes to `UserProfile` go through
@@ -532,8 +541,11 @@ Decided in [ADR-0013](decisions/0013-accessibility-motion-and-adaptive-layout.md
     "Low or No Alcohol" in the Edit Drink standard and dark audits (pushed off the screen by the growing text).
   - Element-less `contrast` with the tab bar shown (D11-31, `ignoreTabBarElementlessContrast`) is ignored
     only on the History list, Insights standard and dark, Today dark over limit (D13-02: there the
-    source is app content, a known gap) and Settings AX5 (D13-01). History calendar and search do not
-    use it (D13-06).
+    source is app content, a known gap), Settings AX5 (D13-01) and Today without a profile (15-02, same
+    known gap, owner to confirm). History calendar and search do not use it (D13-06).
+  - `NoProfileUITests` (15-02): `contrast` on `profile.setUp` is recorded under the 15-UI-SPEC rule for bordered accent
+    labels. An element-less `textClipped` from the `MetricTile` title is a strict `XCTExpectFailure`, not an exemption,
+    until the owner decides; it also appears with a profile once the tiles are in view.
   - The History calendar standard audit checks `dynamicType` in a second pass, with the day's rows
     scrolled to the top: otherwise the growing calendar pushes the row off the screen and the audit
     reports texts that do scale (13-14).
@@ -684,8 +696,8 @@ identity and uniqueness moved into app code:
   `modifiedDate` LWW clock; `UserProfile` carries `modifiedDate` (its identity is
   the singleton `id`).
 - `UserProfileStore` (`Domain/Persistence/`) enforces the single-profile invariant
-  the dropped `.unique` used to: fetch-or-create + de-dupe keeping the newest
-  `modifiedDate`.
+  the dropped `.unique` used to: it only removes duplicates, keeping the newest
+  `modifiedDate`. It never creates a profile (15 D-15): no profile is a valid state.
 - `RecordDeduplicator` runs a launch (Phase A) / post-sync (Phase B) **sweep**:
   group by `uuid`, keep newest `modifiedDate`, delete the rest; plus an insert-time
   `ensureUniqueIdentity` guard.

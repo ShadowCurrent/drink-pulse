@@ -101,6 +101,7 @@ drinkpulse/
 │   │   │   ├── DashboardView.swift
 │   │   │   └── DashboardViewModel.swift
 │   │   ├── History/             # Event list, pushed Edit Drink
+│   │   ├── ProfileSetup/        # Prompt and short sheet when no profile exists
 │   │   ├── Insights/            # Period charts, guideline comparison, health metrics, YourDrinks/
 │   │   └── Settings/            # Settings Form: profile, guideline, preferences, notifications, Health, data
 │   ├── Services/                # Platform-capability wrappers behind protocols (ReminderService)
