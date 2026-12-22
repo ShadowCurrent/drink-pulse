@@ -9,9 +9,9 @@ final class NoProfileUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launchWithoutProfile() -> XCUIApplication {
+    private func launchWithoutProfile(extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication.dpMake()
-        app.launchArguments += [
+        app.launchArguments += extraArguments + [
             "-dp_uitest", "YES",
             "-dp_onboarding_done", "YES",
             "-dp_uitest_no_profile", "YES",
@@ -123,6 +123,71 @@ final class NoProfileUITests: XCTestCase {
             for _ in 0..<5 where !row.isHittable { app.swipeUp() }
             XCTAssertTrue(row.isHittable, "\(title) works without a profile")
         }
+    }
+
+    // MARK: - Accessibility
+
+    func test_noProfile_accessibilityAudit() throws {
+        try auditTodayAndSheet(variant: "standard")
+    }
+
+    func test_noProfile_accessibilityAudit_dark() throws {
+        try auditTodayAndSheet(variant: "dark", appearance: .dark)
+    }
+
+    func test_noProfile_accessibilityAudit_ax5() throws {
+        try auditTodayAndSheet(variant: "ax5", contentSizeCategory: AuditLaunch.ax5Category)
+    }
+
+    /// Audits Today with the prompt on screen, then the sheet as it opens, with every audit type.
+    private func auditTodayAndSheet(
+        variant: String, appearance: XCUIDevice.Appearance = .light, contentSizeCategory: String? = nil
+    ) throws {
+        pinAppearance(appearance)
+        var arguments = ["-dp_color_scheme", "system"]
+        if let contentSizeCategory {
+            arguments += ["-UIPreferredContentSizeCategoryName", contentSizeCategory]
+        }
+        let app = launchWithoutProfile(extraArguments: arguments)
+        let setUp = app.buttons["profile.setUp"]
+        for _ in 0..<6 where !(setUp.exists && setUp.isHittable) { app.dpScroll(by: 300) }
+        XCTAssertTrue(setUp.isHittable, "The prompt should be on screen for the audit")
+        // Report every issue of a pass, not only the first one.
+        continueAfterFailure = true
+        let auditToday = {
+            try self.assertNoAuditIssues(
+                in: app, types: .all, screen: "Today without a profile", variant: variant,
+                exemptElementKeys: contentSizeCategory == nil ? [] : AuditBarControls.keys,
+                ignoreTabBarOccludedContent: true,
+                ignoreTabBarElementlessContrast: true, // D11-31; D13-02 known gap on Today, also with a profile
+                exemptSystemControl: Self.borderedAccentLabel
+            )
+        }
+        if contentSizeCategory == nil {
+            // Not decided by the owner yet, so a visible expected failure and not an exemption: the
+            // title "Alcohol-Free ..." of `MetricTile`. The finding also appears with a profile once
+            // the tiles are in view. Strict: remove this when the finding is gone.
+            try XCTExpectFailure(
+                "MetricTile title reports textClipped (15-02 deferred item)", strict: true,
+                failingBlock: auditToday,
+                issueMatcher: { $0.compactDescription.contains("type=textClipped element=none#type=nil") }
+            )
+        } else {
+            try auditToday()
+        }
+
+        setUp.tap()
+        guard app.buttons["profileSetup.confirm"].waitForExistence(timeout: 5) else {
+            return XCTFail("The profile sheet should open")
+        }
+        try assertNoAuditIssues(in: app, types: .all, screen: "Profile sheet", variant: variant)
+    }
+
+    /// 15-UI-SPEC "Bordered buttons, to measure": the accent label on the system fill can miss 4.5:1.
+    /// The phase keeps the app accent and reports the value to the owner, so it is recorded here.
+    private static func borderedAccentLabel(_ issue: XCUIAccessibilityAuditIssue) -> String? {
+        guard issue.auditType == .contrast, issue.element?.identifier == "profile.setUp" else { return nil }
+        return "15-UI-SPEC accent label of the bordered Set Up Profile button"
     }
 
     private func settingsRow(_ title: String, in app: XCUIApplication) -> XCUIElement {
