@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 Phase: 15 — Store recovery: restore and surfacing
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-22 - Completed quick task 261222-o0p: Backup export leaves out unusable drinks
+Last activity: 2026-12-22 - Completed quick task 261222-o5y: Unknown ABV precision works as the default
 
 Progress: [████░░░░░░] 43%
 
@@ -307,6 +307,7 @@ Recent decisions affecting future work:
 | 261222-i7l | Import validation: JSON and CSV imports reject values that crash or distort the app | 2026-12-22 | d23bdc5d | [261222-i7l-import-validation](./quick/261222-i7l-import-validation/) |
 | 261222-iza | Unusable stored values do not crash the app; no negative price in forms or import | 2026-12-22 | dac7adfd | [261222-iza-stored-values-and-price](./quick/261222-iza-stored-values-and-price/) |
 | 261222-o0p | Backup export leaves out drinks with an infinite volume and reports the count | 2026-12-22 | 93f23591 | [261222-o0p-export-skips-unusable-drinks](./quick/261222-o0p-export-skips-unusable-drinks/) |
+| 261222-o5y | A stored ABV precision other than 1 or 5 works as the default 5 | 2026-12-22 | 2078ec4c | [261222-o5y-abv-precision-read-guard](./quick/261222-o5y-abv-precision-read-guard/) |
 
 ### Roadmap Evolution
 

@@ -4,10 +4,6 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ---
 
-## Values stored by an earlier import: what is left (quick 261222-iza, 2026-12-22)
-
-- A profile imported earlier with ABV precision 0 would trap `stride` in Add and Edit. Accept only 1 or 5 when reading it?
-
 ## Add Drink "Pure Alcohol" row in standard drinks (2026-12-21)
 
 The Today hero heading now names the display unit ("Standard drinks today", "Units today"). The Add Drink

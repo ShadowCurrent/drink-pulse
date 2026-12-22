@@ -9,7 +9,8 @@ No form and no import stores a negative price. Rules in `docs/domain.md`, decisi
 
 - **Next:** Phase 15 (restore and surfacing): `/gsd-discuss-phase 15`.
 - The backup leaves out a drink with an infinite volume and says so (quick 261222-o0p).
-- Full suite: not needed (owner decision). Open: stored ABV precision (open-questions.md).
+- Full suite: not needed (owner decision).
+- A stored ABV precision other than 1 or 5 works as 5 (quick 261222-o5y).
 
 ## Earlier quick task: 261222-i7l, import validation (2026-12-22)
 

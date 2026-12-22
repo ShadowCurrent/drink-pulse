@@ -7461,3 +7461,14 @@ strength is not finite, and the success alert says how many (owner decision).
 Rejected: writing infinity as text (`nonConformingFloatEncodingStrategy`), because no import would accept it. The import needed no change.
 
 **Verification:** TDD, 49/49 scoped tests on the iPhone 18 Pro simulator, including two `ExportUITests`. No build warnings. Full suite not run.
+
+## 2026-12-22 17:26 — Unknown stored ABV precision works as the default
+
+**What:** An import before 2026-12-22 could store any ABV precision. 0 traps when the strength wheel is built, and 10 left Settings
+without a selected option. Add Drink, Edit Drink, Settings and the backup now read `UserProfile.abvStepPermille`, which gives 5 for
+anything other than 1 or 5 (owner decision).
+
+**Decisions:** A computed property, so no schema change and no migration. The stored value is repaired only when the user picks a step.
+
+**Verification:** TDD, 134/134 scoped tests on the iPhone 18 Pro simulator, including a UI test with a stored 0. No build warnings.
+Full suite not run.
