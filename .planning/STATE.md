@@ -6,10 +6,10 @@ current_phase: 15
 current_phase_name: "Store recovery: restore and surfacing"
 status: planning
 stopped_at: Phase 14 complete, ready to plan Phase 15
-last_updated: "2026-12-20T17:24:15.902Z"
-last_activity: 2026-12-20
+last_updated: "2026-12-22T12:16:51.465Z"
+last_activity: 2026-12-22
 last_activity_desc: Completed quick task 261220-umx (search matches spelled-out umlauts)
-state_head: b2a79d7dce3a602ab227f373dc6d3dd5763caa5b
+state_head: 5a8236bde2c8b76f9059d5a6a2f4cc8eb636a933
 progress:
   total_phases: 7
   completed_phases: 3
@@ -304,6 +304,7 @@ Recent decisions affecting future work:
 | 261218-ifg | Add Drink search finds past drinks from the history; step 2 keeps their strength | 2026-12-18 | c0dfe18a | [261218-ifg-add-drink-search-past-drinks-from-histor](./quick/261218-ifg-add-drink-search-past-drinks-from-histor/) |
 | 261220-o00 | Unsaved changes protection in Add Drink and Edit Drink: finish the existing prototype | 2026-12-20 | b2a79d7d | [261220-o00-unsaved-changes-protection-in-add-drink-](./quick/261220-o00-unsaved-changes-protection-in-add-drink-/) |
 | 261220-umx | Search matches spelled-out umlauts (oe = ö) and letters like ł, with the bold part, in every name search | 2026-12-20 | b2e61177 | [261220-umx-search-matches-spelled-out-umlauts](./quick/261220-umx-search-matches-spelled-out-umlauts/) |
+| 261222-i7l | Import validation: JSON and CSV imports reject values that crash or distort the app | 2026-12-22 | d23bdc5d | [261222-i7l-import-validation](./quick/261222-i7l-import-validation/) |
 
 ### Roadmap Evolution
 
