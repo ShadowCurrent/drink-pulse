@@ -32,7 +32,7 @@ Requirements for this milestone. Each maps to a roadmap phase.
 - [ ] **REC-09**: User can restore a recovered snapshot by merging it into current data (deduplicated by `uuid`, nothing overwritten) and sees a summary of what was restored and skipped
 - [ ] **REC-10**: User can export a recovered snapshot as a backup file
 - [x] **REC-11**: A snapshot that contains data is never deleted automatically before the user has handled it; the retention rule is documented
-- [ ] **REC-12**: Settings shows an explicit state instead of an endless spinner when no user profile exists (OBS-C)
+- [x] **REC-12**: Settings shows an explicit state instead of an endless spinner when no user profile exists (OBS-C)
 - [ ] **REC-13**: After a recovery or restore, the onboarding flag and the user profile are consistent (ADR-0012); guideline numbers are never silently computed from a profile the user did not set or restore (exact behaviour decided in discuss-phase, D4 and D11)
 - [ ] **REC-14**: Delete All Data also clears the recovery snapshots and pre-migration backups
 - [x] **REC-15**: The blocking screen offers "Check for update" (opens the DrinkPulse App Store page through `openURL`, no network request by the app), "Email the developer" (`mailto:` prefilled with diagnostics that contain no personal or health data; the user sends it) and the existing "Share Diagnostic Details"
@@ -109,7 +109,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | REC-08 | Phase 15 | Pending |
 | REC-09 | Phase 15 | Pending |
 | REC-10 | Phase 15 | Pending |
-| REC-12 | Phase 15 | Pending |
+| REC-12 | Phase 15 | Complete |
 | REC-13 | Phase 15 | Pending |
 | REC-14 | Phase 15 | Pending |
 | REC-17 | Phase 15.1 | Pending |

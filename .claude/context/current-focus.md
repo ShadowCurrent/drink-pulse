@@ -2,13 +2,16 @@
 
 _Update this file at the end of every session._
 
-## Phase 15 planned: restore and surfacing (2026-12-22)
+## Phase 15 in progress: restore and surfacing (2026-12-22)
 
 Five plans in four waves in `.planning/phases/15-store-recovery-restore-and-surfacing/`; decisions in `15-CONTEXT.md`, measured
-facts in `15-RESEARCH.md`. One plan per session, inline.
+facts in `15-RESEARCH.md`. Executed by gsd-executor subagents (owner, 2026-12-22).
 
-- **Next:** 15-01. It starts with the owner's copy of the app container (D-23): does the real snapshot open at all.
-- Without the container copy, run 15-02 (no profile) first; it depends on nothing.
+- **Done: 15-02 (no profile).** Without a profile the app shows grams and no limits, and offers one short profile sheet. Rules in
+  `docs/domain.md`, results in `15-02-SUMMARY.md`. Local commits, not pushed.
+- **Next: 15-01.** It waits for the owner's copy of the app container (D-23): does the real snapshot open at all.
+- Owner: look at Today, Insights and Settings without a profile; check 19.7 g, 13.0 g and 12.6 g by hand; decide the audit findings
+  (open-questions.md) and the full-suite run (recommended: many test classes and a shared Domain type changed).
 
 ## Quick task 261222-iza done: stored bad values and negative price (2026-12-22)
 

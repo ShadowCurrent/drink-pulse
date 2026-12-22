@@ -7484,3 +7484,23 @@ Full suite not run.
 - Delete All Data will delete the profile and show onboarding again (ADR-0012). Rejected: keeping the reset to default values.
 
 **Open:** the owner's snapshot may not open with the current migration plan; checked first, on a copy (D-23).
+
+## 2026-12-22 21:20 — No profile is a complete state (15-02)
+
+**What:** With setup done and no profile, Today, Insights, History, Add Drink and Edit Drink show grams at density 0.789 and no limit,
+percentage or risk. Today, Insights and Settings offer "Set Up Your Profile", which opens one short sheet. Settings no longer shows an
+endless spinner. The code that could create a default profile is gone. Rules in `docs/domain.md`, "Without a profile".
+
+**Decisions:**
+- `AlcoholDisplay` is the one rule for unit, density and label. Limits are optional, so an absent limit cannot be compared by mistake.
+  Rejected: 0 as "no limit", because a view could still draw or divide by it.
+- `UserProfileStore.fetchOrCreate` was removed, not fixed: no production code called it, and its default would be an assumed limit.
+- The spend figure uses the catalog default currency (USD) without a profile. Before, Insights assumed EUR.
+- The weekday labels of This Week measured 3.44:1 and now use `dpSecondaryText` (5.97:1), as the Insights charts do.
+- The bordered "Set Up Profile" label stays in the app accent (15-UI-SPEC forbids a local tint).
+
+**Verification:** TDD for three tasks, red runs recorded in `15-02-SUMMARY.md`. Scoped runs on the iPhone 18 Pro simulator are green:
+265 unit tests and 9 UI tests in `NoProfileUITests`, of which 2 are expected failures (below). Full suite not run (proposed, owner decides).
+
+**Open:** the `textClipped` audit finding on the `MetricTile` title (also with a profile) is a strict expected failure until the owner decides;
+the accent label measures 4.45 to 4.51:1 in Light and about 3.0:1 in Dark (open-questions.md). 15-01 still waits for the container copy.

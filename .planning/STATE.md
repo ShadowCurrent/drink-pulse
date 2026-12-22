@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 15
 current_phase_name: "Store recovery: restore and surfacing"
 status: executing
-stopped_at: Phase 15 UI-SPEC approved
-last_updated: "2026-12-22T18:02:28.784Z"
+stopped_at: Completed 15-02-PLAN.md
+last_updated: "2026-12-22T20:18:18.528Z"
 last_activity: 2026-12-22
-last_activity_desc: Completed quick task 261220-umx (search matches spelled-out umlauts)
-state_head: 376ad2a73969419db069f266cc67327f0b8c88d5
+last_activity_desc: Completed 15-02 (no profile); 15-01 waits for the owner's container copy
+state_head: d5801310b63f0635150947feddebc9499d3b407f
 progress:
   total_phases: 8
   completed_phases: 3
   total_plans: 31
-  completed_plans: 26
+  completed_plans: 27
   percent: 38
 ---
 
@@ -29,10 +29,10 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 
 ## Current Position
 
-Phase: 15 (Store recovery: restore and surfacing) — READY TO EXECUTE
-Plan: Not started
+Phase: 15 (Store recovery: restore and surfacing) — EXECUTING
+Plan: 2 of 5
 Status: Ready to execute
-Last activity: 2026-12-22 - Completed quick task 261222-o5y: Unknown ABV precision works as the default
+Last activity: 2026-12-22 — Completed 15-02 (no profile), run before 15-01, which waits for the owner's container copy
 
 Progress: [████░░░░░░] 38%
 
@@ -122,6 +122,7 @@ Progress: [████░░░░░░] 38%
 | Phase 14 P03 | 65min | 5 tasks | 17 files |
 | Phase 14 P04 | 75min | 3 tasks | 26 files |
 | Phase 14 P05 | 75min | 5 tasks | 21 files |
+| Phase 15 P02 | 47min | 4 tasks | 56 files |
 
 ## Accumulated Context
 
@@ -243,6 +244,9 @@ Recent decisions affecting future work:
 - [Phase 14]: Custom last migration stage: didMigrate runs after Z_METADATA names the new schema (iOS 27.2); completed-migration guard skips a custom last stage
 - [Phase 14]: REC-16 bounds amended by the owner to peak 4.5 x S and persistent 3 x S; preflight max(4.5 x S, 50 MB)
 - [Phase 14]: Backup copy failing while protected data is unavailable is reported as locked
+- [Phase 15]: 15-02: without a profile a limit is nil, never 0, and amounts are grams at 0.789 through AlcoholDisplay (D-16, D-17)
+- [Phase 15]: 15-02: UserProfileStore.fetchOrCreate removed; no code path creates a default profile (D-15)
+- [Phase 15]: 15-02: MetricTile textClipped is a strict expected failure and D11-31 is used on Today without a profile; owner to confirm both
 
 ### Pending Todos
 
@@ -361,9 +365,9 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-22T17:04:19.259Z
-Stopped at: Phase 15 UI-SPEC approved
-Resume file: .planning/phases/15-store-recovery-restore-and-surfacing/15-UI-SPEC.md
+Last session: 2026-12-22T20:18:18.330Z
+Stopped at: Completed 15-02-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
