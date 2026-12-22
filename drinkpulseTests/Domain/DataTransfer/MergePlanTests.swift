@@ -223,6 +223,7 @@ struct MergePlanTests {
     }
 
     @Test func plan_profile_onlyWhenTheAppHasNone() {
+        let profile = profile
         let records = Self.records(profile: profile)
         #expect(MergePlan.make(records: records, current: CurrentData()).newProfile == profile)
         #expect(MergePlan.make(records: records, current: CurrentData(hasProfile: true)).newProfile == nil)
