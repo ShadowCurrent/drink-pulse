@@ -1,287 +1,272 @@
 ---
-last_mapped_commit: d8b14cf15044e792ad5292ab1e29375c0d4537d4
-last_mapped_at: 2026-12-18
+last_mapped_commit: e8c676a0e51bc7398fe339dec5c2a73cb865fe92
+last_mapped_at: 2026-12-22
 ---
-<!-- refreshed: 2026-12-18 -->
+<!-- refreshed: 2026-12-22 -->
 # Architecture
 
-**Analysis Date:** 2026-12-18
+**Analysis Date:** 2026-12-22
 
 ## System Overview
 
 ```text
-┌──────────────────────────────────────────────────────────────────────┐
-│                 App entry: `drinkpulseApp` (@main)                   │
-│   `drinkpulse/drinkpulseApp.swift` · ContainerLoadState gate         │
-└───────────────┬──────────────────────────────────────┬───────────────┘
-                │ .ready(ModelContainer)               │ .failed
-                ▼                                      ▼
-┌──────────────────────────────────────┐   ┌──────────────────────────┐
-│  Shell: `RootShellView`              │   │ `StartupErrorView`       │
-│  `Features/Shell/`                   │   │ (pure renderer of model) │
-│  UIKitTabShell → ShellTabBarController│   └──────────────────────────┘
-│  Add Drink sheet · onboarding cover  │
-└───┬────────────┬────────────┬────────┴──────────────┐
-    ▼            ▼            ▼                       ▼
-┌────────┐ ┌────────────┐ ┌──────────────┐ ┌──────────────────────┐
-│ Today  │ │ Insights   │ │ History      │ │ Settings             │
-│Features/│ │ Features/  │ │ Features/    │ │ Features/Settings/   │
-│Dashboard│ │ Insights/  │ │ History/     │ │                      │
-└───┬────┘ └─────┬──────┘ └──────┬───────┘ └──────────┬───────────┘
-    │            │               │                    │
-    │  @Query ◀──┴───────────────┴────────────────────┘ (views read SwiftData)
-    │  view models (@Observable @MainActor) receive plain values
-    ▼            ▼
-┌──────────────────────────────────────────────────────────────────────┐
-│  Domain/  — @Model entities, pure value types, calculations,         │
-│             guideline engine, DataTransfer, Persistence (store open) │
-└───────────────┬──────────────────────────────────────────────────────┘
-                │ ModelContext (SwiftData; CloudKit planned, not enabled)
-                ▼
-┌──────────────────────────────────────────────────────────────────────┐
-│  On-device SwiftData store (app container)                          │
-└──────────────────────────────────────────────────────────────────────┘
-
-  Side layer:  `Services/` (notifications, HealthKit, pasteboard,
-               protected-data, storage capacity, weekly summary) behind
-               protocols, injected into views / view models.
-  Shared UI:   `DesignSystem/` (tokens, cards, motion seam, formatters).
-  Dev-only:    `Diagnostics/` (`#if DEBUG` timing instrumentation).
+┌─────────────────────────────────────────────────────────────────────┐
+│  App entry + launch gate                                            │
+│  `drinkpulse/drinkpulseApp.swift` -> `Features/Shell/ContainerLoader`│
+├─────────────────────────────────────────────────────────────────────┤
+│  Shell: UIKit tab bar, Add Drink sheet, onboarding cover, haptics   │
+│  `Features/Shell/RootShellView.swift`, `UIKitTabShell.swift`        │
+├───────────┬───────────┬───────────┬───────────┬─────────┬───────────┤
+│ Dashboard │ Insights  │ History   │ Settings  │ AddDrink│ Onboarding│
+│ (Today)   │ +YourDrinks│ +Header/ │           │ (sheet) │ (cover)   │
+└─────┬─────┴─────┬─────┴─────┬─────┴─────┬─────┴────┬────┴─────┬─────┘
+      │ @Query, modelContext, view models (plain values)        │
+      ▼                                 ▼                      ▼
+┌──────────────────────────┐  ┌──────────────────┐  ┌─────────────────┐
+│ Domain/                  │  │ Services/        │  │ DesignSystem/   │
+│ models, calculations,    │  │ Health, notif.,  │  │ tokens, shared  │
+│ DrinkStatistics/,        │  │ protected data,  │  │ components      │
+│ DataTransfer/,           │  │ capacity, paste- │  └─────────────────┘
+│ Persistence/             │  │ board            │
+└────────────┬─────────────┘  └────────┬─────────┘
+             ▼                         ▼
+┌──────────────────────────┐  ┌──────────────────────────────────────┐
+│ SwiftData store + state  │  │ HealthKit, UserNotifications, UIKit  │
+│ file + backup folders    │  │ app APIs                             │
+└──────────────────────────┘  └──────────────────────────────────────┘
 ```
 
 ## Component Responsibilities
 
 | Component | Responsibility | File |
 |-----------|----------------|------|
-| App entry | Scene, startup gate, notification delegate assignment, service injection | `drinkpulse/drinkpulseApp.swift` |
-| Container loader | One-shot, single-flight store open; retry policy; startup screen events | `drinkpulse/Features/Shell/ContainerLoader.swift` |
-| Root shell | Four tabs (`AppTab`: home, insights, history, settings), Add Drink sheet, first-run cover, logging haptic, notification routing | `drinkpulse/Features/Shell/RootShellView.swift` |
-| UIKit tab bar | `UITabBarController` hosted via `UIViewControllerRepresentable` (ADR-0014) | `drinkpulse/Features/Shell/UIKitTabShell.swift`, `ShellTabBarController.swift` |
-| Shell environment | Injects `modelContext`, `healthService`, `addDrink`, `drinkLogged`, `replayOnboarding` into each hosted page | `drinkpulse/Features/Shell/ShellEnvironment.swift` |
-| Shell toolbar items | Add Drink and Today toolbar buttons shared by tab pages | `drinkpulse/Features/Shell/Components/AddDrinkToolbarItem.swift`, `TodayToolbarItem.swift` |
-| Today | Daily hero, tiles, limits, week chart | `drinkpulse/Features/Dashboard/DashboardView.swift`, `DashboardViewModel.swift` |
-| Add Drink | Two-step flow: type list → serving/strength input, save; history matches and recent drinks as shortcuts | `drinkpulse/Features/AddDrink/AddDrinkView.swift`, `DrinkDetailInputView.swift`, `HistoryDrinkMatches.swift`, `RecentDrinks.swift` |
-| History | Day-grouped list and calendar; search results; UIKit header and navigator (ADR-0015); edit with strength and serving | `drinkpulse/Features/History/HistoryView.swift`, `HistoryViewModel.swift`, `Header/`, `EditEventDestination.swift`, `EditDrinkServing.swift` |
-| Insights | Period charts, trends, health metrics, guideline comparison | `drinkpulse/Features/Insights/InsightsView.swift`, `InsightsViewModel.swift` |
-| Settings | Form: profile, guideline selection, preferences, reminders (weekday picker), notifications, Health, data, privacy | `drinkpulse/Features/Settings/SettingsView.swift`, `Components/GuidelineSelectionView.swift`, `Components/PreferencePicker.swift`, `Components/ReminderDaysRow.swift` |
-| Onboarding | First-run flow shown as full-screen cover | `drinkpulse/Features/Onboarding/OnboardingView.swift`, `OnboardingViewModel.swift` |
-| Domain entities | SwiftData models (grams are primary data) | `drinkpulse/Domain/ConsumptionEvent.swift`, `DrinkTemplate.swift`, `UserProfile.swift` |
-| Strength display | Stored ABV fraction shown and compared without rounding the stored value | `drinkpulse/Domain/AlcoholStrength.swift` |
-| Reminder weekdays | `OptionSet` of weekdays for the daily reminder | `drinkpulse/Domain/ReminderWeekdays.swift` |
-| Guideline engine | Limits per guideline and sex; risk levels | `drinkpulse/Domain/GuidelineChoice+Limits.swift`, `GuidelineLimits.swift`, `RiskLevel.swift` |
-| Unit / density rules | Display mode density and physical density (ADR-0005/0006) | `drinkpulse/Domain/AlcoholUnit.swift` |
-| Schema and migration | Versioned schemas V1–V5 and migration plan (stages v1→v2 … v4→v5) | `drinkpulse/Domain/Persistence/Schemas/`, `drinkpulse/Domain/Persistence/MigrationPlan.swift` |
-| Store open | Bootstrap, preflight, probe, rollback, backups, recovery manifests (ADR-0017) | `drinkpulse/Domain/Persistence/StoreBootstrap.swift`, `StoreOpenCoordinator.swift`, `StoreOpenCoordinator+Preflight.swift`, `StoreOpenCoordinator+Failure.swift`, `StoreRollback.swift`, `RecoveryManifest.swift` |
-| Data transfer | Backup export and import, CSV/legacy import | `drinkpulse/Domain/DataTransfer/` |
-| Health service | Apple Health write-back behind `HealthWriting` | `drinkpulse/Services/HealthService.swift`, `HealthKitAdapter.swift`, `HealthWriteHooks.swift` |
-| Reminder service | Daily log reminders via `NotificationScheduling` | `drinkpulse/Services/ReminderService.swift` |
-| Weekly summary service | Weekly summary notification scheduling | `drinkpulse/Services/WeeklySummaryService.swift` |
-| Notification routing | `UNUserNotificationCenterDelegate` and tap routing | `drinkpulse/Services/NotificationActionHandler.swift` |
-| System adapters | Protected data, storage capacity, pasteboard | `drinkpulse/Services/ProtectedDataService.swift`, `StorageCapacityService.swift`, `PasteboardService.swift` |
-| Design system | Tokens, card style, motion seam, risk palette, percent formatter, search-match text | `drinkpulse/DesignSystem/` |
+| `drinkpulseApp` | Schema, notification delegate, `HealthService`, switch on `loader.state` | `drinkpulse/drinkpulseApp.swift` |
+| `ContainerLoader` | Single-flight store open, retry policy, error screen state | `drinkpulse/Features/Shell/ContainerLoader.swift` |
+| `RootShellView` | Tabs, Add Drink sheet, onboarding cover, pending notification actions, log haptic | `drinkpulse/Features/Shell/RootShellView.swift` |
+| `UIKitTabShell` / `ShellTabBarController` | UIKit tab bar hosting four SwiftUI pages | `drinkpulse/Features/Shell/` |
+| `ShellEnvironment` | Re-injects environment into each hosting controller | `drinkpulse/Features/Shell/ShellEnvironment.swift` |
+| `DashboardView` + view model | Today: totals, limits, week chart, streaks | `drinkpulse/Features/Dashboard/` |
+| `InsightsView` + view model | Period navigation, charts, health metrics, guideline comparison | `drinkpulse/Features/Insights/` |
+| Your Drinks | `YourDrinksReport`, card, pushed statistics screen, wording | `drinkpulse/Features/Insights/YourDrinks/` |
+| `HistoryHeader` / `HistoryHostingController` | UIKit navigation bar, search, push/pop | `drinkpulse/Features/History/Header/` |
+| `HistoryView` + query views | Paged list, calendar, search results, Edit Drink | `drinkpulse/Features/History/` |
+| `AddDrinkView` flow | Type list, detail form, draft, serving options | `drinkpulse/Features/AddDrink/` |
+| `SettingsView` sections | Profile, guideline, preferences, notifications, Health, data | `drinkpulse/Features/Settings/` |
+| `OnboardingView` + view model | First-run profile creation | `drinkpulse/Features/Onboarding/` |
+| `DrinkStatistics` types | Pure figures over `LoggedDrink` snapshots | `drinkpulse/Domain/DrinkStatistics/` |
+| `StoreOpenCoordinator` | Backup, open, classify, roll back | `drinkpulse/Domain/Persistence/` |
 
 ## Pattern Overview
 
-**Overall:** SwiftUI + SwiftData MVVM-lite. Views own `@Query` reads and simple mutations; `@Observable @MainActor` view models hold computation and receive plain values. Platform capabilities sit behind protocol-based services. Two UIKit islands (tab bar, History header/calendar) are allowed by ADR-0014/0015/0016; a few system adapters in `Services/` also import UIKit (see Architectural Constraints).
+**Overall:** SwiftUI MVVM with `@Query` in views and stateless (persistence-free) `@Observable` view models. No repository layer (ADR-0004).
 
 **Key Characteristics:**
-- No repository layer. ADR-0004 supersedes ADR-0003; do not add one.
-- Unit of truth is grams of pure alcohol; standard drinks, units and BAC are derived (`drinkpulse/Domain/AlcoholUnit.swift`). Stored ABV is kept exact; display rounding happens only at the leaf (`drinkpulse/Domain/AlcoholStrength.swift`).
-- Single-user, on-device, no backend. The only sync path is SwiftData/CloudKit, which is planned and not enabled.
-- Strict Swift 6 concurrency. UI, view models and services are `@MainActor`; pure domain types are `nonisolated` where read off-main (e.g. `drinkpulse/Domain/Persistence/Schemas/SchemaV5.swift`, `drinkpulse/Domain/ReminderWeekdays.swift`).
-- Startup is gated: the first frame renders a blank background; container open runs in a `.task` after the first frame (`drinkpulse/drinkpulseApp.swift`).
-- Environment-based manual DI, no DI framework (`drinkpulse/Features/Shell/ShellEnvironment.swift`, `drinkpulse/DesignSystem/AppStorageKeys.swift`).
+- Views read SwiftData with `@Query` and mutate through `@Environment(\.modelContext)`.
+- View models receive plain `[ConsumptionEvent]` / `UserProfile?` values.
+- Pure logic lives in value types and `nonisolated` enums, so it is testable without SwiftUI.
+- Platform capabilities sit behind protocols in `Services/`.
+- DI is manual: initializer parameters with defaults, and `@Entry` environment values.
+- Three UIKit areas only: shell tab bar (ADR-0014), History header (ADR-0015), `DecoratedCalendar` (ADR-0016).
 
 ## Layers
 
-**App / Startup:**
-- Purpose: Start the app, open the store, gate the UI on load state.
-- Location: `drinkpulse/drinkpulseApp.swift`, `drinkpulse/Features/Shell/ContainerLoader.swift`, `drinkpulse/Features/Shell/StartupErrorView.swift`, `StartupErrorScreenModel.swift`, `ShellStartup.swift`
-- Contains: `@main` App, `ContainerLoadState` (`.loading` / `.ready` / `.failed`), startup error model.
-- Depends on: `Domain/Persistence/`, `Services/`
-- Used by: Nothing above it.
+**Shell (app composition):**
+- Purpose: launch gate, tab navigation, cross-tab actions
+- Location: `drinkpulse/drinkpulseApp.swift`, `drinkpulse/Features/Shell/`
+- Depends on: every feature, `Domain/Persistence`, `Services`
+- Used by: the `@main` scene
 
 **Features (presentation):**
-- Purpose: One folder per screen area; View, ViewModel, and feature-local components.
-- Location: `drinkpulse/Features/<Feature>/` (Shell, Dashboard, AddDrink, History, Insights, Settings, Onboarding)
-- Contains: SwiftUI views, `@Observable @MainActor` view models, `Components/` subfolders.
-- Depends on: `Domain/`, `Services/` (through injected protocols or environment), `DesignSystem/`
-- Used by: Shell (`RootShellView`) only.
+- Purpose: screens, view models, feature-local value types
+- Location: `drinkpulse/Features/<Name>/`
+- Depends on: `Domain`, `Services`, `DesignSystem`
+- Used by: Shell. Features also use each other: History uses AddDrink's `DrinkServingSection`, `DrinkFormValues` and presets; Insights uses AddDrink's `DrinkTypePreset` and `DecorativeEmoji`.
 
 **Domain:**
-- Purpose: Persistent entities and pure-Swift business rules.
+- Purpose: `@Model` entities, calculations, statistics, backup format, store lifecycle
 - Location: `drinkpulse/Domain/`
-- Contains: `@Model` classes (`ConsumptionEvent`, `DrinkTemplate`, `UserProfile`), calculators (`WeeklySummaryCalculator.swift`, `AlcoholFreeDayRule.swift`), guideline types, strength and weekday value types (`AlcoholStrength.swift`, `ReminderWeekdays.swift`), `DataTransfer/`, `Persistence/` (store open, migration, recovery).
-- Depends on: SwiftData, Foundation, OSLog, CoreTransferable, UniformTypeIdentifiers. Two files also import SwiftUI (see Architectural Constraints: domain imports).
-- Used by: Features, Services.
+- Depends on: Foundation, SwiftData, a few protocols from `Services/` (`ProtectedDataProviding`, `StorageCapacityProviding`)
+- Used by: Features, Services
+- Outward references that exist: `ConsumptionEvent.displayName(in:)` uses `DrinkTypePreset` (`Features/AddDrink`); `ReminderWeekdays` uses `AppStorageKeys` (`DesignSystem`); `GuidelineChoice+Display.swift` and `DataTransfer/BackupDocument.swift` import SwiftUI
 
 **Services:**
-- Purpose: Wrap platform frameworks behind narrow protocols so logic is testable with fakes.
+- Purpose: framework wrappers
 - Location: `drinkpulse/Services/`
-- Contains: `ReminderService` + `NotificationScheduling`, `WeeklySummaryService`, `HealthService` + `HealthWriting` (+ `HealthKitAdapter`, `UITestHealthStore`), `HealthServiceEnvironment`, `HealthWriteHooks`, `HealthBulkRemoval`, `NotificationActionHandler`, `ProtectedDataService` (`ProtectedDataProviding`), `StorageCapacityService` (`StorageCapacityProviding`), `PasteboardService` (`PasteboardWriting`), `UITestNotificationCenter`.
-- Depends on: System frameworks (UserNotifications, HealthKit, UIKit for protected-data and pasteboard adapters) via adapters.
-- Used by: Shell, Settings, AddDrink/History through `EventActions` and `HealthWriteHooks`.
+- Depends on: `Domain`, `AppStorageKeys`, `UITestSeed` (for the test fakes)
+- Used by: Shell, Features, Persistence
 
-**Design system:**
-- Purpose: Single source for colour, card, motion and formatting decisions.
+**DesignSystem:**
+- Purpose: colours, card style, shared components, motion and accessibility seams
 - Location: `drinkpulse/DesignSystem/`
-- Contains: `Brand.swift`, `BrandCardStyle.swift`, `DPMotion.swift`, `WithMotion.swift`, `FirstRunReveal.swift`, `DPPercent.swift`, `RiskLevel+Tone.swift`, `AttributedString+SearchMatch.swift` (bold matching part of a drink name), shared cards (`MetricTile`, `TilePair`, `LimitGaugeRow`), `NoDrinksYetView`.
-- Depends on: Domain value types (e.g. `RiskLevel`).
-- Used by: Features.
-
-**Diagnostics:**
-- Purpose: Dev-only timing instrumentation.
-- Location: `drinkpulse/Diagnostics/` (`ViewLoadLogger.swift`)
-- Contains: `#if DEBUG` view-load timing. Not part of production paths.
+- Used by: all features
 
 ## Data Flow
 
-### Primary Request Path (log a drink)
+### Launch
 
-1. Tap "Add Drink" (`addDrink.button`) in a screen toolbar → `\.addDrink` environment action (`drinkpulse/Features/Shell/AddDrinkAction.swift`) sets `showAddDrink` in `RootShellView`.
-2. `AddDrinkView` presents `DrinkTypeListView` → `DrinkDetailInputView(preset:prefill:dismissSheet:)` (`drinkpulse/Features/AddDrink/`). Matching history entries (`HistoryDrinkMatches.swift`, `Components/HistoryMatchesSection.swift`) can prefill the form.
-3. Confirm (`drinkForm.confirm`) inserts a `ConsumptionEvent` via `@Environment(\.modelContext)` (`drinkpulse/Features/AddDrink/DrinkDetailInputView+Logic.swift`), then writes the Health sample through `HealthWriteHooks` when enabled (`drinkpulse/Services/HealthWriteHooks.swift`).
-4. The user-log path calls `\.drinkLogged` (`drinkpulse/Features/Shell/DrinkLoggedAction.swift`) → `LogFeedback` decides haptic from `DashboardViewModel.todayPct` (`drinkpulse/Features/Shell/LogFeedback.swift`).
-5. `@Query` in Today, Insights, History re-evaluates and view models recompute from the new `[ConsumptionEvent]`.
+1. `drinkpulseApp.init` assigns the notification delegate synchronously and builds `ContainerLoader` (`drinkpulseApp.swift`).
+2. `.task` calls `loader.loadIfNeeded()` after the first frame.
+3. The open closure calls `StoreBootstrap.makeContainer` (or `UITestSeed.makeContainer` under `-dp_uitest`).
+4. `StoreOpenCoordinator.open()`: protected-data check, state load, journal resume, block checks, pending check, preflight, backup, journal, open.
+5. `.ready` shows `RootShellView().modelContainer(container)`; `.failed` shows `StartupErrorView`, a renderer of `StartupErrorScreenModel`.
+6. `ShellStartup.run` seeds UI-test fixtures and runs `RecordDeduplicator.sweep`.
 
-### Startup Path
+### Log a drink (primary write path)
 
-1. `drinkpulseApp.init()` resets transient defaults, assigns `NotificationActionHandler` as delegate synchronously (`assignNotificationDelegate`), builds `ContainerLoader` with an `open` closure (`drinkpulse/drinkpulseApp.swift`).
-2. Scene shows a blank background (`.loading`); `.task { await loader.loadIfNeeded() }` runs the open after first frame.
-3. Open path: UI-test container under `UITestSeed.isActive`, otherwise `StoreBootstrap.makeContainer(schema:configuration:protectedData:)` (`drinkpulse/Domain/Persistence/StoreBootstrap.swift`), which runs `StoreOpenCoordinator` (preflight, probe, rollback, backups).
-4. `.ready(container)` → `RootShellView().modelContainer(container)`; `.failed(error)` → `StartupErrorView`. Protected-data and scene-phase signals re-trigger open per the D-06 retry policy.
+1. `\.addDrink` (from `AddDrinkToolbarItem` or a reminder tap) presents `AddDrinkView`.
+2. `DrinkTypeListView` pushes `AddDrinkRoute` (`.preset` / `.recent`) to `DrinkDetailInputView`.
+3. `AddDrinkDraft` keeps entered values across back navigation (`Features/AddDrink/AddDrinkDraft.swift`).
+4. `save()` in `DrinkDetailInputView+Logic.swift`: build `ConsumptionEvent`, `modelContext.insert`, `RecordDeduplicator.ensureUniqueIdentity`, `HealthWriteHooks.write`, `drinkLogged(event)`, dismiss the sheet.
+5. `RootShellView.playLogFeedback` picks the haptic through `LogFeedback`, which reads `DashboardViewModel.todayPct`.
+6. `@Query` in each tab picks up the insert.
 
-### Notification Tap Path
+### Read path (Today, Insights)
 
-1. `UNUserNotificationCenter` calls `NotificationActionHandler.didReceive` → `static route(identifier:defaults:)`.
-2. Cold launch: sets a pending flag in `UserDefaults` (`AppStorageKeys.pendingAddDrink` / `pendingOpenInsights`), consumed by `RootShellView` through `@AppStorage`.
-3. Warm app: posts a tap notification observed by the shell (`RootShellView`, `NotificationCenter.default.notifications(...)` loops), which switches tab or opens Add Drink. While the onboarding cover is up, actions wait.
+1. `@Query` returns all events and profiles.
+2. `onChange(of:initial:)` copies them into the view model.
+3. View model computes aggregates. `InsightsViewModel` caches grams per day on `events` / `profile` `didSet`.
 
-### Secondary Flow: Edit / Delete
+### Your Drinks
 
-- History row → `historyNavigation` push of `HistoryDestination.editEvent(EditEventRoute(uuid:))` (`drinkpulse/Features/History/Header/HistoryNavigation.swift`, `EditEventRoute.swift`; UIKit navigator in `Header/`).
-- `EditEventDestination` resolves the live event with a `@Query` on `uuid`; mutations via `EventActions` (`drinkpulse/Features/History/EventActions.swift`). Serving and strength edits go through `EditDrinkServing.swift`.
+1. `InsightsViewModel.yourDrinks` (`YourDrinks/InsightsViewModel+YourDrinks.swift`) builds a cache key: data revision, calendar, period, offset, today, density.
+2. Events become `LoggedDrink` snapshots, alcoholic and 0 % in separate lists.
+3. `YourDrinksReport.init` calls the `Domain/DrinkStatistics` types. A hidden part is `nil`.
+4. `YourDrinksCard` (a `NavigationCard`) pushes `YourDrinksView`; wording comes from `+YourDrinksText` and `+YourDrinksComparison`.
+
+### History
+
+1. The shell builds the History page as `HistoryHeader(environment:)` with no SwiftUI `NavigationStack`.
+2. `HistoryHostingController` owns the segmented control and `UISearchController`; they write `HistoryHeaderState`.
+3. `HistoryView` switches between `HistoryListQueryView` (count-based paging) and `HistoryCalendarQueryView` (visible month plus selected day).
+4. Search: `HistorySearchFilter.predicate` narrows the fetch, `apply(to:)` matches text in memory with `SearchTextMatcher`.
+5. A row calls `historyNavigation.push(.editEvent(EditEventRoute(uuid:)))`; `EditEventDestination` re-queries by `uuid`.
+6. Edit save: `DrinkFormValues.write(to:)`, `event.touch()`, `HealthWriteHooks.update`, `pop()`.
+7. Log Again and Delete go through `EventActions`.
+
+### Notifications
+
+1. `NotificationActionHandler.route(identifier:)` sets a pending `UserDefaults` flag and posts a `Notification`.
+2. `RootShellView` consumes it (opens Add Drink or selects Insights), waiting while onboarding is up.
+3. On each `.active` scene phase the shell calls `scheduleIfEnabled` on `ReminderService.shared` and `WeeklySummaryService`.
 
 **State Management:**
-- View-owned state: `@State private var` (e.g. `selectedTab`, `showAddDrink` in `RootShellView`).
-- Preferences and flags: `@AppStorage` keys in `drinkpulse/DesignSystem/AppStorageKeys.swift`. `dp_onboarding_done` is write-only from explicit user action (ADR-0012).
-- Persisted state: SwiftData only. No view model owns persistence.
-- Shared injected state: environment values (`\.healthService`, `\.addDrink`, `\.drinkLogged`, `\.firstRunRevealed`, `\.replayOnboarding`, `\.numbersCountDown`).
+- Persistent data: SwiftData, observed by `@Query`.
+- Settings and flags: `@AppStorage` with `AppStorageKeys`.
+- Screen state: `@State`; view models held in `@State`.
+- Shared transient objects: `AddDrinkDraft` (sheet environment), `HistoryHeaderState` (UIKit and SwiftUI), `HealthService` (app environment).
 
 ## Key Abstractions
 
-**`VersionedSchema` (SchemaV1–SchemaV5):**
-- Purpose: Frozen shape snapshots for SwiftData migration.
-- Examples: `drinkpulse/Domain/Persistence/Schemas/SchemaV1.swift` … `SchemaV5.swift`, `drinkpulse/Domain/Persistence/MigrationPlan.swift`
-- Pattern: New version per model change; never amend a shipped version (AGENTS.md, ADR-0009).
+**Grams of pure alcohol:**
+- Purpose: unit of truth; everything else is derived
+- Examples: `Domain/ConsumptionEvent.swift` (`alcoholGrams(density:)`, `pureAlcoholGrams`), `Domain/AlcoholUnit.swift` (`density(for:)`, `gramsPerUnit(for:)`)
+- Pattern: callers pass the mode density; physical mass always uses 0.789
 
-**`ConsumptionEvent` / `DrinkTemplate`:**
-- Purpose: Logged drink (grams, quantity, volume, time, optional template reference or snapshot) and reusable preset.
-- Examples: `drinkpulse/Domain/ConsumptionEvent.swift`, `ConsumptionEvent+Detached.swift`, `drinkpulse/Domain/DrinkTemplate.swift`
-- Pattern: Templates and events are separate; editing a template never rewrites past events. Identity is `uuid` with `modifiedDate` LWW (ADR-0010).
+**Guideline limits:**
+- Purpose: thresholds computed on demand
+- Examples: `Domain/GuidelineChoice+Limits.swift` (`effectiveLimits`), `Domain/GuidelineLimits.swift`, `Domain/RiskLevel.swift` (`from(pct:)`, `isOverLimit(pct:)`)
 
-**`AlcoholStrength`:**
-- Purpose: Format and compare the stored ABV fraction for display without altering the stored value.
-- Examples: `drinkpulse/Domain/AlcoholStrength.swift`, tests in `drinkpulseTests/Domain/AlcoholStrengthTests.swift`
-- Pattern: Pure enum of static functions; rounding only at presentation.
+**Shared day rule:**
+- Purpose: one definition of alcohol-free and heavy days
+- Examples: `Domain/AlcoholFreeDayRule.swift`, used by Today and Insights
 
-**`GuidelineChoice` / `GuidelineLimits`:**
-- Purpose: Choose a guideline and derive physical-gram limits per biological sex. `GuidelineLimits` is a value type, never stored.
-- Examples: `drinkpulse/Domain/GuidelineChoice.swift`, `GuidelineChoice+Limits.swift`, `GuidelineLimits.swift`
-- Pattern: Computed on the fly via `GuidelineChoice.limits(for: BiologicalSex)`.
+**Statistic values:**
+- Purpose: one `nonisolated` `Equatable` `Sendable` struct per figure, failable init when there is nothing to show
+- Examples: `Domain/DrinkStatistics/ConsumptionChange.swift`, `DrinkingHabits.swift`, `DrinkTypesByMonth.swift`
 
-**`RiskLevel`:**
-- Purpose: Single risk classification and over-limit rule with a 0.0005 relative tolerance.
-- Examples: `drinkpulse/Domain/RiskLevel.swift`, `drinkpulse/DesignSystem/RiskLevel+Tone.swift`
-- Pattern: One palette (`RiskLevel.tone`) for every risk mark; never colour alone.
+**Form values:**
+- Purpose: make the unsaved-changes check and Save agree
+- Examples: `Features/AddDrink/DrinkFormValues.swift`, `Features/History/EditDrinkServing.swift`, `Features/History/UnsavedEditGuard.swift`
 
-**Service protocol + adapter:**
-- Purpose: Testable platform wrappers (ADR-0008).
-- Examples: `drinkpulse/Services/NotificationScheduling.swift` (adapter for `UNUserNotificationCenter`), `drinkpulse/Services/HealthWriting.swift` (`HealthKitAdapter`, `UITestHealthStore`), `drinkpulse/Services/ProtectedDataService.swift`, `drinkpulse/Services/StorageCapacityService.swift`, `drinkpulse/Services/PasteboardService.swift`
-- Pattern: `@MainActor final class` takes the protocol by initializer injection, defaulting to the real adapter.
+**Service protocols:**
+- Examples: `HealthWriting` (`Services/HealthWriting.swift`), `NotificationScheduling`, `ProtectedDataProviding`, `StorageCapacityProviding`, `PasteboardWriting`
+- Pattern: protocol, thin system adapter, fake in tests or `UITest*` stub
 
-**`ContainerLoader`:**
-- Purpose: Owns startup state machine and retry policy; never touches store files.
-- Examples: `drinkpulse/Features/Shell/ContainerLoader.swift`
-- Pattern: `@Observable @MainActor`; decisions live in value-type models so the view is a pure renderer.
+**Action values in environment:**
+- Examples: `AddDrinkAction`, `DrinkLoggedAction`, `HistoryNavigation`, `OnboardingReplayAction`
+- Pattern: struct wrapping a `@MainActor` closure, default does nothing, so previews stay inert
+
+**Record identity:**
+- Purpose: CloudKit-safe uniqueness in app code
+- Examples: `uuid` + `modifiedDate` + `touch()` on models; `Domain/Persistence/RecordDeduplicator.swift`, `UserProfileStore.swift`, `Domain/DataTransfer/DataImporter.swift`
 
 ## Entry Points
 
-**App launch:**
+**App:**
 - Location: `drinkpulse/drinkpulseApp.swift`
-- Triggers: System launch, scene phase changes, protected-data signal.
-- Responsibilities: Notification delegate, container open, `HealthService` root injection, color scheme.
+- Triggers: launch
+- Responsibilities: schema, delegate, loader, color scheme, root view switch
 
-**Root shell:**
-- Location: `drinkpulse/Features/Shell/RootShellView.swift`
-- Triggers: `.ready` state.
-- Responsibilities: Tab pages, Add Drink sheet (`.sheet`), onboarding cover (`.fullScreenCover`), sensory feedback, notification-driven navigation.
-
-**Notification delegate:**
+**Notification tap:**
 - Location: `drinkpulse/Services/NotificationActionHandler.swift`
-- Triggers: Notification tap or delivery.
-- Responsibilities: Route tap to pending flag (cold) or notification (warm). Logs tap kind only.
+- Triggers: `UNUserNotificationCenter` delegate callback
 
-**UI-test seeding:**
-- Location: `drinkpulse/UITestSeed.swift`, `UITestSeed+CSVImport.swift`, `UITestSeed+DeleteAll.swift`, `UITestSeed+Fixtures.swift`, `UITestSeed+HistorySearch.swift`, `UITestSeed+StoreFailure.swift`, `drinkpulse/Features/Shell/ShellStartup.swift`
-- Triggers: `-dp_uitest` launch argument (Debug-gated hooks; e.g. `-dp_uitest_force_store_failure`).
-- Responsibilities: Deterministic test container and state; never reachable in production.
+**UI-test hooks:**
+- Location: `drinkpulse/UITestSeed*.swift`
+- Triggers: `-dp_uitest` launch arguments; real code in Debug only, Release has a stub
 
 ## Architectural Constraints
 
-- **Threading:** Main-actor UI and view models. SwiftData `ModelContext` is main-actor bound. Chart and colour providers read off-main and must be `@Sendable` or `nonisolated` (`drinkpulse/DesignSystem/Brand.swift`).
-- **Global state:** `UITestSeed` and `AppStorage` keys read process-wide; `UserDefaults.standard` used by `NotificationActionHandler.route` and `UITestSeed.resetTransientDefaults()` (`drinkpulse/drinkpulseApp.swift`).
-- **Circular imports:** None detected (Swift module, single target).
-- **Environment propagation:** Each tab page is its own `UIHostingController`, so it does not inherit the root environment. A new `@Entry` read by tab content must be added to `ShellEnvironment` (`drinkpulse/Features/Shell/ShellEnvironment.swift`). Current `@Entry` values outside `ShellEnvironment` live in `Features/Shell/AddDrinkAction.swift`, `DrinkLoggedAction.swift`, `OnboardingReplay.swift`, `DesignSystem/FirstRunReveal.swift`, `DesignSystem/NumbersCountDown.swift`.
-- **Domain imports:** `docs/architecture.md` describes `drinkpulse/Domain/` as SwiftData models plus pure-Swift types; no written rule forbids a UI import. Nothing there imports UIKit. Two files import SwiftUI: `drinkpulse/Domain/GuidelineChoice+Display.swift` and `drinkpulse/Domain/DataTransfer/BackupDocument.swift`. `drinkpulse/Domain/DataTransfer/BackupExport.swift` and `StoreCopyExport.swift` import CoreTransferable (not UI, but a framework beyond Foundation). Persistence store-open code also lives under `Domain/`.
-- **Outbound network:** None. Only CloudKit (planned) may leave the device. No URL sessions or `URLRequest` exist in `drinkpulse/`.
-- **UIKit allowlist (AGENTS.md / ADR-0016 says three areas):** Files importing UIKit:
-  - Allowed: `drinkpulse/Features/Shell/` tab bar and helpers (`UIKitTabShell.swift`, `ShellTabBarController.swift`, `TabBarVisibility.swift`, `TabReselect.swift`, `TabReselectScroller.swift`, `TabSymbolImage.swift`); `drinkpulse/Features/History/Header/` (`HistoryHeader.swift`, `HistoryHostingController.swift`, `HistoryHostingController+Search.swift`); `drinkpulse/Features/History/Components/DecoratedCalendar.swift`.
-  - System adapters in `Services/`, accepted by the owner and recorded in ADR-0017 item 7 (no UIKit views): `drinkpulse/Services/ProtectedDataService.swift` and `drinkpulse/Services/PasteboardService.swift`.
-- **Store recovery:** ADR-0017 governs store open. An open error alone never moves store files; only the rollback of a failed migration moves them into a `RecoveredStores` snapshot (`StoreRollback.swift`, `RecoveryManifest.swift`).
+- **Threading:** Swift 6 strict concurrency. View models, services and UI are `@MainActor`. Pure domain types and tokens read off-main are `nonisolated`. No `@ModelActor` or detached data work.
+- **Global state:** `ReminderService.shared` (one instance is required by its epoch checks). `ViewLoadLogger.pending` (Debug). `UITestSeed` static flags.
+- **Hosting boundary:** each tab page and each History pushed page is its own `UIHostingController` and inherits no environment. A new `@Entry` read there must be added to `ShellEnvironment`.
+- **History navigation:** no `NavigationStack` under the UIKit header. `NavigationLink` and SwiftUI `dismiss` do not push or pop there.
+- **Schema:** live shape is `SchemaV5` (the top-level models). V1 to V4 are frozen snapshots. A shape change needs a new version and stage.
+- **CloudKit/HealthKit:** sync is off (no container entitlement). No `@Attribute(.unique)`; every stored property has a default or is optional. `healthKitUUID` is device-local.
+- **`DrinkTemplate`:** persisted, exported, imported and deleted, but no screen creates or edits one.
 
 ## Anti-Patterns
 
-### ObservableObject / @Published / @StateObject
+### NavigationStack habits inside History
 
-**What happens:** Not present in the codebase today (verified by search of `drinkpulse/` on 2026-12-18).
-**Why it's wrong:** Violates ADR-0002 and project stack rules.
-**Do this instead:** `@Observable @MainActor final class` view model, `@State` at owner, `@Bindable` for bindings (see `drinkpulse/Features/Dashboard/DashboardViewModel.swift`).
+**What happens:** `NavigationLink` or `dismiss` in History or Edit Drink.
+**Why it's wrong:** there is no SwiftUI stack; the link renders dimmed and `dismiss` does not pop.
+**Do this instead:** call `historyNavigation.push` / `pop` (`Features/History/Header/HistoryNavigation.swift`).
 
-### Persistence inside view models
+### New environment value without shell passthrough
 
-**What happens:** View models receive `[ConsumptionEvent]` and `UserProfile?` as plain values; they do not hold `ModelContext`.
-**Why it's wrong:** Breaks ADR-0004 and makes logic depend on the store.
-**Do this instead:** Read with `@Query` in the view, pass values in, mutate through `@Environment(\.modelContext)` or `EventActions`.
+**What happens:** `.environment` set on `RootShellView` only.
+**Why it's wrong:** tab pages do not receive it.
+**Do this instead:** add it to `Features/Shell/ShellEnvironment.swift` and `ShellEnvironment+Preview.swift`.
 
-### Writing to `dp_onboarding_done` from non-user paths
+### Domain code reaching into features
 
-**What happens:** Only `OnboardingView.onFinish` writes it (`drinkpulse/Features/Shell/RootShellView.swift`).
-**Why it's wrong:** A transient empty `@Query` must never mark onboarding done (ADR-0012).
-**Do this instead:** Keep the write behind the explicit user action.
+**What happens:** `ConsumptionEvent.displayName(in:)` reads `DrinkTypePreset`.
+**Why it's wrong:** the model layer depends on a feature and formats UI text.
+**Do this instead:** put new formatting in the feature (as `Features/History/Components/EventRowStrings.swift` does); do not add more outward references from `Domain/`.
+
+### Re-deriving limits or thresholds
+
+**What happens:** comparing `pct > 1` or recomputing a limit locally.
+**Why it's wrong:** it skips the tolerance and lets screens and haptics disagree.
+**Do this instead:** use `RiskLevel.isOverLimit(pct:)` and `GuidelineChoice.effectiveLimits` (see `Features/Shell/LogFeedback.swift`).
+
+### Separate save and comparison logic in forms
+
+**What happens:** a form builds its saved values apart from its change check.
+**Why it's wrong:** the discard question and Save drift apart.
+**Do this instead:** go through `DrinkFormValues.saved…` and `isUnchanged(from:)`.
 
 ## Error Handling
 
-**Strategy:** Typed errors surfaced to the user or handled meaningfully. No empty `catch` blocks.
+**Strategy:** typed errors where the user or a recovery path must react; log category only; never log health data.
 
 **Patterns:**
-- Store open failures map to `StartupError` and `StoreDiagnosis`; the UI shows `StartupErrorView` with privacy-safe diagnostics (`drinkpulse/Domain/Persistence/StartupError.swift`, `StartupDiagnostics+Text.swift`).
-- Import failures are typed (`ImportError`, `drinkpulse/Domain/DataTransfer/ImportError.swift`).
-- Health write failures warn only when write is denied or a delete fails (`drinkpulse/Services/HealthService.swift`).
-- Delete All Data rolls back on save failure via `drinkpulse/Features/Settings/DeleteAllData.swift`.
+- Store open throws only `StartupError` (`Domain/Persistence/StartupError.swift`).
+- Import throws `ImportError`; `DataSection` shows an alert.
+- Destructive multi-step work does one `do/catch` with `rollback()` (`Features/Settings/DeleteAllData.swift`).
+- Health and notification writes are best-effort and logged (`Services/HealthService.swift`, `Services/ReminderService.swift`).
+- `PersistenceFetch.all` logs a failed fetch and returns empty.
+- Some `try?` calls carry no comment (`Services/HealthWriteHooks.swift`, `Domain/Persistence/UserProfileStore.swift`, `Domain/DataTransfer/DataImporter.swift`). Do not copy them; the project rule requires a reason.
 
 ## Cross-Cutting Concerns
 
-**Logging:** `os.Logger` with subsystem `com.drinkpulse.app` and per-area categories (`startupLog` in `drinkpulseApp.swift`, `Shell` in `RootShellView.swift`). Values logged are counts, enum cases, durations; no health data.
-
-**Validation:** Domain value types and validators (e.g. `CustomNameSuggestionFilter.swift`, `DrinkTemplate.swift`) reject invalid input; view models gate on them.
-
-**Authentication:** Not applicable. No account. Health authorization through `HealthService` and notification authorization through `ReminderService`.
-
-**Accessibility and motion:** `DPMotion.animation(_:reduceMotion:)` is the single Reduce Motion seam (`drinkpulse/DesignSystem/DPMotion.swift`), ADR-0013.
-
-**Localization:** All user-facing strings via `String(localized:)`, English only (`drinkpulse/Localizable.xcstrings`).
+**Logging:** `os.Logger`, subsystem `com.drinkpulse.app`, per-area category. `Diagnostics/ViewLoadLogger.swift` times view loads in Debug.
+**Validation:** in value types (`DrinkPrice`, `DrinkFormValues`, `ReminderWeekdays`, `HistorySearchFilter`).
+**Authentication:** none. Health and notification permissions go through services.
+**Accessibility:** `DPMotion` / `withMotion` for Reduce Motion, `DPAdaptiveStack` for large type, chart descriptors in `Features/Insights/Components/*+Accessibility.swift`.
+**Localization:** `drinkpulse/Localizable.xcstrings`, English only.
 
 ---
 
-*Architecture analysis: 2026-12-18*
+*Architecture analysis: 2026-12-22*

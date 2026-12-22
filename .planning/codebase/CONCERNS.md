@@ -1,274 +1,215 @@
 ---
-last_mapped_commit: d8b14cf15044e792ad5292ab1e29375c0d4537d4
-last_mapped_at: 2026-12-18
+last_mapped_commit: e8c676a0e51bc7398fe339dec5c2a73cb865fe92
+last_mapped_at: 2026-12-22
 ---
 # Codebase Concerns
 
-**Analysis Date:** 2026-12-18
+**Analysis Date:** 2026-12-22
+
+Method: static reading of the working tree on branch `gsd/v1.5-reliability-hardening`. No build, test run or device check was made. Statements marked "unverified" were not proven. Paths are relative to the repository root.
+
+## AGENTS.md Rule Check
+
+| Rule | Result | Evidence |
+|------|--------|----------|
+| 300-line file limit | Pass | Largest Swift files are 298 lines: `drinkpulse/UITestSeed.swift`, `drinkpulseTests/Domain/Persistence/RecordDeduplicatorTests.swift` |
+| No force-unwraps / `try!` in production | Pass | `try!` appears in preview code and preview data. The only `!` unwraps found are in `drinkpulse/Features/Dashboard/DashboardView+Previews.swift:19,22` (search was pattern-based) |
+| No `print` | Pass | No match in `drinkpulse/` |
+| No PII or health values in logs | Pass | Sampled `Logger` calls log counts, durations, Bools and error types. `error.localizedDescription` interpolations carry no `.public` override |
+| No network, no third-party SDK | Pass | Only `openURL`/`Link`/`mailto` hand-offs, e.g. `drinkpulse/Features/Shell/SupportLinks.swift` |
+| CloudKit-safe models | Pass for the live schema | No `.unique` in `drinkpulse/Domain/*.swift`. `drinkpulse/Domain/Persistence/Schemas/SchemaV1.swift:17` keeps it as a historical snapshot |
+| Frozen schema versions | Pass with a caveat | V1-V4 are snapshots. `SchemaV5` points at the live classes (`drinkpulse/Domain/Persistence/Schemas/SchemaV5.swift`), see Fragile Areas |
+| Errors not swallowed with uncommented `try?` | Partial fail | See "Silent `try?`" under Tech Debt |
 
 ## Tech Debt
 
-**Silent `try?` on persistence saves and fetches (about 15 call sites):**
-- Issue: Saves and fetches swallow errors and fall back to empty arrays, counts or no-op. Some are commented as ignorable; most are not.
-- Files: `drinkpulse/Services/HealthWriteHooks.swift` (lines 15, 24: `try? context.save()` after the HealthKit call), `drinkpulse/Domain/Persistence/UserProfileStore.swift` (lines 12, 17: `try? context.save()`), `drinkpulse/Features/Shell/RootShellView.swift` (lines 247, 251, `deleteProfileMidSessionIfUITest`), `drinkpulse/Features/Shell/ShellStartup.swift` (line 25, UI-test seed count), `drinkpulse/Domain/DataTransfer/DataImporter.swift` (lines 30, 122: existing-row fetches), `drinkpulse/Domain/DataTransfer/DrinkControlImporter.swift` (line 20), `drinkpulse/Features/Settings/Components/HealthSection.swift` (line 106)
-- Impact: A failed save leaves in-memory state diverged from disk with no user feedback. An importer whose existing-row fetch fails treats the store as empty and can create duplicates.
-- Fix approach: Replace with `do/catch` that logs a category (no values) and surfaces an error where the write is user-initiated. For importers, abort on fetch failure rather than assume an empty set. Fetch failures in the profile and de-dup path are now logged through `PersistenceFetch` (quick 261130-e6q), so the remaining gap is the save path and the importers (`.planning` record: `docs/` open-questions "Deduplication tie-break and fetch failures").
+**No value validation on import (highest priority):**
+- Issue: Both importers put file values straight into the store. `DataImporter` checks only the bundle version and category. `DrinkControlImporter` checks only that the fields parse and `count >= 1`. `Double("nan")`, `Double("inf")`, `1e300` and negative numbers all parse. JSON `quantity`, `volumeMl`, `abv`, `bodyWeightKg`, `weeklyGoalGrams` and `abvPrecisionPermille` are not range-checked.
+- Files: `drinkpulse/Domain/DataTransfer/DataImporter.swift:42-86`, `drinkpulse/Domain/DataTransfer/DrinkControlImporter.swift:65-79`, `drinkpulse/Domain/DataTransfer/ProfileRecord.swift:30-40`
+- Impact: Wrong totals, and possible crashes (see Known Bugs).
+- Fix approach: One domain validator (finite, volume > 0 and bounded, ABV 0...1, quantity >= 1, precision step >= 1) used by both importers. Count rejected rows in `failed`. Add tests; no `nan`/`inf`/negative import case was found in `drinkpulseTests/Domain/DataTransfer/`.
 
-**Profile fetch failure inserts a default profile that can win de-dup:**
-- Issue: `UserProfileStore.fetchOrCreate` inserts a new `UserProfile` with `modifiedDate` set to now when the fetch yields nothing. `deduplicated` keeps the latest `modifiedDate`, so the default can replace the user's real profile on the next de-dup.
-- Files: `drinkpulse/Domain/Persistence/UserProfileStore.swift` (lines 8 to 19, 27 to 44)
-- Impact: Silent loss of profile settings (weight, sex, guideline, unit system) after a transient fetch failure.
-- Fix approach: Do not insert when the fetch failed; surface the error. Recorded by the owner as open (`.claude/context/open-questions.md`, quick 261130-e6q item b).
+**Imported drinks never reach Apple Health:**
+- Issue: `HealthWriteHooks.write`/`update` are called from Add Drink, Edit and Log Again only. Import inserts new events, and overwrites existing ones by last-write-wins, without any Health call. Backfill is offered only when the toggle is turned on.
+- Files: `drinkpulse/Features/Settings/Components/DataSection.swift:150-185`, `drinkpulse/Domain/DataTransfer/DataImporter.swift:45-86`, `drinkpulse/Features/Settings/Components/HealthSection.swift:80-90`
+- Impact: With the toggle already on, Health misses imported drinks and keeps the old amount for updated ones.
+- Fix approach: Return the inserted and updated events from the importers, then backfill or update them when `HealthWriteHooks.isEnabled`. Fits Phase 16 (Apple Health write reliability).
 
-**Duplicated fetch-or-create and dedupe logic:**
-- Issue: Profile singleton logic lives in `UserProfileStore`, while `RootShellView.deleteProfileMidSessionIfUITest` (lines 245 to 253) and the importers repeat fetch and delete loops by hand.
-- Files: `drinkpulse/Domain/Persistence/UserProfileStore.swift`, `drinkpulse/Features/Shell/RootShellView.swift`, `drinkpulse/Domain/DataTransfer/DataImporter.swift`
-- Impact: Divergent handling of duplicates; future schema changes must touch several places.
-- Fix approach: Route all profile access through `UserProfileStore`. The `RootShellView` copy is UI-test only and can move to a test helper.
+**Delete and edit leave Health samples while the toggle is off:**
+- Issue: `HealthWriteHooks.remove` and `update` return early when the toggle is off. The doc comment on `EventActions.delete` says it "always removes its Apple Health sample". Delete All Data does ignore the toggle.
+- Files: `drinkpulse/Services/HealthWriteHooks.swift:20-36`, `drinkpulse/Features/History/EventActions.swift:35-42`, `drinkpulse/Services/HealthService.swift` (`removeAllSamples`)
+- Impact: A drink deleted or changed after opting out stays in Health with its old value.
+- Note: The no-op is recorded in `docs/plans/0036-apple-health-write-back/execution.md:472`. ADR-0011 does not discuss it.
+- Fix approach: Ask the owner. Either remove samples regardless of the toggle, or correct the comment and record the behaviour.
 
-**Equal-timestamp tie in de-dup is not deterministic:**
-- Issue: `RecordDeduplicator` keeps the existing record on an equal `modifiedDate` (`record.modifiedDate > current.modifiedDate`, line 31), so the survivor depends on fetch order.
-- Files: `drinkpulse/Domain/Persistence/RecordDeduplicator.swift` (line 31), `drinkpulse/Domain/Persistence/UserProfileStore.swift` (`max(by:)`)
-- Impact: With CloudKit sync on, two devices can keep different copies of an equal-stamp pair and both deletes can sync, removing both. Sync must not be enabled before a deterministic tie-break exists.
-- Fix approach: Add a stable tie-break (for example `uuid` string order) and tests. Owner decision pending (`.claude/context/open-questions.md`, quick 261130-e6q item a).
+**Fire-and-forget saves after Health writes (known, Phase 16):**
+- Issue: `try? context.save()` can lose `healthKitUUID` silently.
+- Files: `drinkpulse/Services/HealthWriteHooks.swift:15,24`
+- Impact: Low for duplicates, because the sample is found again by `dp_event_uuid`. The failure is invisible.
+- Fix approach: Catch and log by category, as in Phase 16 of `.planning/ROADMAP.md`.
 
-**Export temp file left on disk:**
-- Issue: `BackupExport.writeTempFile()` writes the full health history JSON to `FileManager.default.temporaryDirectory` under a predictable name (`drinkpulse-backup-<date>.json`) and never removes it.
-- Files: `drinkpulse/Domain/DataTransfer/BackupExport.swift` (lines 34 to 37)
-- Impact: Full user history persists in the temp directory after export, against the rule that export files are never cached.
-- Fix approach: Delete the temp file after the share sheet completes, or write to a per-export folder that is removed on dismissal.
+**Silent `try?` on fetch and save:**
+- Issue: A failed duplicate-check fetch in an importer is treated as an empty store, so a re-import would duplicate records. Profile saves are dropped silently. No comment justifies either, against the AGENTS.md error rule.
+- Files: `drinkpulse/Domain/DataTransfer/DataImporter.swift:30,122`, `drinkpulse/Domain/DataTransfer/DrinkControlImporter.swift:20`, `drinkpulse/Domain/Persistence/UserProfileStore.swift:12,17`
+- Fix approach: Make the importers throw on fetch failure. Log profile save failures.
 
-**Pre-decided singleton relies on `@Attribute(.unique)` in a frozen schema:**
-- Issue: `SchemaV1` declares `@Attribute(.unique) private(set) var id` (line 17). The live models do not use `.unique` (grep finds no other occurrence), so uniqueness is maintained only by de-dup code.
-- Files: `drinkpulse/Domain/Persistence/Schemas/SchemaV1.swift` (line 17), `drinkpulse/Domain/Persistence/UserProfileStore.swift`
-- Impact: Under CloudKit sync, two devices can each create a profile; the LWW de-dup then decides which edit survives.
-- Fix approach: Keep the live shape CloudKit-safe; document LWW de-dup as the contract. Any shape change needs a new `VersionedSchema`, never an in-place edit (AGENTS.md).
+**Import does not save explicitly:**
+- Issue: Both importers insert and return "imported N" without `context.save()`, relying on autosave.
+- Files: `drinkpulse/Domain/DataTransfer/DataImporter.swift:96`, `drinkpulse/Domain/DataTransfer/DrinkControlImporter.swift:47`
+- Impact: A later save failure is not reported to the user. A partial import has no rollback.
+- Fix approach: Save once, roll back and report on failure, as `drinkpulse/Features/Settings/DeleteAllData.swift` does.
 
-**Fire-and-forget HealthKit tasks ignore save failures:**
-- Issue: `HealthWriteHooks.write` and `update` return an unstructured `Task` that awaits the HealthKit call and then calls `try? context.save()`. The enum is `@MainActor`, so the task runs on the main actor, but nothing awaits or reports the save result, and a failed save is dropped.
-- Files: `drinkpulse/Services/HealthWriteHooks.swift` (lines 11 to 26)
-- Impact: A HealthKit sample written without its local `healthKitUUID` saved (or the reverse) leaves the two stores out of step with no error. Strict-concurrency isolation is not the problem here.
-- Fix approach: Log the save failure category and retry or surface it; keep the write and the `healthKitUUID` update in one save.
+**Test hooks spread through production views:**
+- Issue: `UITestSeed` is consulted in the app entry, shell, Settings, motion helpers and service factories. Release builds rely on a stub with the same API.
+- Files: `drinkpulse/UITestSeed.swift`, `drinkpulse/UITestSeed+*.swift`, `drinkpulse/Features/Shell/RootShellView.swift:17-75,235-252`, `drinkpulse/Services/HealthService.swift:24`
+- Impact: Every new hook needs a matching Release stub. `UITestSeed.swift` is 2 lines under the limit, so split it before adding a hook.
+- Fix approach: Add hooks in `UITestSeed+<Area>.swift` extensions.
 
-**Locale-blind number formatting (owner decision pending):**
-- Issue: `AlcoholUnit.formattedValue` and about 33 other `String(format:)` call sites in about 18 production files ignore the user's locale, so Polish and German users see "2.5".
-- Files: `drinkpulse/Domain/AlcoholUnit.swift` (line 42, `formattedValue`), `drinkpulse/Features/Insights/InsightsViewModel+Formatting.swift` (line 7); the other call sites are listed in `.planning/todos/pending/2026-12-06-app-wide-locale-aware-number-formatting.md` (recorded, not re-counted in this run)
-- Impact: Inconsistent number display across locales; a Domain formatting change needs 100% Domain coverage and UI test updates.
-- Fix approach: Owner decision first (`.claude/context/open-questions.md`, "Locale-aware number formatting").
-
-**Oversized files near the 300-line ceiling:**
-- Issue: Production Swift files are all under 300 lines, but several sit at 200 to 293 lines. Largest: `drinkpulse/UITestSeed.swift` (293), `drinkpulse/Features/Shell/RootShellView.swift` (263), `drinkpulse/Services/HealthService.swift` (218), `drinkpulse/UITestSeed+Fixtures.swift` (212), `drinkpulse/Features/Settings/Components/DataSection.swift` (206), `drinkpulse/Features/Insights/InsightsViewModel.swift` (204). Test file `drinkpulseTests/Domain/Persistence/RecordDeduplicatorTests.swift` is at 298.
-- Impact: The next feature edit in these files will breach the limit.
-- Fix approach: Split by responsibility per AGENTS.md. Example: move `deleteProfileMidSessionIfUITest` and the warm-tap helpers out of `RootShellView.swift`; move seed fixtures out of `UITestSeed.swift`.
-
-**Preview helpers create `try!` containers:**
-- Issue: Many previews and preview helpers build an in-memory `ModelContainer` with `try!`.
-- Files: `drinkpulse/Features/Settings/SettingsView.swift` (lines 57, 68, 80), `drinkpulse/Features/Settings/Components/HealthSection.swift` (line 112), `drinkpulse/Features/Settings/Components/DataSection.swift` (line 199), `drinkpulse/Features/Settings/Components/DeleteAllDataSection.swift` (line 90), `drinkpulse/Features/AddDrink/DrinkTypeListView.swift` (line 101), `drinkpulse/Features/AddDrink/Components/HistoryMatchesSection.swift` (line 62), `drinkpulse/Features/History/EditEventView.swift` (line 202), `drinkpulse/Features/Shell/RootShellView.swift` (line 257)
-- Impact: None in production. AGENTS.md allows `try!` only in previews and tests, so this is compliant; it only adds repetition.
-- Fix approach: One shared preview container helper.
+**Documentation drift:**
+- `AGENTS.md` (CloudKit/HealthKit rule) names a `dietaryAlcohol` write. `docs/decisions/0011-health-write-back-and-device-local-sample-identity.md` states that type does not exist; the code writes `numberOfAlcoholicBeverages` (`drinkpulse/Services/HealthKitAdapter.swift:6`).
+- ADR-0010 says live Settings edits do not bump `modifiedDate`; `drinkpulse/Features/Settings/UserProfile+TouchingBinding.swift:13` now does. ADRs are frozen, so record this elsewhere.
+- `.claude/context/open-questions.md` still lists two test files over 300 lines (none is now) and "when does the native UI port start" for plan 0040.
 
 ## Known Bugs
 
-**Settings shows an endless spinner without a profile (OBS-C):**
-- Symptoms: Settings shows only a `ProgressView` when no `UserProfile` exists, so a missing profile looks like loading and offers no way out.
-- Files: `drinkpulse/Features/Settings/SettingsView.swift` (lines 9 to 16)
-- Trigger: A store with events but no profile. Reachability by a real user is not established (ties to the store recovery item below).
-- Workaround: None in-app. Owner decision pending (`.claude/context/open-questions.md`, OBS-C).
+All are found by code reading and are unverified at runtime.
 
-**Dashboard whole-screen flicker after Add Drink dismissal and tab change (D1):**
-- Symptoms: The whole screen flickers for about a second after Add Drink is dismissed and the user switches tabs, reported on an iPhone 15 Pro Max (iOS 27), light and dark. The same area had an intermittent iOS 27 simulator crash in `glassEffect`.
-- Files: Dashboard and Insights screens with `glassEffect` cards (`drinkpulse/Features/Dashboard/`, `drinkpulse/Features/Insights/`); cause not located.
-- Trigger: Add Drink sheet dismissed, then a tab switch. Simulator evidence only; flicker never measured.
-- Workaround: None. Recorded as deferred to a todo (`.claude/context/open-questions.md`, "Dashboard flash"; the simulator-only evidence is in the diagnosis branches).
+**Imported extreme values can crash the app on every launch:**
+- Symptoms: Swift `Int(Double)` traps on infinity, NaN or an out-of-range value.
+- Files: `drinkpulse/Features/Dashboard/DashboardViewModel.swift:57` (shown at `drinkpulse/Features/Dashboard/DashboardView.swift:23`), `drinkpulse/Features/Insights/InsightsViewModel+HealthMetrics.swift:17`
+- Trigger: Import a CSV or backup with volume `inf` or `1e300` dated today (Today tab) or inside an Insights period. The value is persisted, so the crash repeats.
+- Workaround: None in the app, apart from reinstalling.
+- How SwiftData persists NaN was not checked.
 
-**Decode failures show one generic message:**
-- Symptoms: Any decode failure in an import shows "The file could not be read. It may be corrupted or in an unsupported format." with no detail, so a damaged file and a file with an unexpected field shape look the same. An unsupported version number has its own message (`ImportError.unsupportedVersion`).
-- Files: `drinkpulse/Domain/DataTransfer/DataImporter.swift` (lines 17 to 20), `drinkpulse/Domain/DataTransfer/ImportError.swift` (lines 11 to 12), `drinkpulse/Features/Settings/Components/DataSection.swift` (lines 154 to 155)
-- Trigger: Import an edited or damaged backup, or one with a changed field shape.
-- Workaround: None in-app.
+**Backup with `abvPrecisionPermille` 0 can trap in Add Drink:**
+- Symptoms: `stride(from:through:by:)` requires a non-zero step.
+- Files: `drinkpulse/Features/AddDrink/DrinkTypePreset.swift:63-64`, `drinkpulse/Features/AddDrink/DrinkDetailInputView.swift:55`
+- Trigger: Restore an edited backup with that profile value, then open Add Drink step 2.
 
-**Unknown drink category rows are counted as failed, with no detail:**
-- Symptoms: Events whose `category` raw value is not in `DrinkCategory` are counted as failed; only a string is added to `errors`, and the user sees a count.
-- Files: `drinkpulse/Domain/DataTransfer/DataImporter.swift` (lines 35 to 38)
-- Trigger: Backup written by a build with a category this build does not know.
-- Workaround: None.
+**Today and Insights use different kcal factors:**
+- Symptoms: The same drinks give different calories: 7.1 kcal/g on Today, 7 kcal/g in Insights (about 1.4% apart).
+- Files: `drinkpulse/Features/Dashboard/DashboardViewModel.swift:57`, `drinkpulse/Features/Insights/InsightsViewModel+HealthMetrics.swift:17`
+- Trigger: Compare Today with an Insights period that holds only today's drinks.
+- Fix approach: One constant in `drinkpulse/Domain/`, documented in `docs/domain.md`. This is a calculation change, so flag it to the owner first.
 
-**Background-tap test hooks compiled into Debug builds:**
-- Symptoms: `RootShellView` routes a notification tap through `UITestNotificationCenter` when test flags are set (`deliverArmedWarmTapIfNeeded`, lines 233 to 240).
-- Files: `drinkpulse/Features/Shell/RootShellView.swift` (lines 233 to 240), `drinkpulse/UITestSeed.swift` (`#if DEBUG` at line 6)
-- Trigger: `-dp_uitest` launch argument on a Debug build. The Release build uses a stub, so this is not reachable in production. Risk: a Debug build shipped to a tester.
-- Workaround: Keep the Release configuration for device testing.
+**Failing or flaky UI tests (tracked as L3 in `.planning/AUDIT-BACKLOG-2026-11-30.md`):**
+- Settings and Edit Drink accessibility audits, `AddDrinkTypeListUITests` and others, as of 2026-12-05. Current state unverified.
 
-**Recorded UI test failure with no confirmed cause:**
-- Symptoms: `InsightsUITests.test_heroCard_holdsHeight_whenSwitchingToAllTimeScope` failed on the pre-10-13 baseline too (`.planning/STATE.md` history, 2026-11-13 entry).
-- Files: `drinkpulseUITests/Features/Insights/InsightsUITests.swift`
-- Trigger: Switching the Insights scope to All Time.
-- Workaround: None; not re-verified in this run.
+## Release Blockers (already tracked)
+
+**Placeholder support address:**
+- `support@example.invalid` in `drinkpulse/Features/Shell/SupportLinks.swift:12-14`. "Email the Developer" on the store-failure screen cannot deliver.
+
+**App Store ID not set:**
+- `appStoreID: nil` in `drinkpulse/Features/Shell/SupportLinks.swift:14`. "Check for update" stays hidden, including for a store written by a newer build.
+
+**Privacy manifest reason code:**
+- Recheck `DDA9.1` in `drinkpulse/PrivacyInfo.xcprivacy` against the current uses of file attributes (`drinkpulse/Domain/Persistence/BuildIdentity.swift:19`), as noted in `.claude/context/open-questions.md`.
 
 ## Security Considerations
 
-**Full health history in backup files in the repo root:**
-- Risk: `drinkpulse-backup-2026-06-12.json`, `drinkpulse-backup-2026-12-05.json` and `drinkcontrol.csv` sit in the repository root with personal consumption data (file modes are owner-only).
-- Files: `drinkpulse-backup-2026-06-12.json`, `drinkpulse-backup-2026-12-05.json`, `drinkcontrol.csv` (repo root)
-- Current mitigation: `.gitignore` lines 126 to 128 exclude them (`drinkcontrol.csv`, `drinkpulse-backup-*.json`). They are not tracked.
-- Recommendations: Move them out of the repository tree and delete copies no longer needed. The `.gitignore` rule only prevents accidental `git add`; it does not stop backup tools, sync clients or indexers that read the folder.
+**Sensitive exports:**
+- Risk: JSON backups and "Save a copy" store files hold full history in clear form.
+- Files: `drinkpulse/Domain/DataTransfer/BackupDocument.swift`, `drinkpulse/Domain/Persistence/StoreCopyExport.swift`
+- Current mitigation: A privacy note in Settings; temporary copies get file protection and `cleanUp`.
+- Recommendations: Check that temporary copies are also removed after an app kill (only the system temp purge was seen; unverified).
 
-**Export and share of health data:**
-- Risk: Export JSON contains the complete event history, notes and profile. It is written to temp storage (see Tech Debt) and shared through the system share sheet.
-- Files: `drinkpulse/Domain/DataTransfer/BackupExport.swift`, `drinkpulse/Features/Settings/Components/DataSection.swift`
-- Current mitigation: Export is user-initiated; the app makes no network request for it. The Data section footer warns that exports contain health data (quick 261130-e6p).
-- Recommendations: Delete temp output after sharing. Logging is limited to counts and categories, which is correct; keep it that way.
-
-**Clipboard copy of support email:**
-- Risk: `UIPasteboard.general` is written for the support address (Copy address on the startup error screen). The pasteboard is readable by other apps on iOS.
-- Files: `drinkpulse/Services/PasteboardService.swift` (line 17), `drinkpulse/Features/Shell/ContainerLoader.swift` (line 58)
-- Current mitigation: Only the support address is copied, not health data.
-- Recommendations: Keep it to non-personal strings.
-
-**Store rollback moves user data files aside:**
-- Risk: Only the failed-migration rollback moves store, WAL and SHM files into a `RecoveredStores` snapshot (`StoreBootstrap.recoverStore`). A partial failure can leave files there. The earlier automatic move-aside on any open error is gone (ADR-0017, plan 14-01).
-- Files: `drinkpulse/Domain/Persistence/StoreBootstrap.swift` (`recoverStore`, lines 60 to 116; `try? fm.removeItem` at lines 102 and 114), `drinkpulse/Domain/Persistence/StoreRollback.swift`, `drinkpulse/Domain/Persistence/RecoveryRetention.swift` (prunes by age and build, not by count)
-- Current mitigation: Journal and state file, failed-move rollback that keeps the snapshot if restore fails, explicit `clearRecoveredStores` on Delete All Data.
-- Recommendations: Device-level test of an interrupted move-aside (listed under Test Coverage Gaps).
-
-**Release blockers in the support path (placeholders in code):**
-- Risk: The support address is a placeholder and the App Store ID is unset, so "Email the developer" and "Check for update" cannot reach the real destinations.
-- Files: `drinkpulse/Features/Shell/SupportLinks.swift` (line 11 `placeholderSupportEmail = "support@example.invalid"`, line 13 `appStoreID: nil`; the update link is hidden while it is nil, lines 16 to 18)
-- Current mitigation: Check for update is hidden until the ID is set.
-- Recommendations: Set both constants before release. Recorded as release blockers in `.claude/context/open-questions.md`.
+**Untrusted import files:**
+- Risk: Crash or corrupted data, see Tech Debt. The whole file is also read into memory on the main actor with no size limit.
+- Files: `drinkpulse/Features/Settings/Components/DataSection.swift:150-175`
 
 ## Performance Bottlenecks
 
-**Full-table fetches for duplicate checks on import:**
-- Problem: Importers load every `ConsumptionEvent` and `DrinkTemplate` into memory and check duplicates by linear scan.
-- Files: `drinkpulse/Domain/DataTransfer/DataImporter.swift` (lines 30, 122; `isDuplicate(...in: existing)` at lines 89 to 99), `drinkpulse/Domain/DataTransfer/DrinkControlImporter.swift` (line 20)
-- Cause: `isDuplicate` compares each incoming record to the full array (linear per record, so quadratic overall).
-- Improvement path: Index existing events in a dictionary before the loop, keyed on the match fields, or fetch by a date window.
+None is measured. Backlog L6 and `.claude/context/open-questions.md` cover part of this.
 
-**Startup diagnostics and store probing on launch:**
-- Problem: Launch runs store preflight, schema digest and file size and WAL reads (`StoreProbe`, `CurrentSchemaDigest`, `StoreFileSet`, `QuiescentStoreReader`) before the container opens.
-- Files: `drinkpulse/Domain/Persistence/StoreOpenCoordinator+Preflight.swift`, `drinkpulse/Domain/Persistence/StoreProbe.swift`, `drinkpulse/Domain/Persistence/CurrentSchemaDigest.swift`, `drinkpulse/Domain/Persistence/QuiescentStoreReader.swift`
-- Cause: Recovery-safety design runs on every launch.
-- Improvement path: Measure with Instruments (App Launch template) before changing. Cache the digest per build identity. Launch timing on the owner device was recorded as near container-load time (`.planning/STATE.md`, Phase 10 entry).
+**Unbounded queries and main-actor recomputation:**
+- Problem: Today and Insights load every event and filter it in several computed properties per body pass.
+- Files: `drinkpulse/Features/Dashboard/DashboardView.swift:10`, `drinkpulse/Features/Dashboard/DashboardViewModel.swift:47-100`, `drinkpulse/Features/Insights/InsightsView.swift:14`
+- Improvement path: Date-bounded descriptors; compute once per data change. The `consumptionDate` index is planned as Phase 17.
 
-**Single-store, in-memory query model:**
-- Problem: Several view models and importers materialize all events (`@Query` plus full fetch). Large histories slow History, Insights and the Add Drink history search.
-- Files: `drinkpulse/Features/Insights/InsightsViewModel.swift`, `drinkpulse/Domain/DataTransfer/DataImporter.swift`
-- Cause: No date-bounded or predicate fetches.
-- Improvement path: `FetchDescriptor` predicates and date-bounded queries. Not measured in this analysis.
+**Full-table fetch per logged drink and at launch:**
+- Problem: `ensureUniqueIdentity` fetches all events to check one UUID. `sweep` fetches all events, templates and profiles.
+- Files: `drinkpulse/Domain/Persistence/RecordDeduplicator.swift:47-53`, `drinkpulse/Features/Shell/ShellStartup.swift:16`
+- Improvement path: Fetch with a `uuid` predicate and `fetchCount`.
 
-**Export and import as whole-file JSON:**
-- Problem: The whole bundle is encoded in memory (`BackupExport.encoded()`) and decoded in one pass.
-- Files: `drinkpulse/Domain/DataTransfer/BackupExport.swift` (lines 27 to 33), `drinkpulse/Domain/DataTransfer/DataImporter.swift` (lines 17 to 20)
-- Cause: Single-document format.
-- Improvement path: Stream encoding or chunk the bundle by year. Only matters for very large histories.
+**Import is O(rows x existing events):**
+- Files: `drinkpulse/Domain/DataTransfer/DataImporter.swift:101-111`, `drinkpulse/Domain/DataTransfer/DrinkControlImporter.swift:27-34`
+- Improvement path: Build a set of duplicate keys once.
+
+**History search on device:**
+- Matches in memory per keystroke; `matches` is computed and mapped repeatedly in `body` (`drinkpulse/Features/History/HistorySearchResultsQueryView.swift:41-81`). Device timing is an open question.
 
 ## Fragile Areas
 
-**Store open and recovery pipeline:**
-- Files: `drinkpulse/Domain/Persistence/StoreOpenCoordinator.swift`, `drinkpulse/Domain/Persistence/StoreOpenCoordinator+Failure.swift`, `drinkpulse/Domain/Persistence/StoreOpenCoordinator+Preflight.swift`, `drinkpulse/Domain/Persistence/StoreBootstrap.swift`, `drinkpulse/Domain/Persistence/StoreRollback.swift`, `drinkpulse/Domain/Persistence/PreMigrationBackup.swift`, `drinkpulse/Domain/Persistence/StoreState.swift`, `drinkpulse/Domain/Persistence/StoreStateFile.swift`
-- Why fragile: State file, journal, manifest, digest, probe and rollback interact to decide whether to open, migrate or roll back. ADR-0017 (Phase 14) replaced the earlier automatic move-aside, and the path is new: it has had fixes in the last commits.
-- Safe modification: Change only with a new `VersionedSchema` and migration stage (ADR-0009, ADR-0017). Keep the probe read-only. Test each failure branch through the injected `StoreOpenEnvironment`.
-- Test coverage: Dedicated tests now exist (`StoreOpenCoordinatorTests`, `StoreOpenCoordinatorFailureTests`, `StoreOpenCoordinatorEndToEndTests`, `StoreBootstrapTests+Rollback`, `PreMigrationBackupTests`, `RecoveryRetentionTests`) in `drinkpulseTests/Domain/Persistence/`. Coverage was not measured in this run. Device checks for the locked variant and the copy protection class are open (`.claude/context/open-questions.md`, "Store recovery").
+**Schema versioning:**
+- Files: `drinkpulse/Domain/ConsumptionEvent.swift`, `drinkpulse/Domain/UserProfile.swift`, `drinkpulse/Domain/DrinkTemplate.swift`, `drinkpulse/Domain/Persistence/Schemas/`, `drinkpulse/Domain/Persistence/MigrationPlan.swift`
+- Why fragile: `SchemaV5` references the live classes, so any stored-property edit silently changes a shipped version's hash.
+- Safe modification: Snapshot V5 first, add V6 and a stage, never edit in place.
+- Test coverage: Migration and hash-guard tests exist in `drinkpulseTests/Domain/Persistence/`. The golden V5 digest is not yet compared on the device.
 
-**Migration plan with custom stages:**
-- Files: `drinkpulse/Domain/Persistence/MigrationPlan.swift` (`v1ToV2` at line 24 and `v2ToV3` at line 50 are `.custom`; `v3ToV4` at line 66 and `v4ToV5` at line 73 are `.lightweight`), `drinkpulse/Domain/Persistence/Schemas/SchemaV1.swift` to `SchemaV5.swift`
-- Why fragile: Custom stages fetch and rewrite data. A change to a historical schema breaks upgrade paths for devices still on that version. The last custom stage's `didMigrate` runs after the metadata names the new schema (measured on iOS 27.2).
-- Safe modification: Never edit a shipped `SchemaVN` in place (AGENTS.md). Add `SchemaV6` and a new stage.
-- Test coverage: Chain and property tests exist (`MigrationChainV1Tests`, `MigrationChainV2V3Tests`, `MigrationV4ToV5Tests`, `MigrationPropertyCoverage*`, `MigrationSweepTests`, `GoldenSchemaTable`). The golden V5 digest is confirmed on the simulator only.
+**Store open, backup and rollback pipeline:**
+- Files: `drinkpulse/Domain/Persistence/StoreOpenCoordinator*.swift`, `StoreRollback.swift`, `PreMigrationBackup.swift`, `StoreProbe.swift`
+- Why fragile: Moves and copies real user files; depends on measured iOS 27.2 error shapes. Probe and permission behaviour on a device is unverified.
+- Safe modification: Follow `docs/decisions/0017-store-recovery-safety-net.md`; inject `StoreFileOps` in tests.
 
-**Health write-back ordering:**
-- Files: `drinkpulse/Services/HealthService.swift`, `drinkpulse/Services/HealthWriteHooks.swift`, `drinkpulse/Services/HealthBulkRemoval.swift`
-- Why fragile: Writes, updates, deletes and backfills run through a serial queue (`runSerial`) with device-local `healthKitUUID` identity. A missed `healthKitUUID` update leaves orphan HealthKit samples.
-- Safe modification: Keep `healthKitUUID` device-local, never synced or exported (ADR-0011). Treat a foreign or absent sample id as "write fresh".
-- Test coverage: Behaviour is tested through the injected `HealthWriting` protocol (`HealthServiceTests*.swift`, `HealthWriteHooksTests.swift`); `HealthKitAdapter` is excluded as framework glue.
+**UIKit bridges:**
+- Files: `drinkpulse/Features/Shell/` (tab bar, `TabReselect.swift`, `TabBarVisibility.swift`), `drinkpulse/Features/History/Header/`
+- Why fragile: Depends on view-controller hierarchy and transition behaviour that can change with each iOS release. Some branches cannot be UI-tested.
+- Safe modification: Recheck on every new iOS (ADR-0014, ADR-0015, ADR-0016). Do not extend UIKit without approval.
 
-**Import merge rules:**
-- Files: `drinkpulse/Domain/DataTransfer/DataImporter.swift`, `drinkpulse/Domain/DataTransfer/DrinkControlImporter.swift`
-- Why fragile: Last-write-wins by `modifiedDate` with `.distantPast` fallback for missing dates (`DataImporter` line 42). Records without `uuid` fall back to a fuzzy duplicate check on date (within 1 second), volume, ABV (within 0.001) and quantity, so two real drinks with identical values can merge.
-- Safe modification: Keep the LWW contract (`modifiedDate`, `touch()`). Document the fuzzy match as a known compromise; do not tighten it without a migration path for old backups.
-
-**Concurrent-looking tab and bar code (UIKit exception areas):**
-- Files: `drinkpulse/Features/Shell/TabReselect.swift`, `drinkpulse/Features/Shell/TabBarVisibility.swift`, `drinkpulse/Features/Shell/UIKitTabShell.swift`
-- Why fragile: `TabReselect.pushedNavigationController` keeps the last found controller breadth first, so with two sibling pushed controllers the later one wins; a nested controller under a pushed screen also counts for `TabBarVisibility`. No screen has this layout today (recorded in `.claude/context/open-questions.md`, quick 261129-thz item b).
-- Safe modification: Narrow the doc comment or return the deepest controller on the visible path before adding a nested or sibling navigation controller.
-- Test coverage: `TabBarVisibilityTests`, `TabReselectTests`, `TabReselectScrollerTests` cover the paths; the Reduce Motion branch and the mid-swipe fade are excluded UIKit glue (checked by hand on device).
-
-**Accessibility audits with narrowed exemptions:**
-- Files: `drinkpulseUITests/Features/Settings/` and `drinkpulseUITests/Features/History/` audit classes; exemptions for `dynamicType` on `Strength Step` (D13-07) and on the History search no-results texts (D13-08) are recorded in `.claude/context/open-questions.md`
-- Why fragile: The same audit passed and failed on the same build; the cause is open. Audits read frames while text size changes, more often on a long simulator session (recorded 2026-12-10 and 12-11).
-- Safe modification: Restart the simulator before audit gates. If a cause is found, fix it and remove both exemptions.
-- Test coverage: Gated accessibility audit (`AccessibilityAuditUITests`) is opt-in and was run 16 of 16 on the Phase 11 build; not re-run on the latest changes.
+**iPad is built but not designed:**
+- Files: `drinkpulse.xcodeproj` (`TARGETED_DEVICE_FAMILY = "1,2"`), `drinkpulse/Info.plist` (multiple scenes enabled, iPad orientations)
+- Why fragile: AGENTS.md puts iPad later, and ADR-0014 did not examine the regular-width tab bar. iPad layout and multi-window behaviour are unverified.
+- Safe modification: Ask the owner whether 1.0 ships for iPad.
 
 ## Scaling Limits
 
-**History and Add Drink history search over the full store:**
-- Current capacity: Not measured. The owner has no device numbers yet for row-build cost while scrolling many pages (`.claude/context/open-questions.md`, "History device checks").
-- Limit: Unknown. History pages in 50-event steps (`drinkpulse/Features/History/`), but the search and the day totals read the whole store.
-- Scaling path: Date-bounded fetches and predicate-based search for the Add Drink "From your history" list (capped at 10 results, but the scan is full).
+**History size:**
+- Current capacity: Not measured.
+- Limit: The queries and fetches under Performance grow linearly; import grows quadratically.
+- Scaling path: Predicates, fetch limits and the Phase 17 index.
+
+**Recovery snapshots:**
+- Folders under `Application Support/RecoveredStores/` are deliberately not trimmed by count (ADR-0017). Restore and visibility are Phase 15.
 
 ## Dependencies at Risk
 
-**iOS 27 UIKit exceptions:**
-- Risk: Three UIKit areas exist by approved exception (ADR-0014 tab bar, ADR-0015 History header, ADR-0016 calendar). ADR-0015 records an iOS 27.2 SwiftUI toolbar defect that must be rechecked on each iOS release.
-- Impact: Tab bar and History header behaviour depends on UIKit lifecycle details, so an OS update can break them.
-- Migration plan: Recheck ADR-0015 against each new iOS release using Xcode `DocumentationSearch`; propose a return to SwiftUI when the defect is gone. Do not extend UIKit without owner approval.
-
-**SwiftData with CloudKit sync (not yet enabled):**
-- Risk: CloudKit integration constraints (no unique attributes, optional or default properties, LWW tie-break) must hold for every model change. The unique constraint in `SchemaV1` is evidence of an earlier violation; the tie-break is open (see Tech Debt).
-- Impact: Sync failures or silent data divergence once sync is enabled.
-- Migration plan: Add a schema lint check to the end-of-task checklist; settle the tie-break before enabling sync.
+**Third-party packages:** Not detected. The risk is Apple platform behaviour: the workarounds in `drinkpulse/Features/History/Header/` and the XCUIAutomation second-launch defect (FB25692723) that keeps UI tests on XCTest. Recheck both on each new Xcode and iOS.
 
 ## Missing Critical Features
 
-**Full UI suite has not run on recent work:**
-- Problem: AGENTS.md requires a proposed full-suite run at the end of non-trivial tasks, and agents may not start it. The last several tasks (exact strength, Duo tab bar, Settings colour lists, search highlight) ran scoped UI tests only. The whole unit target ran green on 2026-12-18 at 14:22 (1351 tests, `docs/DEVLOG.md`), before the search highlight change. The full suite last ran green on 2026-12-11 (`.claude/context/current-focus.md`, Phase 13).
-- Blocks: Detection of UI regressions outside the scoped classes.
+**Restore from recovery snapshots (planned, Phase 15):**
+- Problem: A rolled-back or moved store is kept but the app offers no restore or notice.
+- Blocks: User self-recovery.
 
-**Owner hand-verification of the alcohol-free day rule is pending:**
-- Problem: The seven spec examples for `AlcoholFreeDayRule` (`drinkpulseTests/Domain/AlcoholFreeDayRuleTests.swift`) are recorded as passing but not yet hand-verified by the owner.
-- Blocks: Sign-off of the Domain change; AGENTS.md requires owner hand-verification of every calculation change.
+**CI pipeline:**
+- Problem: No `.github/` or other CI configuration. Zero-warning, test, coverage and file-size gates are manual.
+- Blocks: Automatic enforcement of the AGENTS.md gates.
 
-**Release blockers:** support address and App Store ID (see Security Considerations).
+**Sync and BAC:** Out of current scope (backlog L9, L10). Not defects.
 
 ## Test Coverage Gaps
 
-**Store recovery on a real device:**
-- What's not tested: Interrupted move-aside and failed rollback on a device file system, the locked-device variant, and copy protection class. The simulator and host results are recorded; the sidecar-dependent probe results (`-wal`, `-shm`) and the golden V5 digest against the owner's store are unverified on a device.
-- Files: `drinkpulse/Domain/Persistence/StoreBootstrap.swift`, `drinkpulse/Domain/Persistence/StoreRollback.swift`, `drinkpulse/Domain/Persistence/QuiescentStoreReader.swift`
-- Risk: Data loss on a device that hits an open failure.
+**Invalid import input:**
+- What's not tested: Non-finite, negative, huge or out-of-range values (no such case found).
+- Files: `drinkpulse/Domain/DataTransfer/`
+- Risk: Crash loop or corrupted totals.
 - Priority: High
 
-**Custom migration stage bodies on real upgrade data:**
-- What's not tested: Upgrade from a real V1 or V2 install. Unit and property tests exist; no device upgrade from V1 or V2 is recorded in the project files (the 2026-11 device session covered the in-place upgrade of the owner's store, `.planning/STATE.md`).
-- Files: `drinkpulse/Domain/Persistence/MigrationPlan.swift`
-- Risk: Silent data corruption on upgrade from older installs.
-- Priority: High
-
-**Import error and duplicate paths:**
-- What's not tested: The `.distantPast` fallback for a record with a `uuid` but no `modifiedDate`, two distinct drinks that the fuzzy match merges, and the existing-row fetch failure in `DataImporter`. The basic fuzzy match (`DataImporterUpsertTests.swift`, `legacyBackupWithoutUUID_fallsBackToHeuristic`) and the unknown category count (`DataImporterEdgeCaseTests.swift`) are tested.
-- Files: `drinkpulse/Domain/DataTransfer/DataImporter.swift`, `drinkpulse/Domain/DataTransfer/DrinkControlImporter.swift`
-- Risk: Merged or duplicated drinks on restore.
+**Health consistency with the toggle off and after import:**
+- What's not tested: `remove`/`update` with the toggle off after a sample was written; Health state after import. `drinkpulseTests/Services/HealthWriteHooksTests.swift` covers removal when enabled.
+- Files: `drinkpulse/Services/HealthWriteHooks.swift`, `drinkpulse/Features/Settings/Components/DataSection.swift`
+- Risk: Health and the app diverge.
 - Priority: Medium
 
-**Silent `try?` failure branches:**
-- What's not tested: Save failure branches in `UserProfileStore`, `HealthWriteHooks` and `RootShellView`.
-- Files: as listed in Tech Debt above.
-- Risk: Unnoticed data divergence.
-- Priority: Medium
-
-**Domain coverage below the 100% target:**
-- What's not tested: The last measured Domain figure is 90.06% (2026-11-15, Phase 11), below the 100% target; the owner accepted this debt on 2026-11-18. The figure was not re-measured after later Domain changes (`AlcoholFreeDayRule`, `Calendar+Days`, `DPPercent`).
-- Files: `drinkpulse/Domain/` (listed in `.claude/context/open-questions.md`, "Domain-layer test coverage")
-- Risk: Calculation regressions go unnoticed in Domain files with low coverage (`DrinkTemplate.swift` was 46% in the 2026-08-04 run).
+**Coverage figures and accessibility audit:**
+- What's not tested: Current coverage was not measured. `drinkpulseUITests/Features/Shell/AccessibilityAuditUITests.swift` is skipped unless `DP_RUN_A11Y_AUDIT=1`.
 - Priority: Medium
 
 **Device-only behaviour:**
-- What's not tested: Stale hidden tab bar after a long background (not reproduced; the `Shell` log category records visibility changes), VoiceOver focus on the tab bar during its fade-in, weekly summary natural delivery, Large Content Viewer on the tab bar, and the `iPhone Duo` vertical bar mid-swipe. All recorded in `.claude/context/open-questions.md`.
-- Files: `drinkpulse/Features/Shell/TabBarVisibility.swift`, `drinkpulse/Features/Shell/UIKitTabShell.swift`, `drinkpulse/Services/WeeklySummaryService.swift`
-- Risk: Visible regressions that simulator tests cannot show.
+- What's not tested: VoiceOver escape gesture, tab bar reveal, Large Content Viewer, store probes (see `.claude/context/open-questions.md`).
 - Priority: Medium
 
 ---
 
-*Concerns audit: 2026-12-18*
+*Concerns audit: 2026-12-22*

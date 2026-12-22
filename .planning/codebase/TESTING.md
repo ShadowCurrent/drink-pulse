@@ -1,117 +1,171 @@
 ---
-last_mapped_commit: d8b14cf15044e792ad5292ab1e29375c0d4537d4
-last_mapped_at: 2026-12-18
+last_mapped_commit: e8c676a0e51bc7398fe339dec5c2a73cb865fe92
+last_mapped_at: 2026-12-22
 ---
 # Testing Patterns
 
-**Analysis Date:** 2026-12-18
+**Analysis Date:** 2026-12-22
+
+Required rules live in `AGENTS.md` (Testing, Quality gates). This document records how the tests are built.
 
 ## Test Framework
 
-**Runners (rules in AGENTS.md, "Testing"):**
-- **Unit tests (`drinkpulseTests/`)**: Swift Testing (`import Testing`, `@Test`, `@Suite`, `#expect`, `#require`). Swift Testing is the default for every new test. Counts as of 2026-12-18: 194 `.swift` files in the target, 161 of them use `@Test`, about 2,758 `#expect` occurrences.
-- **Legacy XCTest in unit tests**: only two files still subclass `XCTestCase`: `drinkpulseTests/Performance/ScreenComputePerformanceTests.swift` (`measure {}` performance tests) and `drinkpulseTests/Features/History/HistoryViewModelTests.swift` (`HistoryViewModelPerformanceTests`). Keep XCTest only for `measure {}` and similar cases Swift Testing cannot express.
-- **UI tests (`drinkpulseUITests/`)**: XCTest (`XCTestCase` + XCUI). Required by the Xcode 27.3 exception in AGENTS.md. As of 2026-12-18, none of the 105 files in the target imports `Testing` or `XCUIAutomation`; 85 files subclass `XCTestCase`. The exception is documented in the header of `drinkpulseUITests/Features/Settings/ReminderSettingsUITests.swift` (FB25692723: from the second `launch()` in a run, `XCUIAutomation` does not reattach, reproduced 2026-12-16).
-- Recheck rule (AGENTS.md): on every new Xcode, port `ReminderSettingsUITests` to Swift Testing and run it. If it passes repeatedly, lift the exception and write new UI tests in Swift Testing.
-- Config: no `.xctestplan` file exists in the repository (checked 2026-12-18); the scheme's test action decides what runs. Test targets are `PBXFileSystemSynchronizedRootGroup`s, so new files need no `project.pbxproj` edits.
+**Runner:**
+- Unit (`drinkpulseTests/`): Swift Testing (`@Test`, `#expect`, `#require`). XCTest remains only for `measure` performance tests: `drinkpulseTests/Performance/ScreenComputePerformanceTests.swift` and the `HistoryViewModelPerformanceTests` class in `drinkpulseTests/Features/History/HistoryViewModelTests.swift`.
+- UI (`drinkpulseUITests/`): XCTest with XCUIAutomation. No UI test uses Swift Testing.
+- Config: scheme `drinkpulse.xcodeproj/xcshareddata/xcschemes/drinkpulse.xcscheme` (autocreated test plan, no `.xctestplan` file; unit target `parallelizable = "NO"`).
 
-**Assertion Library:**
-- Swift Testing `#expect` / `#require` for unit tests. `XCTAssert*` only in XCTest files (UI tests, the two performance suites).
-- Floating-point comparisons use an explicit epsilon: `#expect(abs(event.pureAlcoholGrams - 19.725) < 1e-9)` (`drinkpulseTests/Domain/AlcoholCalculationTests.swift`).
+**UI framework exception:** on Xcode 27.3, Swift Testing UI tests do not reattach on the second `launch()` of a run (FB25692723). Write launching UI tests in XCTest. Recheck on each new Xcode by porting `drinkpulseUITests/Features/Settings/ReminderSettingsUITests.swift`.
 
 **Run Commands:**
 ```bash
-# Local iOS 27 simulator; pick the id with `xcrun simctl list devices available`
-export LOCAL_IOS_27_UDID='<udid>'
-xcrun simctl bootstatus "$LOCAL_IOS_27_UDID" -b
-
-# Scoped run (default during phase/task work)
+# Scoped run (default)
 xcodebuild test -project drinkpulse.xcodeproj -scheme drinkpulse -configuration Debug \
   -destination "platform=iOS Simulator,id=$LOCAL_IOS_27_UDID" \
-  -only-testing:drinkpulseTests/Domain \
-  -only-testing:drinkpulseUITests/Features/Settings/ExportUITests
+  -only-testing:drinkpulseTests/SomeAreaTests \
+  -only-testing:drinkpulseUITests/SomeAreaUITests
 
-# Coverage report
-xcodebuild test -project drinkpulse.xcodeproj -scheme drinkpulse -configuration Debug \
-  -destination "platform=iOS Simulator,id=$LOCAL_IOS_27_UDID" \
-  -enableCodeCoverage YES -derivedDataPath build/
+# Coverage
+xcodebuild test ... -enableCodeCoverage YES -derivedDataPath build/
 xcrun xccov view --report --only-targets build/Logs/Test/*.xcresult
-
-# Full suite: NEVER started by an agent on its own; always proposed to the owner,
-# who chooses full suite, unit-only (drinkpulseTests), or skip (AGENTS.md).
 ```
-Xcode MCP `RunSomeTests` is the preferred interface for scoped runs when Xcode has `drinkpulse.xcodeproj` open. Agents propose `RunAllTests` and do not call it.
+
+Never start the full suite. Propose it to the owner, who decides, and record the decision. Use Xcode MCP (`RunSomeTests`) in the main checkout and `xcodebuild` in a worktree.
 
 ## Test File Organization
 
-**Location:**
-- Mirror the production tree by feature. A test for `drinkpulse/<Path>/Foo.swift` lives at `drinkpulseTests/<Path>/FooTests.swift` (unit) or `drinkpulseUITests/Features/<X>/…UITests.swift` (UI).
-  - `drinkpulse/Domain/AlcoholUnit.swift` → `drinkpulseTests/Domain/AlcoholUnitTests.swift`
-  - `drinkpulse/Features/Dashboard/DashboardViewModel.swift` → `drinkpulseTests/Features/Dashboard/DashboardViewModelTests.swift`
-  - `drinkpulse/Services/ReminderService.swift` → `drinkpulseTests/Services/ReminderServiceTests.swift`
-  - `drinkpulse/Features/Settings/` (preference picker, AX5) → `drinkpulseUITests/Features/Settings/PreferencePickerAX5UITests.swift`
-- Top-level unit folders: `drinkpulseTests/{DesignSystem,Diagnostics,Domain,Features,Performance,Services}`. Top-level UI folder: `drinkpulseUITests/Features/{AddDrink,Dashboard,History,Insights,Onboarding,Settings,Shell}`.
-- Never place a test at the target root. Every new test file goes into its feature folder at creation time.
+**Location:** separate targets that mirror `drinkpulse/`.
 
-**Naming:**
-- Unit test type: `<Subject>Tests`, e.g. `AlcoholCalculationTests`, `ReminderServiceTests`. UI test type: `<Feature><Aspect>UITests`, e.g. `drinkpulseUITests/Features/Settings/ExportUITests.swift`, `SettingsDynamicTypeUITests.swift`.
-- Split large suites with `+Suffix` files, by concern or by behaviour:
-  - `drinkpulseTests/Services/ReminderServiceTests+Weekdays.swift` (an `extension ReminderServiceTests`, so the `@Suite` stays in `ReminderServiceTests.swift`)
-  - `HealthServiceTests+Authorization.swift`, `HealthServiceTests+ErrorPaths.swift`
-  - Behaviour-named suites: `HealthServiceConcurrencyTests.swift`, `HealthServiceOrderingTests.swift`, `WeeklySummaryServiceCancellationTests.swift`, `ReminderServiceCancellationTests.swift`
-  - Persistence: `drinkpulseTests/Domain/Persistence/StoreOpenCoordinatorEndToEndTests.swift`, `StoreOpenCoordinatorFailureTests.swift`, `StoreDiskUsageTests.swift`
-- Test names describe behaviour. Three styles coexist:
-  - Swift Testing with a display name: `@Test("offset is zero under Reduce Motion")` (`drinkpulseTests/DesignSystem/FirstRunRevealTests.swift`).
-  - Descriptive identifier, underscores separate the parts: `@Test func identifiers_coverTheDailyIdAndEveryWeekday()` (`drinkpulseTests/Services/ReminderServiceTests+Weekdays.swift`), `@Test func zeroVolumeGivesZeroAlcohol()`.
-  - Legacy `func test_…` inside Swift Testing `@Test` structs: 281 occurrences in 39 unit files (for example `drinkpulseTests/DesignSystem/LimitGaugeRowTests.swift`, 14 of each). Keep legacy names in existing files; new files use the descriptive style. UI tests use `func test_…` throughout (e.g. `ReminderSettingsUITests.swift`).
-- Helpers that are not tests do not carry the `Tests` suffix and sit next to the tests that use them: `drinkpulseTests/Domain/Persistence/E2EStore.swift`, `DiskUsageMeter.swift`, `MigrationFixtures*.swift`, `GoldenSchemaTable*.swift`, `SchemaFingerprint.swift`.
-
-**Structure:**
 ```
 drinkpulseTests/
-├── DesignSystem/  Diagnostics/  Domain/ (DataTransfer/, Persistence/)  Features/<X>/  Performance/  Services/
+  DesignSystem/  Diagnostics/  Performance/  Services/
+  Domain/{DataTransfer/(Fixtures/), DrinkStatistics/, Persistence/}
+  Features/{AddDrink,Dashboard,History,Insights,Onboarding,Settings,Shell}/
 drinkpulseUITests/
-└── Features/<X>/   (AddDrink, Dashboard, History, Insights, Onboarding, Settings, Shell)
+  Features/{AddDrink,Dashboard,History,Insights,Onboarding,Settings,Shell}/
 ```
+
+**Naming:**
+- `FooTests.swift`; splits as `FooTests+Topic.swift` (`DashboardViewModelTests+PeriodWindows.swift`).
+- UI: `<Feature><Behavior>UITests.swift`, `<Screen>AccessibilityAuditUITests.swift`, `<Screen>DynamicTypeUITests.swift`.
+- Helpers and fakes sit beside their tests (`Services/FakeHealthStore.swift`, `Domain/Persistence/StoreOpenHarness.swift`).
+- All targets are file-system synchronized: creating the file in the folder adds it. Check that the new test name appears in the test log.
+
+**Test names:** `subject_behavior_whenCondition`. Unit tests mix two forms, with and without the `test_` prefix (`schedule_addsExactlyOneRequest_withReminderIdentifier`, `test_fraction_isZero_whenLimitIsZero`). Follow the form of the file being edited. XCTest methods need `test_`.
 
 ## Test Structure
 
-**Suite Organization (Swift Testing):**
 ```swift
-import Testing
-@testable import drinkpulse
-
+// drinkpulseTests/Services/ReminderServiceTests.swift
 @MainActor
-struct AlcoholCalculationTests {
+struct ReminderServiceTests {
+    ...
+    @Test func makeRequest_buildsRepeatingTrigger_atGivenHourMinute() {
+        let service = ReminderService(center: FakeNotificationCenter(), defaults: makeDefaults())
+        let request = service.makeRequest(hour: 21, minute: 0)
 
-    private let eps = 1e-9
+        let trigger = request.trigger as? UNCalendarNotificationTrigger
+        #expect(trigger?.repeats == true)
+```
 
-    // MARK: - pureAlcoholGrams
+**Patterns:**
+- `@MainActor` struct suites; `@Suite` is optional.
+- Setup through `make...()` helper functions, not stored state; teardown with `defer`.
+- `@Suite(.serialized)` only where global state is shared (`Services/NotificationActionHandlerTests.swift`, `HealthWriteHooksTests.swift`, `NotificationDelegateAssignmentTests.swift`).
+- `// MARK: -` groups tests by member under test.
+- Unwrap with `try #require(...)`.
 
-    @Test func beerHalfLitre5Percent() {
-        let event = ConsumptionEvent(volumeMl: 500, abv: 0.05,
-                                     category: .beer, icon: "🍺")
-        #expect(abs(event.pureAlcoholGrams - 19.725) < 1e-9)
+**Parameterized tables** for calculation rules, with a count guard:
+
+```swift
+// drinkpulseTests/Domain/RiskLevelLimitToleranceTests.swift
+    @Test(arguments: cases)
+    func level_matchesOwnerPinnedLevel(_ testCase: Case) {
+        #expect(RiskLevel.from(pct: Self.percent(of: testCase)) == testCase.level)
     }
+```
+
+The `Case` type is `nonisolated`, `Sendable` and `CustomTestStringConvertible`.
+
+## Mocking
+
+**Framework:** none. Hand-written fakes conform to the service protocol.
+
+| Protocol | Fake |
+|----------|------|
+| `HealthWriting` | `drinkpulseTests/Services/FakeHealthStore.swift` |
+| `NotificationScheduling` | `FakeNotificationCenter` in `Services/ReminderServiceTests.swift`, `Services/SlowNotificationCenter.swift` |
+| `ProtectedDataProviding` | `Services/FakeProtectedData.swift` |
+| `PasteboardWriting` | `Services/FakePasteboard.swift` |
+| `StorageCapacityProviding` | `Services/FakeStorageCapacity.swift` |
+
+`Features/Shell/FakeTransitionCoordinator.swift` fakes a UIKit coordinator.
+
+Fakes expose scripted inputs and recorded calls:
+
+```swift
+// drinkpulseTests/Services/FakeStorageCapacity.swift
+struct FakeStorageCapacity: StorageCapacityProviding {
+    let available: Int64?
+
+    func availableForImportantUsage(at url: URL) -> Int64? { available }
 }
 ```
-- Use `struct` suites. `@MainActor` on the suite when it touches `@MainActor` types (view models, services, `ConsumptionEvent`); about 135 unit-test files carry `@MainActor`.
-- `@Suite` is used where a suite needs a display name or traits (`@Suite struct WithMotionTests`); `.serialized` appears in 3 unit files where ordering matters.
-- `// MARK: -` groups tests by subject method or rule.
-- Private `let` constants (`eps`) for tolerances; no shared mutable state between tests.
 
-**UI test structure (XCTest, current required form):**
+Closure seams cover failures without a protocol:
+
 ```swift
-import XCTest
+// drinkpulseTests/Features/Settings/DeleteAllDataTests+Failures.swift
+        let outcome = await DeleteAllData.run(in: fx.context, profile: fx.profile, healthService: fx.service,
+                                              recoveryRoot: fx.recoveryRoot, save: failingSave)
+```
 
-@MainActor
-final class ReminderSettingsUITests: XCTestCase {
-    private var app: XCUIApplication!
+**What to Mock:** platform capabilities (HealthKit, notifications, protected data, pasteboard, disk capacity), file operations (`StoreFileOps`), save/open closures.
 
-    override func setUpWithError() throws {
-        continueAfterFailure = false
+**What NOT to Mock:** domain calculations, services, SwiftData. Use a real in-memory container or a real store in a temp directory.
+
+## Fixtures and Factories
+
+**In-memory container:**
+
+```swift
+// drinkpulseTests/Features/Insights/InsightsViewModelTests.swift
+    func makeContainer() throws -> ModelContainer {
+        try ModelContainer(
+            for: ConsumptionEvent.self, DrinkTemplate.self, UserProfile.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
     }
+```
 
+**Isolated defaults:** `UserDefaults(suiteName: "test.reminder.\(UUID().uuidString)")!`. Never use `.standard` for state a test writes.
+
+**Location:**
+- JSON backups: `drinkpulseTests/Domain/DataTransfer/Fixtures/`, loaded from the test bundle by `BackupFixtureLoader` (never from a repository path). Use sanitized data only.
+- Statistics: `Domain/DrinkStatistics/DrinkStatisticsFixture.swift`.
+- Migrations and store failures: `Domain/Persistence/MigrationFixtures*.swift`, `StoreFailureFixture*.swift`, `StoreOpenHarness.swift`, `GoldenSchemaTable*.swift`, `SchemaV99+TestOnly.swift`. Temp directories only, never the host app's Application Support.
+
+**Schema changes:** a new schema version needs matching migration fixtures, property coverage (`MigrationPropertyCoverage*.swift`, guarded by `MigrationPropertyCoverageGuardTests.swift`) and golden hashes (`SchemaGoldenHashTests.swift`, `CurrentSchemaDigestTests.swift`).
+
+## Async and Error Testing
+
+```swift
+// drinkpulseTests/Domain/DataTransfer/DataImporterEdgeCaseTests.swift
+        #expect(throws: ImportError.self) {
+            try DataImporter().importData(badData, into: context)
+        }
+```
+
+- Assert a specific case where the error is `Equatable`: `#expect(throws: Failure.move)` (`Domain/Persistence/StoreBootstrapTests+Rollback.swift`).
+- Async tests are `async throws` and await the production call directly.
+- Concurrency tests poll with `Task.yield` under a deadline instead of fixed sleeps (`Services/SlowNotificationCenter.swift`, `HealthServiceConcurrencyTests.swift`).
+
+## UI Tests
+
+**Setup:**
+
+```swift
+// drinkpulseUITests/Features/Settings/ReminderSettingsUITests.swift
     private func launchApp(locale: UITestLocale = .english) {
         app = XCUIApplication.dpMake(locale: locale)
         app.launchArguments += [
@@ -120,166 +174,39 @@ final class ReminderSettingsUITests: XCTestCase {
         ]
         app.launch()
     }
-
-    func test_reminderToggle_revealsAndHidesTimeRow() throws {
-        launchApp()
-        // drive the real UI, assert user-visible outcome
-    }
-}
 ```
-- `dpMake(locale:)` is defined at `drinkpulseUITests/Features/Shell/UITestLaunch.swift:25`; it sets an explicit locale (`UITestLocale`, default `.english`).
-- Feature-specific XCUI helpers live beside the feature (`drinkpulseUITests/Features/Settings/FormSwitchSupport.swift`, `drinkpulseUITests/Features/Settings/ScreenColour.swift` for colour sampling, `drinkpulseUITests/Features/Shell/UITestTabs.swift`).
 
-**Patterns:**
-- Setup: a `private func makeX()` builder per suite, fresh instances per test. `makeDefaults()` returns `UserDefaults(suiteName: "test.reminder.\(UUID().uuidString)")`, isolating persistence per test.
-- Teardown: none needed for in-memory and isolated defaults. Cancellation/timer tests cancel explicitly (see `ReminderServiceCancellationTests.swift`).
-- In-memory SwiftData for view models and integration-shaped tests:
-```swift
-let container = try ModelContainer(
-    for: ConsumptionEvent.self, DrinkTemplate.self, UserProfile.self,
-    configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-)
-```
-(see `drinkpulseTests/Features/Dashboard/DashboardViewModelTests.swift`, `drinkpulseTests/Features/Insights/InsightsViewModelTests.swift`, `drinkpulseTests/Features/Settings/DeleteAllDataTests.swift`).
-- Store-level tests use a temp directory through `E2EStore` (`drinkpulseTests/Domain/Persistence/E2EStore.swift`), which opens the store through the production `StoreOpenEnvironment` and never touches the host's Application Support.
-- Assertion pattern: `#expect(value == expected)` for exact values, `#expect(abs(a - b) < eps)` for doubles, `#expect(throws: ...)` for error paths, `#require` to unwrap optionals that a later line depends on (46 unit files use `#require`).
+- Create the app with `XCUIApplication.dpMake(locale:)` (`Features/Shell/UITestLaunch.swift`), which pins language and region independently of the simulator.
+- Class is `@MainActor final class ...: XCTestCase`. `continueAfterFailure = false` for flows, `true` for audits and Dynamic Type sweeps.
+- Wait with `waitForExistence(timeout:)` (5 to 15 s). A few gesture tests use `usleep` or `Thread.sleep`; do not add more for plain waiting.
+- Reuse helpers: `UITestTabs.swift` (`dpTab`, `dpScroll`), `tapSwitch` (`Settings/FormSwitchSupport.swift`), `AddDrink/AddDrinkSheetQueries.swift`, `History/HistoryUITestElements.swift`, `Onboarding/OnboardingWalk.swift`, `Shell/UITestCalendar.swift`.
 
-## Mocking
+**Launch arguments** (handled in `drinkpulse/UITestSeed*.swift`, Debug only): `-dp_uitest YES` (test container), `-dp_onboarding_done YES`, `-dp_force_onboarding YES`, `-dp_uitest_dataset multiday|historysearch|...`, `-dp_uitest_unit metric`, `-dp_color_scheme system`, plus failure hooks such as `-dp_uitest_force_export_fetch_failure YES`.
 
-**Framework:** None (no Mockingbird/Cuckoo). Hand-written fakes that conform to the production protocol.
+**Accessibility audits:** use `assertNoAuditIssues(in:types:screen:variant:...)` from `Features/Shell/AccessibilityAuditSupport.swift`, which wraps `performAccessibilityAudit`, with launch arguments from `Shell/AuditLaunch.swift` and `pinAppearance(_:)`. Variants cover standard, dark and AX5. Exemptions are narrow, per call and owner-decided; do not add a global allow-list or exclude an audit type.
 
-**Seams (production protocols that tests fake):**
-- `NotificationScheduling`: `FakeNotificationCenter` (defined in `drinkpulseTests/Services/ReminderServiceTests.swift`), `SlowNotificationCenter.swift` (gate for ordering and cancellation tests).
-- `HealthWriting` → `FakeHealthStore` (`drinkpulseTests/Services/FakeHealthStore.swift`).
-- `PasteboardService` → `FakePasteboard.swift`.
-- `StorageCapacityService` → `FakeStorageCapacity.swift`.
-- `ProtectedDataService` → `FakeProtectedData.swift`.
+**Skips:** `XCTSkipIf` / `XCTSkipUnless` for device conditions (`History/ReduceMotionHistoryUITests.swift`, `Shell/AccessibilityAuditUITests.swift`).
 
-**Production UI-test doubles** are selected by launch argument, not by test code: `drinkpulse/Services/UITestHealthStore.swift`, `drinkpulse/Services/UITestNotificationCenter.swift`. Launch flags are `-dp_uitest YES` and `-dp_onboarding_done YES` (plus `dp_uitest_*` variants such as `dp_uitest_dataset`, `dp_uitest_deleteall_failure`, seeded in `drinkpulse/UITestSeed.swift` and its `UITestSeed+*.swift` files).
-
-**Patterns:**
-```swift
-final class FakeHealthStore: HealthWriting, @unchecked Sendable {
-    var throwOnSave = false
-    private(set) var saveCount = 0
-    private(set) var savedGrams: [Double] = []
-
-    func save(grams: Double, date: Date, eventUUID: UUID) async throws -> UUID {
-        saveCount += 1
-        if throwOnSave { throw FakeHealthError.save }
-        // record and return
-    }
-}
-```
-- Fakes are `final class`, expose configurable behaviour as `var` flags (`throwOnSave`, `authorizationResult`) and recorded calls as `private(set) var` counters/arrays.
-- `@unchecked Sendable` is used in test fakes. For the three production sites see CONVENTIONS.md, "Known deviations".
-- Error fakes: a dedicated `enum FakeHealthError: Error { case save, delete, query, auth }` per fake family, or a private `struct TestError: Error {}`.
-- Call-count wrappers: `CallCounter` with `countingCenter(_:_:)` wraps a dependency to count access.
-
-**What to Mock:**
-- Platform capabilities behind a protocol: UserNotifications, HealthKit, pasteboard, file-protection state, storage capacity, clock/calendar where relevant.
-- Failure modes: authorization denied, throws on save/delete/query, cancellation mid-flight.
-
-**What NOT to Mock:**
-- Domain calculations (`ConsumptionEvent`, `AlcoholUnit`, `GuidelineChoice`, `RiskLevel`). Test with real inputs.
-- SwiftData itself: use an in-memory `ModelContainer`, not a fake context.
-- View models: test them directly with real value inputs (`events`, `profile`, `now`, `calendar`).
-
-## Fixtures and Factories
-
-**Test Data:**
-- Inline construction per test, with explicit category and icon: `ConsumptionEvent(volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺")`. Named factories are private helpers in the suite file or in an `extension` file.
-- Realistic amounts are used (500 ml beer at 5 %, 125 ml wine at 12 %, 50 ml spirit at 40 %, US 355 ml drink).
-- Boundary values are tested explicitly: `volumeMl: 0`, `abv: 0`, `abv: 1.0`, `quantity: 10`, NaN handling in `RiskLevel.isOverLimit`.
-- Persistence fixtures: `drinkpulseTests/Domain/Persistence/MigrationFixtures.swift` with per-version extensions (`+V4`, `+V5`, `+LegacyV2V3`, `+Throwing`), `MigrationFixtureValues.swift`, and golden schema tables (`GoldenSchemaTable.swift`, `GoldenSchemaVerdict.swift`) used by `MigrationTests.swift`.
-- Backup fixtures: `drinkpulseTests/Domain/DataTransfer/BackupFixtureLoader.swift`, `SanitizedBackupFixtureTests.swift`.
-
-**Shared test helpers:** `drinkpulseTests/DesignSystem/ContrastRatio.swift` (WCAG contrast computation used by `DPSemanticColorsTests.swift`, `RiskToneTests.swift`). Disk-usage measurement for store tests: `drinkpulseTests/Domain/Persistence/DiskUsageMeter.swift`.
-
-**UI-test helpers:** beside the feature, e.g. `drinkpulseUITests/Features/Shell/UITestLaunch.swift`, `UITestCalendar.swift`, `AccessibilityAuditSupport.swift`, `AccessibilityAuditOcclusion.swift`, `Settings/FormSwitchSupport.swift`, `Settings/ScreenColour.swift` (a `struct ScreenColour`, helper only).
+**System UI:** match system-owned elements by identifier or position, not localized label.
 
 ## Coverage
 
-**Requirements (AGENTS.md):**
-- Overall testable code: at least 90 % line coverage.
-- Domain (`drinkpulse/Domain/`): 100 %.
-- View models: at least 90 %.
-- Services (`drinkpulse/Services/`): at least 85 %; happy path plus denied/error paths through the injected protocol.
-- Excluded from denominator: SwiftUI layout, SwiftData persistence internals, `@main`, generated localization accessors, presentation-only modifiers.
+**Requirements** (`AGENTS.md`): Domain 100%, view models at least 90%, services at least 85%, overall testable code at least 90%. No automated gate; check by hand.
 
-**Recorded measurements (not re-measured in this mapping run):**
-- Overall app coverage 94.65%, the latest figure (plan 11-05, carried in `.planning/STATE.md` and `docs/DEVLOG.md`). Older entries in `docs/DEVLOG.md` record 93.14% (line 35) and 93.31% (line 161).
-- Domain coverage 90.06% against the 100% target, recorded in `.planning/STATE.md`. `docs/DEVLOG.md` (line 41) discusses the literal Domain-100% target and its accepted gaps (schema snapshots). The Domain target is therefore not verified as met by any file in the repository.
-- Per-file figures are recorded case by case in DEVLOG entries (e.g. "Line coverage of the three logic files: 99.1 %", `docs/DEVLOG.md` around line 7022).
+**Last overall figure found:** app 93.42%, from `.planning/milestones/v1.4-quick/260718-vgy-fix-bug-insights-month-week-view-drinkfr/260718-vgy-SUMMARY.md` (dated 2026-07-18). Not current. Later `docs/DEVLOG.md` entries record per-file or per-layer results of scoped runs only, as far as searched.
 
-**View Coverage:**
-```bash
-xcrun xccov view --report --only-targets build/Logs/Test/*.xcresult
-```
-Coverage is measured only by running the coverage command or the `GetCodeCoverage` MCP tool after a test run; neither was run for this document.
+**View Coverage:** commands above, or Xcode MCP `GetCodeCoverage` after a test run.
 
 ## Test Types
 
-**Unit Tests (`drinkpulseTests/`):**
-- Domain calculations, guideline limits, unit conversions, risk classification, weekly summary calculator, import/export parsing (`drinkpulseTests/Domain/DataTransfer/`), reminder weekday logic (`drinkpulseTests/Domain/ReminderWeekdaysTests.swift`).
-- View model logic via `@MainActor` suites with in-memory SwiftData.
-- Services via injected fakes: `ReminderServiceTests` family, `HealthServiceTests` family, `WeeklySummaryServiceTests` family, `NotificationActionHandlerTests`.
-- Persistence and startup pipeline: `drinkpulseTests/Features/Shell/ContainerLoaderTests.swift`, `drinkpulseTests/Domain/Persistence/` (migration, preflight, store-open, end-to-end, disk usage).
-- Design-system tokens and motion: `DPMotionTests`, `WithMotionTests`, `FirstRunRevealTests`, `ArcShapeTests`.
-- Performance (XCTest, `measure {}`): `drinkpulseTests/Performance/ScreenComputePerformanceTests.swift`, `HistoryViewModelPerformanceTests` in `drinkpulseTests/Features/History/HistoryViewModelTests.swift`. Wall-clock budgets can be flaky on loaded simulators.
-- Diagnostics: `drinkpulseTests/Diagnostics/ViewLoadLoggerTests.swift`.
+**Unit Tests:** domain calculations, view models, services through fakes, design-system rules (contrast ratios in `DesignSystem/DPSemanticColorsTests.swift` with `ContrastRatio.swift`, rendering with `ImageRenderer` in `SearchMatchRowRenderingTests.swift`).
 
-**Integration Tests:** No separate target. Integration-shaped checks use an in-memory `ModelContainer`, a temp store (`E2EStore`), and fakes.
+**Integration Tests:** store open, backup, recovery and migration on real temp stores (`Domain/Persistence/`); export/import round trips (`Domain/DataTransfer/`).
 
-**UI Tests (`drinkpulseUITests/`, XCTest for now, mandatory for every user-facing feature):**
-- Organized by feature under `drinkpulseUITests/Features/{AddDrink,Dashboard,History,Insights,Onboarding,Settings,Shell}`.
-- Accessibility audits: `drinkpulseUITests/Features/Shell/AccessibilityAuditUITests.swift`, plus per-feature `*AccessibilityAuditUITests.swift` files (Dashboard, History, AddDrink, Insights, Settings, Onboarding), with shared support in `AccessibilityAuditSupport.swift`.
-- Dynamic Type (up to AX5): `*DynamicTypeUITests.swift` per feature, plus `Settings/PreferencePickerAX5UITests.swift` (preference pickers at AX5; the test header explains why one picker stands for five).
-- Integrity regressions driving the real screen: `drinkpulseUITests/Features/History/EditVolumeIntegrityUITests.swift`, `EditStrengthIntegrityUITests.swift`.
-- Import and export: `drinkpulseUITests/Features/Settings/CSVImportUITests.swift` (seeded by `drinkpulse/UITestSeed+CSVImport.swift`), `ExportUITests.swift`.
-- Startup and error screens: `drinkpulseUITests/Features/Shell/StartupErrorUITests.swift`, `StartupErrorVariantsUITests.swift`.
-- Launch: state is driven by launch arguments and gated test hooks (`drinkpulse/UITestSeed.swift`, `UITestSeed+DeleteAll.swift`, `UITestSeed+Fixtures.swift`, `UITestSeed+StoreFailure.swift`, `UITestSeed+HistorySearch.swift`, `UITestSeed+CSVImport.swift`). Prefer driving the real UI over back-door state.
+**E2E Tests:** XCUITest in `drinkpulseUITests/`: flows, data integrity, accessibility audits, Dynamic Type, Reduce Motion, Polish locale.
 
-**Locale:**
-- Always launch with an explicit locale via `XCUIApplication.dpMake(locale:)` (`drinkpulseUITests/Features/Shell/UITestLaunch.swift`), never depend on the simulator locale. The simulator locale on the owner's machine is not English.
-- Do not match system-process UI (share sheets, system alerts) by localized label; use stable identifiers or button position.
-
-**E2E Tests:** Not used beyond the XCUI flows above.
-
-## Common Patterns
-
-**Async Testing (Swift Testing):**
-```swift
-@Test func save_recordsGrams_whenAuthorized() async throws {
-    let store = FakeHealthStore()
-    let service = HealthService(store: store)
-    try await service.save(event: makeEvent())
-    #expect(store.savedGrams == [19.725])
-}
-```
-Cancellation and ordering use explicit `Task` handles and a gated fake (`SlowNotificationCenter.swift`); do not rely on `sleep` for ordering when a gate can be used.
-
-**Error Testing:**
-```swift
-@Test func save_throwsAndCounts_whenStoreFails() async {
-    let store = FakeHealthStore()
-    store.throwOnSave = true
-    let service = HealthService(store: store)
-    await #expect(throws: FakeHealthError.self) {
-        try await service.save(event: makeEvent())
-    }
-    #expect(store.saveCount == 1)
-}
-```
-
-**Regression tests:** Every fixed bug gets a test that fails first. Name the test after the behaviour that regressed (e.g. `HealthServiceBulkRemoveTests.swift`, `NotificationDelegateAssignmentTests.swift`).
-
-**Gaps and risks:**
-- Legacy naming is concentrated in 39 unit files (281 `test_` occurrences, inside Swift Testing suites). New files must use the descriptive style.
-- Only two unit files are XCTest (performance). Every UI test is XCTest until the FB25692723 exception is lifted; new UI tests follow the XCTest form above, not Swift Testing.
-- No test plan file, so the scheme default decides what runs; the UI suite is part of the default test action.
-- The 90% overall and 100% Domain targets are not verified by a current run; see Coverage.
+**Performance Tests:** XCTest `measure` in `drinkpulseTests/Performance/` and `HistoryViewModelTests.swift`.
 
 ---
 
-*Testing analysis: 2026-12-18*
+*Testing analysis: 2026-12-22*

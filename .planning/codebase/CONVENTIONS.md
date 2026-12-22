@@ -1,156 +1,179 @@
 ---
-last_mapped_commit: d8b14cf15044e792ad5292ab1e29375c0d4537d4
-last_mapped_at: 2026-12-18
+last_mapped_commit: e8c676a0e51bc7398fe339dec5c2a73cb865fe92
+last_mapped_at: 2026-12-22
 ---
 # Coding Conventions
 
-**Analysis Date:** 2026-12-18
+**Analysis Date:** 2026-12-22
+
+Required rules live in `AGENTS.md`. This document records how the code applies them.
 
 ## Naming Patterns
 
 **Files:**
-- One primary type per file, named after the type: `drinkpulse/Domain/RiskLevel.swift`, `drinkpulse/Features/Dashboard/DashboardViewModel.swift`.
-- Extensions split by concern use `Type+Concern.swift`: `drinkpulse/Domain/ConsumptionEvent+Detached.swift`, `drinkpulse/Features/History/EditEventView+Actions.swift`, `drinkpulse/Features/Insights/InsightsViewModel+Charts.swift`, `drinkpulse/Domain/GuidelineChoice+Limits.swift`.
-- Per-version SwiftData snapshots: `drinkpulse/Domain/Persistence/Schemas/SchemaV1.swift` … `SchemaV5.swift`. Never edit a shipped snapshot in place (AGENTS.md, Change hygiene).
-- Previews: either inline `#Preview` (short) or `Type+Previews.swift`, e.g. `drinkpulse/Features/Dashboard/DashboardView+Previews.swift`. About 80 production files contain `#Preview`.
-- Feature components live in `Components/` inside the feature folder: `drinkpulse/Features/Settings/Components/DataSection.swift`.
-- Shared design system lives in `drinkpulse/DesignSystem/`; the `DP` prefix marks shared design primitives (`DPMotion.swift`, `DPPercent.swift`, `DPArcProgress.swift`, `DPSemanticColors.swift`).
-- Split UI-test helpers use the same `+Suffix` form, e.g. `drinkpulseUITests/Features/Shell/AccessibilityAuditSupport.swift`, `AccessibilityAuditOcclusion.swift`.
+- One primary type per file, PascalCase: `Features/Dashboard/DashboardViewModel.swift`.
+- Extensions use `Type+Topic.swift`: `Features/Insights/InsightsViewModel+Charts.swift`, `Domain/UnitSystem+Volume.swift`, `UITestSeed+Fixtures.swift`.
+- Long previews move to `Type+Previews.swift`: `Features/Dashboard/DashboardView+Previews.swift`.
+- Feature-local subviews go in `Features/<X>/Components/`.
+- Service file names do not always match the type: `Services/ProtectedDataService.swift` holds `ProtectedDataProviding` and `SystemProtectedData`.
 
 **Types:**
-- View models: `<Feature>ViewModel`, always `@Observable @MainActor final class`, e.g. `DashboardViewModel` in `drinkpulse/Features/Dashboard/DashboardViewModel.swift`.
-- Views: `<Feature>View`, `<Subject>Section`, `<Subject>Row`, `<Subject>Card`, `<Subject>Step` (onboarding).
-- Services: `<Capability>Service` (`ReminderService`, `HealthService`, `WeeklySummaryService`, `ProtectedDataService`); the protocol seam is named by capability (`NotificationScheduling`, `HealthWriting`, `PasteboardService`, `StorageCapacityService`).
-- Enums are `nonisolated enum` when used from non-main contexts (`drinkpulse/Domain/RiskLevel.swift`).
-- Accessibility identifiers are grouped in namespace enums: `drinkpulse/Features/History/Header/HistoryAccessibilityID.swift` (`history.segment`, `history.search.bar`). Inline identifiers use dotted lowercase: `"keyboard.hide"` (`drinkpulse/DesignSystem/KeyboardDismissButton.swift`), `"empty.logADrink"` (`drinkpulse/DesignSystem/NoDrinksYetView.swift`). Reminder notification identifiers use `dp.` prefix: `ReminderService.reminderIdentifier == "dp.daily.log.reminder"`, per-weekday suffix `.1`…`.7` (`drinkpulse/Services/ReminderService.swift`).
-- Storage keys are centralized in `drinkpulse/DesignSystem/AppStorageKeys.swift`; do not inline `@AppStorage` key strings.
+- Protocols describe a capability: `HealthWriting`, `NotificationScheduling`, `ProtectedDataProviding`, `PasteboardWriting`, `StorageCapacityProviding`.
+- System adapters use `System...` (`SystemProtectedData`, `SystemPasteboard`) or `...Adapter` (`Services/HealthKitAdapter.swift`).
+- UI-test doubles compiled into the app use `UITest...` (`Services/UITestHealthStore.swift`).
+- Caseless `enum` is the namespace for stateless logic and constants: `DeleteAllData`, `AppStorageKeys`, `CardMetrics`, `DPMotion`.
 
 **Functions and variables:**
-- camelCase. Domain-level computed properties read as nouns: `pureAlcoholGrams`, `todayGrams`, `dailyLimitGrams`.
-- Boolean-returning predicates use `is`/`has`/`should`: `isOverLimit(pct:)`, `isHealthDataAvailable`.
-- Factory/derivation functions take labels describing the input: `alcoholGrams(density:)`, `fraction(consumedGrams:limitGrams:)`, `riskLevel(consumedGrams:limitGrams:)`.
-- Test-facing hooks are not added to production logic; seams are injected protocols instead.
-
-**Constants:**
-- Static constants on the owning type: `RiskLevel.limitTolerance` (`drinkpulse/Domain/RiskLevel.swift`), `ReminderService.reminderIdentifier` and `ReminderService.allIdentifiers` (`nonisolated static`).
-- Domain numeric constants are documented in code with their rule source (e.g. density 0.789 / 0.8 in `drinkpulse/Domain/AlcoholUnit.swift`). Do not add a new magic number without a doc comment citing the rule.
+- camelCase. Put the unit in the name: `volumeMl`, `bodyWeightKg`, `weeklyGoalGrams`, `alcoholGrams(density:)`, `dailyLimitGrams`, `abvPrecisionPermille`.
+- App-specific prefix `dp_` for view modifiers and identifiers (`dp_logViewLoad`, `dp_motion.<site>`); `dp` for XCUITest helpers (`dpMake`, `dpTab`, `dpScroll`).
+- `AppStorage` keys come from `DesignSystem/AppStorageKeys.swift`. Do not write key literals at call sites.
+- Localization keys are dotted and scoped: `settings.reminder.toggle`, `import.error.decodeFailure`.
+- Accessibility identifiers are dotted and scoped: `insights.nav.previous`, `empty.logADrink`, `keyboard.hide`.
 
 ## Code Style
 
 **Formatting:**
-- No `.swiftformat` or `.swiftlint.yml` in the repository root (checked 2026-12-18). Formatting follows Xcode defaults (4-space indent, Xcode-generated spacing). Keep alignment of multi-line argument lists as in `drinkpulse/Features/Settings/SettingsView.swift` previews.
-- Section dividers in long types and test files use `// MARK: - Name` (e.g. `drinkpulseTests/Domain/AlcoholCalculationTests.swift`, `drinkpulse/Features/Settings/DeleteAllData.swift`).
+- No formatter or linter config (no SwiftLint, swift-format or `.editorconfig`). Follow the surrounding file.
+- 4-space indent. No file header comment.
+- 300-line ceiling per Swift file. The longest files are at 298 (`drinkpulse/UITestSeed.swift`, `drinkpulseTests/Domain/Persistence/RecordDeduplicatorTests.swift`), so add a `+Topic` file instead of growing them.
 
-**Linting:**
-- No SwiftLint or SwiftFormat configured. Compiler diagnostics are the gate: `xcodebuild build` must produce zero warnings (AGENTS.md, Quality gates).
-- Swift 6 strict concurrency is on; warnings are fixed at source, never suppressed.
-- `@unchecked Sendable` is used in test fakes (see TESTING.md) and at three sites in `drinkpulse/Services/`, listed under "Known deviations" below.
+**Compiler settings** (`drinkpulse.xcodeproj`):
+- `SWIFT_VERSION = 6.0`, deployment target iOS 27.0.
+- App target: `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, `SWIFT_APPROACHABLE_CONCURRENCY = YES`, `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES`.
 
-**File size:**
-- Hard ceiling 300 lines per Swift file (AGENTS.md). Current largest production file is `drinkpulse/UITestSeed.swift` (293 lines), then `drinkpulse/Features/Shell/RootShellView.swift` (263). The largest test file is `drinkpulseTests/Domain/Persistence/RecordDeduplicatorTests.swift` (298 lines), close to the ceiling.
-- Check command: `find drinkpulse drinkpulseTests drinkpulseUITests -name "*.swift" -not -path "*/Preview Content/*" | xargs wc -l | awk '$1 > 300 {print}'`
-- Split by responsibility, not by line count (see Module Design).
+**Concurrency:**
+- Code in the app target is main-actor isolated by default. Mark pure types and members that must run off the main actor `nonisolated` (widely used).
+
+```swift
+// drinkpulse/Services/StorageCapacityService.swift (declaration line)
+nonisolated protocol StorageCapacityProviding: Sendable {
+```
+
+- View models are declared `@Observable @MainActor final class`. No `ObservableObject`, `@Published` or `@StateObject` anywhere.
+- `@unchecked Sendable` appears only in `Services/UITestHealthStore.swift`, `Services/UITestNotificationCenter.swift`, `Services/NotificationScheduling.swift` (`@retroactive`, for `UNUserNotificationCenter`) and in test fakes. Do not add more in production types.
 
 ## Import Organization
 
-**Order:**
-1. Apple system frameworks, as written by Xcode: `import Foundation`, `import SwiftData`, `import OSLog`, `import SwiftUI`, `import UserNotifications`.
-2. Test frameworks: `import Testing` (Swift Testing, unit tests) or `import XCTest` (all UI tests and the two performance suites).
-3. App module via `@testable import drinkpulse` (tests only). Production files never import their own module.
+- Plain `import` lines, system frameworks only, no third-party packages and no path aliases.
+- Order is not enforced; both `Foundation / SwiftData / OSLog` and `OSLog / SwiftUI` occur.
+- Keep `import UIKit` inside `Features/Shell/`, `Features/History/Header/`, `Features/History/Components/DecoratedCalendar.swift`, or a `Services/` adapter behind a protocol (`ProtectedDataService.swift`, `PasteboardService.swift`; see `docs/decisions/0017-store-recovery-safety-net.md`). New UIKit needs owner approval.
 
-**Path Aliases:**
-- None. The project uses no SwiftPM path aliases; navigate by folder.
+## State, Data Access and DI
+
+- Views read with `@Query` and mutate through `@Environment(\.modelContext)`. No repository layer.
+- View models hold injected plain values and are testable without a store:
+
+```swift
+// drinkpulse/Features/Dashboard/DashboardViewModel.swift
+@Observable @MainActor final class DashboardViewModel {
+    var events: [ConsumptionEvent] = []
+    var profile: UserProfile? = nil
+    var now: Date = .now
+    var calendar: Calendar = .current
+```
+
+- Inject `now` and `calendar` for anything time-dependent.
+- Multi-step mutations go in a helper that receives the context, with injectable seams as defaulted parameters:
+
+```swift
+// drinkpulse/Features/Settings/DeleteAllData.swift
+    static func run(
+        in context: ModelContext,
+        profile: UserProfile?,
+        healthService: HealthService?,
+        recoveryRoot: URL? = nil,
+        save: (ModelContext) throws -> Void = { try $0.save() }
+    ) async -> Outcome {
+```
+
+- DI uses `@Entry` environment values:
+
+```swift
+// drinkpulse/Services/HealthServiceEnvironment.swift
+extension EnvironmentValues {
+    @Entry var healthService: HealthService? = nil
+}
+```
+
+- `Features/Shell/ShellEnvironment.swift` re-injects values into UIKit-hosted pages. Read it before adding a new `@Entry` that tab pages need.
+- Mutators of synced models call `touch()`. For Settings controls use `touchingBinding` (`Features/Settings/UserProfile+TouchingBinding.swift`), which skips no-op writes.
 
 ## Error Handling
 
-**Patterns:**
-- Errors are typed: `enum ImportError: Error` (`drinkpulse/Domain/DataTransfer/ImportError.swift`), `StartupError` thrown as typed throws (`throws(StartupError)` in `drinkpulse/Domain/Persistence/StoreOpenCoordinator.swift`).
-- Typed-throw functions are preferred for boundary code: `func open() throws(StartupError) -> ModelContainer`.
-- Errors that reach the user are surfaced via alerts or the startup error screen (`drinkpulse/Features/Shell/StartupErrorView.swift`, `drinkpulse/Features/Shell/StartupErrorScreenModel.swift`); they are not swallowed.
-- `try?` appears 38 times in production code. Accepted only when the failure is ignorable and a comment states why, e.g. `drinkpulse/Features/Settings/AppVersionInfo.swift` ("try? is fine: a missing build time only drops the second line; no user data involved") and `drinkpulse/DesignSystem/MetricTile.swift` (cancellable sleep). New `try?` without such a comment fails review.
-- `catch { ... }` blocks log and/or surface the error; example pattern in `drinkpulse/Features/Settings/DeleteAllData.swift`: step-wise do/catch, rollback on failure, snapshots discarded only after a successful save.
-- Force-unwraps do not appear in production logic. `try!` appears 22 times, all in preview or preview-data code: inside `#Preview` blocks (e.g. `drinkpulse/Features/Settings/Components/DataSection.swift`, `drinkpulse/Features/Dashboard/DashboardView+Previews.swift`), in preview helper types (`drinkpulse/Features/History/EditEventView.swift` `EditPreviewHost`), and in Debug-only preview data (`drinkpulse/Features/History/HistorySearchPreviewData.swift`, `drinkpulse/Features/AddDrink/DrinkTypeListView.swift` `previewContainer`). No `try!` is in shipping logic.
-- Empty `catch {}` is forbidden.
+- Typed errors, nested in the owning type where local (`StoreRollback.RollbackError`, `StoreStateFile.SaveError`). User-facing ones conform to `LocalizedError`:
 
-**Recommended pattern for new code:**
 ```swift
-do {
-    try context.save()
-} catch {
-    logger.error("Save failed: \(String(describing: type(of: error)), privacy: .public)")
-    // surface to the user through the view's alert state
-}
+// drinkpulse/Domain/DataTransfer/ImportError.swift
+enum ImportError: LocalizedError {
+    case unsupportedVersion(Int)
+    case decodeFailure(underlying: Error)
 ```
-Log the error category, never the record contents (see Logging).
+
+- Return an outcome enum from destructive flows (`DeleteAllData.Outcome`), and `rollback()` on a failed save.
+- UI actions: `do/catch`, restore the control state, show the state to the user, log (`Features/Settings/Components/ReminderRows.swift`, `enable()`).
+- `try?` is for ignorable failures, with a comment saying why (`Features/Settings/AppVersionInfo.swift`: `// try? is fine: a missing build time only drops the second line; no user data involved.`). Not every existing `try?` has that comment (for example `Features/Settings/Components/HealthSection.swift` fetch with `?? []`); add one in new code.
+- `try!` and `!` appear only in preview code and tests. No `fatalError` or `preconditionFailure` in the app target.
 
 ## Logging
 
-**Framework:** `os.Logger` (`import OSLog`). No `print(...)` in production code (checked: no matches under `drinkpulse/`).
+**Framework:** `os.Logger`, subsystem `com.drinkpulse.app`, one `category` per area. No `print` in the app target.
 
-**Conventions:**
-- Subsystem is always `"com.drinkpulse.app"`.
-- Category is per area. Categories in use: `persistence` (`drinkpulse/Domain/Persistence/StoreOpenCoordinator.swift`, also the fetch and dedupe helpers), `migration`, `startup` (`drinkpulse/drinkpulseApp.swift`), `performance`, `Shell` (`drinkpulse/Features/Shell/TabBarVisibility.swift`), `DeleteAllData` (`drinkpulse/Features/Settings/DeleteAllData.swift`), `EventActions`, `HealthService`, `NotificationActionHandler`, `Onboarding`, `ReminderService`, `WeeklySummaryService`, `ReminderSection` (`drinkpulse/Features/Settings/Components/ReminderRows.swift`), `WeeklySummarySection`, `HealthSection`.
-- Category casing is mixed: lowercase for the startup/persistence areas, PascalCase for the rest. New categories should use one style; PascalCase matches the majority of service and section loggers.
-- Declare as `private let log = Logger(...)` (file scope, `private nonisolated let` where used off the main actor), or `private static let logger` / `private let logger` on the type.
-- Never log drink contents, notes, body metrics, prices, or timestamps tied to a person. Log identifiers, counts, enum cases, and error categories. Interpolate user data only with default (`private`) privacy.
+```swift
+// drinkpulse/Features/Settings/DeleteAllData.swift
+    private static let logger = Logger(subsystem: "com.drinkpulse.app", category: "DeleteAllData")
+```
+
+- Log error type, counts and durations, not values:
+
+```swift
+logger.error("Delete all failed, rolled back: \(String(describing: type(of: error)))")
+logger.notice("Delete all done: \(events.count) events, health incomplete: \(healthIncomplete)")
+```
+
+- Mark `privacy: .public` only on non-user data (durations, counts, type names).
+- Several call sites log `error.localizedDescription` without a privacy marker (`Services/ReminderService.swift`, `Services/HealthService.swift`, `Services/WeeklySummaryService.swift`, `Features/Settings/Components/`). Prefer the error-type form in new code.
+- Debug-only performance signposts: `Diagnostics/ViewLoadLogger.swift` (`.dp_logViewLoad("Name")`).
+
+## User-Facing Strings
+
+- Catalog: `drinkpulse/Localizable.xcstrings`, English only.
+- Default form is `String(localized: "key")`.
+- Some SwiftUI sites pass the key straight to `Text` or `.navigationTitle` as `LocalizedStringKey` (`Features/Insights/YourDrinks/YourDrinksView.swift`, `TypesByMonthChart.swift`, `Features/History/Components/HistoryDayHeader.swift`). Use `String(localized:)` in new code.
+- `Domain/DataTransfer/DrinkControlImporter.swift` builds `"Row \(idx + 2): ..."` as a literal. Do not copy this.
 
 ## Comments
 
-**When to Comment:**
-- Doc comments (`///`) on every non-obvious type and on rule-bearing functions. Doc comments cite the governing rule or decision: `RiskLevel.limitTolerance` cites the owner decision date; `StoreOpenCoordinator` cites plan and requirement IDs (REC-03 … REC-06).
-- Test-only helpers document why they exist, e.g. `drinkpulseTests/Domain/Persistence/E2EStore.swift` (temp store directory opened through the production `StoreOpenEnvironment`, never touching Application Support).
-- Inline `//` comments explain why (a pitfall, an ordering constraint), not what. Example: `// Nothing is read or written while protected data is unavailable (Pitfall 6).`
-- File header comments are not used (AGENTS.md). Do not add license or author headers.
+- `///` doc comments are heavy and explain why: invariants, owner decisions and their dates, plan or decision IDs (`plan 0052, D0052-5`, `D11-29`), and audit IDs.
+- Apple API use records the source and availability in the doc comment (`Services/ProtectedDataService.swift`).
+- `// MARK: -` separates sections.
+- No `TODO` or `FIXME` in the app target.
 
-**JSDoc/TSDoc:** Not applicable. Use Swift `///` and `- Parameter:` / `- Returns:` only when a parameter's meaning is not clear from its label.
+## Function and Module Design
 
-## Function Design
+- Small computed properties and pure functions; derived values are never stored.
+- `guard` with early return for invalid input (`guard limitGrams > 0 else { return 0 }`).
+- Value types by default; classes for view models, SwiftData models, services and fakes.
+- No barrel files.
 
-**Size:** Keep functions short; extract helper types or `+Concern` extensions when a view model or service passes roughly 200 lines.
+## Views and Previews
 
-**Parameters:**
-- Dependencies are injected through initializer parameters with defaults pointing to production implementations, e.g. `ReminderService(center:defaults:)` (`drinkpulse/Services/ReminderService.swift`).
-- Pure calculations take explicit inputs (`density:`, `limitGrams:`, `now:`, `calendar:`) instead of reading globals. Time and calendar are injected (`var now: Date`, `var calendar: Calendar` on `DashboardViewModel`).
+- Add `#Preview` with mock data in an in-memory `ModelContainer`; include dark and AX5 variants for design-system views:
 
-**Return Values:**
-- Domain values are value types (`struct`/`enum`); return new values rather than mutating shared state.
-- Optional returns for "not found" (`sampleUUID(forEventUUID:) async throws -> UUID?`).
+```swift
+// drinkpulse/DesignSystem/BrandCardStyle.swift
+#Preview("Light") { BrandCardPreview() }
+#Preview("Dark") { BrandCardPreview().preferredColorScheme(.dark) }
+#Preview("AX5") { BrandCardPreview().dynamicTypeSize(.accessibility5) }
+```
 
-## Module Design
+- Views without any preview: `Features/Shell/TabBarVisibility.swift`, `Features/History/HistoryCalendarQueryView.swift`, `HistoryListQueryView.swift`, `EditEventDestination.swift`, `Components/DecoratedCalendar.swift`, `Header/HistoryPages.swift`, `Header/HistoryHeader.swift`.
+- Colors with contrast requirements are asset color sets (`DesignSystem/RiskLevel+Tone.swift`).
 
-**Exports:** Default internal access. Use `private` for helpers; `nonisolated` only where a type must cross isolation boundaries.
+## Test Hooks in Production Code
 
-**Persistence and state:**
-- SwiftData models: `ConsumptionEvent`, `DrinkTemplate`, `UserProfile` (`drinkpulse/Domain/`). Stored values are grams of pure alcohol (the unit of truth); derived values are computed, never stored.
-- Observation: `@Observable` only. `ObservableObject`, `@Published`, `@StateObject` do not appear anywhere in `drinkpulse/` (verified 2026-12-18) and must not be introduced.
-- Views query with `@Query` and mutate through `@Environment(\.modelContext)`. View models are `@MainActor` and receive plain values; they never own a `ModelContext`. No repository layer.
-- Previews: every SwiftUI view has `#Preview` with mock data, using an in-memory `ModelConfiguration(isStoredInMemoryOnly: true)`.
-
-**Barrel Files:** None. Import by module; there are no index files.
-
-**Splitting rules in use:**
-- View models split into `+Calculations`, `+Charts`, `+Formatting`, `+Pagination`, `+Announcement` extensions (`drinkpulse/Features/Insights/InsightsViewModel+*.swift`, `drinkpulse/Features/History/HistoryViewModel+Pagination.swift`).
-- Long enums/constants move to their own file: `drinkpulse/Features/AddDrink/DrinkTypePreset+SpiritPresets.swift`, `+FermentedPresets.swift`, `+MixedPresets.swift`.
-- Persistence is split by responsibility: `drinkpulse/Domain/Persistence/StoreOpenCoordinator.swift` + `+Failure.swift` + `+Preflight.swift`; storage checks live in `StoragePreflight.swift`.
-- Test-target suites are split the same way (see TESTING.md, "Naming").
-
-## Localization
-
-- All user-facing strings use `String(localized:)` (326 call sites in `drinkpulse/` as of 2026-12-18). English is the only supported language for new strings (AGENTS.md). The `Localizable.xcstrings` catalog lives at `drinkpulse/Localizable.xcstrings`.
-- `drinkpulseUITests/Features/Shell/PolishLocaleUITests.swift` checks locale independence only; it does not mean Polish is supported.
-- Do not match system-process UI by localized label in UI tests (see TESTING.md).
-
-## Accessibility
-
-- Every interactive element has an accessibility label; identifiers are dotted lowercase strings for UI tests.
-- Charts provide `accessibilityChartDescriptor` or summary text (`drinkpulse/Features/Insights/Components/AlcoholAreaChart+Accessibility.swift`, `WeekdayBarChart+Accessibility.swift`).
-- Motion goes through `drinkpulse/DesignSystem/WithMotion.swift` and `DPMotion.swift`, which honor Reduce Motion. Direct `withAnimation` calls exist in `drinkpulse/Features/Insights/InsightsView.swift` and `drinkpulse/Features/Onboarding/OnboardingView.swift`; do not add new direct calls in new views.
-
-## Known deviations (code vs. rules, as of 2026-12-18)
-
-- `@unchecked Sendable` in production: `drinkpulse/Services/UITestHealthStore.swift` and `drinkpulse/Services/UITestNotificationCenter.swift` (UI-test doubles selected by launch argument), and `drinkpulse/Services/NotificationScheduling.swift:11` (`extension UNUserNotificationCenter: @retroactive @unchecked Sendable {}`). These are known sites (`docs/DEVLOG.md`, line 20); `NotificationScheduling.swift` currently has no justification comment at the extension. AGENTS.md has no rule on `@unchecked Sendable` itself, but says strict-concurrency warnings are fixed at the source and never suppressed, so question any new occurrence.
-- `try!` is present in Debug/preview code outside `#Preview` blocks (see Error Handling). Not in shipping logic.
+- UI-test hooks live in `drinkpulse/UITestSeed*.swift` under `#if DEBUG`, with a Release stub of the same API where every flag is `false`.
+- Gate each new hook on a `-dp_...` launch argument and on `isActive` (`-dp_uitest`).
 
 ---
 
-*Convention analysis: 2026-12-18*
+*Convention analysis: 2026-12-22*
