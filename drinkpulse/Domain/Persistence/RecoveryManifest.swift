@@ -17,8 +17,8 @@ nonisolated struct RecoveryManifest: Codable, Equatable, Sendable {
     var createdBuild: BuildIdentity?
     var handledAt: Date?
 
-    /// A missing or undecodable manifest reads as an unhandled snapshot. Never writes, so the
-    /// owner's pre-v1.5 folders stay without a manifest.
+    /// A missing or undecodable manifest reads as an unhandled snapshot. Reading never writes, so
+    /// a folder from before v1.5 has no manifest until the user handles the copy.
     static func read(in folder: URL) -> RecoveryManifest {
         let url = folder.appendingPathComponent(fileName)
         guard let data = try? Data(contentsOf: url),
@@ -28,7 +28,8 @@ nonisolated struct RecoveryManifest: Codable, Equatable, Sendable {
         return manifest
     }
 
-    /// Atomic write. Only plan 14-04 calls it, and only for new evidence folders.
+    /// Atomic write. Two callers: the rollback for a new evidence folder (`StoreRollback`), and
+    /// `RecoveredCopyCatalog.markHandled` each time the user handles a copy.
     func write(to folder: URL) throws {
         try JSONEncoder().encode(self).write(to: folder.appendingPathComponent(Self.fileName), options: .atomic)
     }

@@ -46,21 +46,40 @@ nonisolated struct RecoveredCopyCatalog: Sendable {
     /// The main store file of a listed copy. A path is never built from an id that is not in the
     /// listing, so `..` or an absolute path cannot leave the root.
     func storeURL(for id: String) throws(RecoveredCopyError) -> URL {
-        guard entries().contains(where: { $0.id == id }) else { throw .notFound }
-        return mainStore(in: id)
+        mainStore(in: try listedFolder(id))
     }
 
-    func markHandled(_ id: String, at date: Date) throws {}
+    /// Starts the 30 days until `RecoveryRetention` may delete the copy. Every restore, export and
+    /// dismissal writes the date again (D-06). Creates the manifest of a folder without one.
+    func markHandled(_ id: String, at date: Date) throws {
+        let folder = try listedFolder(id)
+        var manifest = RecoveryManifest.read(in: folder)
+        manifest.handledAt = date
+        try manifest.write(to: folder)
+    }
 
-    func delete(_ id: String) throws {}
+    /// Removes the folder of a listed copy for good, and its read marker.
+    func delete(_ id: String) throws {
+        try ops.remove(listedFolder(id))
+        RecoveredReadMarker(root: root).end(id)
+    }
 
-    private func mainStore(in name: String) -> URL {
-        root.appendingPathComponent(name, isDirectory: true).appendingPathComponent(storeFileName)
+    private func listedFolder(_ id: String) throws(RecoveredCopyError) -> URL {
+        guard entries().contains(where: { $0.id == id }) else { throw .notFound }
+        return folder(named: id)
+    }
+
+    private func folder(named name: String) -> URL {
+        root.appendingPathComponent(name, isDirectory: true)
+    }
+
+    private func mainStore(in folder: URL) -> URL {
+        folder.appendingPathComponent(storeFileName)
     }
 
     private func entry(named name: String) -> RecoveredCopyEntry? {
-        guard ops.exists(mainStore(in: name)) else { return nil }
-        let manifest = RecoveryManifest.read(in: root.appendingPathComponent(name, isDirectory: true))
+        guard ops.exists(mainStore(in: folder(named: name))) else { return nil }
+        let manifest = RecoveryManifest.read(in: folder(named: name))
         guard manifest.kind != .evidence else { return nil }
         return RecoveredCopyEntry(id: name, setAsideAt: Self.date(fromName: name), handledAt: manifest.handledAt)
     }

@@ -93,10 +93,10 @@ nonisolated enum RecoveredCopyReader {
             let context = ModelContext(container)
             let events = try context.fetch(FetchDescriptor<ConsumptionEvent>()).map(ExportRecord.init(from:))
             let templates = try context.fetch(FetchDescriptor<DrinkTemplate>()).map(TemplateRecord.init(from:))
-            let profiles = try context.fetch(FetchDescriptor<UserProfile>()).map(ProfileRecord.init(from:))
+            let profile = try context.fetch(FetchDescriptor<UserProfile>()).max { $0.modifiedDate < $1.modifiedDate }
             return RecoveredRecords(
                 events: events, templates: templates,
-                profile: profiles.max { ($0.modifiedDate ?? .distantPast) < ($1.modifiedDate ?? .distantPast) },
+                profile: profile.map(ProfileRecord.init(from:)),
                 hasStoredIdentity: storeDigest != firstSchemaDigest
             )
         } catch {

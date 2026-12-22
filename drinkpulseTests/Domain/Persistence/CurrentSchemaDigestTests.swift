@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Testing
 @testable import drinkpulse
 
@@ -23,5 +24,13 @@ struct CurrentSchemaDigestTests {
             _ = CurrentSchemaDigest.read(schema: MigrationFixtures.liveSchema(), scratchRoot: scratch)
             #expect(harness.folders(in: scratch).isEmpty)
         }
+    }
+
+    /// `RecoveredCopyReader` fails its read on nil, so nil must mean "not known" and nothing else.
+    @Test func read_returnsNil_whenTheScratchFolderCannotBeMade() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("digest-\(UUID().uuidString)")
+        try Data().write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        #expect(CurrentSchemaDigest.read(schema: Schema(versionedSchema: SchemaV1.self), scratchRoot: file) == nil)
     }
 }

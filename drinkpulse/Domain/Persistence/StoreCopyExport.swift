@@ -33,11 +33,14 @@ nonisolated struct StoreFileCopyItem: Transferable, Equatable, Sendable {
 }
 
 nonisolated enum StoreCopyExport {
+    /// `RecoveredScratch.sweep` finds leftover folders by it.
+    static let folderPrefix = "StoreCopyExport-"
+
     /// One item per present store file, all sharing one `StoreCopyExport-<hex>` folder.
     static func items(
         for storeURL: URL, ops: StoreFileOps = .live, tempRoot: URL = FileManager.default.temporaryDirectory
     ) -> [StoreFileCopyItem] {
-        let folder = tempRoot.appendingPathComponent("StoreCopyExport-\(PreMigrationBackup.shortID())", isDirectory: true)
+        let folder = tempRoot.appendingPathComponent(folderPrefix + PreMigrationBackup.shortID(), isDirectory: true)
         return StoreFileSet(storeURL: storeURL).presentFiles(using: ops)
             .map { StoreFileCopyItem(sourceURL: $0, exportFolder: folder) }
     }
