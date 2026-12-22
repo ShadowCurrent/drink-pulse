@@ -256,7 +256,7 @@ Additional fields:
   shown so it stays stable across later unit-mode switches. Optional, default nil
   (additive lightweight migration; legacy events name via the current profile
   unit). Never edited after log time, never affects any calculation.
-- `price: Double?` — amount paid. Captured in Add/Edit.
+- `price: Double?` — amount paid, 0 to 1 000 000 000 (`PriceLimits`), never negative. Captured in Add/Edit.
 - `priceCurrency: String?` — ISO 4217 code the `price` was entered in (plan-0034).
   Persisted **with** the price so a stored amount is never reinterpreted when the
   user later changes `UserProfile.currency`. Optional, default nil (additive
@@ -532,9 +532,17 @@ The limits are far wider than what the forms offer; they keep out what would cra
 | Drink volume | above 0, at most 100 000 ml | the drink is not stored and counts as failed |
 | Drink strength (fraction) | 0...1 | the drink is not stored and counts as failed |
 | Drink quantity | 1...1000 | the drink is not stored and counts as failed |
+| Drink price | 0 to 1 000 000 000 (`PriceLimits`) | the drink is stored without price and currency; a newer record keeps the stored ones |
 | Template volume and strength | as for a drink | the template is skipped |
 | Body weight / weekly goal | 0...1000 kg / 0...10 000 g | the profile keeps its current value |
 | ABV precision | 1 or 5 permille | the profile keeps its current value |
+
+A value stored by an import before these limits existed (2026-12-22) stays in the store, and the app must open with it:
+- Grams that are not finite count as 0 (`ConsumptionEvent.alcoholGrams(density:)`).
+- Amounts become whole numbers through `Int(saturating:)`: not finite is 0, too large is the largest `Int`.
+- Totals count at most 1000 portions per log (`ConsumptionEvent.countedQuantity`).
+- Edit shows an unusable price as an empty field and Save removes it; Log Again does not copy it. Until then it still counts
+  in the spend total.
 
 ### Profile upsert rule
 

@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 Phase: 15 — Store recovery: restore and surfacing
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-22 - Completed quick task 261222-i7l: Import validation
+Last activity: 2026-12-22 - Completed quick task 261222-iza: Unusable stored values and negative price
 
 Progress: [████░░░░░░] 43%
 
@@ -305,6 +305,7 @@ Recent decisions affecting future work:
 | 261220-o00 | Unsaved changes protection in Add Drink and Edit Drink: finish the existing prototype | 2026-12-20 | b2a79d7d | [261220-o00-unsaved-changes-protection-in-add-drink-](./quick/261220-o00-unsaved-changes-protection-in-add-drink-/) |
 | 261220-umx | Search matches spelled-out umlauts (oe = ö) and letters like ł, with the bold part, in every name search | 2026-12-20 | b2e61177 | [261220-umx-search-matches-spelled-out-umlauts](./quick/261220-umx-search-matches-spelled-out-umlauts/) |
 | 261222-i7l | Import validation: JSON and CSV imports reject values that crash or distort the app | 2026-12-22 | d23bdc5d | [261222-i7l-import-validation](./quick/261222-i7l-import-validation/) |
+| 261222-iza | Unusable stored values do not crash the app; no negative price in forms or import | 2026-12-22 | dac7adfd | [261222-iza-stored-values-and-price](./quick/261222-iza-stored-values-and-price/) |
 
 ### Roadmap Evolution
 

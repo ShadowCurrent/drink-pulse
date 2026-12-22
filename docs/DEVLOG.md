@@ -7431,3 +7431,23 @@ before storing it. A volume of `inf`, `nan` or `1e300` used to be stored, and `D
 **Verification:** TDD, the first tests crashed the test process before the fix (exit tests do not exist on iOS). 110/110 green on
 the iPhone 18 Pro simulator, including `CSVImportUITests`, whose invalid row is now an infinite volume dated now. No build
 warnings. One fresh reviewer: no critical finding; the date limits come from the review. Not run: the full suite.
+
+## 2026-12-22 14:00 — Unusable stored values do not crash the app, no negative price
+
+**What:** Owner decisions after the import validation: make Today and Insights safe for values an earlier import already stored,
+and allow no negative price in the forms or through an import.
+
+**Decisions:**
+- **Calculation change:** `ConsumptionEvent.alcoholGrams(density:)` returns 0 when the result is not finite. Finite results are
+  unchanged. Infinity times 0 % is NaN, which traps in a chart scale. Calories use the new `Int(saturating:)`.
+- Totals count at most 1000 portions per log (`countedQuantity`), so a huge stored quantity cannot overflow a sum.
+- `PriceLimits` (0 to 1 000 000 000) is one rule for the forms and the import. Import drops only the price and its currency; a
+  newer record with such a price keeps the stored one. Rejected: adding the price to the note (it would change the user's text).
+- The price field drops a minus sign when it loses focus, and Save ignores it. Rejected: removing it while typing, through
+  `onChange` or a filtering binding. Both lost digits: "-1234" became "134".
+- Edit shows an unusable stored price as an empty field and Save removes it. Log Again does not copy it.
+
+**Verification:** TDD; the first tests crashed the process. 368/368 in the last regression run and 138/138 in the run before it
+(iPhone 18 Pro simulator), including `UnusableStoredAmountUITests`, which opens every tab and deletes the drink. No build warnings.
+One fresh reviewer: no critical finding; the NaN, quantity, Edit and Log Again points come from the review. Full suite: owner
+decided it is not needed. Open: backup export with an infinite volume, and a stored ABV precision of 0 (open-questions.md).

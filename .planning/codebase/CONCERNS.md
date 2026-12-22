@@ -24,7 +24,7 @@ Method: static reading of the working tree on branch `gsd/v1.5-reliability-harde
 ## Tech Debt
 
 **No value validation on import (highest priority):**
-- **Resolved 2026-12-22 for new imports** (quick 261222-i7l, `ImportValidation`). Values stored earlier are not repaired.
+- **Resolved 2026-12-22 for new imports** (quick 261222-i7l, `ImportValidation`). Values stored earlier no longer crash the app (quick 261222-iza).
 - Issue: Both importers put file values straight into the store. `DataImporter` checks only the bundle version and category. `DrinkControlImporter` checks only that the fields parse and `count >= 1`. `Double("nan")`, `Double("inf")`, `1e300` and negative numbers all parse. JSON `quantity`, `volumeMl`, `abv`, `bodyWeightKg`, `weeklyGoalGrams` and `abvPrecisionPermille` are not range-checked.
 - Files: `drinkpulse/Domain/DataTransfer/DataImporter.swift:42-86`, `drinkpulse/Domain/DataTransfer/DrinkControlImporter.swift:65-79`, `drinkpulse/Domain/DataTransfer/ProfileRecord.swift:30-40`
 - Impact: Wrong totals, and possible crashes (see Known Bugs).
@@ -76,7 +76,7 @@ Method: static reading of the working tree on branch `gsd/v1.5-reliability-harde
 All are found by code reading and are unverified at runtime.
 
 **Imported extreme values can crash the app on every launch:**
-- **Resolved 2026-12-22 for new imports** (quick 261222-i7l, `ImportValidation`). Values stored earlier are not repaired.
+- **Resolved 2026-12-22 for new imports** (quick 261222-i7l, `ImportValidation`). Values stored earlier no longer crash the app (quick 261222-iza).
 - Symptoms: Swift `Int(Double)` traps on infinity, NaN or an out-of-range value.
 - Files: `drinkpulse/Features/Dashboard/DashboardViewModel.swift:57` (shown at `drinkpulse/Features/Dashboard/DashboardView.swift:23`), `drinkpulse/Features/Insights/InsightsViewModel+HealthMetrics.swift:17`
 - Trigger: Import a CSV or backup with volume `inf` or `1e300` dated today (Today tab) or inside an Insights period. The value is persisted, so the crash repeats.
@@ -84,7 +84,7 @@ All are found by code reading and are unverified at runtime.
 - How SwiftData persists NaN was not checked.
 
 **Backup with `abvPrecisionPermille` 0 can trap in Add Drink:**
-- **Resolved 2026-12-22 for new imports** (quick 261222-i7l, `ImportValidation`). Values stored earlier are not repaired.
+- **Resolved 2026-12-22 for new imports** (quick 261222-i7l, `ImportValidation`). Values stored earlier no longer crash the app (quick 261222-iza).
 - Symptoms: `stride(from:through:by:)` requires a non-zero step.
 - Files: `drinkpulse/Features/AddDrink/DrinkTypePreset.swift:63-64`, `drinkpulse/Features/AddDrink/DrinkDetailInputView.swift:55`
 - Trigger: Restore an edited backup with that profile value, then open Add Drink step 2.
@@ -194,7 +194,7 @@ None is measured. Backlog L6 and `.claude/context/open-questions.md` cover part 
 ## Test Coverage Gaps
 
 **Invalid import input:**
-- **Resolved 2026-12-22 for new imports** (quick 261222-i7l, `ImportValidation`). Values stored earlier are not repaired.
+- **Resolved 2026-12-22 for new imports** (quick 261222-i7l, `ImportValidation`). Values stored earlier no longer crash the app (quick 261222-iza).
 - What's not tested: Non-finite, negative, huge or out-of-range values (no such case found).
 - Files: `drinkpulse/Domain/DataTransfer/`
 - Risk: Crash loop or corrupted totals.
