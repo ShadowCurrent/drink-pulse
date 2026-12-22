@@ -4,6 +4,12 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ---
 
+## Import validation: what is left (quick 261222-i7l, 2026-12-22)
+
+- `Int(...)` in `DashboardViewModel.todayCaloriesKcal` and `InsightsViewModel+HealthMetrics` still traps on a non-finite or huge
+  amount stored by an import before 2026-12-22. Make the conversion safe? Calculation code, so the owner decides.
+- The price of an imported drink is not checked: a negative or huge one distorts the spend total. Drop the price or reject the drink?
+
 ## Add Drink "Pure Alcohol" row in standard drinks (2026-12-21)
 
 The Today hero heading now names the display unit ("Standard drinks today", "Units today"). The Add Drink

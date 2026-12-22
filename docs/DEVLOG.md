@@ -7413,3 +7413,21 @@ One fresh reviewer: ready to keep, no critical or important findings. Applied tw
 now has priority `.required - 1`, so a shorter title row could never log an unsatisfiable constraint (it still beats the
 control's intrinsic 48 pt); `HistorySegmentBarFitUITests` also asserts the control keeps the 44 pt minimum hit target.
 Still green (2/2) on the iPhone 18 Pro simulator. Untested: iPad (the bar there is at least 50 pt tall).
+
+## 2026-12-22 13:20 — Import rejects values the app cannot use
+
+**What:** `DataImporter` (JSON backup) and `DrinkControlImporter` (CSV) check every drink against the new `ImportValidation`
+before storing it. A volume of `inf`, `nan` or `1e300` used to be stored, and `DashboardViewModel.todayCaloriesKcal` then trapped in
+`Int(...)`, on every launch while the drink was dated today. Found by the codebase map of the same day.
+
+**Decisions:**
+- Reject the drink and count it as failed (already shown in the result alert), rather than clamp it to a made-up value.
+- Limits far wider than the forms: volume above 0 to 100 000 ml (older rows hold several drinks in one volume), strength 0...1,
+  quantity 1...1000, date from 1900 to one day after now. An invalid template is skipped; an invalid profile value keeps the
+  current one, so one bad field does not lose the rest of the profile. ABV precision accepts only 1 and 5 (0 would trap in `stride`).
+- Error texts name the field, never the value.
+- Not changed: the `Int(...)` conversions themselves (calculation code needs owner approval), the price, values already stored.
+
+**Verification:** TDD, the first tests crashed the test process before the fix (exit tests do not exist on iOS). 110/110 green on
+the iPhone 18 Pro simulator, including `CSVImportUITests`, whose invalid row is now an infinite volume dated now. No build
+warnings. One fresh reviewer: no critical finding; the date limits come from the review. Not run: the full suite.

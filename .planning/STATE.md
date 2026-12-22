@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 Phase: 15 — Store recovery: restore and surfacing
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-20 - Completed quick task 261220-umx: Search matches spelled-out umlauts
+Last activity: 2026-12-22 - Completed quick task 261222-i7l: Import validation
 
 Progress: [████░░░░░░] 43%
 

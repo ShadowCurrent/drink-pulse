@@ -2,7 +2,16 @@
 
 _Update this file at the end of every session._
 
-## Quick task 261220-umx done: search matches spelled-out umlauts (2026-12-20)
+## Quick task 261222-i7l done: import validation (2026-12-22)
+
+Both importers reject values the app cannot use; a drink with an infinite volume used to crash Today on every launch. Limits in
+`docs/domain.md` ("Import limits"), decisions in `docs/DEVLOG.md`. Local commits, not pushed. The codebase map was redone the same day.
+
+- **Next:** Phase 15 (restore and surfacing): `/gsd-discuss-phase 15`.
+- The full suite was not run (proposed, owner decides). The import tests and `CSVImportUITests` are green.
+- Open: values stored by an earlier import, and the price (open-questions.md).
+
+## Earlier quick task: 261220-umx, search matches spelled-out umlauts (2026-12-20)
 
 Every name search and its bold part use `SearchTextMatcher`: "koest" finds "Köstritzer", "lomza" finds "Łomża". History matches the
 text in memory after a scope-only fetch. Rules in `docs/architecture.md`, decisions in `docs/DEVLOG.md`. Local commit, not pushed.
