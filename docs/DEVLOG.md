@@ -7504,3 +7504,26 @@ endless spinner. The code that could create a default profile is gone. Rules in 
 
 **Open:** the `textClipped` audit finding on the `MetricTile` title (also with a profile) is a strict expected failure until the owner decides;
 the accent label measures 4.45 to 4.51:1 in Light and about 3.0:1 in Dark (open-questions.md). 15-01 still waits for the container copy.
+
+## 2026-12-22 22:10 — A recovered copy can be read safely (15-01)
+
+**What:** The reading layer for restore. The app can list the copies in `RecoveredStores/`, read one through the migration plan on a
+scratch copy into plain values, mark it as handled and delete it. No screen uses it yet; that is 15-03. ADR 0018 is written, status Proposed.
+
+**Decisions:**
+- No real recovered copy exists. The owner's container has no `RecoveredStores` folder and there is no other phone. The cause is not known.
+  With the owner's approval the rehearsal used the pre-migration backup and the live store instead: both opened, 218 and 219 drinks, all with
+  stored uuids. This proves reading at the current schema. It does not prove a migration of real data from an older schema.
+- D-21 and D-23 changed with it: in 15-05 the full restore is rehearsed on the simulator with the backup placed as a recovered copy. On the
+  iPhone the owner checks only that the app works normally and shows no recovery card. The container copy stays with the owner until that
+  acceptance and is then deleted (D-22).
+- Rows of the first schema get a uuid derived from their content, and the owner accepted the content match for these rows only.
+- The first schema is recognised by its model-version digest. Rejected: the version identifiers, as the plan said. Production stores always
+  carry 1.0.0, so every real copy would have lost its stored uuids. An unreadable digest fails the read; the app does not guess.
+- A file marks the copy during its read, because an unknown stored enum value ends the process. Rejected: `UserDefaults`, which reaches the
+  disk later. If the app is closed during a read, the copy shows as unreadable until the user tries again.
+
+**Verification:** TDD for three tasks, red runs in `15-01-SUMMARY.md`. 134/134 scoped unit tests on the iPhone 18 Pro simulator, 100 % line
+coverage of the new files, no compiler warnings. Full suite not run (proposed, owner decides).
+
+**Open:** the independent review of 15-01; the full-suite decision.

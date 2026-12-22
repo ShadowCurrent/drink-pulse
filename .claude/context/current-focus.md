@@ -9,7 +9,13 @@ facts in `15-RESEARCH.md`. Executed by gsd-executor subagents (owner, 2026-12-22
 
 - **Done: 15-02 (no profile).** Without a profile the app shows grams and no limits, and offers one short profile sheet. Rules in
   `docs/domain.md`, results in `15-02-SUMMARY.md`. Local commits, not pushed.
-- **Next: 15-01.** It waits for the owner's copy of the app container (D-23): does the real snapshot open at all.
+- **Done: 15-01 (reading layer).** The app can list, read, mark as handled and delete a recovered copy; no screen uses it yet. ADR 0018 is
+  Proposed. Results in `15-01-SUMMARY.md`. Local commits, not pushed. **Wave 1 is complete.**
+- **Next: wave 2, 15-03** (restore by merging, recovered-data screen). The content match is accepted for rows without a stored uuid only
+  (`RecoveredRecords.assignedIdentity`).
+- **Changed with the owner's approval (D-21, D-23):** no real recovered copy exists. In 15-05 the full restore is rehearsed on the simulator
+  with the pre-migration backup placed as a recovered copy. On the iPhone there is nothing to restore; the owner checks there only that the
+  app works normally and shows no recovery card. The container copy stays with the owner until the acceptance in 15-05, then it is deleted (D-22).
 - Owner: look at Today, Insights and Settings without a profile; check 19.7 g, 13.0 g and 12.6 g by hand; decide the audit findings
   (open-questions.md) and the full-suite run (recommended: many test classes and a shared Domain type changed).
 

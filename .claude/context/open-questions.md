@@ -197,9 +197,8 @@ owner to peak 4.5 x / persistent 3 x the store size, preflight 4.5 x.
 **Still open:**
 - **Release blocker:** the real support address for "Email the developer" (14-03 placeholder).
 - **Release blocker:** set the App Store ID constant; until then Check for update is hidden.
-- Does the owner's pre-v1.5 snapshot open with the current `MigrationPlan`? It may come from an in-place schema amendment.
-  Checked first in Phase 15, on a copy (15-CONTEXT D-23).
-- Restoring a pre-v1.5 `RecoveredStores/` snapshot from the app (Phase 15).
+- Restoring a recovered copy from the app (Phase 15). The owner's pre-v1.5 snapshot no longer exists (2026-12-22, cause not known), so
+  the migration of real data from an older schema stays unproven; only synthetic fixtures cover it.
 - Not observed on a device (the six owner checks passed on 2026-12-19, 14-UAT.md): Save a Copy with all
   three store files (works on the simulator since 2026-12-19) and opening the real store after an unlock.
 - Deferred minors from the 14-04 and 14-05 final reviews (14-04-SUMMARY.md, 14-05-SUMMARY.md,
