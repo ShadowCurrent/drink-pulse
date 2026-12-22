@@ -110,6 +110,8 @@ enum UITestSeed {
         )
         if !noProfile { context.insert(profile) }
 
+        if recovery != nil { return seedRecoveryLiveDrinks(into: context) }
+
         if seedMultiDayFixture {
             seedMultiDayEvents(into: context)
             return

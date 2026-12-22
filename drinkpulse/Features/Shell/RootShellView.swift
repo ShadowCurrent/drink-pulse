@@ -16,6 +16,8 @@ struct RootShellView: View {
     @State private var logPulse: LogPulse?
     @State private var warmTapArmed = UITestSeed.armWarmWeeklySummaryTap
     @State private var hasEnteredBackground = false
+    /// Recovered copies, above every screen that shows them. Read after the first frame.
+    @State private var recoveredData = RecoveredDataModel.live()
     /// First run: onboarding is a full-screen cover over the shell (D0048-1).
     @State private var showsOnboarding = Self.startsWithOnboarding
     /// False while the first-run cover is up; Today's entrance plays when it turns true (D0048-12).
@@ -117,6 +119,7 @@ struct RootShellView: View {
                 selectedTab = .insights
             }
         }
+        .task { await recoveredData.start() }
         .modifier(shellEnvironment)
     }
 
@@ -130,6 +133,7 @@ struct RootShellView: View {
             firstRunRevealed: firstRunRevealed,
             addDrink: AddDrinkAction { showAddDrink = true },
             drinkLogged: DrinkLoggedAction { playLogFeedback(for: $0) },
+            recoveredData: recoveredData,
             replayOnboarding: OnboardingReplayAction(action: replayOnboarding)
         )
         #else
@@ -137,7 +141,8 @@ struct RootShellView: View {
             modelContext: modelContext, healthService: healthService,
             firstRunRevealed: firstRunRevealed,
             addDrink: AddDrinkAction { showAddDrink = true },
-            drinkLogged: DrinkLoggedAction { playLogFeedback(for: $0) }
+            drinkLogged: DrinkLoggedAction { playLogFeedback(for: $0) },
+            recoveredData: recoveredData
         )
         #endif
     }

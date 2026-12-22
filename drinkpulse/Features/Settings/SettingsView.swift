@@ -12,6 +12,8 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Group {
+                RecoveredDataSection()
+
                 if let profile = profiles.first {
                     ProfileSection(profile: profile)
                     GuidelineSection(profile: profile)
@@ -36,6 +38,8 @@ struct SettingsView: View {
             .brandRowBackground()
         }
         .brandListBackground()
+        // Outside of the rows: the pushed screen stays when handling the copy removes its row.
+        .navigationDestination(for: RecoveredDataRoute.self) { $0.destination }
         .sheet(isPresented: $showsProfileSetup) { ProfileSetupSheet() }
         .brandNavigationTitle("tab.settings")
         .dp_logViewLoad("Settings")

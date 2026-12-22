@@ -36,6 +36,9 @@ struct RecoveredCopyState: Identifiable {
         if case .readable(let records) = content { records } else { nil }
     }
 
+    /// The screen has nothing to show yet: no comparison was tried since the content is known.
+    var needsPreview: Bool { records != nil && preview == nil && result == nil && status == nil }
+
     /// An empty copy is shown nowhere and stays on disk (D-09).
     var isListed: Bool {
         guard content != nil, !isDeleted else { return false }

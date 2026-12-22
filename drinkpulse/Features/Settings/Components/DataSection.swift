@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 
 struct DataSection: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.recoveredData) private var recoveredData
     @Query private var profiles: [UserProfile]
 
     @State private var showDPImporter = false
@@ -38,6 +39,10 @@ struct DataSection: View {
                 }
             } label: {
                 Label(String(localized: "settings.data.importDC"), systemImage: "square.and.arrow.down.fill")
+            }
+            // Handled copies, until they are deleted (D-07).
+            ForEach(recoveredData?.handled ?? []) { copy in
+                RecoveredCopyRow(copy).accessibilityIdentifier("settings.recoveredData.handled")
             }
         } header: {
             Text(String(localized: "settings.section.data"))

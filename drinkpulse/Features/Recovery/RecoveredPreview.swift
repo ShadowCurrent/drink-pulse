@@ -45,6 +45,8 @@ nonisolated extension RecoveredPreview {
     }
 
     private static func offer(of plan: MergePlan) -> Offer {
-        .nothing
+        if !plan.newDrinks.isEmpty { return .drinks(plan.newDrinks.count) }
+        if plan.newProfile != nil { return .profile }
+        return plan.newTemplates.isEmpty ? .nothing : .templates
     }
 }

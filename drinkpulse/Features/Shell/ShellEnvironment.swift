@@ -14,6 +14,7 @@ struct ShellEnvironment: ViewModifier {
     let firstRunRevealed: Bool
     let addDrink: AddDrinkAction
     let drinkLogged: DrinkLoggedAction
+    let recoveredData: RecoveredDataModel?
     #if DEBUG
     let replayOnboarding: OnboardingReplayAction
     #endif
@@ -25,6 +26,7 @@ struct ShellEnvironment: ViewModifier {
             .environment(\.firstRunRevealed, firstRunRevealed)
             .environment(\.addDrink, addDrink)
             .environment(\.drinkLogged, drinkLogged)
+            .environment(\.recoveredData, recoveredData)
         #if DEBUG
         injected.environment(\.replayOnboarding, replayOnboarding)
         #else

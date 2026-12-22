@@ -15,9 +15,14 @@ final class RecoveredDataModel {
     @ObservationIgnored let catalog: RecoveredCopyCatalog?
     @ObservationIgnored let now: () -> Date
     @ObservationIgnored let announce: (AttributedString) -> Void
+    /// The copies whose screen is visible now.
+    @ObservationIgnored var visibleScreens: Set<String> = []
     @ObservationIgnored private let loader: RecoveredCopyLoader?
     @ObservationIgnored private let scratchRoot: URL
+    @ObservationIgnored private var hasStarted = false
+    @ObservationIgnored private var isReading = false
 
+    /// Without a catalog there are no copies.
     init(
         catalog: RecoveredCopyCatalog?, loader: RecoveredCopyLoader?, scratchRoot: URL = .temporaryDirectory,
         now: @escaping () -> Date = { .now },
@@ -30,8 +35,10 @@ final class RecoveredDataModel {
         self.announce = announce
     }
 
-    var unhandled: [RecoveredCopyState] { [] }
-    var handled: [RecoveredCopyState] { [] }
+    /// Copies the user has not restored, exported or dismissed yet.
+    var unhandled: [RecoveredCopyState] { copies.filter { $0.isListed && $0.entry.handledAt == nil } }
+
+    var handled: [RecoveredCopyState] { copies.filter { $0.isListed && $0.entry.handledAt != nil } }
 
     func state(_ id: String) -> RecoveredCopyState? { copies.first { $0.id == id } }
 
@@ -40,6 +47,47 @@ final class RecoveredDataModel {
         change(&copies[index])
     }
 
-    func start() async {}
-    func reload() async {}
+    func forget(_ id: String) { copies.removeAll { $0.id == id } }
+
+    // MARK: - Reading
+
+    /// Lists and reads the copies, once per process. The sweep must come before the first read,
+    /// because it removes every scratch folder.
+    func start() async {
+        guard !hasStarted, catalog != nil else { return }
+        hasStarted = true
+        let scratchRoot = scratchRoot
+        await Task.detached(priority: .utility) { RecoveredScratch.sweep(tempRoot: scratchRoot) }.value
+        await reload()
+    }
+
+    /// Lists again: a missing copy goes away, and a new one is read.
+    func reload() async {
+        guard let catalog else { return }
+        copies = catalog.entries().map { entry in
+            guard var known = state(entry.id) else { return RecoveredCopyState(entry: entry) }
+            known.entry = entry
+            return known
+        }
+        await readPendingCopies()
+    }
+
+    /// One read at a time, as `RecoveredCopyLoader` requires. A call during a read returns at once;
+    /// the running loop finds the new work.
+    func readPendingCopies() async {
+        guard !isReading, let loader else { return }
+        isReading = true
+        defer { isReading = false }
+        while let next = copies.first(where: { $0.pendingRead != nil }) {
+            let id = next.id
+            let retrying = next.pendingRead == .retry
+            update(id) { $0.activity = .reading }
+            let content = await Task.detached(priority: .utility) { loader.load(id, retrying: retrying) }.value
+            update(id) {
+                $0.content = content
+                $0.pendingRead = nil
+                $0.activity = nil
+            }
+        }
+    }
 }

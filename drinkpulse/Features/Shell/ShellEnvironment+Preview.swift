@@ -11,6 +11,7 @@ extension ShellEnvironment {
             firstRunRevealed: true,
             addDrink: AddDrinkAction(),
             drinkLogged: DrinkLoggedAction(),
+            recoveredData: nil,
             replayOnboarding: OnboardingReplayAction(action: {})
         )
     }
