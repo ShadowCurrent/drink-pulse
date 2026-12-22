@@ -74,6 +74,7 @@ Full detail: `.planning/milestones/v1.4-ROADMAP.md`
 - [x] **Phase 13: UI-test stabilization** - Every failing or flaky L3 UI test classified and fixed or exempted with a stated reason; system UI matched by identifier (completed 2026-12-11)
 - [x] **Phase 14: Store recovery hardening: safety net** - No automatic move-aside; classifier, pre-migration backup with rollback, persistent recovery state, retry and disk policy, blocking screen (completed 2026-12-20)
 - [ ] **Phase 15: Store recovery: restore and surfacing** - Recovery notice, snapshot preview, merge restore, export, OBS-C empty state, profile consistency, Delete All Data cleanup
+- [ ] **Phase 15.1: Automatic local backups** (INSERTED) - Rotating, verified JSON backups that the Phase 15 screens can restore
 - [ ] **Phase 16: Apple Health write reliability** - Save failures caught and logged by category, interleaved update/remove proven safe, explicit removal of all DrinkPulse samples
 - [ ] **Phase 17: SchemaV6 consumption-date index** - `SchemaV6` with a `MigrationStage` adds the `consumptionDate` index; fresh and upgraded installs match
 - [ ] **Phase 18: Dashboard flash after Add Drink** - Flash cause measured on a device (or filed with Apple) and no visible flash on the owner's device
@@ -199,12 +200,25 @@ Plans:
 **Depends on**: Phase 13, Phase 14
 **Requirements**: REC-07, REC-08, REC-09, REC-10, REC-12, REC-13, REC-14
 **Success Criteria** (what must be TRUE):
-  1. While unhandled recovered data exists, the Dashboard shows a non-modal recovery card and Settings shows a recovered-data section; neither appears once the data is handled.
+  1. While unhandled recovered data exists, the Dashboard shows a non-modal recovery card and Settings shows a recovered-data section; neither appears once the data is handled. A quiet row in the Settings Data section stays until the 30-day expiry (15 D-07).
   2. User can open a recovered snapshot and see the number of drinks, the date range, and how many are new versus already present, before restoring.
   3. User can restore a snapshot by merging it (deduplicated by `uuid`, nothing overwritten) and then sees a summary of what was restored and skipped; user can also export the snapshot as a backup file.
   4. Settings without a user profile shows an explicit state instead of an endless spinner (OBS-C), and after a recovery or restore the onboarding flag and profile agree, with no guideline numbers computed from a profile the user did not set or restore.
   5. Delete All Data also removes recovery snapshots and pre-migration backups.
-**Owner decisions (discuss-phase)**: D4 (profile after recovery: placeholder vs explicit repair; C5), D9 (if not settled in Phase 14), D10 (navigation context for the card and the section), D11 (ADR-0012 vs Delete All Data onboarding flag), D12 (accept loss of the event-to-template link on restore), D15 (owner's real `RecoveredStores/` snapshot as the device acceptance fixture).
+**Owner decisions (discuss-phase)**: settled 2026-12-22 in `15-CONTEXT.md`: D4, D10, D11, D12 and D15 (D9 was settled in Phase 14).
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 15.1: Automatic local backups (INSERTED)
+**Goal**: A corrupt store, an in-place schema amendment or a failed migration cannot cost the user their history, because a recent backup in a store-independent format exists on the device and can be merged back. Reuses the Phase 15 preview, merge and summary.
+**Depends on**: Phase 15
+**Requirements**: REC-17
+**Success Criteria** (what must be TRUE):
+  1. The app writes a periodic JSON backup into its own folder without a user action and without a network request.
+  2. A new backup is proven to decode before an older good one is rotated out.
+  3. User can preview an automatic backup and restore it by merging, with the Phase 15 screens and rules.
+  4. Delete All Data removes the automatic backups.
+**Owner decisions (discuss-phase)**: how often to back up, how many copies to keep, and whether the `corruptFile` blocking screen offers a restore from the latest backup (14-CONTEXT "Deferred Ideas").
 **Plans**: TBD
 **UI hint**: yes
 
@@ -222,7 +236,7 @@ Plans:
 
 ### Phase 17: SchemaV6 consumption-date index
 **Goal**: History and Insights date queries are backed by an index on `ConsumptionEvent.consumptionDate`, delivered as a new `SchemaV6` and `MigrationStage` with all data preserved. Runs strictly after both recovery phases because the pre-migration backup, rollback and restore must ship before any device runs a new schema; uses the Phase 12 hash and migration guards.
-**Depends on**: Phase 12, Phase 14, Phase 15
+**Depends on**: Phase 12, Phase 14, Phase 15, Phase 15.1
 **Requirements**: IDX-01, IDX-02
 **Success Criteria** (what must be TRUE):
   1. A store from the previous schema version opens through the V6 plan without recovery, and the SQLite schema shows an index on the `consumptionDate` column with every row and sampled value unchanged.
@@ -245,7 +259,7 @@ Plans:
 ## Progress
 
 **Execution Order:**
-12 → 13 → 14 → 15 → 17 → 18, with 16 able to run in parallel with 14 and 15.
+12 → 13 → 14 → 15 → 15.1 → 17 → 18, with 16 able to run in parallel with 14 and 15.
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
@@ -253,6 +267,7 @@ Plans:
 | 13. UI-test stabilization | v1.5 | 15/15 | Complete    | 2026-12-11 |
 | 14. Store recovery hardening: safety net | v1.5 | 5/5 | Complete    | 2026-12-20 |
 | 15. Store recovery: restore and surfacing | v1.5 | 0/TBD | Not started | - |
+| 15.1. Automatic local backups | v1.5 | 0/TBD | Not started | - |
 | 16. Apple Health write reliability | v1.5 | 0/TBD | Not started | - |
 | 17. SchemaV6 consumption-date index | v1.5 | 0/TBD | Not started | - |
 | 18. Dashboard flash after Add Drink | v1.5 | 0/TBD | Not started | - |

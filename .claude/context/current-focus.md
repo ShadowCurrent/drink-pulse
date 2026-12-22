@@ -2,12 +2,18 @@
 
 _Update this file at the end of every session._
 
+## Phase 15 discussed: restore and surfacing (2026-12-22)
+
+The owner decisions are in `.planning/phases/15-store-recovery-restore-and-surfacing/15-CONTEXT.md`. Phase 15.1 (automatic
+local backups, REC-17) is approved and in the roadmap.
+
+- **Next:** `/gsd-plan-phase 15`. First check: does the owner's snapshot open at all, on a copy (D-23).
+
 ## Quick task 261222-iza done: stored bad values and negative price (2026-12-22)
 
 Today, Insights, Your Drinks and History open with an unusable amount stored by an earlier import, and the drink can be deleted.
 No form and no import stores a negative price. Rules in `docs/domain.md`, decisions in `docs/DEVLOG.md`. Local commits, not pushed.
 
-- **Next:** Phase 15 (restore and surfacing): `/gsd-discuss-phase 15`.
 - The backup leaves out a drink with an infinite volume and says so (quick 261222-o0p).
 - Full suite: not needed (owner decision).
 - A stored ABV precision other than 1 or 5 works as 5 (quick 261222-o5y).
@@ -22,7 +28,6 @@ Both importers reject values the app cannot use; a drink with an infinite volume
 Every name search and its bold part use `SearchTextMatcher`: "koest" finds "Köstritzer", "lomza" finds "Łomża". History matches the
 text in memory after a scope-only fetch. Rules in `docs/architecture.md`, decisions in `docs/DEVLOG.md`. Local commit, not pushed.
 
-- **Next:** Phase 15 (restore and surfacing): `/gsd-discuss-phase 15`.
 - The full suite was not run (proposed, owner decides). All unit tests and the scoped UI classes are green.
 - Open: search speed on a device with a large history (open-questions.md).
 
@@ -32,7 +37,6 @@ Add Drink keeps a draft until the sheet closes, and closing it, or leaving Edit 
 that is put back does not ask. Edit Drink stores untouched fields exactly as they were. Rules in `docs/architecture.md`, decisions
 in `docs/DEVLOG.md`. Local commits, not pushed. Scoped tests green.
 
-- **Next:** Phase 15 (restore and surfacing): `/gsd-discuss-phase 15`.
 - Follow-up the same evening: in Dark Mode the Add Drink sheet takes a weaker tint, so its rows stand out (DEVLOG 21:05).
 - The full suite was not run (recommended, owner decides). The Add and Edit Drink audits and `DrinkServingRowsUITests` are green.
 - Open: VoiceOver escape gesture on a device (open-questions.md).
@@ -43,7 +47,6 @@ Code review, all unit tests (before the last fixes) and verification are done; U
 fixed test-first on 2026-12-19: an empty open after a lost rollback, a silent failure of "Save a Copy to Files", and the
 loss of an older backup while the state file is unreadable. Details in `docs/DEVLOG.md`. Local commits, not pushed.
 
-- **Next:** Phase 15 (restore and surfacing): `/gsd-discuss-phase 15`.
 - The full suite was not run (owner: unit tests only); recommended before the milestone closes.
 - Release blockers: support address and App Store ID (open-questions.md).
 
@@ -113,7 +116,7 @@ last stage is rolled back. ADR-0017, architecture, requirement and roadmap amend
 
 - **Done 2026-12-19:** UAT 29 of 29, device checks included.
 - **Next:** the phase verifier (14-VERIFICATION.md), full-suite decision, then Phase 15 (recovered-data UI).
-- **Open:** support address and App Store ID constant (release blockers); REC-17 and Phase 15.1 approval.
+- **Open:** support address and App Store ID constant (release blockers).
 
 ## Historical: v1.5 Phase 14, 14-04 (2026-12-12)
 

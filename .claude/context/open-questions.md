@@ -197,7 +197,8 @@ owner to peak 4.5 x / persistent 3 x the store size, preflight 4.5 x.
 **Still open:**
 - **Release blocker:** the real support address for "Email the developer" (14-03 placeholder).
 - **Release blocker:** set the App Store ID constant; until then Check for update is hidden.
-- REC-17 and Phase 15.1 await owner approval (14-CONTEXT "Deferred Ideas").
+- Does the owner's pre-v1.5 snapshot open with the current `MigrationPlan`? It may come from an in-place schema amendment.
+  Checked first in Phase 15, on a copy (15-CONTEXT D-23).
 - Restoring a pre-v1.5 `RecoveredStores/` snapshot from the app (Phase 15) and the onboarding /
   missing-profile case (OBS-C).
 - Not observed on a device (the six owner checks passed on 2026-12-19, 14-UAT.md): Save a Copy with all

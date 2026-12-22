@@ -7472,3 +7472,15 @@ anything other than 1 or 5 (owner decision).
 
 **Verification:** TDD, 134/134 scoped tests on the iPhone 18 Pro simulator, including a UI test with a stored 0. No build warnings.
 Full suite not run.
+
+## 2026-12-22 17:45 — Phase 15 discussed, Phase 15.1 approved
+
+**What:** Owner decisions for restore and surfacing (`15-CONTEXT.md`). REC-07 clarified, REC-17 and Phase 15.1 added. No code changed.
+
+**Decisions:**
+- Full scope, although no production path creates a snapshot on purpose since Phase 14: Phase 15.1 will feed the same screens.
+- Restore only adds missing drinks; the current record always stays. Rejected: last-writer-wins as in the import.
+- Without a profile the app shows drinks and grams, no limits, and asks for the profile. Rejected: a default profile, a blocking window.
+- Delete All Data will delete the profile and show onboarding again (ADR-0012). Rejected: keeping the reset to default values.
+
+**Open:** the owner's snapshot may not open with the current migration plan; checked first, on a copy (D-23).

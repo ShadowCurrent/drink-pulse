@@ -27,6 +27,7 @@ Requirements for this milestone. Each maps to a roadmap phase.
   - Interpretation (Phase 14 D-07): if free space after the rollback is below max(4.5 x store size, 50 MB), the marker kind is outOfSpace and the same build may retry once; otherwise the kind is migrationFailed and the build is blocked until a new build. Failed files are kept as evidence only when the failed migration changed the live store; an unchanged store gets the marker only.
 - [x] **REC-06**: Recovery state is stored on disk and survives a killed process and a failed second open, so no recovery event is ever lost silently
 - [ ] **REC-07**: While recovered data exists that the user has not handled, a non-modal notice is shown (Dashboard card and a Settings section)
+  - Clarification (Phase 15 D-07): after the data is handled, a quiet row with the deletion date stays in the Settings Data section until the 30-day expiry. A snapshot that opens and holds no data is not shown (D-09).
 - [ ] **REC-08**: User can preview a recovered snapshot before restoring it (number of drinks, date range, how many are new and how many already exist)
 - [ ] **REC-09**: User can restore a recovered snapshot by merging it into current data (deduplicated by `uuid`, nothing overwritten) and sees a summary of what was restored and skipped
 - [ ] **REC-10**: User can export a recovered snapshot as a backup file
@@ -38,6 +39,7 @@ Requirements for this milestone. Each maps to a roadmap phase.
   - Amendment (owner, 2026-12-11): Check for update appears only once an App Store ID constant is set; until then the newer-store variant shows text only (update the app).
 - [x] **REC-16**: Each failure class (not enough space, device locked, failed migration, corrupt file, newer store) has a defined retry policy, manual Retry or an automatic retry and when (decided in discuss-phase); repeated attempts never add persistent disk usage (one backup per source schema version, only the latest failed copy kept); free space is checked before a migration against a bound of 2–3× the store size (exact factor decided in discuss-phase), and a test proves peak disk usage during migration and repeated retries stays within that bound
   - Interpretation (Phase 14 D-05, D-18; bounds amended by the owner 2026-12-13 after the 14-05 measurement): one verified pre-migration backup is kept (single latest copy) and only the latest failed-migration evidence folder; the free-space bound before a migration is max(4.5 x store size, 50 MB); a test proves peak extra disk usage during migration and repeated retries stays within 4.5 x store size and persistent extra usage within 3 x store size (an evidence folder holds the migrated store with its -wal, measured about 1.6 x store size). The test counts files under the store directory only; files SQLite or SwiftData write elsewhere and growth shorter than one 2 ms sample are not measured.
+- [ ] **REC-17**: The app keeps automatic local backups in the JSON backup format, independent of the store format and schema version; a new backup is verified before an older one is rotated out; the user can restore one by merging it (as in REC-09); Delete All Data removes them (owner-approved 2026-12-22)
 
 ### Apple Health
 
@@ -110,6 +112,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | REC-12 | Phase 15 | Pending |
 | REC-13 | Phase 15 | Pending |
 | REC-14 | Phase 15 | Pending |
+| REC-17 | Phase 15.1 | Pending |
 | HLTH-01 | Phase 16 | Pending |
 | HLTH-02 | Phase 16 | Pending |
 | HLTH-03 | Phase 16 | Pending |
@@ -119,10 +122,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FLASH-02 | Phase 18 | Pending |
 
 **Coverage:**
-- v1 requirements: 30 total
-- Mapped to phases: 30
+- v1 requirements: 31 total
+- Mapped to phases: 31
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-06*
-*Last updated: 2026-12-06 after v1.5 roadmap creation (traceability mapped)*
+*Last updated: 2026-12-22 after the Phase 15 discussion (REC-07 clarified, REC-17 added)*
