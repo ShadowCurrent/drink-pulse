@@ -12,6 +12,10 @@ struct RecoveredDataView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query private var profiles: [UserProfile]
     @State private var hasAppeared = false
+    @State private var backup: BackupExport?
+    @State private var isExportingBackup = false
+    @State private var files: [StoreFileCopyItem] = []
+    @State private var isSavingFiles = false
 
     private var copy: RecoveredCopyState? { model?.state(id) }
 
@@ -25,12 +29,16 @@ struct RecoveredDataView: View {
             .onChange(of: copy?.needsPreview) { _, needed in if needed == true { refresh() } }
             // The profile sheet or an import changed what a restore would do.
             .onChange(of: profiles.isEmpty) { refresh() }
+            .background { backupExporter }
+            .background { fileExporter }
             .sensoryFeedback(trigger: copy?.result) { old, new in old == nil && new != nil ? .success : nil }
     }
 
     @ViewBuilder private var content: some View {
-        if let copy, let shown = RecoveredDataForm.Content(copy) {
-            RecoveredDataForm(content: shown, restore: restore)
+        if let copy, let unreadable = RecoveredUnreadableView(copy, actions: actions) {
+            unreadable
+        } else if let copy, let shown = RecoveredDataForm.Content(copy) {
+            RecoveredDataForm(content: shown, actions: actions)
         } else {
             RecoveredLoadingView()
         }
@@ -43,9 +51,63 @@ struct RecoveredDataView: View {
 
     private func refresh() { model?.refreshPreview(id, in: context) }
 
-    private func restore() {
-        withMotion(reduceMotion: reduceMotion) {
-            _ = model?.restore(id, in: context, reduceMotion: reduceMotion)
+    // MARK: - Actions
+
+    private var actions: RecoveredCopyActions {
+        RecoveredCopyActions(
+            restore: { animated { _ = $0.restore(id, in: context, reduceMotion: reduceMotion) } },
+            export: {
+                animated { backup = $0.prepareExport(id) }
+                isExportingBackup = backup != nil
+            },
+            saveFiles: {
+                animated { files = $0.prepareFileCopy(id) ?? [] }
+                isSavingFiles = !files.isEmpty
+            },
+            retry: { Task { await model?.retry(id) } },
+            dismiss: { close(after: { $0.dismiss(id) }) },
+            delete: { close(after: { $0.delete(id) }) }
+        )
+    }
+
+    private func animated(_ change: (RecoveredDataModel) -> Void) {
+        guard let model else { return }
+        withMotion(reduceMotion: reduceMotion) { change(model) }
+    }
+
+    /// Goes back one level when the action succeeded; otherwise the screen shows the failure.
+    private func close(after action: (RecoveredDataModel) -> Bool) {
+        var succeeded = false
+        animated { succeeded = action($0) }
+        if succeeded { dismiss() }
+    }
+
+    // MARK: - Exporters
+
+    /// Each on its own view, because only one file dialog modifier works per view (as `DataSection`).
+    private var backupExporter: some View {
+        Color.clear.fileExporter(
+            isPresented: $isExportingBackup, document: backup.map(BackupDocument.init), contentTypes: BackupDocument.readableContentTypes,
+            defaultFilename: backup.map { ($0.fileName as NSString).deletingPathExtension },
+            onCompletion: { backupEnded($0) }, onCancellation: { backupEnded(nil) }
+        )
+    }
+
+    private var fileExporter: some View {
+        Color.clear.fileExporter(isPresented: $isSavingFiles, items: files) { filesEnded($0) } onCancellation: {
+            filesEnded(nil)
         }
+    }
+
+    private func backupEnded(_ result: Result<URL, any Error>?) {
+        let leftOut = backup?.leftOutCount ?? 0
+        backup = nil
+        animated { $0.exportEnded(id, leftOut: leftOut, result: result) }
+    }
+
+    private func filesEnded(_ result: Result<[URL], any Error>?) {
+        let items = files
+        files = []
+        animated { $0.fileCopyEnded(id, items: items, result: result) }
     }
 }

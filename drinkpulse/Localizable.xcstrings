@@ -3036,6 +3036,83 @@
         }
       }
     },
+    "recovered.action.delete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Recovered Data"
+          }
+        }
+      }
+    },
+    "recovered.action.dismiss" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss Recovered Data"
+          }
+        }
+      }
+    },
+    "recovered.action.export" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export as Backup File"
+          }
+        }
+      }
+    },
+    "recovered.action.retry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        }
+      }
+    },
+    "recovered.action.saveFiles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save a Copy to Files"
+          }
+        }
+      }
+    },
+    "recovered.announce.deleted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovered data deleted."
+          }
+        }
+      }
+    },
+    "recovered.announce.dismissed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovered data dismissed. It stays in Settings until it is deleted."
+          }
+        }
+      }
+    },
     "recovered.announce.restored %@ %lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3076,6 +3153,61 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ to %2$@"
+          }
+        }
+      }
+    },
+    "recovered.delete.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy will be permanently deleted. Drinks in the app stay. This cannot be undone."
+          }
+        }
+      }
+    },
+    "recovered.delete.messageWithDrinks %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy with %@ will be permanently deleted. Drinks in the app stay. This cannot be undone."
+          }
+        }
+      }
+    },
+    "recovered.delete.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this recovered data?"
+          }
+        }
+      }
+    },
+    "recovered.dismiss.message %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is restored. The copy stays in Settings and is deleted after %@."
+          }
+        }
+      }
+    },
+    "recovered.dismiss.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss this recovered data?"
           }
         }
       }
@@ -3479,6 +3611,61 @@
         }
       }
     },
+    "recovered.status.deleteFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't delete this copy. Please try again."
+          }
+        }
+      }
+    },
+    "recovered.status.dismissFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't dismiss this copy. Please try again."
+          }
+        }
+      }
+    },
+    "recovered.status.exportSaved" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup saved."
+          }
+        }
+      }
+    },
+    "recovered.status.filesFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The copy wasn't saved. The files are unchanged. Please try again."
+          }
+        }
+      }
+    },
+    "recovered.status.filesSaved" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy saved."
+          }
+        }
+      }
+    },
     "recovered.status.restoreFailed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3574,6 +3761,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recovered Data"
+          }
+        }
+      }
+    },
+    "recovered.unreadable.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DrinkPulse can't open this copy of your data. The files are unchanged. You can save them to Files."
+          }
+        }
+      }
+    },
+    "recovered.unreadable.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't Read This Copy"
           }
         }
       }

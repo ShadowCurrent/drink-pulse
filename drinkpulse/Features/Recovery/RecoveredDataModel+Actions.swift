@@ -17,6 +17,8 @@ extension RecoveredDataModel {
         guard let copy = state(id), !copy.isDeleted else { return false }
         visibleScreens.insert(id)
         update(id) {
+            // An exporter closes with its screen and then reports nothing.
+            if isNew, $0.activity == .exporting { $0.activity = nil }
             if isNew, !$0.hasUnseenEnd {
                 $0.result = nil
                 $0.status = nil
@@ -112,9 +114,11 @@ extension RecoveredDataModel {
         }
     }
 
-    func end(_ id: String, failure text: String) {
-        end(id) { $0.status = RecoveredStatus(kind: .failure, text: text) }
-        announce(AttributedString(text))
+    func end(_ id: String, failure text: String) { end(id, status: RecoveredStatus(kind: .failure, text: text)) }
+
+    func end(_ id: String, status: RecoveredStatus) {
+        end(id) { $0.status = status }
+        announce(AttributedString(status.text))
     }
 
     /// Starts the 30 days until the copy is deleted, again at every call. False when the date

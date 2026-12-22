@@ -130,6 +130,31 @@ nonisolated struct RecoveredDataText {
     // MARK: - Status
 
     static var restoreFailed: String { String(localized: "recovered.status.restoreFailed") }
+    static var exportFailed: String { String(localized: "settings.data.export.error.message") }
+    static var filesSaved: String { String(localized: "recovered.status.filesSaved") }
+    static var filesFailed: String { String(localized: "recovered.status.filesFailed") }
+    static var dismissed: String { String(localized: "recovered.announce.dismissed") }
+    static var dismissFailed: String { String(localized: "recovered.status.dismissFailed") }
+    static var deleted: String { String(localized: "recovered.announce.deleted") }
+    static var deleteFailed: String { String(localized: "recovered.status.deleteFailed") }
+
+    static func exportSaved(leftOut: Int) -> String {
+        let saved = String(localized: "recovered.status.exportSaved")
+        guard leftOut > 0 else { return saved }
+        return saved + " " + String(format: String(localized: "settings.data.export.success.leftOut"), leftOut)
+    }
+
+    // MARK: - Confirmations
+
+    func dismissMessage(deletedAfter: Date) -> String {
+        String(localized: "recovered.dismiss.message \(longDate(deletedAfter))")
+    }
+
+    /// Names the number of drinks when there is one to name.
+    func deleteMessage(drinks count: Int?) -> String {
+        guard let count, count > 0 else { return String(localized: "recovered.delete.message") }
+        return String(localized: "recovered.delete.messageWithDrinks \(drinks(count))")
+    }
 
     // MARK: - Parts
 

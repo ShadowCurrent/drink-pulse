@@ -6,6 +6,7 @@ import SwiftData
 struct DeleteAllDataSection: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.healthService) private var healthService
+    @Environment(\.recoveredData) private var recoveredData
     @Query private var profiles: [UserProfile]
 
     @State private var showConfirm = false
@@ -68,6 +69,8 @@ struct DeleteAllDataSection: View {
                 in: modelContext,
                 profile: profiles.first,
                 healthService: healthService,
+                // A temporary folder in UI tests, otherwise nil: the folder of the app.
+                recoveryRoot: UITestSeed.recoveryRoot,
                 save: { context in
                     // Debug-only UI-test hook (`-dp_uitest_deleteall_failure store`); nil in production.
                     if UITestSeed.deleteAllFailure == .store { throw UITestForcedDeleteAllFailure() }
@@ -81,6 +84,8 @@ struct DeleteAllDataSection: View {
                 notice = healthRemovalIncomplete ? .healthWarning : nil
             }
             isDeleting = false
+            // The recovered copies were deleted, too: their rows go away.
+            await recoveredData?.reload()
         }
     }
 }

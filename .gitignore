@@ -126,6 +126,7 @@ secrets.plist
 drinkcontrol.csv
 # DrinkPulse export/backup bundles — full user health history, never commit
 drinkpulse-backup-*.json
+drinkpulse-recovered-*.json
 
 # ──────────────────────────────────────────────
 # graphify — large generated graph artefacts, regenerable

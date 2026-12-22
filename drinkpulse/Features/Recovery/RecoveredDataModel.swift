@@ -18,7 +18,7 @@ final class RecoveredDataModel {
     /// The copies whose screen is visible now.
     @ObservationIgnored var visibleScreens: Set<String> = []
     @ObservationIgnored private let loader: RecoveredCopyLoader?
-    @ObservationIgnored private let scratchRoot: URL
+    @ObservationIgnored let scratchRoot: URL
     @ObservationIgnored private var hasStarted = false
     @ObservationIgnored private var isReading = false
 
@@ -69,6 +69,13 @@ final class RecoveredDataModel {
             known.entry = entry
             return known
         }
+        await readPendingCopies()
+    }
+
+    /// Reads a copy that could not be read, also when its last read did not finish.
+    func retry(_ id: String) async {
+        guard begin(.reading, for: id) else { return }
+        update(id) { $0.pendingRead = .retry }
         await readPendingCopies()
     }
 

@@ -9,12 +9,15 @@ struct RecoveredDataForm: View {
         /// Takes the place of the preview.
         var result: RestoreResult?
         var status: RecoveredStatus?
+        /// All drinks of the copy.
+        var drinks = 0
+        var isHandled = false
         var deletedAfter: Date?
         var activity: RecoveredCopyState.Activity?
     }
 
     let content: Content
-    let restore: () -> Void
+    let actions: RecoveredCopyActions
 
     private enum Anchor { case status, summary }
 
@@ -41,9 +44,16 @@ struct RecoveredDataForm: View {
                 if content.result == nil, let preview = content.preview {
                     RecoveredRestoreSection(
                         offer: preview.offer, isRestoring: content.activity == .restoring,
-                        isDisabled: content.activity != nil, restore: restore
+                        isDisabled: content.activity != nil, restore: actions.restore
                     )
                 }
+
+                RecoveredActionsSection(
+                    drinks: content.drinks, isHandled: content.isHandled,
+                    deletedAfter: content.result == nil ? content.deletedAfter : nil, actions: actions
+                )
+                .brandRowBackground()
+                .disabled(content.activity != nil)
             }
             .brandListBackground()
             // The button can be far below: show what came of it.
@@ -60,10 +70,10 @@ struct RecoveredDataForm: View {
 extension RecoveredDataForm.Content {
     /// Nil while there is nothing to show yet.
     init?(_ copy: RecoveredCopyState) {
-        guard copy.records != nil, copy.activity != .reading, !copy.needsPreview else { return nil }
+        guard let records = copy.records, copy.activity != .reading, !copy.needsPreview else { return nil }
         self.init(
-            preview: copy.preview, result: copy.result, status: copy.status,
-            deletedAfter: copy.entry.deletedAfter, activity: copy.activity
+            preview: copy.preview, result: copy.result, status: copy.status, drinks: records.events.count,
+            isHandled: copy.entry.handledAt != nil, deletedAfter: copy.entry.deletedAfter, activity: copy.activity
         )
     }
 }

@@ -7,7 +7,8 @@ struct BackupExport: Transferable, Sendable {
     let templates: [TemplateRecord]
     let profile: ProfileRecord?
     let fileName: String
-    /// Drinks that are not in the backup, because JSON cannot hold their amount.
+    /// Drinks (and templates of a recovered copy) that are not in the backup, because JSON cannot
+    /// hold their amount.
     let leftOutCount: Int
 
     @MainActor
@@ -21,13 +22,28 @@ struct BackupExport: Transferable, Sendable {
         self.leftOutCount = events.count - exportable.count
     }
 
+    /// A recovered copy as a backup file (REC-10). A damaged copy may hold any number, so every value
+    /// that would fail the whole file is left out or, in the profile, replaced as a restore does.
     @MainActor
     init(records: RecoveredRecords, date: Date = .now) {
-        events = []
-        templates = []
-        profile = nil
-        fileName = ""
-        leftOutCount = 0
+        let exportable = records.events.filter { $0.volumeMl.isFinite && $0.abv.isFinite }
+        self.events = exportable.map { record in
+            var record = record
+            if record.hasUnusablePrice {
+                record.price = nil
+                record.priceCurrency = nil
+            }
+            return record
+        }
+        self.templates = records.templates.filter { $0.defaultVolumeMl.isFinite && $0.abv.isFinite }
+        self.profile = records.profile.map { record in
+            guard !record.bodyWeightKg.isFinite || !record.weeklyGoalGrams.isFinite else { return record }
+            let profile = UserProfile()
+            record.apply(to: profile)
+            return ProfileRecord(from: profile)
+        }
+        self.fileName = Self.fileName(for: date, prefix: "drinkpulse-recovered-")
+        self.leftOutCount = records.events.count - exportable.count + records.templates.count - templates.count
     }
 
     static var transferRepresentation: some TransferRepresentation {
@@ -51,9 +67,9 @@ struct BackupExport: Transferable, Sendable {
         return url
     }
 
-    static func fileName(for date: Date) -> String {
+    static func fileName(for date: Date, prefix: String = "drinkpulse-backup-") -> String {
         let fmt = DateFormatter()
         fmt.dateFormat = "yyyy-MM-dd"
-        return "drinkpulse-backup-\(fmt.string(from: date)).json"
+        return "\(prefix)\(fmt.string(from: date)).json"
     }
 }

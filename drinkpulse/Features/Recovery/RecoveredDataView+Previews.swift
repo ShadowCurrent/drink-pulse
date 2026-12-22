@@ -30,7 +30,7 @@ extension RestoreResult {
 @MainActor
 private func screen(_ content: RecoveredDataForm.Content) -> some View {
     NavigationStack {
-        RecoveredDataForm(content: content, restore: {})
+        RecoveredDataForm(content: content, actions: RecoveredCopyActions())
             .navigationTitle(String(localized: "recovered.title"))
             .navigationBarTitleDisplayMode(.inline)
     }
@@ -45,7 +45,7 @@ private func screen(_ content: RecoveredDataForm.Content) -> some View {
 }
 
 #Preview("Nothing new, handled") {
-    screen(.init(preview: .sample(new: 0, rejected: 0, offer: .nothing), deletedAfter: deletion))
+    screen(.init(preview: .sample(new: 0, rejected: 0, offer: .nothing), drinks: 144, isHandled: true, deletedAfter: deletion))
 }
 
 #Preview("Restoring") { screen(.init(preview: .sample(), activity: .restoring)) }
@@ -54,10 +54,17 @@ private func screen(_ content: RecoveredDataForm.Content) -> some View {
     screen(.init(preview: .sample(), status: RecoveredStatus(kind: .failure, text: RecoveredDataText.restoreFailed)))
 }
 
-#Preview("Summary with rejected") { screen(.init(result: .sample(), deletedAfter: deletion)) }
+#Preview("Summary with rejected") {
+    screen(.init(result: .sample(), isHandled: true, deletedAfter: deletion))
+}
+
+#Preview("Summary after an export") {
+    let status = RecoveredStatus(kind: .success, text: RecoveredDataText.exportSaved(leftOut: 1))
+    screen(.init(result: .sample(), status: status, isHandled: true, deletedAfter: deletion))
+}
 
 #Preview("Summary, Dark, AX5") {
-    screen(.init(result: .sample(), deletedAfter: deletion))
+    screen(.init(result: .sample(), isHandled: true, deletedAfter: deletion))
         .preferredColorScheme(.dark)
         .dynamicTypeSize(.accessibility5)
 }
@@ -68,4 +75,22 @@ private func screen(_ content: RecoveredDataForm.Content) -> some View {
     )))
     .dynamicTypeSize(.accessibility5)
 }
+
+@MainActor
+private func unreadable(status: RecoveredStatus? = nil, isHandled: Bool = false) -> some View {
+    NavigationStack {
+        RecoveredUnreadableView(isHandled: isHandled, status: status, isBusy: false, actions: RecoveredCopyActions())
+            .navigationTitle(String(localized: "recovered.title"))
+            .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+#Preview("Unreadable") { unreadable() }
+
+#Preview("Unreadable, save failed, Dark") {
+    unreadable(status: RecoveredStatus(kind: .failure, text: RecoveredDataText.filesFailed), isHandled: true)
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Unreadable, AX5") { unreadable().dynamicTypeSize(.accessibility5) }
 #endif
