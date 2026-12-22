@@ -130,7 +130,9 @@ struct DataImporter {
         for template in existing { byUUID[template.uuid] = template }
 
         for record in records {
-            guard let category = DrinkCategory(rawValue: record.category) else { continue }
+            guard let category = DrinkCategory(rawValue: record.category),
+                  ImportValidation.isValidVolume(record.defaultVolumeMl),
+                  ImportValidation.isValidStrength(record.abv) else { continue }
             if let uuid = record.uuid, let match = byUUID[uuid] {
                 let incoming = record.modifiedDate ?? .distantPast
                 if incoming > match.modifiedDate {

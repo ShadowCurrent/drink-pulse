@@ -521,10 +521,25 @@ Per-event `quantity` was added in plan-0025 as an **optional** field (the bundle
 still version 2). Files written before it decode `quantity = 1`; older folded
 multi-drink rows keep their grams but show as a single large portion until corrected.
 
+### Import limits
+
+Both importers (DrinkPulse JSON and DrinkControl CSV) check values against `ImportValidation` before storing them.
+The limits are far wider than what the forms offer; they keep out what would crash or distort the app.
+
+| Value | Accepted | Otherwise |
+|-------|----------|-----------|
+| Drink volume | above 0, at most 100 000 ml | the drink is not stored and counts as failed |
+| Drink strength (fraction) | 0...1 | the drink is not stored and counts as failed |
+| Drink quantity | 1...1000 | the drink is not stored and counts as failed |
+| Template volume and strength | as for a drink | the template is skipped |
+| Body weight / weekly goal | 0...1000 kg / 0...10 000 g | the profile keeps its current value |
+| ABV precision | 1 or 5 permille | the profile keeps its current value |
+
 ### Profile upsert rule
 
 Single-user app: there is always at most one `UserProfile`. On import:
-- If a profile exists → overwrite all fields from `ProfileRecord` (silent, restore intent).
+- If a profile exists → overwrite all fields from `ProfileRecord` (silent, restore intent), except
+  values outside the import limits above.
 - If no profile exists → insert a new one from the record.
 
 ### Export regeneration

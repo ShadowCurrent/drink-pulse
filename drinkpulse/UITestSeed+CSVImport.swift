@@ -13,14 +13,19 @@ extension UITestSeed {
         return args[idx + 1].uppercased() == "YES"
     }()
 
-    /// Two valid rows and one with an invalid volume. Nil when the hook is off.
+    /// Two valid rows and one from now with an infinite volume, which would crash Today if stored.
+    /// Nil when the hook is off.
     static func sampleCSVImport() -> Result<URL, Error>? {
         guard usesSampleCSVImport else { return nil }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        let now = formatter.string(from: .now)
         let csv = """
         AccountedForDate;RegisteredDate;Name;Serving;DrinkSizeInMl;AlcoholVolumePercentage;NumberOfDrinks
         2020-01-01 18:00:00;2020-01-01 18:00:00;"beer";"Bottle";330;0.05;1
         2020-01-02 19:00:00;2020-01-02 19:00:00;"wine";"Glass";150;0.12;1
-        2020-01-03 20:00:00;2020-01-03 20:00:00;"beer";"Bottle";invalid;0.05;1
+        \(now);\(now);"beer";"Bottle";inf;0.05;1
         """
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("dp-uitest-sample.csv")
         return Result {

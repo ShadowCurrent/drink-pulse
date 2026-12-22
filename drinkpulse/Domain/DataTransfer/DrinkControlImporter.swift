@@ -58,8 +58,12 @@ struct DrinkControlImporter {
         guard let sizeInMl = Double(fields[4]), ImportValidation.isValidVolume(sizeInMl) else {
             throw ParseError.invalidNumber("DrinkSizeInMl")
         }
-        guard let abv      = Double(fields[5]) else { throw ParseError.invalidNumber("ABV") }
-        guard let count    = Int(fields[6]), count >= 1 else { throw ParseError.invalidNumber("NumberOfDrinks") }
+        guard let abv = Double(fields[5]), ImportValidation.isValidStrength(abv) else {
+            throw ParseError.invalidNumber("ABV")
+        }
+        guard let count = Int(fields[6]), ImportValidation.quantities.contains(count) else {
+            throw ParseError.invalidNumber("NumberOfDrinks")
+        }
 
         let (category, _, icon) = Self.mapCategory(categoryName)
 

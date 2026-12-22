@@ -27,15 +27,22 @@ nonisolated struct ProfileRecord: Codable, Equatable {
         modifiedDate          = profile.modifiedDate
     }
 
+    /// A value outside `ImportValidation`'s limits keeps the profile's current one.
     @MainActor
     func apply(to profile: UserProfile) {
-        profile.bodyWeightKg         = bodyWeightKg
+        if ImportValidation.bodyWeightsKg.contains(bodyWeightKg) {
+            profile.bodyWeightKg = bodyWeightKg
+        }
         profile.biologicalSex        = biologicalSex
         profile.guidelineChoice      = guidelineChoice
-        profile.weeklyGoalGrams      = weeklyGoalGrams
+        if ImportValidation.weeklyGoalsGrams.contains(weeklyGoalGrams) {
+            profile.weeklyGoalGrams = weeklyGoalGrams
+        }
         profile.unitSystem           = unitSystem
         profile.currency             = currency
-        profile.abvPrecisionPermille = abvPrecisionPermille
+        if ImportValidation.abvPrecisionsPermille.contains(abvPrecisionPermille) {
+            profile.abvPrecisionPermille = abvPrecisionPermille
+        }
         profile.alcoholUnit          = alcoholUnit
         profile.modifiedDate         = modifiedDate ?? .now
     }

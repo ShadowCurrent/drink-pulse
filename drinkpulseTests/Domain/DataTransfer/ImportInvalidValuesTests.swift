@@ -3,7 +3,7 @@ import SwiftData
 import Testing
 @testable import drinkpulse
 
-/// Values from a file that the app cannot use. Without validation the first two tests crash the
+/// Values from a file that the app cannot use. Without validation the Today tests crash the
 /// process: the calorie count converts the stored amount to `Int`.
 @MainActor
 struct ImportInvalidValuesTests {
@@ -36,7 +36,78 @@ struct ImportInvalidValuesTests {
         #expect(result.imported == 0)
     }
 
+    // MARK: - Strength and quantity
+
+    @Test(arguments: [("nan", "1"), ("5", "1"), ("-0.05", "1"), ("0.05", "0"), ("0.05", "1001")])
+    func csvImport_unusableStrengthOrCount_countsAsFailed(abv: String, count: String) throws {
+        let result = DrinkControlImporter().importCSV(csv(abv: abv, count: count), into: context)
+
+        #expect(result.failed == 1)
+        #expect(try context.fetchCount(FetchDescriptor<ConsumptionEvent>()) == 0)
+    }
+
+    @Test(arguments: [("5", "1", "abv"), ("-0.05", "1", "abv"), ("0.05", "0", "quantity"), ("0.05", "1001", "quantity")])
+    func jsonImport_unusableStrengthOrQuantity_countsAsFailed(abv: String, quantity: String, field: String) throws {
+        let result = try DataImporter().importData(json(abv: abv, quantity: quantity), into: context)
+
+        #expect(result.failed == 1)
+        #expect(result.errors == ["Invalid value in field '\(field)'"])
+        #expect(try context.fetchCount(FetchDescriptor<ConsumptionEvent>()) == 0)
+    }
+
+    // MARK: - Stored data stays
+
+    @Test func jsonImport_invalidNewerRecord_doesNotOverwriteTheStoredDrink() throws {
+        let stored = ConsumptionEvent(volumeMl: 330, abv: 0.05, category: .beer, icon: "🍺")
+        context.insert(stored)
+
+        let result = try DataImporter().importData(json(volume: "-1", uuid: stored.uuid), into: context)
+
+        #expect(result.failed == 1)
+        #expect(stored.volumeMl == 330)
+    }
+
+    @Test(arguments: [("1e300", "0.05"), ("500", "5")])
+    func jsonImport_invalidTemplate_isSkipped(volume: String, abv: String) throws {
+        let stored = DrinkTemplate(
+            name: "Lager", category: .beer, defaultVolumeMl: 330, abv: 0.05, icon: "🍺", colorHex: "#FFFFFF")
+        context.insert(stored)
+        let templates = [stored.uuid, UUID()].map {
+            """
+            {"uuid": "\($0.uuidString)", "name": "Bad", "category": "beer", "defaultVolumeMl": \(volume),
+             "abv": \(abv), "icon": "🍺", "colorHex": "#FFFFFF", "modifiedDate": "2100-01-01T00:00:00Z"}
+            """
+        }.joined(separator: ",")
+
+        _ = try DataImporter().importData(json(templates: "[\(templates)]"), into: context)
+
+        #expect(try context.fetch(FetchDescriptor<DrinkTemplate>()).map(\.name) == ["Lager"])
+    }
+
+    @Test func jsonImport_profileValuesOutOfRange_keepTheCurrentOnes() throws {
+        let stored = UserProfile(
+            bodyWeightKg: 80, weeklyGoalGrams: 112, currency: "EUR", abvPrecisionPermille: 1)
+        context.insert(stored)
+
+        _ = try DataImporter().importData(
+            json(profile: profile(weight: "-1", goal: "1e300", precision: "0", currency: "PLN")), into: context)
+
+        #expect(stored.bodyWeightKg == 80)
+        #expect(stored.weeklyGoalGrams == 112)
+        #expect(stored.abvPrecisionPermille == 1)
+        #expect(stored.currency == "PLN")
+    }
+
     // MARK: - Helpers
+
+    private func profile(weight: String, goal: String, precision: String, currency: String) -> String {
+        """
+        {"bodyWeightKg": \(weight), "biologicalSex": "\(BiologicalSex.male.rawValue)",
+         "guidelineChoice": "\(GuidelineChoice.who.rawValue)", "weeklyGoalGrams": \(goal),
+         "unitSystem": "\(UnitSystem.metric.rawValue)", "currency": "\(currency)",
+         "abvPrecisionPermille": \(precision), "alcoholUnit": "\(AlcoholUnit.grams.rawValue)"}
+        """
+    }
 
     private func todayCalories() throws -> Int {
         let viewModel = DashboardViewModel()

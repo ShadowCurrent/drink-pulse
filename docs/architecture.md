@@ -765,6 +765,8 @@ test target; no production file changed in Phase 12.
 - `DataImporter` — decodes v1 or v2 bundles, deduplicates events, and upserts the
   profile (overwrite-in-place if one exists, insert if none). Typed `ImportError`
   cases are propagated to the UI — no silent swallowing.
+- `ImportValidation` — the limits both importers check before storing a value
+  (`docs/domain.md`, "Import limits"). A rejected drink counts as failed in the result alert.
 
 ## Sync
 
