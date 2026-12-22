@@ -149,6 +149,7 @@ enum UITestSeed {
         case "alcoholfreetoday": return seedAlcoholFreeTodayEvents(into: context)
         case "infiniteamount": return seedUnusableAmount(.infinity, into: context)
         case "hugeamount": return seedUnusableAmount(1e300, into: context)
+        case "zeroprecision": profile.abvPrecisionPermille = 0
         case "usatlimit": return seedUSLimitEvents(into: context, volumeMl: 355)
         case "usoverlimit": return seedUSLimitEvents(into: context, volumeMl: 356)
         default: break

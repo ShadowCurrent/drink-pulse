@@ -52,7 +52,7 @@ struct DrinkDetailInputView: View {
         _customNameText = State(initialValue: prefill?.customName ?? "")
     }
 
-    var abvStepPermille: Int { profiles.first?.abvPrecisionPermille ?? 5 }
+    var abvStepPermille: Int { profiles.first?.abvStepPermille ?? 5 }
     var unitSystem: UnitSystem { profiles.first?.unitSystem ?? .metric }
 
     var volumeOptions: [DrinkTypePreset.VolumeOption] {

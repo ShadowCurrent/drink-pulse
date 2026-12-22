@@ -35,7 +35,7 @@ struct PreferencesSection: View {
             PreferencePicker(
                 title: String(localized: "settings.abvPrecision"),
                 options: [5, 1].map { ServingOption(value: $0, label: Self.abvPrecisionLabel(permille: $0)) },
-                selection: profile.touchingBinding(\.abvPrecisionPermille)
+                selection: profile.touchingBinding(\.abvStepPermille)
             )
             PreferencePicker(
                 title: String(localized: "settings.currency"),

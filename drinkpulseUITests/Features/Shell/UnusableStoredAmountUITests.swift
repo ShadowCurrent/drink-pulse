@@ -19,6 +19,36 @@ final class UnusableStoredAmountUITests: XCTestCase {
         launchAndVisitTabs(dataset: "hugeamount")
     }
 
+    /// Quick 261222-o5y: a stored ABV precision of 0 crashed both forms.
+    func test_zeroABVPrecision_formsOpen_andSettingsShowTheDefault() throws {
+        app = XCUIApplication.dpMake()
+        app.launchArguments += ["-dp_onboarding_done", "YES", "-dp_uitest", "YES", "-dp_uitest_unit", "metric",
+                                "-dp_uitest_dataset", "zeroprecision"]
+        app.launch()
+        let add = app.buttons["Add Drink"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10), "Today should open")
+
+        app.dpTab("Settings").tap()
+        let step = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Strength Step'")).firstMatch
+        for _ in 0..<4 where !step.exists { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(step.waitForExistence(timeout: 5), "Settings should show the strength step")
+        XCTAssertTrue("\(step.label) \(step.value ?? "")".contains("0.5"), "The default step should be selected")
+
+        app.dpTab("History").tap()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS '500 ml'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "History should list the drink")
+        row.tap()
+        XCTAssertTrue(app.navigationBars["Edit Drink"].waitForExistence(timeout: 5), "Edit Drink should open")
+        app.navigationBars["Edit Drink"].buttons.firstMatch.tap()
+
+        app.dpTab(UITestTabs.today).tap()
+        add.tap()
+        let beer = app.buttons["Beer"]
+        XCTAssertTrue(beer.waitForExistence(timeout: 10), "The drink types should open")
+        beer.tap()
+        XCTAssertTrue(app.navigationBars["Beer"].waitForExistence(timeout: 5), "Add Drink step 2 should open")
+    }
+
     private func launchAndVisitTabs(dataset: String) {
         app = XCUIApplication.dpMake()
         app.launchArguments += ["-dp_onboarding_done", "YES", "-dp_uitest", "YES", "-dp_uitest_unit", "imperial",

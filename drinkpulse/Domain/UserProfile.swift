@@ -43,6 +43,13 @@ final class UserProfile {
 }
 
 extension UserProfile {
+    /// The step of the strength wheels. An import before `ImportValidation` could store any precision;
+    /// one that Settings does not offer works as the default (0 would trap in `stride`).
+    var abvStepPermille: Int {
+        get { ImportValidation.abvPrecisionsPermille.contains(abvPrecisionPermille) ? abvPrecisionPermille : 5 }
+        set { abvPrecisionPermille = newValue }
+    }
+
     static var preview: UserProfile {
         UserProfile(bodyWeightKg: 80.0, biologicalSex: .male,
                     guidelineChoice: .who, weeklyGoalGrams: 100.0, unitSystem: .metric)

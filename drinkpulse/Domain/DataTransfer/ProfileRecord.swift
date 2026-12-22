@@ -22,7 +22,7 @@ nonisolated struct ProfileRecord: Codable, Equatable {
         weeklyGoalGrams       = profile.weeklyGoalGrams
         unitSystem            = profile.unitSystem
         currency              = profile.currency
-        abvPrecisionPermille  = profile.abvPrecisionPermille
+        abvPrecisionPermille  = profile.abvStepPermille
         alcoholUnit           = profile.alcoholUnit
         modifiedDate          = profile.modifiedDate
     }

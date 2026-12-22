@@ -53,7 +53,7 @@ struct EditEventView: View {
 
     // MARK: - Derived state
 
-    private var abvStepPermille: Int { profiles.first?.abvPrecisionPermille ?? 5 }
+    private var abvStepPermille: Int { profiles.first?.abvStepPermille ?? 5 }
     private var alcoholUnit: AlcoholUnit { profiles.first?.alcoholUnit ?? .standardDrinks }
     private var guideline: GuidelineChoice { profiles.first?.guidelineChoice ?? .who }
     var unitSystem: UnitSystem { profiles.first?.unitSystem ?? .metric }
