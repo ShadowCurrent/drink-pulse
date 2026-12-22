@@ -20,6 +20,7 @@ drinkpulse/
 │   ├── AddDrink/             # Two-step log-a-drink flow
 │   ├── History/              # Past events grouped by day; Header/ = UIKit-owned bar, search and push/pop (ADR-0015)
 │   ├── ProfileSetup/         # Prompt and short sheet for "drinks but no profile" (Today, Insights, Settings)
+│   ├── Recovery/             # Recovered copies: model above the screens, one pushed screen for every state
 │   ├── Insights/             # Trends tab: area chart, weekday bars, health metrics; YourDrinks/ = card and pushed statistics screen
 │   └── Settings/             # Form: profile, guideline, preferences, notifications, Health, privacy, data
 ├── Services/                 # Platform-capability wrappers behind protocols (notifications, …)
@@ -172,7 +173,8 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   `EventActions`: Health samples first, then one do/catch that deletes per object, resets and
   touches the profile and saves once (rollback on failure), and the recovery snapshots are cleared
   only after that save. It takes a `save` closure so tests can fail the save (audit M1, quick
-  261205-fjy).
+  261205-fjy). Recovered copies have two places here: `RecoveredDataSection` is the first section while a copy is
+  unhandled, and handled copies are quiet rows at the end of `DataSection` (see "Recovered data (Phase 15)").
 - **Developer section** (plan 0052, Debug builds only): `DeveloperSection` is the last Settings
   section, compiled under `#if DEBUG` with verbatim (uncatalogued) copy. "Replay Onboarding" calls
   `\.replayOnboarding` (an `Equatable` `OnboardingReplayAction` in
@@ -340,7 +342,7 @@ fails; quick 261205-fjy)
     `TabReselect` stays for a bar shown over a pushed screen.
   - Each page is the root of its own `UIHostingController`, which does not inherit this view's
     environment, so `ShellEnvironment` injects what tab content reads (`modelContext`,
-    `healthService`, `firstRunRevealed`, `addDrink`, `drinkLogged`, Debug `replayOnboarding`)
+    `healthService`, `firstRunRevealed`, `addDrink`, `drinkLogged`, `recoveredData`, Debug `replayOnboarding`)
     into every page. A new `@Entry` read by tab content must be added there. The root applies
     the same modifier (outside `.sheet`, so the sheet and the onboarding cover see it).
   It provides two environment actions through `ShellEnvironment`:
@@ -678,14 +680,53 @@ REC-15, REC-16). All types live in `Domain/Persistence/` unless noted.
 - **Retention (REC-11 rule)**: each recovery folder has a `manifest.json` with kind `evidence` or
   `snapshot`; a folder without one is a pending `snapshot`. Evidence is not user data: only the
   latest is kept and it is deleted after the first successful open on another build. A snapshot is
-  never deleted automatically before the user has handled it; handling it (Phase 15) starts a
-  30-day expiry. There is no count-based trim.
+  never deleted automatically before the user has handled it. A restore, a complete export and
+  Dismiss each write `handledAt` again; the copy is deleted at the first successful open after 30
+  days from the last one. There is no count-based trim.
 - **Disk bound (REC-16)**: `StoreDiskUsageTests` measures on real files that peak extra disk use
   during a migration and repeated new-build retries stays within 4.5 x the store size, and
   persistent extra use within 3 x (one backup plus one evidence folder, which holds the migrated
   store with its `-wal`). The meter counts files under the store directory only, sampled every
   2 ms and after every file operation; files written elsewhere (the container `tmp/`, SQLite temp
   files) and growth shorter than one sample are not counted.
+
+### Recovered data (Phase 15)
+
+A copy in `RecoveredStores/` that an older version set aside can be read, compared, restored,
+exported, dismissed and deleted ([ADR-0018](decisions/0018-restore-policy-and-missing-profile.md),
+REC-07 to REC-10). The original files are never opened: reading works on a scratch copy.
+
+- **Reading** (`Domain/Persistence/Recovery/`):
+  - `RecoveredCopyCatalog` lists the copies from folder names, manifests and the existence of the
+    main file. It leaves out evidence. It also marks a copy as handled and deletes one. A path is
+    built only from a listed id.
+  - `RecoveredCopyReader` copies the file set into a `RecoveredScratch` folder in `tmp/`, opens the
+    copy with the production migration plan, reads all records and removes the folder.
+    `RecoveredScratch.sweep` removes the folders of ended processes at launch.
+  - `RecoveredCopyLoader` writes a `RecoveredReadMarker` before a read and clears it after. A
+    marker that is still there at the next launch means that the read ended the process, so the
+    copy is shown as unreadable and not read again. When the user ended the app during a read this
+    is a false positive; Try Again reads the copy and clears the marker.
+- **Values** (`Domain/DataTransfer/`): `RecoveredRecords` holds the drinks, templates and profile
+  of a copy without any store detail. A JSON file gives the same value (`init(bundle:)`), so the
+  comparison, the restore and the screen do not depend on the source.
+- **Restore**: `MergePlan.make(records:current:)` is the one function behind the preview and the
+  restore. `RestoreMerge.apply` makes the plan again on freshly fetched data, inserts only what is
+  missing, saves once and rolls back on an error, all without a suspension point. It never changes
+  a current record. `DataImporter` keeps its other rule (`docs/domain.md`, "Restore rule").
+- **Model**: `RecoveredDataModel` (`Features/Recovery/`, `@MainActor @Observable`) holds the state
+  of every copy. `RootShellView` creates it, starts it from a `.task` after the first frame and
+  passes it on as `\.recoveredData` through `ShellEnvironment`. It reads the copies one after
+  another off the main actor and keeps the records in memory only. It owns a running restore, so
+  leaving the screen does not stop it. While one operation of a copy runs, it refuses every other
+  one. `reload()` runs after Delete All Data.
+- **Screen**: `RecoveredDataView(id:)` connects the model with views that take plain values:
+  `RecoveredDataForm` (preview or summary, actions) and `RecoveredUnreadableView`.
+  `RecoveredDataRoute` maps a navigation value to its screen. The `navigationDestination(for:)`
+  stands on the `Form` of Settings, outside the rows, so the screen stays when handling the copy
+  removes the row that opened it.
+- **UI tests**: `-dp_uitest_recovery` builds synthetic copies in a temporary folder. Under
+  `-dp_uitest` the model and Delete All Data always use that folder, never the one of the app.
 
 ### Record identity, singleton, de-dup (plan-0023 Phase A)
 
@@ -766,7 +807,8 @@ test target; no production file changed in Phase 12.
 - `ProfileRecord` — `Codable` mirror of `UserProfile`'s stored fields (no SwiftData
   dependency). Deserialized and applied to the live profile via `apply(to:)`.
 - `BackupExport` — snapshot of events + optional profile. Mapping to value
-  records is cheap and eager; the JSON encode is deferred to `encoded()`.
+  records is cheap and eager; the JSON encode is deferred to `encoded()`. `init(records:)` makes
+  the backup file of a recovered copy, with its own file name (`drinkpulse-recovered-…`).
 - `BackupDocument` — `FileDocument` wrapping a `BackupExport`, used by the
   Settings export row via SwiftUI's `.fileExporter`. `fileWrapper` calls
   `encoded()` and SwiftUI runs it **off the main actor** when the user picks a
@@ -779,6 +821,8 @@ test target; no production file changed in Phase 12.
   cases are propagated to the UI — no silent swallowing.
 - `ImportValidation` — the limits both importers check before storing a value
   (`docs/domain.md`, "Import limits"). A rejected drink counts as failed in the result alert.
+- `RecoveredRecords`, `CurrentData`, `MergePlan`, `RestoreMerge` — the restore of a recovered copy;
+  see "Recovered data (Phase 15)".
 
 ## Sync
 

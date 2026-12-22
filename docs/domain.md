@@ -569,6 +569,33 @@ Single-user app: there is always at most one `UserProfile`. On import:
   values outside the import limits above.
 - If no profile exists → insert a new one from the record.
 
+### Restore rule (recovered data)
+
+A restore brings back a copy of the user's own data that an older version of the app set aside
+([ADR-0018](decisions/0018-restore-policy-and-missing-profile.md)). It is not an import:
+
+| | JSON import | Restore |
+|---|---|---|
+| Record with a `uuid` that is in the app | the newer `modifiedDate` wins | the record in the app stays, also when the copy is newer |
+| Record that is not in the app | added | added |
+| Profile | overwrites the one in the app | added only when the app has none |
+
+- A drink or template with a stored `uuid` is matched by the `uuid` only.
+- A store of the first schema has no `uuid`s, so its rows get one that is derived from their content.
+  Only for these rows a restore also compares the content. Drinks: date within one second, same volume
+  and quantity, strength within 0.001; one drink in the app matches at most one row. Templates: same
+  name, category, volume and strength.
+- The import limits above apply. A drink outside of them is not restored and is counted ("Can't Be
+  Restored"); an unusable price is dropped and the drink is restored.
+- New + already in the app + can't be restored = all drinks of the copy, in the preview and in the
+  summary. The summary shows the numbers of the saved restore.
+- A drink the user deleted earlier is not in the app, so it counts as new.
+- A restored drink has no link to a template and no Apple Health sample.
+- A second restore of the same copy adds nothing.
+- A copy can also be saved as a backup file (`drinkpulse-recovered-yyyy-MM-dd.json`) with the format
+  of the normal backup. A drink or template with an amount that JSON cannot hold is left out and
+  counted.
+
 ### Export regeneration
 
 The share file is regenerated whenever the **content signature** changes — a hash
