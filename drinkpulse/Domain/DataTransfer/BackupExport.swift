@@ -21,6 +21,15 @@ struct BackupExport: Transferable, Sendable {
         self.leftOutCount = events.count - exportable.count
     }
 
+    @MainActor
+    init(records: RecoveredRecords, date: Date = .now) {
+        events = []
+        templates = []
+        profile = nil
+        fileName = ""
+        leftOutCount = 0
+    }
+
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .json) { export in
             SentTransferredFile(try export.writeTempFile())

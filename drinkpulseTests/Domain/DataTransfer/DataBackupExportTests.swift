@@ -90,4 +90,68 @@ struct DataBackupExportTests {
         #expect(bundle.events.isEmpty)
         #expect(bundle.profile == nil)
     }
+
+    // MARK: - Export of a recovered copy (plan 15-03)
+
+    /// The way back from the file: every drink of the copy arrives in an empty app.
+    @Test func recoveredExport_canBeImported_andKeepsEveryDrink() throws {
+        let drinks = (1...3).map { MergePlanTests.drink($0, at: MergePlanTests.date.addingTimeInterval(Double($0))) }
+        let records = MergePlanTests.records(
+            drinks, templates: [MergePlanTests.template(4)],
+            profile: ProfileRecord(from: UserProfile(bodyWeightKg: 61, biologicalSex: .female))
+        )
+        let container = try makeContainer()
+        let context = container.mainContext
+
+        _ = try DataImporter().importData(BackupExport(records: records).encoded(), into: context)
+
+        let imported = try context.fetch(FetchDescriptor<ConsumptionEvent>(sortBy: [SortDescriptor(\.consumptionDate)]))
+        #expect(imported.map(\.uuid) == drinks.map(\.uuid))
+        #expect(imported.map(\.volumeMl) == [500, 500, 500])
+        #expect(try context.fetch(FetchDescriptor<DrinkTemplate>()).map(\.name) == ["Lager"])
+        #expect(try context.fetch(FetchDescriptor<UserProfile>()).map(\.bodyWeightKg) == [61])
+    }
+
+    @Test func recoveredExport_hasItsOwnFileName() {
+        let export = BackupExport(records: MergePlanTests.records(), date: Date(timeIntervalSince1970: 43_200))
+        #expect(export.fileName == "drinkpulse-recovered-1970-01-01.json")
+    }
+
+    @Test func recoveredExport_countsDrinksJSONCannotHold() throws {
+        let records = MergePlanTests.records([
+            MergePlanTests.drink(1), MergePlanTests.drink(2, volume: .infinity), MergePlanTests.drink(3, abv: .nan),
+        ])
+        let export = BackupExport(records: records)
+        #expect(export.events.map(\.uuid) == [MergePlanTests.id(1)])
+        #expect(export.leftOutCount == 2)
+        #expect(try !export.encoded().isEmpty)
+    }
+
+    @Test(arguments: [Double.infinity, .nan, -1])
+    func recoveredExport_dropsAnUnusablePrice(_ price: Double) throws {
+        var drink = MergePlanTests.drink(1)
+        drink.price = price
+        drink.priceCurrency = "EUR"
+        let export = BackupExport(records: MergePlanTests.records([drink]))
+        #expect(export.events.count == 1)
+        #expect(export.events.first?.price == nil)
+        #expect(export.leftOutCount == 0)
+        #expect(try !export.encoded().isEmpty)
+    }
+
+    /// One such value anywhere would fail the whole file, and with it every drink.
+    @Test func recoveredExport_isMade_withATemplateAndProfileJSONCannotHold() throws {
+        var profile = ProfileRecord(from: UserProfile(bodyWeightKg: 61, biologicalSex: .female))
+        profile.weeklyGoalGrams = .infinity
+        let records = MergePlanTests.records(
+            [MergePlanTests.drink(1)], templates: [MergePlanTests.template(2), MergePlanTests.template(3, volume: .nan)],
+            profile: profile
+        )
+        let export = BackupExport(records: records)
+        #expect(try !export.encoded().isEmpty)
+        #expect(export.templates.map(\.uuid) == [MergePlanTests.id(2)])
+        #expect(export.leftOutCount == 1)
+        #expect(export.profile?.bodyWeightKg == 61)
+        #expect(export.profile?.weeklyGoalGrams == UserProfile().weeklyGoalGrams, "The value a restore uses, too")
+    }
 }
