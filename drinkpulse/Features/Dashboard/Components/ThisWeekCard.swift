@@ -56,6 +56,8 @@ struct ThisWeekCard: View {
             .chartXAxis {
                 AxisMarks(values: .stride(by: .day, count: dynamicTypeSize.isAccessibilitySize ? 2 : 1)) {
                     AxisValueLabel(format: .dateTime.weekday(.narrow), centered: true)
+                        // The default axis grey is under 4.5:1 on the card, as in the Insights charts.
+                        .foregroundStyle(Color.dpSecondaryText)
                 }
             }
             .frame(minHeight: 160)
