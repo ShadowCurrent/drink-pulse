@@ -138,34 +138,20 @@ enum UITestSeed {
         // Profile only, no events: the History empty state (plan 0045, D0045-10).
         if seedEmptyFixture { return }
 
-        if datasetArgument == "overweekly" {
-            seedOverWeeklyEvents(into: context)
-            return
-        }
-
-        if datasetArgument == "historysearch" {
-            seedHistorySearch(into: context)
-            return
-        }
-
         if isYourDrinksDataset {
             seedYourDrinks(into: context)
             return
         }
 
-        if datasetArgument == "alcoholfreetoday" {
-            seedAlcoholFreeTodayEvents(into: context)
-            return
-        }
-
-        if datasetArgument == "usatlimit" {
-            seedUSLimitEvents(into: context, volumeMl: 355)
-            return
-        }
-
-        if datasetArgument == "usoverlimit" {
-            seedUSLimitEvents(into: context, volumeMl: 356)
-            return
+        switch datasetArgument {
+        case "overweekly": return seedOverWeeklyEvents(into: context)
+        case "historysearch": return seedHistorySearch(into: context)
+        case "alcoholfreetoday": return seedAlcoholFreeTodayEvents(into: context)
+        case "infiniteamount": return seedUnusableAmount(.infinity, into: context)
+        case "hugeamount": return seedUnusableAmount(1e300, into: context)
+        case "usatlimit": return seedUSLimitEvents(into: context, volumeMl: 355)
+        case "usoverlimit": return seedUSLimitEvents(into: context, volumeMl: 356)
+        default: break
         }
 
         if seedProvenanceFixture {

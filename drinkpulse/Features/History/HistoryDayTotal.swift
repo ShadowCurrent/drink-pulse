@@ -14,7 +14,7 @@ struct HistoryDayTotal: Equatable {
     /// `drinkCount` sums `quantity` (portions, not logs); `massGrams` uses `density`, the
     /// display unit's density (`RowUnitContext.density`).
     init(events: [ConsumptionEvent], density: Double) {
-        drinkCount = events.reduce(0) { $0 + $1.quantity }
+        drinkCount = events.reduce(0) { $0 + $1.countedQuantity }
         massGrams = events.reduce(0) { $0 + $1.alcoholGrams(density: density) }
     }
 }

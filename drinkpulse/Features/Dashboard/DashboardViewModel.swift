@@ -54,7 +54,7 @@ struct WeekBarEntry: Identifiable {
         modeMass * AlcoholUnit.physicalDensityGramsPerMl / modeDensity
     }
 
-    var todayCaloriesKcal: Int { Int(physicalGrams(todayGrams) * 7.1) }
+    var todayCaloriesKcal: Int { Int(saturating: physicalGrams(todayGrams) * 7.1) }
 
     /// Logs, not portions. A 0 % drink is not counted, as in Your Drinks (plan 0054, D0054-1).
     var todayDrinkCount: Int {

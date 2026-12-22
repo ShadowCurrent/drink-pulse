@@ -29,9 +29,15 @@ final class ConsumptionEvent {
 
     var healthKitUUID: UUID?
 
+    /// 0 for an amount that is not finite (stored by an import before `ImportValidation`): NaN in a
+    /// chart scale traps.
     func alcoholGrams(density: Double) -> Double {
-        volumeMl * Double(quantity) * abv * density
+        let grams = volumeMl * Double(quantity) * abv * density
+        return grams.isFinite ? grams : 0
     }
+
+    /// The portions for totals, capped at what an import accepts, so a sum cannot overflow.
+    var countedQuantity: Int { min(quantity, ImportValidation.quantities.upperBound) }
 
     var pureAlcoholGrams: Double {
         alcoholGrams(density: AlcoholUnit.physicalDensityGramsPerMl)
@@ -87,8 +93,8 @@ extension ConsumptionEvent {
             template: template,
             customName: customName,
             notes: notes,
-            price: price,
-            priceCurrency: priceCurrency
+            price: PriceLimits.isUnusable(price) ? nil : price,
+            priceCurrency: PriceLimits.isUnusable(price) ? nil : priceCurrency
         )
     }
 }

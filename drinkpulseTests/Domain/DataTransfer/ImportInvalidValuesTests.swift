@@ -97,6 +97,38 @@ struct ImportInvalidValuesTests {
         #expect(stored.volumeMl == 330)
     }
 
+    @Test(arguments: [-5, 1e300])
+    func jsonImport_unusablePrice_storesTheDrinkWithoutIt(price: Double) throws {
+        let drink = ConsumptionEvent(
+            volumeMl: 330, abv: 0.05, category: .beer, icon: "🍺", price: price, priceCurrency: "EUR")
+        let data = try BackupExport(events: [drink], profile: nil).encoded()
+
+        let result = try DataImporter().importData(data, into: context)
+
+        let stored = try #require(try context.fetch(FetchDescriptor<ConsumptionEvent>()).first)
+        #expect(result.imported == 1)
+        #expect(stored.volumeMl == 330)
+        #expect(stored.price == nil)
+        #expect(stored.priceCurrency == nil)
+    }
+
+    @Test func jsonImport_newerRecordWithUnusablePrice_keepsTheStoredPrice() throws {
+        let stored = ConsumptionEvent(
+            volumeMl: 330, abv: 0.05, category: .beer, icon: "🍺", price: 4, priceCurrency: "EUR")
+        context.insert(stored)
+        let newer = ConsumptionEvent(
+            volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺", price: -5, priceCurrency: "PLN")
+        newer.uuid = stored.uuid
+        newer.modifiedDate = stored.modifiedDate.addingTimeInterval(60)
+        let data = try BackupExport(events: [newer], profile: nil).encoded()
+
+        _ = try DataImporter().importData(data, into: context)
+
+        #expect(stored.volumeMl == 500)
+        #expect(stored.price == 4)
+        #expect(stored.priceCurrency == "EUR")
+    }
+
     @Test(arguments: [("1e300", "0.05"), ("500", "5")])
     func jsonImport_invalidTemplate_isSkipped(volume: String, abv: String) throws {
         let stored = DrinkTemplate(

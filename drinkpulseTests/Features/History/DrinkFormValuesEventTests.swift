@@ -106,6 +106,26 @@ struct DrinkFormValuesEventTests {
         #expect(event.priceCurrency == nil)
     }
 
+    /// Edit shows an unusable stored price as an empty field, so Save stores what the form shows.
+    @Test(arguments: [-5, 5e9])
+    func test_unusableStoredPrice_isRemovedWithItsCurrency(price: Double) {
+        let event = storedEvent()
+        event.price = price
+        var start = form(of: event)
+        start.priceText = DrinkPrice.text(for: price)
+        var values = start
+        values.notes = "Edited"
+
+        values.write(to: event, startingFrom: start, icon: event.icon)
+
+        #expect(event.price == nil)
+        #expect(event.priceCurrency == nil)
+    }
+
+    @Test func test_minusSignStillInTheField_storesTheAmount() {
+        #expect(saved { $0.priceText = "-12" }.price == 12)
+    }
+
     @Test func test_changedNameAndNotes_areStoredTrimmed() {
         let event = saved { $0.customName = " Porter "; $0.notes = "\nAlone " }
         #expect(event.customName == "Porter")

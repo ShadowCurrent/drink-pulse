@@ -44,6 +44,9 @@ nonisolated struct ExportRecord: Codable {
 }
 
 extension ExportRecord {
+    /// A price outside `PriceLimits` is rejected on its own; the drink is still imported.
+    nonisolated var hasUnusablePrice: Bool { PriceLimits.isUnusable(price) }
+
     /// The name of the first field the app cannot use, `nil` for a valid record.
     nonisolated var invalidField: String? {
         if !ImportValidation.isValidDate(consumptionDate) { return CodingKeys.consumptionDate.rawValue }

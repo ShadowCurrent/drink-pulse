@@ -64,6 +64,19 @@ final class CurrencyUITests: XCTestCase {
                        "Add form should seed the profile currency (GBP) as default")
     }
 
+    func test_priceField_dropsAMinusSign() throws {
+        launchApp()
+        openBeerDetail()
+        XCTAssertTrue(currencyControl().waitForExistence(timeout: 5))
+        let price = app.textFields["Price (optional)"]
+        XCTAssertTrue(price.waitForExistence(timeout: 3), "The price field should be next to the currency")
+        price.tap()
+        price.typeText("-1234")
+        app.buttons["keyboard.hide"].tap()
+        let unsigned = NSPredicate(format: "value == '1234'")
+        wait(for: [expectation(for: unsigned, evaluatedWith: price)], timeout: 5)
+    }
+
     // MARK: - Helpers
 
     private func openBeerDetail() {

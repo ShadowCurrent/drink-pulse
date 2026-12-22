@@ -36,7 +36,7 @@ extension UnitSystem {
         let pints = ml / mlPerImperialPint
         let nearestWhole = pints.rounded()
         if nearestWhole >= 1, abs(pints - nearestWhole) < 0.01 {
-            let n = Int(nearestWhole)
+            let n = Int(saturating: nearestWhole)
             return n == 1
                 ? String(localized: "volume.serving.pint.one")
                 : String(format: String(localized: "volume.serving.pint.many"), Double(n))
@@ -62,6 +62,6 @@ extension UnitSystem {
 
     nonisolated func servingMlHint(_ ml: Double) -> String? {
         guard self != .metric, !isRoundServing(ml) else { return nil }
-        return String(format: String(localized: "volume.serving.mlHint"), Double(Int(ml.rounded())))
+        return String(format: String(localized: "volume.serving.mlHint"), Double(Int(saturating: ml.rounded())))
     }
 }

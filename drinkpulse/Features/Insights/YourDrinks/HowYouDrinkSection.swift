@@ -27,7 +27,7 @@ struct HowYouDrinkSection: View {
         tile("insights.yourDrinks.day.title", vm.typicalDayFigure(habits)) {
             HStack(spacing: 6) {
                 // At most four glasses fit in the tile; the figure says the rest.
-                ForEach(0..<min(Int(habits.drinksPerDay.rounded(.up)), 4), id: \.self) { index in
+                ForEach(0..<min(Int(saturating: habits.drinksPerDay.rounded(.up)), 4), id: \.self) { index in
                     GlassView(level: 0.88 * min(habits.drinksPerDay - Double(index), 1)).frame(width: 26, height: 34)
                 }
             }

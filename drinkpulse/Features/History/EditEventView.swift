@@ -38,7 +38,7 @@ struct EditEventView: View {
             category: event.category, volumeMl: event.volumeMl, abv: event.abv, lastNormalABV: nil,
             count: max(event.quantity, 1), date: event.consumptionDate,
             customName: event.customName ?? "", notes: event.notes ?? "",
-            priceText: event.price.map { String(format: "%g", $0) } ?? "",
+            priceText: DrinkPrice.text(for: event.price),
             currency: event.priceCurrency, profileCurrency: CurrencyCatalog.defaultCode
         )
         _baseline       = State(initialValue: start)

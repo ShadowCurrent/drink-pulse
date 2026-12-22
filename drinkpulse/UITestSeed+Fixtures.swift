@@ -48,6 +48,14 @@ extension UITestSeed {
         }
     }
 
+    /// Datasets `infiniteamount` and `hugeamount`: one drink of today that an import stored before
+    /// `ImportValidation` existed (quick 261222-iza).
+    @MainActor
+    static func seedUnusableAmount(_ volumeMl: Double, into context: ModelContext) {
+        context.insert(ConsumptionEvent(volumeMl: volumeMl, abv: 0.05, category: .beer, icon: "🍺",
+                                        customName: "Old Import"))
+    }
+
     /// Dataset `overweekly` (plan 0046, Review focus 1): heavy days 1 and 2 days ago, nothing
     /// today, so the rolling 7-day total is over the weekly limit while today is within it.
     private static let overWeeklySpecs: [SeedSpec] = [

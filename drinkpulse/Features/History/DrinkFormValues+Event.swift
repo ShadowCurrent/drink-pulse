@@ -11,7 +11,8 @@ extension DrinkFormValues {
         event.quantity = count
         if AlcoholStrength.comparisonKey(abv) != AlcoholStrength.comparisonKey(start.abv) { event.abv = abv }
         if !Self.isSameMinute(date, start.date) { event.consumptionDate = date }
-        if savedPrice != start.savedPrice { event.price = savedPrice }
+        // The form shows an unusable stored price as an empty field, so Save removes it.
+        if savedPrice != start.savedPrice || PriceLimits.isUnusable(event.price) { event.price = savedPrice }
         event.priceCurrency = savedCurrency
         if savedName != start.savedName { event.customName = savedName }
         if savedNotes != start.savedNotes { event.notes = savedNotes }

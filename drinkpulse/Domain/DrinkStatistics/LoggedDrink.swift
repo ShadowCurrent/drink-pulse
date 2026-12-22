@@ -51,6 +51,6 @@ extension LoggedDrink {
         let name = event.customName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         self.init(day: calendar.startOfDay(for: event.consumptionDate), date: event.consumptionDate,
                   name: name.isEmpty ? nil : name, category: event.category, icon: event.icon,
-                  volumeMl: event.volumeMl, abv: max(0, event.abv), count: event.quantity)
+                  volumeMl: event.volumeMl, abv: max(0, event.abv), count: event.countedQuantity)
     }
 }

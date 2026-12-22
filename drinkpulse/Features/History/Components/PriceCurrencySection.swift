@@ -16,6 +16,10 @@ struct PriceCurrencySection: View {
                     .focused($isFieldFocused)
                     .keyboardDismissButton($isFieldFocused)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    // Not while typing: replacing the text then loses digits typed meanwhile.
+                    .onChange(of: isFieldFocused) { _, isFocused in
+                        if !isFocused { priceText = DrinkPrice.withoutMinusSign(priceText) }
+                    }
 
                 if !dynamicTypeSize.isAccessibilitySize {
                     Divider()

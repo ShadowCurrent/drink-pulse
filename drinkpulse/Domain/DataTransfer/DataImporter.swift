@@ -72,8 +72,8 @@ struct DataImporter {
                 icon:       record.icon,
                 customName: record.customName,
                 notes:      record.notes,
-                price:      record.price,
-                priceCurrency: record.priceCurrency,
+                price:      record.hasUnusablePrice ? nil : record.price,
+                priceCurrency: record.hasUnusablePrice ? nil : record.priceCurrency,
                 creationDate: record.creationDate ?? record.consumptionDate
             )
             if let uuid = record.uuid { event.uuid = uuid }
@@ -117,8 +117,10 @@ struct DataImporter {
         event.icon = record.icon
         event.customName = record.customName
         event.notes = record.notes
-        event.price = record.price
-        event.priceCurrency = record.priceCurrency
+        if !record.hasUnusablePrice {
+            event.price = record.price
+            event.priceCurrency = record.priceCurrency
+        }
         event.modifiedDate = record.modifiedDate ?? record.consumptionDate
     }
 

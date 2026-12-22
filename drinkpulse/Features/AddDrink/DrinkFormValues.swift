@@ -21,7 +21,7 @@ struct DrinkFormValues: Equatable {
 
     var savedName: String? { RecentDrinks.trimmedName(customName) }
     var savedNotes: String? { RecentDrinks.trimmedName(notes) }
-    var savedPrice: Double? { DrinkPrice.parse(priceText) }
+    var savedPrice: Double? { DrinkPrice.parse(DrinkPrice.withoutMinusSign(priceText)) }
     /// A currency without a price is not stored.
     var savedCurrency: String? { savedPrice == nil ? nil : currency ?? profileCurrency }
 

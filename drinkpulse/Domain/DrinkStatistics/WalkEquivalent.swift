@@ -20,11 +20,11 @@ nonisolated struct WalkEquivalent: Equatable, Sendable {
 
     /// `days` are the days the time is spread over.
     init?(pureMl: Double, weightKg: Double = referenceWeightKg, days: Int) {
-        guard pureMl > 0, weightKg > 0, days > 0 else { return nil }
+        guard pureMl > 0, pureMl.isFinite, weightKg > 0, days > 0 else { return nil }
         kcal = pureMl * AlcoholUnit.physicalDensityGramsPerMl * Self.kcalPerGram
         hours = kcal / (Self.walkingMET * weightKg)
         duration = Self.rounded(hours)
-        minutesPerDay = max(Int((hours * 60 / Double(days)).rounded()), 1)
+        minutesPerDay = max(Int(saturating: (hours * 60 / Double(days)).rounded()), 1)
     }
 
     /// Nearest 5 minutes (at least 5) below an hour, nearest half hour below 10 hours, then whole
