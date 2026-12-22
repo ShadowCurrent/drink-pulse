@@ -120,10 +120,11 @@ extension RecoveredDataModelTests {
         }
     }
 
-    @Test(arguments: [0, 1, 2])
+    @Test(arguments: [0, 1, 2, 3])
     func saveFiles_removesTheTemporaryCopies(end: Int) async throws {
         let results: [Result<[URL], any Error>?] = [
             .success([Self.savedURL, Self.savedURL]), .failure(ExportFailure()), nil,
+            .failure(CocoaError(.userCancelled)),
         ]
         try await Self.openedUnreadable { harness in
             let items = try #require(harness.model.prepareFileCopy(Harness.newest))
@@ -132,7 +133,7 @@ extension RecoveredDataModelTests {
             #expect(try harness.fixture.names(in: harness.fixture.scratchRoot).isEmpty)
             #expect(harness.copy?.activity == nil)
             #expect((harness.manifest().handledAt != nil) == (end == 0))
-            #expect((harness.copy?.status == nil) == (end == 2), "A cancelled export says nothing")
+            #expect((harness.copy?.status == nil) == (end >= 2), "A cancelled export says nothing")
         }
     }
 

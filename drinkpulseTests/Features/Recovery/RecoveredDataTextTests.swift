@@ -132,6 +132,21 @@ struct RecoveredDataTextTests {
         #expect(text.deletedAfterFooter(Self.deletion) == "This copy is deleted after 21 January 2027.")
     }
 
+    @Test func dismissMessage_namesTheDate_afterWhichTheCopyIsDeleted() {
+        #expect(
+            text.dismissMessage(deletedAfter: Self.deletion)
+                == "Nothing is restored. The copy stays in Settings and is deleted after 21 January 2027."
+        )
+    }
+
+    @Test func deleteMessage_namesTheDrinks_onlyWhenTheyAreKnown() {
+        let end = " will be permanently deleted. Drinks in the app stay. This cannot be undone."
+        #expect(text.deleteMessage(drinks: 142) == "This copy with 142 drinks" + end)
+        #expect(text.deleteMessage(drinks: 1) == "This copy with 1 drink" + end)
+        #expect(text.deleteMessage(drinks: 0) == "This copy" + end)
+        #expect(text.deleteMessage(drinks: nil) == "This copy" + end)
+    }
+
     @Test func restoreAnnouncement_givesTheRealNumbers() {
         #expect(text.restoreAnnouncement(Self.result(37, skipped: 105)) == "Restore complete. 37 drinks added, 105 skipped.")
         #expect(text.restoreAnnouncement(Self.result(1, skipped: 0)) == "Restore complete. 1 drink added, 0 skipped.")

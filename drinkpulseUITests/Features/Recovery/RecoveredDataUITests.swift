@@ -5,7 +5,7 @@ import XCTest
 /// drinks of a readable copy; the copy has three more and one that cannot be restored.
 @MainActor
 final class RecoveredDataUITests: XCTestCase {
-    private var app: XCUIApplication!
+    var app: XCUIApplication!
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -137,11 +137,11 @@ final class RecoveredDataUITests: XCTestCase {
         XCTAssertTrue(bar.waitForNonExistence(timeout: 5), "Swiping down closes the save panel")
     }
 
-    private enum Scenario: String {
+    enum Scenario: String {
         case readable, unreadable, several, handled, empty
     }
 
-    private func launch(_ scenario: Scenario, extraArguments: [String] = []) {
+    func launch(_ scenario: Scenario, extraArguments: [String] = []) {
         app = XCUIApplication.dpMake()
         app.launchArguments += extraArguments + [
             "-dp_uitest", "YES", "-dp_onboarding_done", "YES", "-dp_uitest_recovery", scenario.rawValue,
@@ -149,18 +149,18 @@ final class RecoveredDataUITests: XCTestCase {
         app.launch()
     }
 
-    private func openTab(_ name: String) {
+    func openTab(_ name: String) {
         let tab = app.dpTab(name)
         XCTAssertTrue(tab.waitForExistence(timeout: 15), "\(name) tab should exist")
         tab.tap()
     }
 
-    private func openSettings() {
+    func openSettings() {
         openTab("Settings")
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
     }
 
-    private func openCopy() {
+    func openCopy() {
         openSettings()
         let row = app.buttons["settings.recoveredData"]
         XCTAssertTrue(row.waitForExistence(timeout: 10), "Settings shows the copy")
@@ -168,19 +168,19 @@ final class RecoveredDataUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Recovered Data"].waitForExistence(timeout: 5))
     }
 
-    private func goBack() {
+    func goBack() {
         app.navigationBars["Recovered Data"].buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "Back leads to Settings")
     }
 
-    private func value(_ identifier: String) -> String? {
+    func value(_ identifier: String) -> String? {
         let row = app.descendants(matching: .any)[identifier].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5), "\(identifier) should be on the screen")
         return row.value as? String
     }
 
     @discardableResult
-    private func scrolledTo(_ identifier: String) -> XCUIElement {
+    func scrolledTo(_ identifier: String) -> XCUIElement {
         let element = app.descendants(matching: .any)[identifier].firstMatch
         for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp() }
         XCTAssertTrue(element.isHittable, "\(identifier) should be reachable by scrolling")
