@@ -39,36 +39,6 @@ struct UserProfileStoreTests {
         return first
     }
 
-    @Test func fetchOrCreate_createsProfile_whenStoreEmpty() throws {
-        let container = try makeContainer()
-        let context = container.mainContext
-        let profile = UserProfileStore.fetchOrCreate(in: context)
-        try context.save()
-
-        let all = try context.fetch(FetchDescriptor<UserProfile>())
-        #expect(all.count == 1)
-        #expect(all.first === profile)
-    }
-
-    @Test func fetchOrCreate_savesImmediately_withoutExternalSaveCall() throws {
-        let container = try makeContainer()
-        let context = container.mainContext
-        _ = UserProfileStore.fetchOrCreate(in: context)
-
-        #expect(context.hasChanges == false)
-    }
-
-    @Test func fetchOrCreate_isIdempotent_returnsSameProfile() throws {
-        let container = try makeContainer()
-        let context = container.mainContext
-        let first = UserProfileStore.fetchOrCreate(in: context)
-        try context.save()
-        let second = UserProfileStore.fetchOrCreate(in: context)
-
-        #expect(first === second)
-        #expect(try context.fetch(FetchDescriptor<UserProfile>()).count == 1)
-    }
-
     @Test func deduplicated_collapsesToNewestModifiedDate() throws {
         let container = try makeContainer()
         let context = container.mainContext
@@ -92,22 +62,6 @@ struct UserProfileStoreTests {
         let container = try makeContainer()
         let context = container.mainContext
         #expect(UserProfileStore.deduplicated(in: context) == nil)
-    }
-
-    @Test func fetchOrCreate_afterDedupe_savesImmediately_withoutExternalSaveCall() throws {
-        let container = try makeContainer()
-        let context = container.mainContext
-        let older = UserProfile(bodyWeightKg: 70)
-        older.modifiedDate = Date(timeIntervalSince1970: 1_000)
-        let newer = UserProfile(bodyWeightKg: 99)
-        newer.modifiedDate = Date(timeIntervalSince1970: 9_000)
-        context.insert(older)
-        context.insert(newer)
-        try context.save()
-
-        _ = UserProfileStore.fetchOrCreate(in: context)
-
-        #expect(context.hasChanges == false)
     }
 
     @Test func deduplicated_keepsFirstFetchedProfile_whenStampsTie() throws {

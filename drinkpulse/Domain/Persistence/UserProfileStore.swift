@@ -4,20 +4,13 @@ import OSLog
 
 private nonisolated let log = Logger(subsystem: "com.drinkpulse.app", category: "persistence")
 
+/// Removes duplicate profiles. It never creates one: a profile comes only from choices the user
+/// made (onboarding, the profile sheet) or from their data (import, restore), never from defaults
+/// (15 D-15).
 enum UserProfileStore {
 
-    @MainActor
-    static func fetchOrCreate(in context: ModelContext) -> UserProfile {
-        if let profile = deduplicated(in: context) {
-            try? context.save()
-            return profile
-        }
-        let profile = UserProfile()
-        context.insert(profile)
-        try? context.save()
-        return profile
-    }
-
+    /// Keeps the profile with the newest `modifiedDate` and deletes the others, without saving.
+    /// Returns nil when there is no profile.
     @MainActor
     @discardableResult
     static func deduplicated(in context: ModelContext) -> UserProfile? {

@@ -2,9 +2,10 @@ import SwiftUI
 import SwiftData
 
 /// Preferences: appearance, volume unit, alcohol unit, ABV precision, currency. Each is
-/// a `PreferencePicker`: a menu at standard sizes, a pushed list at accessibility sizes.
+/// a `PreferencePicker`: a menu at standard sizes, a pushed list at accessibility sizes. Only the
+/// appearance is not part of the profile, so it is the only row without one.
 struct PreferencesSection: View {
-    @Bindable var profile: UserProfile
+    let profile: UserProfile?
     @AppStorage(AppStorageKeys.colorScheme) private var colorSchemeRaw: String = "system"
 
     var body: some View {
@@ -18,36 +19,41 @@ struct PreferencesSection: View {
                 ],
                 selection: $colorSchemeRaw
             )
-            PreferencePicker(
-                title: String(localized: "settings.volumeUnit"),
-                options: [
-                    ServingOption(value: .metric, label: String(localized: "settings.volumeUnit.ml")),
-                    ServingOption(value: .usCustomary, label: String(localized: "settings.volumeUnit.usOz")),
-                    ServingOption(value: .imperial, label: String(localized: "settings.volumeUnit.imperialOz")),
-                ],
-                selection: profile.touchingBinding(\.unitSystem)
-            )
-            PreferencePicker(
-                title: String(localized: "settings.alcoholUnit"),
-                options: AlcoholUnit.allCases.map { ServingOption(value: $0, label: $0.displayName) },
-                selection: profile.touchingBinding(\.alcoholUnit)
-            )
-            PreferencePicker(
-                title: String(localized: "settings.abvPrecision"),
-                options: [5, 1].map { ServingOption(value: $0, label: Self.abvPrecisionLabel(permille: $0)) },
-                selection: profile.touchingBinding(\.abvStepPermille)
-            )
-            PreferencePicker(
-                title: String(localized: "settings.currency"),
-                options: CurrencyCatalog.common.map {
-                    ServingOption(value: $0.code, label: "\($0.code) · \($0.symbol)")
-                },
-                selection: profile.touchingBinding(\.currency)
-            )
+            if let profile { profileRows(profile) }
         } header: {
             Text(String(localized: "settings.section.preferences"))
                 .foregroundStyle(Color.dpSecondaryText)
         }
+    }
+
+    @ViewBuilder
+    private func profileRows(_ profile: UserProfile) -> some View {
+        PreferencePicker(
+            title: String(localized: "settings.volumeUnit"),
+            options: [
+                ServingOption(value: .metric, label: String(localized: "settings.volumeUnit.ml")),
+                ServingOption(value: .usCustomary, label: String(localized: "settings.volumeUnit.usOz")),
+                ServingOption(value: .imperial, label: String(localized: "settings.volumeUnit.imperialOz")),
+            ],
+            selection: profile.touchingBinding(\.unitSystem)
+        )
+        PreferencePicker(
+            title: String(localized: "settings.alcoholUnit"),
+            options: AlcoholUnit.allCases.map { ServingOption(value: $0, label: $0.displayName) },
+            selection: profile.touchingBinding(\.alcoholUnit)
+        )
+        PreferencePicker(
+            title: String(localized: "settings.abvPrecision"),
+            options: [5, 1].map { ServingOption(value: $0, label: Self.abvPrecisionLabel(permille: $0)) },
+            selection: profile.touchingBinding(\.abvStepPermille)
+        )
+        PreferencePicker(
+            title: String(localized: "settings.currency"),
+            options: CurrencyCatalog.common.map {
+                ServingOption(value: $0.code, label: "\($0.code) · \($0.symbol)")
+            },
+            selection: profile.touchingBinding(\.currency)
+        )
     }
 
     private static func abvPrecisionLabel(permille: Int) -> String {
@@ -60,6 +66,10 @@ struct PreferencesSection: View {
 #Preview {
     Form { PreferencesSection(profile: .preview) }
         .modelContainer(for: UserProfile.self, inMemory: true)
+}
+
+#Preview("No profile") {
+    Form { PreferencesSection(profile: nil) }
 }
 
 #Preview("Accessibility 5") {

@@ -107,7 +107,7 @@ final class NoProfileUITests: XCTestCase {
 
         setUpProfile(in: app)
 
-        let sex = settingsRow("Biological Sex", in: app)
+        let sex = settingsRow("Sex", in: app)
         XCTAssertTrue(sex.waitForExistence(timeout: 5), "The profile rows replace the prompt")
         XCTAssertTrue(sex.label.contains("Female") || (sex.value as? String)?.contains("Female") == true, sex.label)
         XCTAssertTrue(settingsRow("Volume Unit", in: app).exists)

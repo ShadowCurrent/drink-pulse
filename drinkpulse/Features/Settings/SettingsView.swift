@@ -1,36 +1,25 @@
 import SwiftUI
 import SwiftData
 
+/// Settings as a system `Form` on the Frost tint (plan 0043). Each section is its own view in
+/// `Components/`; feature state stays in those views. There is one form with and without a profile
+/// (15 D-16), and the sections after the preferences keep their place in it, so their state and an
+/// open alert survive when the profile appears or goes away.
 struct SettingsView: View {
     @Query private var profiles: [UserProfile]
-
-    var body: some View {
-        Group {
-            if let profile = profiles.first {
-                SettingsForm(profile: profile)
-            } else {
-                ProgressView()
-            }
-        }
-        .animation(nil, value: profiles.isEmpty)
-        .brandNavigationTitle("tab.settings")
-        .dp_logViewLoad("Settings")
-    }
-}
-
-/// Settings as a system `Form` on the Frost tint (plan 0043). Each section is its own view in
-/// `Components/`; feature state stays in those views.
-private struct SettingsForm: View {
-    @Bindable var profile: UserProfile
+    @State private var showsProfileSetup = false
 
     var body: some View {
         Form {
             Group {
-                ProfileSection(profile: profile)
+                if let profile = profiles.first {
+                    ProfileSection(profile: profile)
+                    GuidelineSection(profile: profile)
+                } else {
+                    ProfilePromptSection { showsProfileSetup = true }
+                }
 
-                GuidelineSection(profile: profile)
-
-                PreferencesSection(profile: profile)
+                PreferencesSection(profile: profiles.first)
 
                 NotificationsSection()
 
@@ -47,6 +36,9 @@ private struct SettingsForm: View {
             .brandRowBackground()
         }
         .brandListBackground()
+        .sheet(isPresented: $showsProfileSetup) { ProfileSetupSheet() }
+        .brandNavigationTitle("tab.settings")
+        .dp_logViewLoad("Settings")
     }
 }
 
@@ -87,10 +79,19 @@ private struct SettingsForm: View {
         .dynamicTypeSize(.accessibility5)
 }
 
-#Preview("Empty (seeding)") {
+#Preview("No profile") {
     NavigationStack { SettingsView() }
         .modelContainer(
             for: [ConsumptionEvent.self, DrinkTemplate.self, UserProfile.self],
             inMemory: true
         )
+}
+
+#Preview("No profile, Accessibility 5") {
+    NavigationStack { SettingsView() }
+        .modelContainer(
+            for: [ConsumptionEvent.self, DrinkTemplate.self, UserProfile.self],
+            inMemory: true
+        )
+        .dynamicTypeSize(.accessibility5)
 }
