@@ -15,6 +15,7 @@ struct DataSection: View {
     @State private var showExporter = false
     @State private var exportError: String?
     @State private var showExportSuccess = false
+    @State private var leftOutCount = 0
 
     var body: some View {
         Section {
@@ -102,7 +103,7 @@ struct DataSection: View {
         ) {
             Button(String(localized: "action.ok"), role: .cancel) { }
         } message: {
-            Text(String(localized: "settings.data.export.success.message"))
+            Text(exportSuccessMessage)
         }
         .alert(
             String(localized: "settings.data.export.error.title"),
@@ -129,10 +130,17 @@ struct DataSection: View {
             let events = try modelContext.fetch(descriptor)
             let templates = try modelContext.fetch(FetchDescriptor<DrinkTemplate>())
             pendingExport = BackupExport(events: events, templates: templates, profile: profiles.first)
+            leftOutCount = pendingExport?.leftOutCount ?? 0
             showExporter = true
         } catch {
             exportError = String(localized: "settings.data.export.error.message")
         }
+    }
+
+    private var exportSuccessMessage: String {
+        let saved = String(localized: "settings.data.export.success.message")
+        guard leftOutCount > 0 else { return saved }
+        return saved + "\n" + String(format: String(localized: "settings.data.export.success.leftOut"), leftOutCount)
     }
 
     private func handleExportResult(_ result: Result<URL, Error>) {

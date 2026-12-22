@@ -3270,6 +3270,17 @@
         }
       }
     },
+    "settings.data.export.success.leftOut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left out: %d (volume or strength is not a valid number)"
+          }
+        }
+      }
+    },
     "settings.data.export.success.message" : {
       "extractionState" : "manual",
       "localizations" : {

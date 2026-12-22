@@ -37,9 +37,25 @@ final class ExportUITests: XCTestCase {
                       "An 'Export complete' alert should appear after a successful save")
         // Plan 0043 review focus 2: modifiers on a Form Section must present once, not per row.
         XCTAssertEqual(app.alerts.count, 1, "Exactly one 'Export complete' alert should be presented")
+        XCTAssertTrue(successAlert.staticTexts["Your backup was saved."].exists, "No drink was left out")
         successAlert.buttons.firstMatch.tap()
         XCTAssertTrue(successAlert.waitForNonExistence(timeout: 3),
                       "Dismissing the alert should leave no second copy behind")
+    }
+
+    /// Quick 261222-o0p: a drink with an infinite volume no longer blocks the backup.
+    func test_export_withAnInfiniteVolume_saysHowManyDrinksWereLeftOut() throws {
+        launchApp(extraArguments: ["-dp_uitest_dataset", "infiniteamount"])
+        openDataSection()
+        app.buttons["Export All Data"].tap()
+        XCTAssertTrue(app.textFields["DOCPicker.filenameTextField"].waitForExistence(timeout: 8),
+                      "The save panel should present")
+        tapSaveButton()
+
+        let successAlert = app.alerts["Export complete"]
+        XCTAssertTrue(waitForSuccessConfirmingReplaceIfNeeded(successAlert), "The backup should be saved")
+        let message = successAlert.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Left out: 1'"))
+        XCTAssertTrue(message.firstMatch.exists, "The alert should say that one drink was left out")
     }
 
     func test_export_dismissWithoutSaving_showsNoFailureAlert() throws {

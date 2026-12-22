@@ -33,6 +33,28 @@ struct DataBackupExportTests {
         #expect(export.profile != nil)
     }
 
+    /// `JSONEncoder` throws on infinity and NaN, so one such drink blocked the whole backup.
+    @Test(arguments: [(Double.infinity, 0.05), (.nan, 0.05), (500, .infinity)])
+    func backupExport_drinkJSONCannotHold_isLeftOut(volumeMl: Double, abv: Double) throws {
+        let unusable = ConsumptionEvent(volumeMl: volumeMl, abv: abv, category: .beer, icon: "🍺")
+        let usable = ConsumptionEvent(volumeMl: 330, abv: 0.05, category: .beer, icon: "🍺")
+
+        let export = BackupExport(events: [unusable, usable], profile: nil)
+
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let bundle = try decoder.decode(ExportBundle.self, from: export.encoded())
+        #expect(bundle.events.map(\.volumeMl) == [330])
+        #expect(export.leftOutCount == 1)
+    }
+
+    @Test func backupExport_hugeFiniteVolume_isExported() {
+        let huge = ConsumptionEvent(volumeMl: 1e300, abv: 0.05, category: .beer, icon: "🍺")
+        let export = BackupExport(events: [huge], profile: nil)
+        #expect(export.events.count == 1)
+        #expect(export.leftOutCount == 0)
+    }
+
     @Test func backupExport_encoded_producesDecodableBundle() throws {
         let event = ConsumptionEvent(volumeMl: 355, abv: 0.05,
                                      category: .beer, icon: "🍺")

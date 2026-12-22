@@ -7,13 +7,18 @@ struct BackupExport: Transferable, Sendable {
     let templates: [TemplateRecord]
     let profile: ProfileRecord?
     let fileName: String
+    /// Drinks that are not in the backup, because JSON cannot hold their amount.
+    let leftOutCount: Int
 
     @MainActor
     init(events: [ConsumptionEvent], templates: [DrinkTemplate] = [], profile: UserProfile?, date: Date = .now) {
-        self.events = events.map(ExportRecord.init)
+        // `JSONEncoder` throws on infinity and NaN, which would fail the whole backup.
+        let exportable = events.filter { $0.volumeMl.isFinite && $0.abv.isFinite }
+        self.events = exportable.map(ExportRecord.init)
         self.templates = templates.map(TemplateRecord.init)
         self.profile = profile.map(ProfileRecord.init)
         self.fileName = Self.fileName(for: date)
+        self.leftOutCount = events.count - exportable.count
     }
 
     static var transferRepresentation: some TransferRepresentation {
