@@ -50,6 +50,10 @@ nonisolated struct RecoveredCopyCatalog: Sendable {
         return mainStore(in: id)
     }
 
+    func markHandled(_ id: String, at date: Date) throws {}
+
+    func delete(_ id: String) throws {}
+
     private func mainStore(in name: String) -> URL {
         root.appendingPathComponent(name, isDirectory: true).appendingPathComponent(storeFileName)
     }

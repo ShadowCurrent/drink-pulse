@@ -101,4 +101,125 @@ struct RecoveredCopyCatalogTests {
         let catalog = RecoveredCopyCatalog(root: URL(fileURLWithPath: "/unused"))
         #expect(catalog.storeFileName == production.url.lastPathComponent)
     }
+
+    // MARK: - Handled
+
+    @Test func markHandled_createsTheManifest_forAFolderWithoutOne() async throws {
+        try await RecoveredCopyFixture.with { fixture in
+            try fixture.addPlaceholder("copy")
+            try fixture.catalog.markHandled("copy", at: Self.date)
+            #expect(try fixture.names(in: fixture.folder("copy")) == ["default.store", RecoveryManifest.fileName])
+            #expect(fixture.catalog.entries().map(\.handledAt) == [Self.date])
+        }
+    }
+
+    /// Every restore, export and dismissal starts the 30 days again (D-06).
+    @Test func markHandled_writesTheDateAgain() async throws {
+        try await RecoveredCopyFixture.with { fixture in
+            try fixture.addPlaceholder("copy")
+            let later = Self.date.addingTimeInterval(86_400)
+            try fixture.catalog.markHandled("copy", at: Self.date)
+            try fixture.catalog.markHandled("copy", at: later)
+            #expect(fixture.catalog.entries().map(\.handledAt) == [later])
+        }
+    }
+
+    @Test func markHandled_keepsKindAndBuild() async throws {
+        try await RecoveredCopyFixture.with { fixture in
+            let manifest = RecoveryManifest(kind: .snapshot, createdBuild: Self.build, handledAt: nil)
+            try fixture.addPlaceholder("copy", manifest: manifest)
+            try fixture.catalog.markHandled("copy", at: Self.date)
+            let expected = RecoveryManifest(kind: .snapshot, createdBuild: Self.build, handledAt: Self.date)
+            #expect(RecoveryManifest.read(in: fixture.folder("copy")) == expected)
+        }
+    }
+
+    @Test func markHandled_throws_whenTheFolderIsReadOnly_andLeavesTheCopyUnhandled() async throws {
+        try await RecoveredCopyFixture.with { fixture in
+            try fixture.addPlaceholder("copy")
+            try StoreFailureFixture.setReadOnly(fixture.folder("copy"))
+            #expect(throws: CocoaError.self) { try fixture.catalog.markHandled("copy", at: Self.date) }
+            #expect(fixture.catalog.entries().map(\.handledAt) == [nil])
+        }
+    }
+
+    @Test func markHandled_throwsNotFound_forEvidence() async throws {
+        try await RecoveredCopyFixture.with { fixture in
+            let evidence = RecoveryManifest(kind: .evidence, createdBuild: Self.build, handledAt: nil)
+            try fixture.addPlaceholder("evidence", manifest: evidence)
+            #expect(throws: RecoveredCopyError.notFound) { try fixture.catalog.markHandled("evidence", at: Self.date) }
+            #expect(RecoveryManifest.read(in: fixture.folder("evidence")) == evidence)
+        }
+    }
+
+    /// An unhandled copy and the read marker stay, whatever their age.
+    @Test func prune_deletesACopy_30DaysAfterMarkHandled_andNotBefore() async throws {
+        try await RecoveredCopyFixture.with { fixture in
+            try fixture.addPlaceholder("handled")
+            try fixture.addPlaceholder("unhandled")
+            try fixture.catalog.markHandled("handled", at: Self.date)
+            try RecoveredReadMarker(root: fixture.root).begin("unhandled")
+            let due = Self.date.addingTimeInterval(30 * 86_400)
+
+            RecoveryRetention.prune(root: fixture.root, now: due.addingTimeInterval(-1), currentBuild: Self.build)
+            #expect(fixture.catalog.entries().map(\.id) == ["handled", "unhandled"])
+            RecoveryRetention.prune(root: fixture.root, now: due, currentBuild: Self.build)
+            #expect(try fixture.names(in: fixture.root) == [RecoveredReadMarker.fileName, "unhandled"])
+        }
+    }
+
+    // MARK: - Delete
+
+    @Test func delete_removesOnlyTheListedFolder() async throws {
+        try await RecoveredCopyFixture.with { fixture in
+            for name in ["a", "b", "c"] { try fixture.addPlaceholder(name) }
+            try fixture.catalog.delete("b")
+            #expect(try fixture.names(in: fixture.root) == ["a", "c"])
+        }
+    }
+
+    @Test(arguments: ["other", "..", ".", "", "/", "copy/default.store", "evidence", "stray.txt"])
+    func delete_throwsNotFound_forAnUnlistedId(id: String) async throws {
+        try await RecoveredCopyFixture.with { fixture in
+            try fixture.addPlaceholder("copy")
+            let evidence = RecoveryManifest(kind: .evidence, createdBuild: Self.build, handledAt: nil)
+            try fixture.addPlaceholder("evidence", manifest: evidence)
+            try Data("stray".utf8).write(to: fixture.root.appendingPathComponent("stray.txt"))
+            #expect(throws: RecoveredCopyError.notFound) { try fixture.catalog.delete(id) }
+            #expect(try fixture.names(in: fixture.root) == ["copy", "evidence", "stray.txt"])
+            #expect(try fixture.names(in: fixture.folder("copy")) == ["default.store"])
+        }
+    }
+
+    @Test func delete_throwsNotFound_forTheAbsolutePathOfACopy() async throws {
+        try await RecoveredCopyFixture.with { fixture in
+            try fixture.addPlaceholder("copy")
+            #expect(throws: RecoveredCopyError.notFound) { try fixture.catalog.delete(fixture.folder("copy").path) }
+            #expect(try fixture.names(in: fixture.root) == ["copy"])
+        }
+    }
+
+    @Test func delete_clearsTheMarkerOfTheCopy() async throws {
+        try await RecoveredCopyFixture.with { fixture in
+            let marker = RecoveredReadMarker(root: fixture.root)
+            for name in ["a", "b"] {
+                try fixture.addPlaceholder(name)
+                try marker.begin(name)
+            }
+            try fixture.catalog.delete("a")
+            #expect(marker.interruptedReads() == ["b"])
+            try fixture.catalog.delete("b")
+            #expect(try fixture.names(in: fixture.root).isEmpty)
+        }
+    }
+
+    @Test func delete_throws_andKeepsTheCopy_whenTheFolderCannotBeRemoved() async throws {
+        try await RecoveredCopyFixture.with { fixture in
+            try fixture.addPlaceholder("copy")
+            var ops = StoreFileOps.live
+            ops.remove = { _ in throw CocoaError(.fileWriteNoPermission) }
+            #expect(throws: CocoaError.self) { try RecoveredCopyCatalog(root: fixture.root, ops: ops).delete("copy") }
+            #expect(fixture.catalog.entries().map(\.id) == ["copy"])
+        }
+    }
 }

@@ -18,4 +18,6 @@ nonisolated enum RecoveredScratch {
     static func remove(_ folder: URL, ops: StoreFileOps = .live) {
         do { try ops.remove(folder) } catch { log.error("Recovered scratch removal failed") }
     }
+
+    static func sweep(tempRoot: URL = .temporaryDirectory, ops: StoreFileOps = .live) {}
 }
