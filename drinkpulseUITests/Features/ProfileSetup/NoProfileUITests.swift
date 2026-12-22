@@ -95,4 +95,37 @@ final class NoProfileUITests: XCTestCase {
         XCTAssertTrue(pureAlcohol.exists, "Pure Alcohol is in grams")
         XCTAssertFalse(app.navigationBars["Beer"].buttons["profile.setUp"].exists)
     }
+
+    func test_noProfile_settingsShowsTheForm_andSetsUpTheProfile() {
+        let app = launchWithoutProfile()
+        app.dpTab("Settings").tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["profile.setUp"].waitForExistence(timeout: 5), "Settings shows the profile row")
+        XCTAssertEqual(app.activityIndicators.count, 0, "No endless spinner")
+        XCTAssertTrue(settingsRow("Appearance", in: app).exists)
+        XCTAssertFalse(settingsRow("Volume Unit", in: app).exists, "Other preferences live in the profile")
+
+        setUpProfile(in: app)
+
+        let sex = settingsRow("Biological Sex", in: app)
+        XCTAssertTrue(sex.waitForExistence(timeout: 5), "The profile rows replace the prompt")
+        XCTAssertTrue(sex.label.contains("Female") || (sex.value as? String)?.contains("Female") == true, sex.label)
+        XCTAssertTrue(settingsRow("Volume Unit", in: app).exists)
+        XCTAssertFalse(app.buttons["profile.setUp"].exists)
+    }
+
+    func test_noProfile_settingsKeepsTheDataActions() {
+        let app = launchWithoutProfile()
+        app.dpTab("Settings").tap()
+        XCTAssertTrue(app.buttons["profile.setUp"].waitForExistence(timeout: 10))
+        for title in ["Export All Data", "Delete All Data"] {
+            let row = app.buttons[title]
+            for _ in 0..<5 where !row.isHittable { app.swipeUp() }
+            XCTAssertTrue(row.isHittable, "\(title) works without a profile")
+        }
+    }
+
+    private func settingsRow(_ title: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+    }
 }
