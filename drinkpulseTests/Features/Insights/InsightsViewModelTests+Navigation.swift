@@ -132,10 +132,10 @@ extension InsightsViewModelTests {
 
     // MARK: - formattedValue / formattedSpend
 
-    @Test func formattedValue_noProfile_returnsGramsString() {
+    @Test func formattedValue_hasOneDecimal_whenNoProfile() {
         let vm = makeVM()
         vm.profile = nil
-        #expect(vm.formattedValue(42.0) == "42 g")
+        #expect(vm.formattedValue(42.0) == "42.0 g")
     }
 
     @Test func formattedSpend_noProfile_nonEmpty() {

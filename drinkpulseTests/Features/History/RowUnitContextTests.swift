@@ -13,12 +13,12 @@ struct RowUnitContextTests {
         )
     }
 
-    @Test func init_nilProfile_usesEventRowFallbacks() {
+    @Test func init_nilProfile_usesGrams() {
         let ctx = RowUnitContext(nil)
-        #expect(ctx.alcoholUnit == .standardDrinks)
+        #expect(ctx.alcoholUnit == .grams)
         #expect(ctx.guideline == .who)
         #expect(ctx.unitSystem == .metric)
-        #expect(ctx.density == AlcoholUnit.standardDrinks.density(for: .who))
+        #expect(ctx.density == 0.789)
     }
 
     @Test func init_profile_carriesProfileUnitsUnchanged() throws {

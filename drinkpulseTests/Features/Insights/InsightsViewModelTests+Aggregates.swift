@@ -205,13 +205,11 @@ extension InsightsViewModelTests {
         #expect(abs((perDay ?? 0) - 1.0) < 0.01)
     }
 
-    // MARK: - limits(for: .custom)
+    // MARK: - limits without a profile
 
-    @Test func limits_custom_usesDefaultWeeklyGoalWhenNoProfile() {
-        let vm = makeVM()
-        let l = vm.limits(for: .custom)
-        #expect(abs(l.weeklyGrams - 100) < 0.01)
-        #expect(abs(l.dailyGrams - 100.0 / 7) < 0.01)
+    @Test func limits_areNil_whenNoProfile() {
+        let vm = InsightsViewModel()
+        #expect(GuidelineChoice.allCases.allSatisfy { vm.limits(for: $0) == nil })
     }
 
     // MARK: - trendFraction (exact; the unit constant cancels in the ratio)

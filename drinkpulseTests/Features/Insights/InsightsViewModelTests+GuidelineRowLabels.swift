@@ -46,10 +46,10 @@ extension InsightsViewModelTests {
         #expect(!rows.contains { vm.comparisonRowSpokenTitle(for: $0).contains("your guideline") })
     }
 
-    @Test func test_comparisonRowMarker_defaultsToWHO_whenProfileIsNil() {
+    @Test func test_comparisonRowMarker_isAbsent_whenProfileIsNil() {
         let vm = viewModel(profileGuideline: nil)
-        let rows = vm.guidelineComparisons
-        #expect(vm.comparisonRowTitle(for: rows[0]) == "WHO \(Self.checkMark)")
-        #expect(vm.comparisonRowSpokenTitle(for: rows[0]) == "WHO, your guideline")
+        let row = GuidelineComparison(guideline: .who, name: "WHO", consumedGrams: 20, limitGrams: 100)
+        #expect(vm.comparisonRowTitle(for: row) == "WHO")
+        #expect(vm.comparisonRowSpokenTitle(for: row) == "WHO")
     }
 }

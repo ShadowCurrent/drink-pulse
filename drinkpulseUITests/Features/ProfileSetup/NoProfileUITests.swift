@@ -54,4 +54,45 @@ final class NoProfileUITests: XCTestCase {
         XCTAssertTrue(hero.label.hasPrefix("Standard drinks today, 2.0"), hero.label)
         XCTAssertTrue(hero.label.contains("Over"), hero.label)
     }
+
+    func test_noProfile_insightsShowsPrompt_inPlaceOfTheComparison() {
+        let app = launchWithoutProfile()
+        app.dpTab("Insights").tap()
+        XCTAssertTrue(app.navigationBars["Insights"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["19.7 g"].waitForExistence(timeout: 5), "The total is in grams, one decimal")
+        XCTAssertEqual(labels(containing: "limit", in: app).matching(
+            NSPredicate(format: "label BEGINSWITH 'Daily'")).count, 0, "No limit rule in the chart")
+
+        let prompt = app.buttons["profile.setUp"].firstMatch
+        for _ in 0..<5 where !prompt.isHittable { app.swipeUp() }
+        XCTAssertTrue(prompt.isHittable, "The prompt stands where the comparison would be")
+        XCTAssertFalse(app.staticTexts["Guideline Comparison"].exists)
+        XCTAssertEqual(labels(containing: "WHO", in: app).count, 0, "No guideline is assumed")
+
+        setUpProfile(in: app)
+
+        XCTAssertTrue(app.staticTexts["Guideline Comparison"].waitForExistence(timeout: 5),
+                      "The comparison replaces the prompt")
+    }
+
+    func test_noProfile_historyAndAddDrinkShowGrams() {
+        let app = launchWithoutProfile()
+        app.dpTab("History").tap()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS '500 ml'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.label.contains("19.7 g"), row.label)
+        XCTAssertFalse(app.buttons["profile.setUp"].exists, "History has no prompt")
+
+        app.dpTab(UITestTabs.today).tap()
+        app.buttons["addDrink.button"].tap()
+        let beer = app.buttons["addDrink.type.beer"]
+        XCTAssertTrue(beer.waitForExistence(timeout: 10))
+        beer.tap()
+        // 500 ml at 5 %, the defaults of a beer.
+        let pureAlcohol = labels(containing: "19.7 g", in: app).firstMatch
+        XCTAssertTrue(app.navigationBars["Beer"].waitForExistence(timeout: 5))
+        for _ in 0..<3 where !pureAlcohol.exists { app.swipeUp() }
+        XCTAssertTrue(pureAlcohol.exists, "Pure Alcohol is in grams")
+        XCTAssertFalse(app.navigationBars["Beer"].buttons["profile.setUp"].exists)
+    }
 }
