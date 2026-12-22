@@ -2,12 +2,13 @@
 
 _Update this file at the end of every session._
 
-## Phase 15 discussed: restore and surfacing (2026-12-22)
+## Phase 15 planned: restore and surfacing (2026-12-22)
 
-The owner decisions are in `.planning/phases/15-store-recovery-restore-and-surfacing/15-CONTEXT.md`. Phase 15.1 (automatic
-local backups, REC-17) is approved and in the roadmap.
+Five plans in four waves in `.planning/phases/15-store-recovery-restore-and-surfacing/`; decisions in `15-CONTEXT.md`, measured
+facts in `15-RESEARCH.md`. One plan per session, inline.
 
-- **Next:** `/gsd-plan-phase 15`. First check: does the owner's snapshot open at all, on a copy (D-23).
+- **Next:** 15-01. It starts with the owner's copy of the app container (D-23): does the real snapshot open at all.
+- Without the container copy, run 15-02 (no profile) first; it depends on nothing.
 
 ## Quick task 261222-iza done: stored bad values and negative price (2026-12-22)
 

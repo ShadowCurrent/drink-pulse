@@ -697,7 +697,9 @@ try manifest.write(to: folder)                     // atomic; creates the file w
 | A9 | A non-finite price makes the JSON export throw | Q1 | The extra filter is harmless |
 | A10 | V3 and V4 rows keep their uuid between openings, as V2 rows do | Q3 | From code: later stages do not write `uuid`. Cover with fixtures |
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+Handled in the plans: 1, 2 and 4 in 15-01 Tasks 1 and 2 (owner checkpoint and rehearsal), 3 in 15-01 Task 5 (D-06 taken literally).
 
 1. **Drinks that exist under another uuid.** Known: matching is by uuid (D-11, REC-09). Unclear: whether the owner re-imported data after the loss. Recommendation: count it in the rehearsal. If above 0, ask whether restore should also treat a content match (same second, volume, strength, quantity) as "already in the app". That extends D-11.
 2. **The snapshot does not open.** Recommendation: offer the scratch-only opening without a migration plan (measured to work for one unknown schema).

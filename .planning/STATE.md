@@ -4,16 +4,16 @@ milestone: v1.5
 milestone_name: Reliability Hardening
 current_phase: 15
 current_phase_name: "Store recovery: restore and surfacing"
-status: planning
+status: executing
 stopped_at: Phase 15 UI-SPEC approved
-last_updated: "2026-12-22T17:04:19.498Z"
+last_updated: "2026-12-22T18:02:28.784Z"
 last_activity: 2026-12-22
 last_activity_desc: Completed quick task 261220-umx (search matches spelled-out umlauts)
-state_head: 1ff5f3de5ff5801854a2ac0ce92ceca6eb349c77
+state_head: 376ad2a73969419db069f266cc67327f0b8c88d5
 progress:
   total_phases: 8
   completed_phases: 3
-  total_plans: 26
+  total_plans: 31
   completed_plans: 26
   percent: 38
 ---
@@ -29,9 +29,9 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 
 ## Current Position
 
-Phase: 15 — Store recovery: restore and surfacing
+Phase: 15 (Store recovery: restore and surfacing) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-12-22 - Completed quick task 261222-o5y: Unknown ABV precision works as the default
 
 Progress: [████░░░░░░] 38%
