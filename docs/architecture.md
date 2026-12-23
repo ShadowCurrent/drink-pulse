@@ -652,6 +652,9 @@ REC-15, REC-16). All types live in `Domain/Persistence/` unless noted.
      above the REC-16 bound. A failed copy stops before the open (`lowSpace`, `locked`
      when protected data went away, a corrupt source, otherwise `unknown`).
   8. Journal write, then the plain `openContainer` (`ModelContainer` with `MigrationPlan`).
+  - **Known gap (2026-12-23, fix not decided):** an `opening` journal left by a killed process skips steps 5 to 7, and the store is opened as
+    it is. After a kill inside `v1ToV2` all rows share one `uuid`, and the launch sweep deletes all but one
+    (`InterruptedFirstMigrationSweepTests`, red).
 - **Success** writes the schema marker, clears the journal and any failure marker in one save,
   then prunes evidence from other builds (`RecoveryRetention`).
 - **Failure without a journal** is classified only (`StoreDiagnosis` over read-only `StoreProbe`

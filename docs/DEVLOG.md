@@ -7678,3 +7678,23 @@ Health entitlement, so it could not write duplicates there. Rejected: test launc
 
 **Open before Phase 15 closes:** the accessibility exemptions and the red AX5 audit, the live-store check, the full suite (recommended, the owner
 decides), and the closing steps. The list is in `deferred-items.md` of the phase.
+
+## 2026-12-23 22:14 — A killed first migration loses drinks: reproduced, not fixed (Phase 15)
+
+**What:** the open question of the Phase 15 review is answered with real files and synthetic data. `StoreOpenCoordinator` does not protect the live
+store in every case. New tests in `InterruptedFirstMigrationSweepTests`; `E2EStore` got a hook that runs with the opened container.
+
+- The V1 to V2 step throws: the rollback works, 2 drinks before and after the sweep. Green.
+- The process is killed inside the step: 2 drinks with one `uuid` before the sweep, 1 after. Red.
+- The same store without a journal and backup, as a build before Phase 14 could leave it: 2 before, 1 after. Red.
+
+**How the kill is simulated:** the test step copies the whole store directory (store, sidecars, state file, backup) before it throws, and the next
+launch opens that copy. The throw alone would run the rollback, which a killed process never does.
+
+**Cause:** `open()` prepares a migration only when no journal exists. With a leftover `opening` journal it opens the store directly. The store already
+says V2, so `didMigrate` of the first step does not run again, the open succeeds, and `RecordDeduplicator.sweep` keeps one row per `uuid`.
+
+**Verification:** iPhone 18 Pro simulator, iOS 27.3: 1 green and 2 red as described, and the five neighbouring test classes are green. No build
+warnings. The full suite was not run.
+
+**Open:** the owner chooses the fix (options in `deferred-items.md`). No production code, schema or migration changed. The two tests stay red until then.

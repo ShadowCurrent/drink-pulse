@@ -667,3 +667,11 @@ Owner decision 2026-12-05: the serial failures above join audit item L3 (`.plann
 all their classes passed in the plan 13-15 closeout sweep.
 
 **To resolve**: whether parallel UI tests are retried after the parallel-only failures are understood.
+
+## Killed first migration: the sweep deletes drinks (Phase 15, 2026-12-23)
+
+A process killed inside the V1 to V2 step leaves a live store where all drinks share one `uuid`. `StoreOpenCoordinator` opens it, and
+`RecordDeduplicator.sweep` keeps one drink. Reproduced by two red tests in `InterruptedFirstMigrationSweepTests`.
+
+**To resolve**: the owner chooses the fix: (A) the coordinator restores the backup, (B) the sweep gives such rows their own `uuid`, or both
+(recommended). Details in `deferred-items.md` of Phase 15. It blocks the close of the phase.

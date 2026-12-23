@@ -15,6 +15,8 @@ final class E2EStore {
         var openCalls = 0
         /// The raw error the open closure threw, if any.
         var openError: (any Error)?
+        /// The error `onOpened` threw, if any.
+        var hookError: (any Error)?
     }
 
     let directory: URL
@@ -25,6 +27,8 @@ final class E2EStore {
     var ops: StoreFileOps = .live
     /// Runs around `ModelContainer.init`; the disk-usage tests start and stop a sampler.
     var aroundOpen: (() throws -> ModelContainer) throws -> ModelContainer = { try $0() }
+    /// Runs with the container of a successful launch, before the "process" ends.
+    var onOpened: (ModelContainer) throws -> Void = { _ in }
 
     init(directory: URL) {
         self.directory = directory
@@ -75,6 +79,7 @@ final class E2EStore {
         do {
             let container = try StoreOpenCoordinator(env: env).open()
             result.eventCount = try? container.mainContext.fetchCount(FetchDescriptor<ConsumptionEvent>())
+            do { try onOpened(container) } catch { result.hookError = error }
         } catch {
             result.error = error
         }
