@@ -7570,3 +7570,15 @@ are several. After a restore the summary asks whether the added drinks go to App
 2 suites and 5 UI test classes, each in its own run. Synthetic data only. Full suite not run (proposed, owner decides).
 
 **Open:** the owner's look at Today with the card; the audit records (open-questions.md); the accent contrast (todo).
+
+## 2026-12-23 08:10 — Three small fixes after 15-03 (made before 15-04)
+
+**What:** `docs/domain.md` names the exception to "a second restore adds nothing": in a copy of the first schema, a record that matched by content
+and was then changed in the app counts as new. "Delete All Data" uses the same darker red as "Delete Recovered Data" through the new
+`DestructiveLabel`, and a disabled button looks disabled. The summary says that a rejected drink has "a value that isn't valid, such as the date,
+amount or strength".
+
+**Decisions:** all three are the owner's, after wave 2. The contrast of the accent labels stays a todo.
+
+**Verification:** red first for the color and the text; the exception is a test of existing behavior. 39 of 39 scoped tests on the iPhone 18
+Pro simulator, with `DeleteAllDataUITests`. Full suite not run (owner decides).
