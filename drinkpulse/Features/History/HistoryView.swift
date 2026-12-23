@@ -16,7 +16,7 @@ struct HistoryView: View {
     @State private var selectedDay = Calendar.current.startOfDay(for: .now)
     @State private var vm = HistoryViewModel()
 
-    private var profile: UserProfile? { profiles.first }
+    private var profile: UserProfile? { profiles.first.ifNotRemoved }
 
     init(state: HistoryHeaderState) {
         self.state = state

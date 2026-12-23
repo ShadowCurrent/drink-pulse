@@ -21,6 +21,10 @@ final class RecoveredDataModel {
     @ObservationIgnored let scratchRoot: URL
     @ObservationIgnored private var hasStarted = false
     @ObservationIgnored private var isReading = false
+    /// True while Delete All Data runs.
+    private(set) var isSuspended = false
+    @ObservationIgnored private var runningWork = 0
+    @ObservationIgnored private var idleWaiters: [CheckedContinuation<Void, Never>] = []
 
     /// Without a catalog there are no copies.
     init(
@@ -51,21 +55,46 @@ final class RecoveredDataModel {
 
     // MARK: - Delete All Data
 
-    private(set) var isSuspended = false
+    /// Every operation counts from its start to its end, also while it waits. So a delete can wait
+    /// for a restore that was tapped and has not written yet.
+    func beginWork() { runningWork += 1 }
 
-    func suspend() async {}
+    func endWork() {
+        runningWork -= 1
+        guard runningWork == 0 else { return }
+        let waiters = idleWaiters
+        idleWaiters = []
+        waiters.forEach { $0.resume() }
+    }
 
-    func resume(dataWasDeleted: Bool) async { await reload() }
+    /// Starts nothing any more and returns when nothing runs. The read of one copy, a restore and
+    /// the current drink of a Health write end first; everything after them waits or is refused.
+    func suspend() async {
+        isSuspended = true
+        guard runningWork > 0 else { return }
+        await withCheckedContinuation { idleWaiters.append($0) }
+    }
+
+    /// Goes on after `suspend()`. When the data was deleted, nothing known about the copies is true
+    /// any more: a copy that could not be removed is read again and offered as a new one.
+    func resume(dataWasDeleted: Bool) async {
+        isSuspended = false
+        if dataWasDeleted { copies = [] }
+        if hasStarted { await reload() } else { await start() }
+    }
 
     // MARK: - Reading
 
     /// Lists and reads the copies, once per process. The sweep must come before the first read,
     /// because it removes every scratch folder.
     func start() async {
-        guard !hasStarted, catalog != nil else { return }
+        guard !hasStarted, !isSuspended, catalog != nil else { return }
         hasStarted = true
+        beginWork()
+        defer { endWork() }
         let scratchRoot = scratchRoot
-        await Task.detached(priority: .utility) { RecoveredScratch.sweep(tempRoot: scratchRoot) }.value
+        // What cannot be removed now is logged, and the next launch tries again.
+        _ = await Task.detached(priority: .utility) { RecoveredScratch.sweep(tempRoot: scratchRoot) }.value
         await reload()
     }
 
@@ -90,10 +119,14 @@ final class RecoveredDataModel {
     /// One read at a time, as `RecoveredCopyLoader` requires. A call during a read returns at once;
     /// the running loop finds the new work.
     func readPendingCopies() async {
-        guard !isReading, let loader else { return }
+        guard !isReading, !isSuspended, let loader else { return }
         isReading = true
-        defer { isReading = false }
-        while let next = copies.first(where: { $0.pendingRead != nil }) {
+        beginWork()
+        defer {
+            isReading = false
+            endWork()
+        }
+        while !isSuspended, let next = copies.first(where: { $0.pendingRead != nil }) {
             let id = next.id
             let retrying = next.pendingRead == .retry
             update(id) { $0.activity = .reading }

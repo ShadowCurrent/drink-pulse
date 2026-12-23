@@ -45,7 +45,7 @@ struct HistoryCalendarQueryView: View {
     /// Physical-gram daily limit. 0 without a profile, for which `HistoryCalendarMarks` gives no
     /// marks (15 D-16).
     private var dailyLimit: Double {
-        guard let p = profile else { return 0 }
+        guard let p = profile.ifNotRemoved else { return 0 }
         return p.guidelineChoice
             .effectiveLimits(weeklyGoalGrams: p.weeklyGoalGrams, for: p.biologicalSex)
             .effectiveDailyGrams

@@ -15,13 +15,22 @@ nonisolated enum RecoveredScratch {
         return folder
     }
 
-    static func remove(_ folder: URL, ops: StoreFileOps = .live) {
-        do { try ops.remove(folder) } catch { log.error("Recovered scratch removal failed") }
+    /// False when the folder is still there.
+    @discardableResult
+    static func remove(_ folder: URL, ops: StoreFileOps = .live) -> Bool {
+        do {
+            try ops.remove(folder)
+            return true
+        } catch {
+            log.error("Recovered scratch removal failed")
+            return false
+        }
     }
 
     /// Removes what an ended process left in the temporary directory: scratch copies and the
     /// copies of "Save a copy to Files". Both hold health data. Matches direct children by their
-    /// exact prefix and nothing else. Call it once per launch, before the first read or export.
+    /// exact prefix and nothing else. Call it only while nothing reads or exports: once per launch
+    /// before the first read, and in Delete All Data. False when something may remain.
     @discardableResult
     static func sweep(tempRoot: URL = .temporaryDirectory, ops: StoreFileOps = .live) -> Bool {
         let names: [String]
@@ -29,11 +38,12 @@ nonisolated enum RecoveredScratch {
             names = try ops.listDirectory(tempRoot)
         } catch {
             log.error("Temporary directory could not be listed")
-            return true
+            return false
         }
+        var isComplete = true
         for name in names where name.hasPrefix(prefix) || name.hasPrefix(StoreCopyExport.folderPrefix) {
-            remove(tempRoot.appendingPathComponent(name), ops: ops)
+            if !remove(tempRoot.appendingPathComponent(name), ops: ops) { isComplete = false }
         }
-        return true
+        return isComplete
     }
 }

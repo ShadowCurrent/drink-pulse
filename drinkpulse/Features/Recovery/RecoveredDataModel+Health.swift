@@ -28,9 +28,11 @@ extension RecoveredDataModel {
         _ id: String, in context: ModelContext, using service: HealthService?, reduceMotion: Bool = false,
         save: @escaping (ModelContext) throws -> Void = { try $0.save() }
     ) -> Task<Void, Never>? {
-        guard let service, let drinks = state(id)?.health.waiting else { return nil }
+        guard !isSuspended, let service, let drinks = state(id)?.health.waiting else { return nil }
+        beginWork()
         withMotion(reduceMotion: reduceMotion) { update(id) { $0.health = .writing } }
         return Task {
+            defer { endWork() }
             let missing = await writeSamples(for: drinks, in: context, using: service, save: save)
             let isSeen = visibleScreens.contains(id)
             withMotion(reduceMotion: reduceMotion) {
@@ -39,6 +41,8 @@ extension RecoveredDataModel {
                     if !isSeen { $0.hasUnseenEnd = true }
                 }
             }
+            // Delete All Data ended the write early, which is no failure to announce.
+            if isSuspended, !missing.isEmpty { return }
             announce(AttributedString(missing.isEmpty ? RecoveredDataText.healthAdded : RecoveredDataText.healthIncomplete))
         }
     }
@@ -54,8 +58,9 @@ extension RecoveredDataModel {
             let wanted = Set(ids)
             let drinks = try context.fetch(FetchDescriptor<ConsumptionEvent>()).filter { wanted.contains($0.uuid) }
             // One at a time: the user can delete a drink while the others are written, and a deleted
-            // one must not be read any more.
-            for drink in drinks where drink.canHaveSample { await service.backfill([drink]) }
+            // one must not be read any more. Delete All Data stops the write here: it removes the
+            // samples next, and one that is written after that would stay in Apple Health.
+            for drink in drinks where drink.canHaveSample && !isSuspended { await service.backfill([drink]) }
             try save(context)
             let missing = Set(drinks.filter { $0.canHaveSample && $0.healthKitUUID == nil }.map(\.uuid))
             return ids.filter(missing.contains)

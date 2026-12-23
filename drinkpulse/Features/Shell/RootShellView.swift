@@ -134,6 +134,7 @@ struct RootShellView: View {
             addDrink: AddDrinkAction { showAddDrink = true },
             drinkLogged: DrinkLoggedAction { playLogFeedback(for: $0) },
             recoveredData: recoveredData,
+            restartOnboarding: OnboardingRestartAction(action: restartOnboarding),
             replayOnboarding: OnboardingReplayAction(action: replayOnboarding)
         )
         #else
@@ -142,7 +143,8 @@ struct RootShellView: View {
             firstRunRevealed: firstRunRevealed,
             addDrink: AddDrinkAction { showAddDrink = true },
             drinkLogged: DrinkLoggedAction { playLogFeedback(for: $0) },
-            recoveredData: recoveredData
+            recoveredData: recoveredData,
+            restartOnboarding: OnboardingRestartAction(action: restartOnboarding)
         )
         #endif
     }
@@ -189,7 +191,7 @@ struct RootShellView: View {
         logPulse = LogPulse(id: UUID(), feedback: feedback)
     }
 
-    /// Onboarding shows on a fresh install, or when a UI test forces it.
+    /// Onboarding shows at launch on a fresh install, or when a UI test forces it.
     private static var startsWithOnboarding: Bool {
         !UserDefaults.standard.bool(forKey: AppStorageKeys.onboardingDone) || UITestSeed.forceShowOnboarding
     }
@@ -213,14 +215,20 @@ struct RootShellView: View {
         #endif
     }
 
-    #if DEBUG
-    /// Debug-only replay (plan 0052, D0052-3): Home under the cover, entrance reset, so the
-    /// first-run reveal plays again when the cover is dismissed.
-    private func replayOnboarding() {
+    /// The first run again, after Delete All Data: Home under the cover and the entrance reset, so
+    /// the reveal plays when the cover is dismissed. The cover follows `showsOnboarding` and not the
+    /// stored flag, because a launch argument for the flag wins over the stored value.
+    private func restartOnboarding() {
         selectedTab = .home
         firstRunRevealed = false
-        onboardingRehearsal = true
         showsOnboarding = true
+    }
+
+    #if DEBUG
+    /// Debug-only replay (plan 0052, D0052-3): the same, but Done saves nothing.
+    private func replayOnboarding() {
+        onboardingRehearsal = true
+        restartOnboarding()
     }
     #endif
 

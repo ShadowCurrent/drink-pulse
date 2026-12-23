@@ -11,7 +11,13 @@ struct WeekBarEntry: Identifiable {
 
 @Observable @MainActor final class DashboardViewModel {
     var events: [ConsumptionEvent] = []
-    var profile: UserProfile? = nil
+    /// Nil also for a profile that was deleted in the meantime: the view sets the new value after
+    /// the render that follows the delete.
+    var profile: UserProfile? {
+        get { storedProfile.ifNotRemoved }
+        set { storedProfile = newValue }
+    }
+    private var storedProfile: UserProfile?
     var now: Date = .now
     var calendar: Calendar = .current
 

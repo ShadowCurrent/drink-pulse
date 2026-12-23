@@ -12,10 +12,16 @@ struct GuidelineSection: View {
     private var thresholds: String { profile.guidelineChoice.thresholdSummary(for: profile.biologicalSex) }
 
     var body: some View {
-        Section {
+        // As `ProfileSection`: the profile can be gone before Settings has noticed it.
+        if !profile.isRemoved { section }
+    }
+
+    private var section: some View {
+        let sex = profile.biologicalSex
+        return Section {
             NavigationLink {
                 GuidelineSelectionView(
-                    sex: profile.biologicalSex,
+                    sex: sex,
                     selection: profile.touchingBinding(\.guidelineChoice)
                 )
             } label: {

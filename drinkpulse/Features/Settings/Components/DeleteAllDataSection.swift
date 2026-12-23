@@ -3,19 +3,20 @@ import SwiftData
 
 /// Text-only destructive button in its own section (FINDINGS trade-off 6); the version
 /// footer closes the screen (D0043-5). The delete logic lives in `DeleteAllData`.
+///
+/// A finished delete leads to onboarding, after one alert when something remains (15 D-19).
 struct DeleteAllDataSection: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.healthService) private var healthService
     @Environment(\.recoveredData) private var recoveredData
+    @Environment(\.restartOnboarding) private var restartOnboarding
 
     @State private var showConfirm = false
     @State private var isDeleting = false
-    @State private var notice: Notice?
-
-    private enum Notice {
-        case storeFailure
-        case healthWarning
-    }
+    @State private var showsFailure = false
+    @State private var showsRemainder = false
+    /// Kept while its alert closes, so the texts do not change on screen.
+    @State private var remainder: DeleteAllRemainder?
 
     var body: some View {
         Section {
@@ -36,25 +37,16 @@ struct DeleteAllDataSection: View {
             }
             .alert(
                 String(localized: "settings.data.deleteAll.error.title"),
-                isPresented: Binding(
-                    get: { notice == .storeFailure },
-                    set: { if !$0 { notice = nil } }
-                )
+                isPresented: $showsFailure
             ) {
-                Button(String(localized: "action.ok"), role: .cancel) { notice = nil }
+                Button(String(localized: "action.ok"), role: .cancel) { }
             } message: {
                 Text(String(localized: "settings.data.deleteAll.error.message"))
             }
-            .alert(
-                String(localized: "settings.data.deleteAll.healthWarning.title"),
-                isPresented: Binding(
-                    get: { notice == .healthWarning },
-                    set: { if !$0 { notice = nil } }
-                )
-            ) {
-                Button(String(localized: "action.ok"), role: .cancel) { notice = nil }
-            } message: {
-                Text(String(localized: "settings.data.deleteAll.healthWarning.message"))
+            .alert(remainder?.title ?? "", isPresented: $showsRemainder, presenting: remainder) { _ in
+                Button(String(localized: "action.ok"), role: .cancel) { restartOnboarding?() }
+            } message: { remainder in
+                Text(remainder.message)
             }
         } footer: {
             AppVersionFooter()
@@ -66,30 +58,71 @@ struct DeleteAllDataSection: View {
         guard !isDeleting else { return }
         isDeleting = true
         Task {
+            // A UI test always gets temporary folders, so it never reaches those of the app.
             let outcome = await DeleteAllData.run(
                 in: modelContext,
                 healthService: healthService,
-                // A temporary folder in UI tests, otherwise nil: the folder of the app.
-                recoveryRoot: UITestSeed.recoveryRoot ?? StoreBootstrap.defaultRecoveryRoot(),
-                backupRoot: nil,
+                recoveryRoot: UITestSeed.isActive ? UITestSeed.recoveryRoot : StoreBootstrap.defaultRecoveryRoot(),
+                backupRoot: UITestSeed.isActive ? UITestSeed.backupRoot : PreMigrationBackup.defaultRoot(),
                 tempRoot: .temporaryDirectory,
-                suspendRecovery: {},
-                didSave: {},
+                suspendRecovery: { await recoveredData?.suspend() },
+                didSave: {
+                    UserDefaults.standard.set(false, forKey: AppStorageKeys.onboardingDone)
+                    UITestSeed.deleteAllDidSave()
+                },
                 save: { context in
                     // Debug-only UI-test hook (`-dp_uitest_deleteall_failure store`); nil in production.
                     if UITestSeed.deleteAllFailure == .store { throw UITestForcedDeleteAllFailure() }
                     try context.save()
                 }
             )
-            switch outcome {
-            case .storeFailed:
-                notice = .storeFailure
-            case .deleted(let healthRemovalIncomplete, _):
-                notice = healthRemovalIncomplete ? .healthWarning : nil
-            }
             isDeleting = false
-            // The recovered copies were deleted, too: their rows go away.
-            await recoveredData?.reload()
+            show(outcome)
+            // Last, because it reads every copy that remains.
+            await recoveredData?.resume(dataWasDeleted: outcome != .storeFailed)
+        }
+    }
+
+    private func show(_ outcome: DeleteAllData.Outcome) {
+        switch outcome {
+        case .storeFailed:
+            showsFailure = true
+        case .deleted(let healthRemains, let copiesRemain):
+            remainder = DeleteAllRemainder(healthRemains: healthRemains, copiesRemain: copiesRemain)
+            if remainder == nil { restartOnboarding?() } else { showsRemainder = true }
+        }
+    }
+}
+
+/// What a finished Delete All Data could not remove. One value and so one alert, also when it is
+/// both.
+private enum DeleteAllRemainder {
+    case health
+    case copies
+    case both
+
+    init?(healthRemains: Bool, copiesRemain: Bool) {
+        switch (healthRemains, copiesRemain) {
+        case (true, true): self = .both
+        case (true, false): self = .health
+        case (false, true): self = .copies
+        case (false, false): return nil
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .health: String(localized: "settings.data.deleteAll.healthWarning.title")
+        case .copies: String(localized: "settings.data.deleteAll.copiesRemain.title")
+        case .both: String(localized: "settings.data.deleteAll.bothRemain.title")
+        }
+    }
+
+    var message: String {
+        switch self {
+        case .health: String(localized: "settings.data.deleteAll.healthWarning.message")
+        case .copies: String(localized: "settings.data.deleteAll.copiesRemain.message")
+        case .both: String(localized: "settings.data.deleteAll.bothRemain.message")
         }
     }
 }

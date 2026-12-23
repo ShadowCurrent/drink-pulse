@@ -21,7 +21,7 @@ struct DrinkTypeListView: View {
     @Environment(AddDrinkDraft.self) private var draft: AddDrinkDraft?
     @State private var asksToDiscard = false
 
-    private var unitSystem: UnitSystem { profiles.first?.unitSystem ?? .metric }
+    private var unitSystem: UnitSystem { profiles.first.ifNotRemoved?.unitSystem ?? .metric }
     private var isSearching: Bool { !search.trimmingCharacters(in: .whitespaces).isEmpty }
     private var recent: [RecentDrink] { isSearching ? [] : RecentDrinks.make(from: recentEvents) }
     private var hasNoMatch: Bool {

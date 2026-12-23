@@ -4088,13 +4088,57 @@
         }
       }
     },
+    "settings.data.deleteAll.bothRemain.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data in this app was deleted, but some drinks could not be removed from Apple Health, and some recovered or backup copies remain. Open the Health app to delete the drinks there. Choose Delete All Data again to remove the copies."
+          }
+        }
+      }
+    },
+    "settings.data.deleteAll.bothRemain.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some Data Remains"
+          }
+        }
+      }
+    },
+    "settings.data.deleteAll.copiesRemain.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data was deleted, but some recovered or backup copies could not be removed. Choose Delete All Data again to remove them."
+          }
+        }
+      }
+    },
+    "settings.data.deleteAll.copiesRemain.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some Copies Remain"
+          }
+        }
+      }
+    },
     "settings.data.deleteAll.error.message" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your drink logs and templates were not deleted. Please try again."
+            "value" : "Your drinks, templates and profile were not deleted. Please try again."
           }
         }
       }
@@ -4138,7 +4182,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All drink logs and templates will be permanently deleted. Your profile will be reset to defaults. This cannot be undone."
+            "value" : "All drinks, templates, your profile, and recovered and backup copies kept in the app will be permanently deleted. Setup starts again. This cannot be undone."
           }
         }
       }

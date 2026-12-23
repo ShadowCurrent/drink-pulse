@@ -4,9 +4,15 @@ import Foundation
     var events: [ConsumptionEvent] = [] {
         didSet { rebuildGramsByDay() }
     }
-    var profile: UserProfile? = nil {
-        didSet { rebuildGramsByDay() }
+    /// Nil also for a profile that was deleted in the meantime, as on Today.
+    var profile: UserProfile? {
+        get { storedProfile.ifNotRemoved }
+        set {
+            storedProfile = newValue
+            rebuildGramsByDay()
+        }
     }
+    private var storedProfile: UserProfile?
     var now: Date = .now
     var period: InsightsPeriod = .week
 

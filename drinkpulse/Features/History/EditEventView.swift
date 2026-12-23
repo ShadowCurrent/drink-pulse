@@ -53,11 +53,11 @@ struct EditEventView: View {
 
     // MARK: - Derived state
 
-    private var abvStepPermille: Int { profiles.first?.abvStepPermille ?? 5 }
-    private var display: AlcoholDisplay { AlcoholDisplay(profile: profiles.first) }
-    var unitSystem: UnitSystem { profiles.first?.unitSystem ?? .metric }
+    private var abvStepPermille: Int { profiles.first.ifNotRemoved?.abvStepPermille ?? 5 }
+    private var display: AlcoholDisplay { AlcoholDisplay(profile: profiles.first.ifNotRemoved) }
+    var unitSystem: UnitSystem { profiles.first.ifNotRemoved?.unitSystem ?? .metric }
 
-    private var profileCurrency: String { profiles.first?.currency ?? CurrencyCatalog.defaultCode }
+    private var profileCurrency: String { profiles.first.ifNotRemoved?.currency ?? CurrencyCatalog.defaultCode }
 
     var priceCurrency: String { chosenCurrency ?? profileCurrency }
 

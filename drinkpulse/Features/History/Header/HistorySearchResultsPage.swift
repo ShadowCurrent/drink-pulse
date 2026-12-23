@@ -20,7 +20,7 @@ struct HistorySearchResultsPage: View {
     var body: some View {
         let filter = state.filter
         if filter.isActive {
-            HistorySearchResultsQueryView(filter: filter, vm: vm, profile: profiles.first)
+            HistorySearchResultsQueryView(filter: filter, vm: vm, profile: profiles.first.ifNotRemoved)
         } else {
             Color.clear
         }

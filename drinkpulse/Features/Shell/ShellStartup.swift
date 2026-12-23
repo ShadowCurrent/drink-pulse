@@ -8,6 +8,9 @@ import OSLog
 @MainActor
 enum ShellStartup {
     private static let logger = Logger(subsystem: "com.drinkpulse.app", category: "startup")
+    /// The shell can appear again when the onboarding cover closes. After Delete All Data the store
+    /// is empty then, and the deleted fixture must not come back.
+    private static var hasSeeded = false
 
     static func run(context: ModelContext) {
         seedIfUITest(context: context)
@@ -20,7 +23,8 @@ enum ShellStartup {
     }
 
     private static func seedIfUITest(context: ModelContext) {
-        guard UITestSeed.isActive else { return }
+        guard UITestSeed.isActive, !hasSeeded else { return }
+        hasSeeded = true
         // UI-test path only, unchanged from `drinkpulseApp`: a failed count seeds as if empty.
         let existing = (try? context.fetchCount(FetchDescriptor<ConsumptionEvent>())) ?? 0
         guard existing == 0 else { return }

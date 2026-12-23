@@ -2,25 +2,41 @@ import Foundation
 import SwiftData
 import OSLog
 
-/// Ordered, testable logic behind Settings > Delete All Data (audit M1). The view owns the
+/// Ordered, testable logic behind Settings > Delete All Data (audit M1, REC-14). The view owns the
 /// confirmation and the alerts; this helper owns the order of the destructive steps (ADR-0004:
 /// views mutate through their `modelContext`, so the context is passed in, like `EventActions`).
 ///
-/// Order: (1) remove the app's Apple Health samples; (2) in one do/catch with no await, delete
-/// events and templates, reset the profile and save; (3) only after the save returned, discard the
-/// recovery snapshots. A failure in step 2 rolls back and leaves the snapshots alone.
+/// The order is a safety property (ADR-0018). Nothing outside the store changes before the save
+/// returned, except the samples in Apple Health:
+/// 1. Suspend the recovery model, so that no read, restore or Health write runs next to the delete
+///    or puts something back after it.
+/// 2. Save earlier changes, so that a later rollback reverts only this operation.
+/// 3. Remove the app's samples from Apple Health while the drinks that name them still exist. A
+///    failure is reported and never blocks the delete (owner decision 2026-12-05).
+/// 4. Without an `await`, delete every drink, template and profile, and save. A failure rolls back.
+///    No profile takes the place of the deleted ones: the app must not assume a sex or a guideline.
+/// 5. `didSave` marks onboarding as not done. It comes before the folders, so that a process that
+///    ends in between starts with onboarding and not with an app without a profile.
+/// 6. Remove the temporary recovery folders, the recovered copies and the migration backups. What
+///    cannot be removed is reported; running the delete again removes the rest.
+///
+/// The live store and its state file stay. The state file holds no drinks, and the next launch needs
+/// it to recognize the store.
 @MainActor
 enum DeleteAllData {
     enum Outcome: Equatable {
         /// App data is gone. `healthRemovalIncomplete` asks the view to warn that some Health
         /// samples could not be removed (owner decision 2026-12-05: Health never blocks the delete).
+        /// `copiesRemain`: some recovered copies, backups or temporary copies are still on disk.
         case deleted(healthRemovalIncomplete: Bool, copiesRemain: Bool)
-        /// Nothing was deleted (or it was rolled back). Snapshots are untouched.
+        /// Nothing was deleted (or it was rolled back). The copies and the flag are untouched.
         case storeFailed
     }
 
     private static let logger = Logger(subsystem: "com.drinkpulse.app", category: "DeleteAllData")
 
+    /// The folders have no default values, so a test cannot reach those of the app by accident. The
+    /// caller resumes what `suspendRecovery` stopped.
     static func run(
         in context: ModelContext,
         healthService: HealthService?,
@@ -31,9 +47,10 @@ enum DeleteAllData {
         didSave: () -> Void,
         save: (ModelContext) throws -> Void = { try $0.save() }
     ) async -> Outcome {
+        await suspendRecovery()
+
         let events: [ConsumptionEvent]
         do {
-            // Flush earlier unsaved changes so a later rollback reverts only this operation.
             if context.hasChanges { try save(context) }
             events = try context.fetch(FetchDescriptor<ConsumptionEvent>())
         } catch {
@@ -49,17 +66,7 @@ enum DeleteAllData {
             // context sees the rows gone with `hasChanges` false), which a rollback cannot revert.
             for event in try context.fetch(FetchDescriptor<ConsumptionEvent>()) { context.delete(event) }
             for template in try context.fetch(FetchDescriptor<DrinkTemplate>()) { context.delete(template) }
-            if let profile = try context.fetch(FetchDescriptor<UserProfile>()).first {
-                profile.bodyWeightKg = 70.0
-                profile.biologicalSex = .male
-                profile.guidelineChoice = .who
-                profile.weeklyGoalGrams = 100.0
-                profile.unitSystem = .metric
-                profile.currency = "USD"
-                profile.abvPrecisionPermille = 5
-                profile.alcoholUnit = .standardDrinks
-                profile.touch()
-            }
+            for profile in try context.fetch(FetchDescriptor<UserProfile>()) { context.delete(profile) }
             try save(context)
         } catch {
             context.rollback()
@@ -67,8 +74,16 @@ enum DeleteAllData {
             return .storeFailed
         }
 
-        StoreBootstrap.clearRecoveredStores(root: recoveryRoot)
-        logger.notice("Delete all done: \(events.count) events, health incomplete: \(healthIncomplete)")
-        return .deleted(healthRemovalIncomplete: healthIncomplete, copiesRemain: false)
+        didSave()
+
+        // Each step runs, also after another one failed.
+        let removed = [
+            RecoveredScratch.sweep(tempRoot: tempRoot),
+            StoreBootstrap.clearRecoveredStores(root: recoveryRoot),
+            StoreBootstrap.clearPreMigrationBackups(root: backupRoot),
+        ]
+        let copiesRemain = removed.contains(false)
+        logger.notice("Delete all done: \(events.count) events, health incomplete: \(healthIncomplete), copies remain: \(copiesRemain)")
+        return .deleted(healthRemovalIncomplete: healthIncomplete, copiesRemain: copiesRemain)
     }
 }

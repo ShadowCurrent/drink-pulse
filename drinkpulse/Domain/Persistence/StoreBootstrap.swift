@@ -109,15 +109,30 @@ struct StoreBootstrap {
         return destination
     }
 
-    @discardableResult
-    nonisolated static func clearRecoveredStores(root: URL?) -> Bool {
-        guard let root else { return true }
-        try? FileManager.default.removeItem(at: root)
-        return true
-    }
+    /// Removes every recovered copy with its read marker (Delete All Data). True when nothing
+    /// remains, also when there was nothing. Only the folder itself is removed, never its parent.
+    nonisolated static func clearRecoveredStores(root: URL?) -> Bool { removeFolder(root) }
 
-    @discardableResult
-    nonisolated static func clearPreMigrationBackups(root: URL?) -> Bool { true }
+    /// Removes the backups made before a migration, which hold the full history too. The state file
+    /// still names the last one, but a new backup is made when the folder is missing.
+    nonisolated static func clearPreMigrationBackups(root: URL?) -> Bool { removeFolder(root) }
+
+    /// Without a known location nothing was removed, so that counts as a failure.
+    private nonisolated static func removeFolder(_ root: URL?) -> Bool {
+        guard let root else {
+            log.error("Folder of the copies has no known location")
+            return false
+        }
+        do {
+            try FileManager.default.removeItem(at: root)
+            return true
+        } catch CocoaError.fileNoSuchFile {
+            return true
+        } catch {
+            log.error("Folder of the copies not removed: \(String(describing: type(of: error)), privacy: .public)")
+            return false
+        }
+    }
 
     /// The main store file, its WAL and its shared-memory file, in move order.
     nonisolated static func storeFiles(of storeURL: URL) -> [URL] {

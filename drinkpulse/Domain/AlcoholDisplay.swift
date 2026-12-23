@@ -16,7 +16,7 @@ nonisolated struct AlcoholDisplay: Sendable, Equatable {
     }
 
     @MainActor init(profile: UserProfile?) {
-        if let profile {
+        if let profile = profile.ifNotRemoved {
             self.init(unit: profile.alcoholUnit, guideline: profile.guidelineChoice)
         } else {
             // The type needs a guideline; in grams it changes nothing.

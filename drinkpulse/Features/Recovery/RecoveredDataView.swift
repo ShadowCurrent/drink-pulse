@@ -22,6 +22,8 @@ struct RecoveredDataView: View {
 
     var body: some View {
         content
+            // Delete All Data runs in another tab: the model refuses every action until it is done.
+            .disabled(model?.isSuspended == true)
             .navigationTitle(String(localized: "recovered.title"))
             .navigationBarTitleDisplayMode(.inline)
             .onAppear(perform: appear)

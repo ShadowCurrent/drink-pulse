@@ -19,7 +19,7 @@ struct PreferencesSection: View {
                 ],
                 selection: $colorSchemeRaw
             )
-            if let profile { profileRows(profile) }
+            if let profile = profile.ifNotRemoved { profileRows(profile) }
         } header: {
             Text(String(localized: "settings.section.preferences"))
                 .foregroundStyle(Color.dpSecondaryText)

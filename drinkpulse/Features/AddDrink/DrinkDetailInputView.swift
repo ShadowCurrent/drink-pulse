@@ -52,8 +52,8 @@ struct DrinkDetailInputView: View {
         _customNameText = State(initialValue: prefill?.customName ?? "")
     }
 
-    var abvStepPermille: Int { profiles.first?.abvStepPermille ?? 5 }
-    var unitSystem: UnitSystem { profiles.first?.unitSystem ?? .metric }
+    var abvStepPermille: Int { profiles.first.ifNotRemoved?.abvStepPermille ?? 5 }
+    var unitSystem: UnitSystem { profiles.first.ifNotRemoved?.unitSystem ?? .metric }
 
     var volumeOptions: [DrinkTypePreset.VolumeOption] {
         DrinkServingOptions.volumeOptions(for: preset, in: unitSystem, keeping: prefill?.volumeMl ?? openedVolumeMl)
@@ -64,7 +64,7 @@ struct DrinkDetailInputView: View {
     var selectedVolumeMl: Double { volumeMl }
     var selectedABV: Double { abvValue }
 
-    private var profileCurrency: String { profiles.first?.currency ?? CurrencyCatalog.defaultCode }
+    private var profileCurrency: String { profiles.first.ifNotRemoved?.currency ?? CurrencyCatalog.defaultCode }
 
     var priceCurrency: String { chosenCurrency ?? profileCurrency }
 
@@ -72,7 +72,7 @@ struct DrinkDetailInputView: View {
         Binding(get: { priceCurrency }, set: { chosenCurrency = $0 })
     }
 
-    var display: AlcoholDisplay { AlcoholDisplay(profile: profiles.first) }
+    var display: AlcoholDisplay { AlcoholDisplay(profile: profiles.first.ifNotRemoved) }
 
     var formValues: DrinkFormValues {
         DrinkFormValues(

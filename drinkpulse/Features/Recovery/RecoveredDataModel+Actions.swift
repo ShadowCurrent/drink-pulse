@@ -70,7 +70,9 @@ extension RecoveredDataModel {
         save: @escaping (ModelContext) throws -> Void = { try $0.save() }
     ) -> Task<Void, Never>? {
         guard let records = state(id)?.records, begin(.restoring, for: id) else { return nil }
+        beginWork()
         return Task {
+            defer { endWork() }
             // The merge keeps the main actor busy until it is done, so the button gets the time to
             // show that it runs. Only a cancellation can throw, and nothing cancels this task.
             try? await Task.sleep(for: .milliseconds(50))
@@ -99,10 +101,10 @@ extension RecoveredDataModel {
 
     // MARK: - Shared steps
 
-    /// Refuses when the copy is gone or another operation runs. A new operation removes the status
-    /// of the last one.
+    /// Refuses when the copy is gone, another operation runs or all data is being deleted. A new
+    /// operation removes the status of the last one.
     func begin(_ activity: RecoveredCopyState.Activity, for id: String) -> Bool {
-        guard let copy = state(id), !copy.isDeleted, copy.activity == nil else { return false }
+        guard !isSuspended, let copy = state(id), !copy.isDeleted, copy.activity == nil else { return false }
         update(id) {
             $0.activity = activity
             $0.status = nil

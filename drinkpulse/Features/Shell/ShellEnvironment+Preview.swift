@@ -12,6 +12,7 @@ extension ShellEnvironment {
             addDrink: AddDrinkAction(),
             drinkLogged: DrinkLoggedAction(),
             recoveredData: nil,
+            restartOnboarding: OnboardingRestartAction(action: {}),
             replayOnboarding: OnboardingReplayAction(action: {})
         )
     }

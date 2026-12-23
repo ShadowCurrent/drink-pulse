@@ -7,6 +7,11 @@ struct ProfileSection: View {
     @Bindable var profile: UserProfile
 
     var body: some View {
+        // Rendered once more after Delete All Data removed the profile: then it has nothing to show.
+        if !profile.isRemoved { section }
+    }
+
+    private var section: some View {
         Section {
             Picker(String(localized: "settings.sex"), selection: profile.touchingBinding(\.biologicalSex)) {
                 Text(String(localized: "settings.sex.male")).tag(BiologicalSex.male)

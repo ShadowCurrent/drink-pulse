@@ -9,7 +9,7 @@ struct RowUnitContext: Equatable, Sendable {
         let display = AlcoholDisplay(profile: profile)
         self.alcoholUnit = display.unit
         self.guideline = display.guideline
-        self.unitSystem = profile?.unitSystem ?? .metric
+        self.unitSystem = profile.ifNotRemoved?.unitSystem ?? .metric
     }
 
     init(alcoholUnit: AlcoholUnit, guideline: GuidelineChoice, unitSystem: UnitSystem) {

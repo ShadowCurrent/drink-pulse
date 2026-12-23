@@ -14,14 +14,14 @@ struct SettingsView: View {
             Group {
                 RecoveredDataSection()
 
-                if let profile = profiles.first {
+                if let profile = profiles.first.ifNotRemoved {
                     ProfileSection(profile: profile)
                     GuidelineSection(profile: profile)
                 } else {
                     ProfilePromptSection { showsProfileSetup = true }
                 }
 
-                PreferencesSection(profile: profiles.first)
+                PreferencesSection(profile: profiles.first.ifNotRemoved)
 
                 NotificationsSection()
 
