@@ -219,7 +219,7 @@ struct RecoveredCopyLoaderTests {
             }
             try Data("x".utf8).write(to: root.appendingPathComponent("RecoveredStoreScratch-1a2b3c4d/default.store"))
 
-            RecoveredScratch.sweep(tempRoot: root)
+            #expect(RecoveredScratch.sweep(tempRoot: root))
 
             #expect(try fixture.names(in: root) == kept.sorted())
             #expect(try fixture.names(in: root.appendingPathComponent("photos")) == ["StoreCopyExport-1"])
@@ -237,11 +237,11 @@ struct RecoveredCopyLoaderTests {
                 if url.lastPathComponent.hasSuffix("-1") { throw CocoaError(.fileWriteNoPermission) }
                 try StoreFileOps.live.remove(url)
             }
-            RecoveredScratch.sweep(tempRoot: root, ops: ops)
+            #expect(!RecoveredScratch.sweep(tempRoot: root, ops: ops), "The caller learns that something may remain")
             #expect(try fixture.names(in: root) == ["RecoveredStoreScratch-1"])
 
             ops.listDirectory = { _ in throw CocoaError(.fileReadNoPermission) }
-            RecoveredScratch.sweep(tempRoot: root, ops: ops)
+            #expect(!RecoveredScratch.sweep(tempRoot: root, ops: ops), "The caller learns that something may remain")
             #expect(try fixture.names(in: root) == ["RecoveredStoreScratch-1"])
         }
     }

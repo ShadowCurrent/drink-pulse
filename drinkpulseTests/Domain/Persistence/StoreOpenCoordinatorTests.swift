@@ -93,6 +93,29 @@ struct StoreOpenCoordinatorTests {
         }
     }
 
+    /// Delete All Data removes the backups and leaves the state file, which still names one (REC-14).
+    @Test func open_succeeds_afterTheBackupsWereCleared() throws {
+        try StoreOpenHarness.with { harness in
+            try harness.seed()
+            guard case .success = harness.launch() else { Issue.record("open failed"); return }
+            #expect(harness.loadState()?.lastBackup?.folderName == "unknown")
+
+            #expect(StoreBootstrap.clearPreMigrationBackups(root: harness.backupRoot))
+            #expect(!harness.exists(harness.backupRoot))
+            guard case .success = harness.launch() else { Issue.record("open failed"); return }
+            #expect(!harness.exists(harness.backupRoot), "Nothing is pending, so nothing is copied")
+
+            // The same schema and digest as in the record, so only the missing folder asks for a copy.
+            var state = try #require(harness.loadState())
+            let digest = try #require(harness.loadState()?.schemaMarker?.fileDigest)
+            state.schemaMarker = SchemaMarker(appSchema: "SchemaV4", fileDigest: digest)
+            state.lastBackup = BackupRecord(folderName: "SchemaV4", fromSchema: "SchemaV4", fromDigest: digest)
+            try harness.saveState(state)
+            guard case .success = harness.launch() else { Issue.record("open failed"); return }
+            #expect(harness.folders(in: harness.backupRoot) == ["SchemaV4"], "The next migration has its backup")
+        }
+    }
+
     // MARK: - Preflight and backup failures (REC-04, REC-16 ordering)
 
     @Test func insufficientSpace_throwsLowSpace_withoutBackupOrOpen() throws {

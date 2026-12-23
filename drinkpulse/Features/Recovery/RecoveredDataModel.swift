@@ -49,6 +49,14 @@ final class RecoveredDataModel {
 
     func forget(_ id: String) { copies.removeAll { $0.id == id } }
 
+    // MARK: - Delete All Data
+
+    private(set) var isSuspended = false
+
+    func suspend() async {}
+
+    func resume(dataWasDeleted: Bool) async { await reload() }
+
     // MARK: - Reading
 
     /// Lists and reads the copies, once per process. The sweep must come before the first read,

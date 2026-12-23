@@ -6,8 +6,42 @@ import SwiftData
 @MainActor
 struct DeleteAllDataTests {
 
-    // MARK: - Shared helpers (internal: reused by DeleteAllDataTests+Failures)
+    // MARK: - Shared helpers (internal: reused by the extensions in +Failures and +Copies)
 
+    /// The folders of one test. The folders of the host app are never touched.
+    @MainActor
+    struct Folders {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("DeleteAllData-\(UUID().uuidString)", isDirectory: true)
+        var recovery: URL { directory.appendingPathComponent("RecoveredStores", isDirectory: true) }
+        var backup: URL { directory.appendingPathComponent("PreMigrationBackups", isDirectory: true) }
+        var temp: URL { directory.appendingPathComponent("tmp", isDirectory: true) }
+
+        /// A copy, a read marker, a backup and two leftovers of an ended process.
+        func fill() throws {
+            for file in [
+                recovery.appendingPathComponent("copy/default.store"), recovery.appendingPathComponent("reading.json"),
+                backup.appendingPathComponent("SchemaV4/default.store"),
+                temp.appendingPathComponent("RecoveredStoreScratch-1/default.store"),
+                temp.appendingPathComponent("StoreCopyExport-1/default.store"),
+            ] {
+                try FileManager.default.createDirectory(
+                    at: file.deletingLastPathComponent(), withIntermediateDirectories: true
+                )
+                try Data("copy".utf8).write(to: file)
+            }
+        }
+
+        func exists(_ url: URL) -> Bool { FileManager.default.fileExists(atPath: url.path) }
+
+        var temporaryNames: [String] {
+            (try? FileManager.default.contentsOfDirectory(atPath: temp.path)) ?? []
+        }
+
+        func remove() { StoreFailureFixture.restorePermissionsThenRemove(directory) }
+    }
+
+    @MainActor
     struct Fixture {
         let container: ModelContainer
         let context: ModelContext
@@ -15,16 +49,45 @@ struct DeleteAllDataTests {
         let events: [ConsumptionEvent]
         let store: FakeHealthStore
         let service: HealthService
-        let recoveryRoot: URL
+        let folders: Folders
+        let flag = Flag()
+
+        /// The delete with the folders of this fixture.
+        @discardableResult
+        func run(
+            withHealth: Bool = true, save: (ModelContext) throws -> Void = { try $0.save() }
+        ) async -> DeleteAllData.Outcome {
+            await DeleteAllData.run(
+                in: context, healthService: withHealth ? service : nil,
+                recoveryRoot: folders.recovery, backupRoot: folders.backup, tempRoot: folders.temp,
+                suspendRecovery: {},
+                didSave: { flag.set(recoveryExists: folders.exists(folders.recovery), backupExists: folders.exists(folders.backup)) },
+                save: save
+            )
+        }
     }
 
-    /// Observations taken from inside the injected `save` closure, to pin the call order.
-    final class SaveProbe {
-        var healthDeletesAtSave: Int?
-        var recoveryRootExistedAtSave: Bool?
+    /// Stands for the onboarding flag, and remembers what was on disk when it was set.
+    @MainActor
+    final class Flag {
+        private(set) var count = 0
+        private(set) var recoveryExisted = false
+        private(set) var backupExisted = false
+
+        func set(recoveryExists: Bool, backupExists: Bool) {
+            count += 1
+            recoveryExisted = recoveryExists
+            backupExisted = backupExists
+        }
+    }
+
+    struct Counts: Equatable {
+        var events = 0, templates = 0, profiles = 0
     }
 
     struct SaveFailure: Error {}
+
+    static let complete = DeleteAllData.Outcome.deleted(healthRemovalIncomplete: false, copiesRemain: false)
 
     func makeContainer() throws -> ModelContainer {
         try ModelContainer(
@@ -33,28 +96,18 @@ struct DeleteAllDataTests {
         )
     }
 
-    func makeRecoveryRoot() throws -> URL {
-        let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("DeleteAllData-\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        try Data("snapshot".utf8).write(to: root.appendingPathComponent("store.sqlite"))
-        return root
-    }
-
     /// Two events (each with a seeded Health sample and a cached link), one template and a profile
     /// with non-default values, all saved so a rollback has a saved state to return to.
-    func makeFixture(eventCount: Int = 2, linked: Bool = true) throws -> Fixture {
-        let container = try makeContainer()
+    func makeFixture(eventCount: Int = 2, in container: ModelContainer? = nil) throws -> Fixture {
+        let container = try container ?? makeContainer()
         let context = ModelContext(container)
         var events: [ConsumptionEvent] = []
         var seed: [UUID: UUID] = [:]
         for _ in 0..<eventCount {
             let event = ConsumptionEvent(volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺")
-            if linked {
-                let sample = UUID()
-                seed[event.uuid] = sample
-                event.healthKitUUID = sample
-            }
+            let sample = UUID()
+            seed[event.uuid] = sample
+            event.healthKitUUID = sample
             context.insert(event)
             events.append(event)
         }
@@ -67,101 +120,110 @@ struct DeleteAllDataTests {
         profile.modifiedDate = Date(timeIntervalSince1970: 1_000)
         context.insert(profile)
         try context.save()
+        let folders = Folders()
+        try folders.fill()
         return Fixture(container: container, context: context, profile: profile, events: events,
-                       store: seeded, service: HealthService(store: seeded),
-                       recoveryRoot: try makeRecoveryRoot())
+                       store: seeded, service: HealthService(store: seeded), folders: folders)
     }
 
-    func counts(in container: ModelContainer) throws -> (events: Int, templates: Int) {
+    /// What a second context sees, so only saved changes count.
+    func counts(in container: ModelContainer) throws -> Counts {
         let other = ModelContext(container)
-        return (try other.fetchCount(FetchDescriptor<ConsumptionEvent>()),
-                try other.fetchCount(FetchDescriptor<DrinkTemplate>()))
+        return Counts(
+            events: try other.fetchCount(FetchDescriptor<ConsumptionEvent>()),
+            templates: try other.fetchCount(FetchDescriptor<DrinkTemplate>()),
+            profiles: try other.fetchCount(FetchDescriptor<UserProfile>())
+        )
     }
 
     // MARK: - Happy path
 
     @Test func run_returnsDeleted_whenEverythingSucceeds() async throws {
         let fx = try makeFixture()
-        defer { try? FileManager.default.removeItem(at: fx.recoveryRoot) }
+        defer { fx.folders.remove() }
 
-        let outcome = await DeleteAllData.run(in: fx.context, profile: fx.profile,
-                                              healthService: fx.service, recoveryRoot: fx.recoveryRoot)
-
-        #expect(outcome == .deleted(healthRemovalIncomplete: false))
+        #expect(await fx.run() == Self.complete)
     }
 
     @Test func run_removesHealthSamples_beforeTheStoreSave() async throws {
         let fx = try makeFixture()
-        defer { try? FileManager.default.removeItem(at: fx.recoveryRoot) }
-        let probe = SaveProbe()
-        let store = fx.store
+        defer { fx.folders.remove() }
+        var deletesAtSave: Int?
 
-        _ = await DeleteAllData.run(in: fx.context, profile: fx.profile, healthService: fx.service,
-                                    recoveryRoot: fx.recoveryRoot) { context in
-            probe.healthDeletesAtSave = store.deleteCount
+        await fx.run { context in
+            deletesAtSave = fx.store.deleteCount
             try context.save()
         }
 
-        #expect(probe.healthDeletesAtSave == fx.events.count)
+        #expect(deletesAtSave == fx.events.count)
     }
 
     @Test func run_commitsTheDelete_visibleToASecondContext() async throws {
         let fx = try makeFixture()
-        defer { try? FileManager.default.removeItem(at: fx.recoveryRoot) }
+        defer { fx.folders.remove() }
 
-        _ = await DeleteAllData.run(in: fx.context, profile: fx.profile,
-                                    healthService: fx.service, recoveryRoot: fx.recoveryRoot)
+        await fx.run()
 
-        let remaining = try counts(in: fx.container)
-        #expect(remaining.events == 0)
-        #expect(remaining.templates == 0)
+        #expect(try counts(in: fx.container) == Counts())
     }
 
-    @Test func run_resetsProfileToDefaults_andTouchesIt() async throws {
+    /// D-19: no profile with assumed values takes the place of the deleted one.
+    @Test func run_deletesEveryProfile() async throws {
         let fx = try makeFixture()
-        defer { try? FileManager.default.removeItem(at: fx.recoveryRoot) }
-        let before = fx.profile.modifiedDate
+        defer { fx.folders.remove() }
+        fx.context.insert(UserProfile(bodyWeightKg: 60, biologicalSex: .male))
+        try fx.context.save()
 
-        _ = await DeleteAllData.run(in: fx.context, profile: fx.profile,
-                                    healthService: fx.service, recoveryRoot: fx.recoveryRoot)
+        await fx.run()
 
-        let p = fx.profile
-        #expect(p.bodyWeightKg == 70.0)
-        #expect(p.biologicalSex == .male)
-        #expect(p.guidelineChoice == .who)
-        #expect(p.weeklyGoalGrams == 100.0)
-        #expect(p.unitSystem == .metric)
-        #expect(p.currency == "USD")
-        #expect(p.abvPrecisionPermille == 5)
-        #expect(p.alcoholUnit == .standardDrinks)
-        #expect(p.modifiedDate > before)
+        #expect(try counts(in: fx.container).profiles == 0)
     }
 
-    @Test func run_clearsRecoverySnapshots_onlyAfterTheSave() async throws {
+    @Test func run_clearsCopies_backups_andFlag_onlyAfterTheSave() async throws {
         let fx = try makeFixture()
-        defer { try? FileManager.default.removeItem(at: fx.recoveryRoot) }
-        let probe = SaveProbe()
-        let root = fx.recoveryRoot
-        #expect(FileManager.default.fileExists(atPath: root.path))
+        defer { fx.folders.remove() }
+        let folders = fx.folders
+        var existedAtSave: [Bool] = []
+        var flagsAtSave: Int?
 
-        _ = await DeleteAllData.run(in: fx.context, profile: fx.profile, healthService: fx.service,
-                                    recoveryRoot: root) { context in
-            probe.recoveryRootExistedAtSave = FileManager.default.fileExists(atPath: root.path)
+        await fx.run { context in
+            existedAtSave = [folders.recovery, folders.backup].map(folders.exists)
+            flagsAtSave = fx.flag.count
             try context.save()
         }
 
-        #expect(probe.recoveryRootExistedAtSave == true)
-        #expect(!FileManager.default.fileExists(atPath: root.path))
+        #expect(existedAtSave == [true, true])
+        #expect(flagsAtSave == 0)
+        #expect(!folders.exists(folders.recovery))
+        #expect(!folders.exists(folders.backup))
+        #expect(folders.temporaryNames.isEmpty)
+        #expect(fx.flag.count == 1)
     }
 
     @Test func run_worksWithoutHealthService() async throws {
         let fx = try makeFixture()
-        defer { try? FileManager.default.removeItem(at: fx.recoveryRoot) }
+        defer { fx.folders.remove() }
 
-        let outcome = await DeleteAllData.run(in: fx.context, profile: fx.profile,
-                                              healthService: nil, recoveryRoot: fx.recoveryRoot)
-
-        #expect(outcome == .deleted(healthRemovalIncomplete: false))
+        #expect(await fx.run(withHealth: false) == Self.complete)
         #expect(try counts(in: fx.container).events == 0)
+    }
+
+    /// Edge REC-14/empty: a second run, or a run right after setup was left.
+    @Test func run_succeeds_withoutAnyData() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let folders = Folders()
+        defer { folders.remove() }
+        try FileManager.default.createDirectory(at: folders.temp, withIntermediateDirectories: true)
+        var flags = 0
+
+        let outcome = await DeleteAllData.run(
+            in: context, healthService: HealthService(store: FakeHealthStore()),
+            recoveryRoot: folders.recovery, backupRoot: folders.backup, tempRoot: folders.temp,
+            suspendRecovery: {}, didSave: { flags += 1 }
+        )
+
+        #expect(outcome == Self.complete)
+        #expect(flags == 1)
     }
 }

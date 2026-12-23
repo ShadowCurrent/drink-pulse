@@ -14,7 +14,7 @@ enum DeleteAllData {
     enum Outcome: Equatable {
         /// App data is gone. `healthRemovalIncomplete` asks the view to warn that some Health
         /// samples could not be removed (owner decision 2026-12-05: Health never blocks the delete).
-        case deleted(healthRemovalIncomplete: Bool)
+        case deleted(healthRemovalIncomplete: Bool, copiesRemain: Bool)
         /// Nothing was deleted (or it was rolled back). Snapshots are untouched.
         case storeFailed
     }
@@ -23,9 +23,12 @@ enum DeleteAllData {
 
     static func run(
         in context: ModelContext,
-        profile: UserProfile?,
         healthService: HealthService?,
-        recoveryRoot: URL? = nil,
+        recoveryRoot: URL?,
+        backupRoot: URL?,
+        tempRoot: URL,
+        suspendRecovery: () async -> Void,
+        didSave: () -> Void,
         save: (ModelContext) throws -> Void = { try $0.save() }
     ) async -> Outcome {
         let events: [ConsumptionEvent]
@@ -46,7 +49,7 @@ enum DeleteAllData {
             // context sees the rows gone with `hasChanges` false), which a rollback cannot revert.
             for event in try context.fetch(FetchDescriptor<ConsumptionEvent>()) { context.delete(event) }
             for template in try context.fetch(FetchDescriptor<DrinkTemplate>()) { context.delete(template) }
-            if let profile {
+            if let profile = try context.fetch(FetchDescriptor<UserProfile>()).first {
                 profile.bodyWeightKg = 70.0
                 profile.biologicalSex = .male
                 profile.guidelineChoice = .who
@@ -66,6 +69,6 @@ enum DeleteAllData {
 
         StoreBootstrap.clearRecoveredStores(root: recoveryRoot)
         logger.notice("Delete all done: \(events.count) events, health incomplete: \(healthIncomplete)")
-        return .deleted(healthRemovalIncomplete: healthIncomplete)
+        return .deleted(healthRemovalIncomplete: healthIncomplete, copiesRemain: false)
     }
 }

@@ -109,10 +109,15 @@ struct StoreBootstrap {
         return destination
     }
 
-    nonisolated static func clearRecoveredStores(root: URL? = nil) {
-        guard let root = root ?? defaultRecoveryRoot() else { return }
+    @discardableResult
+    nonisolated static func clearRecoveredStores(root: URL?) -> Bool {
+        guard let root else { return true }
         try? FileManager.default.removeItem(at: root)
+        return true
     }
+
+    @discardableResult
+    nonisolated static func clearPreMigrationBackups(root: URL?) -> Bool { true }
 
     /// The main store file, its WAL and its shared-memory file, in move order.
     nonisolated static func storeFiles(of storeURL: URL) -> [URL] {

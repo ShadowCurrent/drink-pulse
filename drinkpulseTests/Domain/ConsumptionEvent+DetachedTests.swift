@@ -46,10 +46,14 @@ struct ConsumptionEventDetachedTests {
     @Test func isDetached_isTrue_afterDeleteAllData() async throws {
         let (container, context, events) = try savedEvents(count: 3)
         _ = container
-        let outcome = await DeleteAllData.run(in: context, profile: nil, healthService: nil,
-                                              recoveryRoot: FileManager.default.temporaryDirectory
-                                                  .appendingPathComponent("detached-\(UUID().uuidString)"))
-        #expect(outcome == .deleted(healthRemovalIncomplete: false))
+        let folders = DeleteAllDataTests.Folders()
+        try folders.fill()
+        defer { folders.remove() }
+        let outcome = await DeleteAllData.run(
+            in: context, healthService: nil, recoveryRoot: folders.recovery, backupRoot: folders.backup,
+            tempRoot: folders.temp, suspendRecovery: {}, didSave: {}
+        )
+        #expect(outcome == DeleteAllDataTests.complete)
         #expect(events.allSatisfy { $0.isDetached })
     }
 }

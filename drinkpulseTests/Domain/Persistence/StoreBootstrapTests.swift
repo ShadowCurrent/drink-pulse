@@ -116,16 +116,74 @@ struct StoreBootstrapTests {
         #expect(created.allSatisfy { fm.fileExists(atPath: $0.path) })
     }
 
-    // MARK: - Clear
+    // MARK: - Clear (Delete All Data, REC-14)
 
-    @Test func clearRecoveredStores_removesFolder() throws {
-        let fm = FileManager.default
-        let recoveryRoot = makeTempRecoveryRoot()
-        try fm.createDirectory(at: recoveryRoot, withIntermediateDirectories: true)
-        try "x".write(to: recoveryRoot.appendingPathComponent("dummy.txt"),
-                      atomically: true, encoding: .utf8)
+    enum Clear: CaseIterable, Sendable {
+        case recoveredStores, preMigrationBackups
 
-        StoreBootstrap.clearRecoveredStores(root: recoveryRoot)
-        #expect(!fm.fileExists(atPath: recoveryRoot.path))
+        var folderName: String { self == .recoveredStores ? "RecoveredStores" : "PreMigrationBackups" }
+
+        func callAsFunction(_ root: URL?) -> Bool {
+            switch self {
+            case .recoveredStores: StoreBootstrap.clearRecoveredStores(root: root)
+            case .preMigrationBackups: StoreBootstrap.clearPreMigrationBackups(root: root)
+            }
+        }
+    }
+
+    /// `Application Support` in small: the live store, its state file, and the folder to clear.
+    private func withStoreFolder(_ clear: Clear, _ body: (_ directory: URL, _ root: URL) throws -> Void) throws {
+        try StoreFailureFixture.withTemporaryDirectory { directory in
+            let root = directory.appendingPathComponent(clear.folderName, isDirectory: true)
+            try FileManager.default.createDirectory(
+                at: root.appendingPathComponent("copy", isDirectory: true), withIntermediateDirectories: true
+            )
+            for file in ["default.store", "default.store.state.json", "\(clear.folderName)/copy/default.store"] {
+                try Data(file.utf8).write(to: directory.appendingPathComponent(file))
+            }
+            try body(directory, root)
+        }
+    }
+
+    @Test(arguments: Clear.allCases)
+    func clear_removesTheFolder(_ clear: Clear) throws {
+        try withStoreFolder(clear) { _, root in
+            #expect(clear(root))
+            #expect(!FileManager.default.fileExists(atPath: root.path))
+        }
+    }
+
+    @Test(arguments: Clear.allCases)
+    func clear_neverTouchesTheParentFolder(_ clear: Clear) throws {
+        try withStoreFolder(clear) { directory, root in
+            _ = clear(root)
+            let names = try FileManager.default.contentsOfDirectory(atPath: directory.path).sorted()
+            #expect(names == ["default.store", "default.store.state.json"])
+        }
+    }
+
+    @Test(arguments: Clear.allCases)
+    func clear_isSuccess_forAMissingFolder(_ clear: Clear) throws {
+        try StoreFailureFixture.withTemporaryDirectory { directory in
+            #expect(clear(directory.appendingPathComponent(clear.folderName)))
+            #expect(FileManager.default.fileExists(atPath: directory.path))
+        }
+    }
+
+    @Test(arguments: Clear.allCases)
+    func clear_reportsFailure_whenAFileCannotBeRemoved(_ clear: Clear) throws {
+        try withStoreFolder(clear) { _, root in
+            try FileManager.default.setAttributes(
+                [.posixPermissions: 0o555], ofItemAtPath: root.appendingPathComponent("copy").path
+            )
+            #expect(!clear(root))
+            #expect(FileManager.default.fileExists(atPath: root.path))
+        }
+    }
+
+    /// Without a known location nothing was removed, so nobody may say that it was.
+    @Test(arguments: Clear.allCases)
+    func clear_reportsFailure_withoutALocation(_ clear: Clear) {
+        #expect(!clear(nil))
     }
 }

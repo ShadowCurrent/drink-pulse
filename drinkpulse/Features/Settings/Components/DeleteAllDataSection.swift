@@ -7,7 +7,6 @@ struct DeleteAllDataSection: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.healthService) private var healthService
     @Environment(\.recoveredData) private var recoveredData
-    @Query private var profiles: [UserProfile]
 
     @State private var showConfirm = false
     @State private var isDeleting = false
@@ -69,10 +68,13 @@ struct DeleteAllDataSection: View {
         Task {
             let outcome = await DeleteAllData.run(
                 in: modelContext,
-                profile: profiles.first,
                 healthService: healthService,
                 // A temporary folder in UI tests, otherwise nil: the folder of the app.
-                recoveryRoot: UITestSeed.recoveryRoot,
+                recoveryRoot: UITestSeed.recoveryRoot ?? StoreBootstrap.defaultRecoveryRoot(),
+                backupRoot: nil,
+                tempRoot: .temporaryDirectory,
+                suspendRecovery: {},
+                didSave: {},
                 save: { context in
                     // Debug-only UI-test hook (`-dp_uitest_deleteall_failure store`); nil in production.
                     if UITestSeed.deleteAllFailure == .store { throw UITestForcedDeleteAllFailure() }
@@ -82,7 +84,7 @@ struct DeleteAllDataSection: View {
             switch outcome {
             case .storeFailed:
                 notice = .storeFailure
-            case .deleted(let healthRemovalIncomplete):
+            case .deleted(let healthRemovalIncomplete, _):
                 notice = healthRemovalIncomplete ? .healthWarning : nil
             }
             isDeleting = false
