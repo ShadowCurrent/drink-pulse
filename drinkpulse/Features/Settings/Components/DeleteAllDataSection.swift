@@ -6,8 +6,8 @@ import SwiftData
 ///
 /// The user chooses the scope in an alert. The HIG prefers an action sheet for such a choice, but on the
 /// iPhone the system shows that one as a popover without a Cancel button, and nothing can be restored
-/// after this delete (owner's decision, ADR-0020). After one alert when something remains, `everything` leads to onboarding (15 D-19) and
-/// `drinks` leaves the user here.
+/// after this delete (owner's decision, ADR-0020). After one alert when something remains, `everything` leads
+/// to onboarding (15 D-19). `drinks` leaves the user here and confirms a complete delete.
 struct DeleteAllDataSection: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.healthService) private var healthService
@@ -18,6 +18,7 @@ struct DeleteAllDataSection: View {
     @State private var isDeleting = false
     @State private var showsFailure = false
     @State private var showsRemainder = false
+    @State private var showsSuccess = false
     /// What the last delete removed. The alert about a remainder needs it for its OK button.
     @State private var scope = DeleteAllData.Scope.drinks
     /// Kept while its alert closes, so the texts do not change on screen.
@@ -54,6 +55,14 @@ struct DeleteAllDataSection: View {
                 Button(String(localized: "action.ok"), role: .cancel) { }
             } message: {
                 Text(String(localized: "settings.data.deleteAll.error.message"))
+            }
+            .alert(
+                String(localized: "settings.data.deleteAll.success.title"),
+                isPresented: $showsSuccess
+            ) {
+                Button(String(localized: "action.ok"), role: .cancel) { }
+            } message: {
+                Text(String(localized: "settings.data.deleteAll.success.message"))
             }
             .alert(remainder?.title ?? "", isPresented: $showsRemainder, presenting: remainder) { _ in
                 Button(String(localized: "action.ok"), role: .cancel) { finish() }
@@ -100,6 +109,8 @@ struct DeleteAllDataSection: View {
         Task {
             if scope == .everything { restartOnboarding?() }
             await recoveredData?.resume(dataWasDeleted: true)
+            // Setup says enough after `everything`, and the alert about a remainder has said it already.
+            if scope == .drinks, remainder == nil { showsSuccess = true }
         }
     }
 

@@ -7,6 +7,7 @@ extension DeleteAllDataUITests {
         launch()
         assertSeededEventExists()
         confirmDelete(scrollToDeleteAll(), .drinks)
+        acceptSuccess()
 
         assertStaysInSettings()
         assertProfileIsKept()
@@ -30,7 +31,8 @@ extension DeleteAllDataUITests {
         assertStaysInSettings()
 
         confirmDelete(scrollToDeleteAll(), .drinks)
-        XCTAssertFalse(alert.waitForExistence(timeout: 3), "Nothing remains after the second delete")
+        acceptSuccess()
+        XCTAssertFalse(alert.exists, "Nothing remains after the second delete")
         assertStaysInSettings()
         assertProfileIsKept()
     }
@@ -50,6 +52,7 @@ extension DeleteAllDataUITests {
         XCTAssertTrue(app.tabBars.buttons[UITestTabs.today].waitForExistence(timeout: 15))
 
         confirmDelete(scrollToDeleteAll(), .drinks)
+        acceptSuccess()
         assertStaysInSettings()
         app.terminate()
         app.launch()
@@ -62,6 +65,7 @@ extension DeleteAllDataUITests {
         launch(extraArguments: ["-dp_uitest_recovery", "readable"])
         XCTAssertTrue(recoveredCard.waitForExistence(timeout: 15), "Today shows the copy before the delete")
         confirmDelete(scrollToDeleteAll(), .drinks)
+        acceptSuccess()
         assertStaysInSettings()
 
         openTab(UITestTabs.today)
@@ -85,6 +89,7 @@ extension DeleteAllDataUITests {
         XCTAssertTrue(app.staticTexts["Today"].waitForNonExistence(timeout: 5), "An earlier day is selected")
 
         confirmDelete(scrollToDeleteAll(), .drinks)
+        acceptSuccess()
         assertStaysInSettings()
 
         openTab("History")
@@ -113,6 +118,16 @@ extension DeleteAllDataUITests {
     }
 
     // MARK: - Helpers
+
+    /// The one alert after a complete delete of the drinks.
+    private func acceptSuccess() {
+        let success = app.alerts["Drinks Deleted"]
+        XCTAssertTrue(success.waitForExistence(timeout: 10), "The app confirms the delete")
+        XCTAssertEqual(app.alerts.count, 1)
+        XCTAssertTrue(success.staticTexts["Your profile and settings have not changed."].exists)
+        success.buttons["OK"].tap()
+        XCTAssertTrue(success.waitForNonExistence(timeout: 5))
+    }
 
     private func assertStaysInSettings() {
         let cover = app.descendants(matching: .any)["deleteAll.progress"].firstMatch

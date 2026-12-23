@@ -4209,6 +4209,28 @@
         }
       }
     },
+    "settings.data.deleteAll.success.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your profile and settings have not changed."
+          }
+        }
+      }
+    },
+    "settings.data.deleteAll.success.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drinks Deleted"
+          }
+        }
+      }
+    },
     "settings.data.deleteAll.title" : {
       "extractionState" : "manual",
       "localizations" : {
