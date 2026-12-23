@@ -4,7 +4,9 @@ import SwiftData
 /// Text-only destructive button in its own section (FINDINGS trade-off 6); the version
 /// footer closes the screen (D0043-5). The delete logic lives in `DeleteAllData`.
 ///
-/// A finished delete leads to onboarding, after one alert when something remains (15 D-19).
+/// The user chooses the scope in an action sheet (HIG Action sheets: choices related to an intentional
+/// action). After one alert when something remains, `everything` leads to onboarding (15 D-19) and
+/// `drinks` leaves the user here.
 struct DeleteAllDataSection: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.healthService) private var healthService
@@ -15,6 +17,8 @@ struct DeleteAllDataSection: View {
     @State private var isDeleting = false
     @State private var showsFailure = false
     @State private var showsRemainder = false
+    /// What the last delete removed. The alert about a remainder needs it for its OK button.
+    @State private var scope = DeleteAllData.Scope.drinks
     /// Kept while its alert closes, so the texts do not change on screen.
     @State private var remainder: DeleteAllRemainder?
 
@@ -26,11 +30,19 @@ struct DeleteAllDataSection: View {
                 DestructiveLabel(title: String(localized: "settings.data.deleteAll"))
             }
             .disabled(isDeleting)
-            .alert(
+            .confirmationDialog(
                 String(localized: "settings.data.deleteAll.title"),
-                isPresented: $showConfirm
+                isPresented: $showConfirm,
+                titleVisibility: .visible
             ) {
-                Button(String(localized: "action.deleteAll"), role: .destructive) { confirmDelete() }
+                Button(String(localized: "settings.data.deleteAll.drinks"), role: .destructive) {
+                    confirmDelete(.drinks)
+                }
+                .accessibilityIdentifier("deleteAll.drinks")
+                Button(String(localized: "settings.data.deleteAll.everything"), role: .destructive) {
+                    confirmDelete(.everything)
+                }
+                .accessibilityIdentifier("deleteAll.everything")
                 Button(String(localized: "action.cancel"), role: .cancel) { }
             } message: {
                 Text(String(localized: "settings.data.deleteAll.message"))
@@ -44,7 +56,7 @@ struct DeleteAllDataSection: View {
                 Text(String(localized: "settings.data.deleteAll.error.message"))
             }
             .alert(remainder?.title ?? "", isPresented: $showsRemainder, presenting: remainder) { _ in
-                Button(String(localized: "action.ok"), role: .cancel) { startAgain() }
+                Button(String(localized: "action.ok"), role: .cancel) { finish() }
             } message: { remainder in
                 Text(remainder.message)
             }
@@ -54,13 +66,14 @@ struct DeleteAllDataSection: View {
         }
     }
 
-    private func confirmDelete() {
+    private func confirmDelete(_ scope: DeleteAllData.Scope) {
         guard !isDeleting else { return }
         isDeleting = true
+        self.scope = scope
         Task {
             // A UI test always gets temporary folders, so it never reaches those of the app.
             let outcome = await DeleteAllData.run(
-                .everything,
+                scope,
                 in: modelContext,
                 healthService: healthService,
                 recoveryRoot: UITestSeed.isActive ? UITestSeed.recoveryRoot : StoreBootstrap.defaultRecoveryRoot(),
@@ -80,12 +93,12 @@ struct DeleteAllDataSection: View {
         }
     }
 
-    /// Both steps in one turn of the main actor: `resume` forgets the copies before Today appears
-    /// under the onboarding, so the open screen of a copy finds nothing and closes. Onboarding is
-    /// first, because `resume` takes away the cover of the app.
-    private func startAgain() {
+    /// `resume` forgets the copies and takes away the cover of the app. With the profile gone,
+    /// onboarding comes first and in the same turn of the main actor: the app is never uncovered in
+    /// between, and the open screen of a copy finds nothing and closes before Today appears.
+    private func finish() {
         Task {
-            restartOnboarding?()
+            if scope == .everything { restartOnboarding?() }
             await recoveredData?.resume(dataWasDeleted: true)
         }
     }
@@ -99,12 +112,12 @@ struct DeleteAllDataSection: View {
             Task { await recoveredData?.resume(dataWasDeleted: false) }
         case .deleted(let healthRemains, let copiesRemain):
             remainder = DeleteAllRemainder(healthRemains: healthRemains, copiesRemain: copiesRemain)
-            if remainder == nil { startAgain() } else { showsRemainder = true }
+            if remainder == nil { finish() } else { showsRemainder = true }
         }
     }
 }
 
-/// What a finished Delete All Data could not remove. One value and so one alert, also when it is
+/// What a finished delete could not remove. One value and so one alert, also when it is
 /// both.
 private enum DeleteAllRemainder {
     case health

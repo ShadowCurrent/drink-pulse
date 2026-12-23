@@ -72,17 +72,6 @@
         }
       }
     },
-    "action.deleteAll" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete All"
-          }
-        }
-      }
-    },
     "action.duplicate" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4083,7 +4072,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete All Data"
+            "value" : "Delete Data…"
           }
         }
       }
@@ -4094,7 +4083,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your data in this app was deleted, but some drinks could not be removed from Apple Health, and some recovered or backup copies remain. Open the Health app to delete the drinks there. Choose Delete All Data again to remove the copies."
+            "value" : "The data you chose was deleted from this app, but some drinks could not be removed from Apple Health, and some recovered or backup copies remain. Open the Health app to delete the drinks there. Choose Delete Data again to remove the copies."
           }
         }
       }
@@ -4116,7 +4105,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your data was deleted, but some recovered or backup copies could not be removed. Choose Delete All Data again to remove them."
+            "value" : "The data you chose was deleted, but some recovered or backup copies could not be removed. Choose Delete Data again to remove them."
           }
         }
       }
@@ -4132,13 +4121,24 @@
         }
       }
     },
+    "settings.data.deleteAll.drinks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Drinks Only"
+          }
+        }
+      }
+    },
     "settings.data.deleteAll.error.message" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your drinks, templates and profile were not deleted. Some drinks may already be gone from Apple Health. Please try again."
+            "value" : "Nothing in the app was deleted. Some drinks may already be gone from Apple Health. Please try again."
           }
         }
       }
@@ -4149,7 +4149,18 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't Delete All Data"
+            "value" : "Couldn't Delete Data"
+          }
+        }
+      }
+    },
+    "settings.data.deleteAll.everything" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Drinks and Profile"
           }
         }
       }
@@ -4160,7 +4171,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your data in this app was deleted, but some drinks could not be removed from Apple Health. Open the Health app to delete them there."
+            "value" : "The data you chose was deleted from this app, but some drinks could not be removed from Apple Health. Open the Health app to delete them there."
           }
         }
       }
@@ -4182,7 +4193,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All drinks, templates, your profile, and recovered and backup copies kept in the app will be permanently deleted. Drinks that DrinkPulse added to Apple Health are removed too. Setup starts again. This cannot be undone."
+            "value" : "Both options permanently delete all drinks, templates, and recovered and backup copies kept in the app. Drinks that DrinkPulse added to Apple Health are removed too. Your profile is deleted only with Delete Drinks and Profile, and setup then starts again. This cannot be undone."
           }
         }
       }
@@ -4193,7 +4204,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deleting All Data…"
+            "value" : "Deleting Data…"
           }
         }
       }
@@ -4204,7 +4215,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete All Data?"
+            "value" : "Delete Data?"
           }
         }
       }

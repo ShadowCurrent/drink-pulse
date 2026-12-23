@@ -16,7 +16,7 @@ struct DestructiveLabel: View {
 
 #Preview {
     Form {
-        Button(role: .destructive) {} label: { DestructiveLabel(title: "Delete All Data") }
-        Button(role: .destructive) {} label: { DestructiveLabel(title: "Delete All Data") }.disabled(true)
+        Button(role: .destructive) {} label: { DestructiveLabel(title: "Delete Data…") }
+        Button(role: .destructive) {} label: { DestructiveLabel(title: "Delete Data…") }.disabled(true)
     }
 }
