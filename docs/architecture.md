@@ -157,7 +157,7 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   `InsightsViewModel+YourDrinksText` and `+YourDrinksComparison`, strings in the catalog under `insights.yourDrinks.*`.
 - **No profile** (15-02; rule in `docs/domain.md`, "Without a profile"): `AlcoholDisplay` (`Domain/`) is the single place
   for unit, density and label; build it from `UserProfile?` and never write `?? .standardDrinks` or `?? .who` in a feature.
-  Read the profile of a `@Query` through `ifNotRemoved` (`Domain/UserProfile+Removed.swift`): Delete All Data
+  Read the profile of a `@Query` through `ifNotRemoved` (`Domain/PersistentModel+Removed.swift`): Delete All Data
   removes it while every tab is alive, a view can be rendered before its query has the new result, and SwiftData
   traps at a read of the deleted object.
   View models expose limits, percentages and risk as optionals, and a view leaves out what is `nil`. `ProfilePromptCard`
@@ -177,12 +177,14 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   (`GuidelineSelectionView`, like Edit Drink's type list): the list a `.navigationLink` picker
   pushes keeps the system greys and does not take the brand background. The Delete All Data row is `DeleteAllDataSection`; its logic lives in the
   feature-local `DeleteAllData` helper, called by the view with the view's context like
-  `EventActions`. The order is a safety property (ADR-0018): suspend the recovery model, save earlier
-  changes, Health samples, then one do/catch that deletes drinks, templates and every profile per object
+  `EventActions`. The order is a safety property (ADR-0018): suspend the recovery model, pause all
+  writes to Apple Health (`HealthService.suspendWrites()`), save earlier changes, Health samples, then one do/catch that deletes drinks, templates and every profile per object
   and saves once (rollback on failure). Only after that save come `didSave` (onboarding flag) and the
-  removal of the temporary recovery folders, `RecoveredStores/` and `PreMigrationBackups/`. The outcome says
+  removal of the temporary recovery folders, old `drinkpulse-backup-*.json` and `drinkpulse-recovered-*.json`
+  files in the temporary folder, `RecoveredStores/` and `PreMigrationBackups/`. The outcome says
   whether Health samples or copies remain; one alert names them, and then `\.restartOnboarding` starts
-  onboarding. The folders have no default values and `save` is a closure, so tests use temporary folders
+  onboarding. While the recovery model is suspended, `RootShellView` covers the app (`DeletingDataCover`) and
+  notification actions wait, so nothing can be logged and the alert stays with its screen. The folders have no default values and `save` is a closure, so tests use temporary folders
   and can fail the save (audit M1, quick 261205-fjy; 15-05). Recovered copies have two places here: `RecoveredDataSection` is the first section while a copy is
   unhandled, and handled copies are quiet rows at the end of `DataSection` (see "Recovered data (Phase 15)").
 - **Developer section** (plan 0052, Debug builds only): `DeveloperSection` is the last Settings
@@ -720,7 +722,9 @@ REC-07 to REC-10). The original files are never opened: reading works on a scrat
     copy is shown as unreadable and not read again. When the user ended the app during a read this
     is a false positive; Try Again reads the copy and clears the marker.
 - **Values** (`Domain/DataTransfer/`): `RecoveredRecords` holds the drinks, templates and profile
-  of a copy without any store detail. A JSON file gives the same value (`init(bundle:)`), so the
+  of a copy without any store detail. Rows without a usable stored `uuid` get one derived from their
+  content: a store of the first schema, and rows that share one `uuid` and clock
+  ([ADR-0019](decisions/0019-shared-uuid-in-a-recovered-copy.md)). A JSON file gives the same value (`init(bundle:)`), so the
   comparison, the restore and the screen do not depend on the source.
 - **Restore**: `MergePlan.make(records:current:)` is the one function behind the preview and the
   restore. `RestoreMerge.apply` makes the plan again on freshly fetched data, inserts only what is
@@ -749,7 +753,8 @@ REC-07 to REC-10). The original files are never opened: reading works on a scrat
 - **Apple Health after a restore**: `RecoveredHealthSection` asks under the summary
   (`RecoveredHealthState`, `RecoveredDataModel+Health`). It asks only when Write to Apple Health is on,
   the permission exists and the restore added a drink with alcohol. Nothing is written before the tap;
-  Not Now and leaving the screen are a no. The state holds uuids only, and the write reads the drinks
+  Not Now and leaving the screen are a no. A change of the tab is not leaving: the question stays until a
+  new screen of the copy opens. The state holds uuids only, and the write reads the drinks
   again. It goes through `HealthService.backfill`, which reuses an existing sample of the same drink, so
   Try Again makes no duplicate. A running write survives the end of the screen. Delete Recovered Data
   waits for it, and Delete All Data stops it at the next drink.

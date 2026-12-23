@@ -21,7 +21,8 @@ final class DeleteAllDataUITests: XCTestCase {
         let confirm = app.alerts["Delete All Data?"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
         let message = "All drinks, templates, your profile, and recovered and backup copies kept in the app will be "
-            + "permanently deleted. Setup starts again. This cannot be undone."
+            + "permanently deleted. Drinks that DrinkPulse added to Apple Health are removed too. "
+            + "Setup starts again. This cannot be undone."
         XCTAssertTrue(confirm.staticTexts.matching(NSPredicate(format: "label == %@", message)).firstMatch.exists,
                       "The confirmation says what is deleted and what happens next")
         confirm.buttons["Delete All"].tap()
@@ -40,6 +41,8 @@ final class DeleteAllDataUITests: XCTestCase {
         let error = app.alerts["Couldn't Delete All Data"]
         XCTAssertTrue(error.waitForExistence(timeout: 5),
                       "A failed save must show the delete error alert")
+        let hint = "Some drinks may already be gone from Apple Health."
+        XCTAssertTrue(error.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", hint)).firstMatch.exists)
         error.buttons["OK"].tap()
         XCTAssertTrue(error.waitForNonExistence(timeout: 5), "OK should dismiss the error alert")
 
@@ -67,13 +70,27 @@ final class DeleteAllDataUITests: XCTestCase {
         assertOnboardingStarts(after: "Some Data Remains", saying: "Open the Health app to delete the drinks there.")
     }
 
+    /// A drink logged during a long delete would be lost, and the alert belongs to this screen.
+    func test_deleteAll_coversTheApp_whileItRuns() throws {
+        launch(failure: "health", extraArguments: ["-dp_uitest_deleteall_slow", "YES"])
+        let delete = scrollToDeleteAll()
+        delete.tap()
+        app.alerts["Delete All Data?"].buttons["Delete All"].tap()
+
+        let cover = app.descendants(matching: .any)["deleteAll.progress"].firstMatch
+        XCTAssertTrue(cover.waitForExistence(timeout: 3), "The app says that it is deleting")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.13, dy: 0.95)).tap()
+        assertOnboardingStarts(after: "Some Health Data Remains", saying: "could not be removed from Apple Health")
+        XCTAssertFalse(cover.exists)
+    }
+
     /// The row uses the darker red of the app, like Delete Recovered Data, not the red of the system.
     func test_deleteAll_usesTheRedOfTheApp() throws {
         let previous = XCUIDevice.shared.appearance
         defer { XCUIDevice.shared.appearance = previous }
         XCUIDevice.shared.appearance = .light
         launch()
-        let frame = scrollToDeleteAll().frame
+        let frame = settledFrame(of: scrollToDeleteAll())
         let screenshot = app.screenshot()
         let red = ScreenColour(red: 179, green: 38, blue: 30)
         let nearest = try stride(from: frame.minX, to: frame.maxX, by: 1 / 3).map { x in
@@ -115,6 +132,19 @@ final class DeleteAllDataUITests: XCTestCase {
         }
         XCTAssertTrue(delete.isHittable, "Delete All Data row should be reachable by scrolling")
         return delete
+    }
+
+    /// The frame once the list has stopped scrolling. A row can be hittable while it still moves, and
+    /// a screenshot taken later then shows something else at that place.
+    func settledFrame(of element: XCUIElement) -> CGRect {
+        var frame = element.frame
+        for _ in 0..<20 {
+            Thread.sleep(forTimeInterval: 0.2)
+            let next = element.frame
+            if next == frame { return frame }
+            frame = next
+        }
+        return frame
     }
 
     func confirmDeleteAll(_ delete: XCUIElement) {

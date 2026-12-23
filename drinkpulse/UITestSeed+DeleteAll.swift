@@ -30,6 +30,15 @@ extension UITestSeed {
         return UITestDeleteAllFailure(rawValue: args[idx + 1].lowercased())
     }()
 
+    /// Test hook: `-dp_uitest_deleteall_slow YES`. Each Health lookup of a delete takes four seconds.
+    nonisolated static let slowsDeleteAll: Bool = {
+        guard isActive else { return false }
+        let args = ProcessInfo.processInfo.arguments
+        guard let idx = args.firstIndex(of: "-dp_uitest_deleteall_slow"), args.indices.contains(idx + 1)
+        else { return false }
+        return args[idx + 1].uppercased() == "YES"
+    }()
+
     /// The backup root of a UI test: a temporary folder, so Delete All Data never reaches the
     /// backups of the installed app. Nil outside of a UI test.
     nonisolated static let backupRoot: URL? = isActive
@@ -61,6 +70,7 @@ extension UITestSeed {
 #else
 extension UITestSeed {
     nonisolated static let deleteAllFailure: UITestDeleteAllFailure? = nil
+    nonisolated static let slowsDeleteAll = false
     nonisolated static let backupRoot: URL? = nil
     static func deleteAllDidSave() {}
 }

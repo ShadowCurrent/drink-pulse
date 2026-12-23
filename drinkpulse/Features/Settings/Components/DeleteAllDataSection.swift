@@ -44,7 +44,7 @@ struct DeleteAllDataSection: View {
                 Text(String(localized: "settings.data.deleteAll.error.message"))
             }
             .alert(remainder?.title ?? "", isPresented: $showsRemainder, presenting: remainder) { _ in
-                Button(String(localized: "action.ok"), role: .cancel) { restartOnboarding?() }
+                Button(String(localized: "action.ok"), role: .cancel) { startAgain() }
             } message: { remainder in
                 Text(remainder.message)
             }
@@ -78,18 +78,29 @@ struct DeleteAllDataSection: View {
             )
             isDeleting = false
             show(outcome)
-            // Last, because it reads every copy that remains.
-            await recoveredData?.resume(dataWasDeleted: outcome != .storeFailed)
         }
     }
 
+    /// Both steps in one turn of the main actor: `resume` forgets the copies before Today appears
+    /// under the onboarding, so the open screen of a copy finds nothing and closes. Onboarding is
+    /// first, because `resume` takes away the cover of the app.
+    private func startAgain() {
+        Task {
+            restartOnboarding?()
+            await recoveredData?.resume(dataWasDeleted: true)
+        }
+    }
+
+    /// The recovery model stays suspended, and the app covered, until `resume`: also while the alert
+    /// about a remainder waits for its answer.
     private func show(_ outcome: DeleteAllData.Outcome) {
         switch outcome {
         case .storeFailed:
             showsFailure = true
+            Task { await recoveredData?.resume(dataWasDeleted: false) }
         case .deleted(let healthRemains, let copiesRemain):
             remainder = DeleteAllRemainder(healthRemains: healthRemains, copiesRemain: copiesRemain)
-            if remainder == nil { restartOnboarding?() } else { showsRemainder = true }
+            if remainder == nil { startAgain() } else { showsRemainder = true }
         }
     }
 }

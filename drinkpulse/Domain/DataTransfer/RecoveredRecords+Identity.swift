@@ -58,11 +58,40 @@ nonisolated extension RecoveredRecords {
         return (records, assigned)
     }
 
+    /// Takes the uuid from rows that share it and their clock but not their content. A migration from
+    /// the first schema that ended before its save leaves such rows: all of them carry the default
+    /// uuid and the default clock, so neither tells them apart (ADR-0019). Two versions of one
+    /// record have different clocks and are not touched, and neither is a row without a clock.
+    static func withoutSharedUUIDs<Record>(
+        _ records: [Record], uuid: WritableKeyPath<Record, UUID?>, modifiedDate: (Record) -> Date?,
+        content: (Record) -> Data
+    ) -> [Record] {
+        func key(_ record: Record) -> SharedKey? {
+            guard let id = record[keyPath: uuid], let clock = modifiedDate(record) else { return nil }
+            return SharedKey(uuid: id, clock: clock)
+        }
+        var contents: [SharedKey: Set<Data>] = [:]
+        for record in records {
+            if let key = key(record) { contents[key, default: []].insert(content(record)) }
+        }
+        return records.map { record in
+            guard let key = key(record), contents[key, default: []].count > 1 else { return record }
+            var record = record
+            record[keyPath: uuid] = nil
+            return record
+        }
+    }
+
     private static func derivedUUID(of data: Data) -> UUID {
         var bytes: uuid_t = (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
         withUnsafeMutableBytes(of: &bytes) { $0.copyBytes(from: Array(SHA256.hash(data: data).prefix(16))) }
         return UUID(uuid: bytes)
     }
+}
+
+private nonisolated struct SharedKey: Hashable {
+    let uuid: UUID
+    let clock: Date
 }
 
 private nonisolated extension Data {

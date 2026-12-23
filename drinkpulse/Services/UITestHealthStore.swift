@@ -28,6 +28,7 @@ final class UITestHealthStore: HealthWriting, @unchecked Sendable {
     }
 
     func sampleUUID(forEventUUID eventUUID: UUID) async throws -> UUID? {
+        if UITestSeed.slowsDeleteAll { try await Task.sleep(for: .seconds(4)) }
         if UITestSeed.deleteAllFailure?.failsHealth == true { throw UITestForcedDeleteAllFailure() }
         return samplesByEvent[eventUUID]
     }

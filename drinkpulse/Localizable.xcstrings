@@ -4138,7 +4138,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your drinks, templates and profile were not deleted. Please try again."
+            "value" : "Your drinks, templates and profile were not deleted. Some drinks may already be gone from Apple Health. Please try again."
           }
         }
       }
@@ -4182,7 +4182,18 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All drinks, templates, your profile, and recovered and backup copies kept in the app will be permanently deleted. Setup starts again. This cannot be undone."
+            "value" : "All drinks, templates, your profile, and recovered and backup copies kept in the app will be permanently deleted. Drinks that DrinkPulse added to Apple Health are removed too. Setup starts again. This cannot be undone."
+          }
+        }
+      }
+    },
+    "settings.data.deleteAll.progress" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting All Data…"
           }
         }
       }

@@ -1,9 +1,9 @@
 import SwiftData
 
-extension UserProfile {
-    /// The profile was deleted and that delete was saved (Delete All Data). SwiftData then traps at
+extension PersistentModel {
+    /// The object was deleted and that delete was saved (Delete All Data). SwiftData then traps at
     /// the first read of an attribute it has not loaded since the last save. Unlike
-    /// `ConsumptionEvent.isDetached` it is false for a profile that was never inserted: such a one
+    /// `ConsumptionEvent.isDetached` it is false for an object that was never inserted: such a one
     /// has a temporary identifier, and the first save replaces it (`PersistentIdentifier.isTemporary`).
     var isRemoved: Bool { modelContext == nil && !persistentModelID.isTemporary }
 }

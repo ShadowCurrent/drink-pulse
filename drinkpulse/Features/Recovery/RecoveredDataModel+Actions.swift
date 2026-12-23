@@ -30,10 +30,10 @@ extension RecoveredDataModel {
         return true
     }
 
+    /// Also called when another tab covers the screen. So the question about Apple Health stays: it
+    /// goes away with the summary, when a new screen of the copy appears. Leaving writes nothing (D-14).
     func screenDisappeared(_ id: String) {
         visibleScreens.remove(id)
-        // Leaving without an answer is a no (D-14).
-        if case .offered = state(id)?.health { declineHealth(id) }
         if state(id)?.isDeleted == true { forget(id) }
     }
 

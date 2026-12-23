@@ -10,15 +10,17 @@ import OSLog
 /// returned, except the samples in Apple Health:
 /// 1. Suspend the recovery model, so that no read, restore or Health write runs next to the delete
 ///    or puts something back after it.
-/// 2. Save earlier changes, so that a later rollback reverts only this operation.
+/// 2. Pause every write to Apple Health until the end, so that no sample comes after the removal.
+///    Then save earlier changes, so that a later rollback reverts only this operation.
 /// 3. Remove the app's samples from Apple Health while the drinks that name them still exist. A
 ///    failure is reported and never blocks the delete (owner decision 2026-12-05).
 /// 4. Without an `await`, delete every drink, template and profile, and save. A failure rolls back.
 ///    No profile takes the place of the deleted ones: the app must not assume a sex or a guideline.
 /// 5. `didSave` marks onboarding as not done. It comes before the folders, so that a process that
 ///    ends in between starts with onboarding and not with an app without a profile.
-/// 6. Remove the temporary recovery folders, the recovered copies and the migration backups. What
-///    cannot be removed is reported; running the delete again removes the rest.
+/// 6. Remove the temporary recovery folders, backup files that an older build left next to them, the
+///    recovered copies and the migration backups. What cannot be removed is reported; running the
+///    delete again removes the rest.
 ///
 /// The live store and its state file stay. The state file holds no drinks, and the next launch needs
 /// it to recognize the store.
@@ -48,6 +50,9 @@ enum DeleteAllData {
         save: (ModelContext) throws -> Void = { try $0.save() }
     ) async -> Outcome {
         await suspendRecovery()
+        // Before the drinks are listed: a write that runs now belongs to a drink on that list.
+        healthService?.suspendWrites()
+        defer { healthService?.resumeWrites() }
 
         let events: [ConsumptionEvent]
         do {
@@ -79,6 +84,7 @@ enum DeleteAllData {
         // Each step runs, also after another one failed.
         let removed = [
             RecoveredScratch.sweep(tempRoot: tempRoot),
+            BackupExport.removeTemporaryFiles(in: tempRoot),
             StoreBootstrap.clearRecoveredStores(root: recoveryRoot),
             StoreBootstrap.clearPreMigrationBackups(root: backupRoot),
         ]

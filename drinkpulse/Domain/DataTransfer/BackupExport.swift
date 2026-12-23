@@ -42,7 +42,7 @@ struct BackupExport: Transferable, Sendable {
             record.apply(to: profile)
             return ProfileRecord(from: profile)
         }
-        self.fileName = Self.fileName(for: date, prefix: "drinkpulse-recovered-")
+        self.fileName = Self.fileName(for: date, prefix: Self.recoveredPrefix)
         self.leftOutCount = records.events.count - exportable.count + records.templates.count - templates.count
     }
 
@@ -67,7 +67,7 @@ struct BackupExport: Transferable, Sendable {
         return url
     }
 
-    static func fileName(for date: Date, prefix: String = "drinkpulse-backup-") -> String {
+    static func fileName(for date: Date, prefix: String = backupPrefix) -> String {
         let fmt = DateFormatter()
         fmt.dateFormat = "yyyy-MM-dd"
         return "\(prefix)\(fmt.string(from: date)).json"

@@ -7,6 +7,9 @@ final class HealthService {
     private let logger = Logger(subsystem: "com.drinkpulse.app", category: "HealthService")
 
     private var tails: [UUID: ChainBox] = [:]
+    private var isSuspended = false
+    /// Changes at every pause, so a write that was asked for before it never runs after it.
+    private var writePeriod = 0
 
     private final class ChainBox {
         var task: Task<Void, Never>?
@@ -42,13 +45,19 @@ final class HealthService {
     // MARK: - Mutations (best-effort, serialized per event uuid)
 
     func write(_ event: ConsumptionEvent) async {
+        guard !isSuspended, !event.isRemoved else { return }
+        let period = writePeriod
         await runSerial(event.uuid) { [weak self] in
+            guard self?.writePeriod == period else { return }
             await self?.performWrite(event)
         }
     }
 
     func update(_ event: ConsumptionEvent) async {
+        guard !isSuspended, !event.isRemoved else { return }
+        let period = writePeriod
         await runSerial(event.uuid) { [weak self] in
+            guard self?.writePeriod == period else { return }
             await self?.performUpdate(event)
         }
     }
@@ -65,16 +74,25 @@ final class HealthService {
         }
     }
 
+    /// Ends early when `suspendWrites()` is called.
     func backfill(_ events: [ConsumptionEvent]) async {
-        for event in events {
+        let period = writePeriod
+        for event in events where writePeriod == period {
             await write(event)
         }
     }
 
     // MARK: - Pause (Delete All Data)
 
-    func suspendWrites() {}
-    func resumeWrites() {}
+    /// From now on no sample is written, whoever asks for it. A running backfill ends, and a write
+    /// that waits is dropped. The one write that already talks to Apple Health finishes; a removal
+    /// of the same drink comes after it, because operations on one drink are serialized.
+    func suspendWrites() {
+        isSuspended = true
+        writePeriod += 1
+    }
+
+    func resumeWrites() { isSuspended = false }
 
     // MARK: - Implementations
 

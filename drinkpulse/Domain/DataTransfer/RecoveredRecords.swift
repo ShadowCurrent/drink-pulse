@@ -16,8 +16,14 @@ nonisolated struct RecoveredRecords: Sendable {
     /// Every record has a uuid afterwards, and no two records of one type share it. Identity comes
     /// first, so identical rows without a stored uuid are not merged into one.
     init(events: [ExportRecord], templates: [TemplateRecord], profile: ProfileRecord?, hasStoredIdentity: Bool) {
-        let drinks = Self.identified(events, uuid: \.uuid, replacingAll: !hasStoredIdentity) { Self.content(of: $0) }
-        let presets = Self.identified(templates, uuid: \.uuid, replacingAll: !hasStoredIdentity) { Self.content(of: $0) }
+        let drinks = Self.identified(
+            Self.withoutSharedUUIDs(events, uuid: \.uuid, modifiedDate: \.modifiedDate) { Self.content(of: $0) },
+            uuid: \.uuid, replacingAll: !hasStoredIdentity
+        ) { Self.content(of: $0) }
+        let presets = Self.identified(
+            Self.withoutSharedUUIDs(templates, uuid: \.uuid, modifiedDate: \.modifiedDate) { Self.content(of: $0) },
+            uuid: \.uuid, replacingAll: !hasStoredIdentity
+        ) { Self.content(of: $0) }
         self.events = Self.newestPerUUID(drinks.records, uuid: \.uuid, modifiedDate: \.modifiedDate)
         self.templates = Self.newestPerUUID(presets.records, uuid: \.uuid, modifiedDate: \.modifiedDate)
         self.profile = profile

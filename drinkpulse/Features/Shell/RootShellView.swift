@@ -45,6 +45,10 @@ struct RootShellView: View {
             tabPage(.settings, "tab.settings", "gearshape") { SettingsView() },
         ])
         .ignoresSafeArea()
+        .accessibilityHidden(recoveredData.isSuspended)
+        .overlay { if recoveredData.isSuspended { DeletingDataCover() } }
+        // A delete that failed leads to no onboarding, so the actions that waited run now.
+        .onChange(of: recoveredData.isSuspended) { openPendingScreens() }
         .sensoryFeedback(trigger: logPulse) { _, new in new?.feedback }
         // One success haptic when onboarding's Done sets `onboardingDone` (D0048-14).
         .sensoryFeedback(trigger: onboardingDone) { old, new in !old && new ? .success : nil }
@@ -83,8 +87,7 @@ struct RootShellView: View {
         }
         .onAppear {
             ShellStartup.run(context: modelContext)
-            openAddDrinkIfPending()
-            openInsightsIfPending()
+            openPendingScreens()
             deleteProfileMidSessionIfUITest()
         }
         .onChange(of: scenePhase) { _, phase in
@@ -104,8 +107,8 @@ struct RootShellView: View {
             for await _ in NotificationCenter.default.notifications(
                 named: NotificationActionHandler.didTapReminder
             ) {
-                // While the first-run cover is up the pending flag stays set (D0048-3).
-                guard !showsOnboarding else { continue }
+                // Under a cover the pending flag stays set (D0048-3).
+                guard !isCovered else { continue }
                 pendingAddDrink = false
                 showAddDrink = true
             }
@@ -114,7 +117,7 @@ struct RootShellView: View {
             for await _ in NotificationCenter.default.notifications(
                 named: NotificationActionHandler.didTapWeeklySummary
             ) {
-                guard !showsOnboarding else { continue }
+                guard !isCovered else { continue }
                 pendingOpenInsights = false
                 selectedTab = .insights
             }
@@ -202,8 +205,7 @@ struct RootShellView: View {
         onboardingRehearsal = false
         #endif
         firstRunRevealed = true
-        openAddDrinkIfPending()
-        openInsightsIfPending()
+        openPendingScreens()
     }
 
     /// The cover is the Debug-only rehearsal (always false in Release).
@@ -232,16 +234,23 @@ struct RootShellView: View {
     }
     #endif
 
-    /// Pending notification actions wait while the first-run cover is up (D0048-3): no sheet or
-    /// tab change happens under it.
+    /// Onboarding or Delete All Data covers the app. Pending notification actions wait then
+    /// (D0048-3): no sheet or tab change happens under a cover.
+    private var isCovered: Bool { showsOnboarding || recoveredData.isSuspended }
+
+    private func openPendingScreens() {
+        openAddDrinkIfPending()
+        openInsightsIfPending()
+    }
+
     private func openAddDrinkIfPending() {
-        guard pendingAddDrink, !showsOnboarding else { return }
+        guard pendingAddDrink, !isCovered else { return }
         pendingAddDrink = false
         showAddDrink = true
     }
 
     private func openInsightsIfPending() {
-        guard pendingOpenInsights, !showsOnboarding else { return }
+        guard pendingOpenInsights, !isCovered else { return }
         pendingOpenInsights = false
         selectedTab = .insights
     }

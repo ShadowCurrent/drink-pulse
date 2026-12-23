@@ -21,7 +21,7 @@ final class RecoveredDataModel {
     @ObservationIgnored let scratchRoot: URL
     @ObservationIgnored private var hasStarted = false
     @ObservationIgnored private var isReading = false
-    /// True while Delete All Data runs.
+    /// True while Delete All Data runs, until the user has read what remains. The shell covers the app then.
     private(set) var isSuspended = false
     @ObservationIgnored private var runningWork = 0
     @ObservationIgnored private var idleWaiters: [CheckedContinuation<Void, Never>] = []
