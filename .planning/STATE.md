@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 15
 current_phase_name: "Store recovery: restore and surfacing"
 status: executing
-stopped_at: 15-05 paused before Task 4; continue from 15-05-HANDOFF.md
-last_updated: "2026-12-23T06:47:48.389Z"
+stopped_at: Completed 15-05-PLAN.md; phase 15 is not closed yet
+last_updated: "2026-12-23T20:56:00.000Z"
 last_activity: 2026-12-23
-last_activity_desc: 15-05 tasks 1 to 3, the phase review and the delete with a choice of scope done; paused before Task 4 (rehearsal with the owner)
+last_activity_desc: "15-05 done: rehearsal with the real backup passed, new build accepted on the iPhone; phase 15 is not closed yet"
 state_head: 1e4ceeadd80565c0f4ced630441aeed5b78cbec8
 progress:
   total_phases: 8
   completed_phases: 3
   total_plans: 31
-  completed_plans: 30
+  completed_plans: 31
   percent: 38
 ---
 
@@ -31,8 +31,8 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 
 Phase: 15 (Store recovery: restore and surfacing) — EXECUTING
 Plan: 5 of 5
-Status: Paused before Task 4 of 15-05
-Last activity: 2026-12-23 — 15-05 tasks 1 to 3, the phase review and the delete with a choice of scope done; paused before Task 4 (rehearsal with the owner)
+Status: All 5 plans of phase 15 done; open before the phase closes: deferred-items.md, "Before Phase 15 closes"
+Last activity: 2026-12-23 — 15-05 done: rehearsal with the real backup passed, new build accepted on the iPhone; phase 15 is not closed yet
 
 Progress: [████░░░░░░] 38%
 
@@ -379,12 +379,12 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-23T06:47:48.187Z
-Stopped at: Completed 15-04-PLAN.md
+Last session: 2026-12-23T20:56:00.000Z
+Stopped at: Completed 15-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
 
-- Phase 15: /gsd-discuss-phase 15, then /gsd-plan-phase 15
+- Phase 15: the open points in `15-store-recovery-restore-and-surfacing/deferred-items.md`, "Before Phase 15 closes", then the closing steps
 - Full suite: recommended before the milestone closes (owner decides)
 - A3-1 (`#Index` on `consumptionDate`) is now Phase 17 as `SchemaV6` + `MigrationStage`, strictly after Phases 14 and 15

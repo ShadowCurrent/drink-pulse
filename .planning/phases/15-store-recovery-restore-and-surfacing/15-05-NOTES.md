@@ -358,3 +358,8 @@ The owner did the rehearsal in "DP TEST" and confirmed that all numbers and scre
 - The owner also confirmed the open manual checks: the hero is still the focal point on Today with the card, and the three amounts match the hand calculation (19.7 g, 13.0 g, 12.6 g).
 - Removed: the test app with its data, the "DrinkPulse Rehearsal" simulator and all working copies. The App ID of the test app may still exist in the developer account.
 - The container on the Mac was not needed. Its deletion is still part of Task 5.
+
+## Task 5: accepted (2026-12-23)
+
+New build installed over the existing app: 219 drinks and 1 profile before and after. The owner confirmed that the app works. The container copy on
+the Mac is deleted and the path is gone. Result in `15-05-SUMMARY.md`; the open points of the handoff are in `deferred-items.md`.

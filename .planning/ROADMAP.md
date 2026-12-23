@@ -219,7 +219,7 @@ Plans:
 - [x] 15-04-PLAN.md — Card on Today, list of several copies, Apple Health question (wave 3)
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 15-05-PLAN.md — Delete All Data with profile, copies and backups, onboarding restart, ADR 0018 Accepted, rehearsal and owner's restore (wave 4)
+- [x] 15-05-PLAN.md — Delete All Data with profile, copies and backups, onboarding restart, ADR 0018 Accepted, rehearsal and owner's restore (wave 4)
 
 **UI hint**: yes
 

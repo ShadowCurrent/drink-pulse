@@ -18,3 +18,17 @@ Found during execution, not caused by the plan, not fixed.
 | 15 review | A process that ends between the save and the removal of the folders leaves `PreMigrationBackups` without a word. Recovered copies show up again on the card, backups do not | Read in the code. The window is a few milliseconds; the next Delete All Data removes them | Open, minor: a "clean-up pending" flag |
 | 15 review | Too little free space and a read marker that cannot be written both show "Can't Read This Copy", so a good copy can look damaged | Read in the code. Try Again reads it once there is space; the text says that the files are unchanged | Open, minor: a text for low space |
 | 15 review | `RecordDeduplicator.sweep` keeps one drink per `uuid` in the live store at launch. After a first migration that ended before its save, all drinks share one `uuid` (ADR-0019 covers copies only) | Read in the code, not reproduced. Since Phase 14 a failed migration is rolled back from its backup, so the coordinator probably prevents it | Open: check with a test whether the coordinator covers it, before the phase closes |
+
+## Before Phase 15 closes (moved from the 15-05 handoff, 2026-12-23)
+
+- **Accessibility exemptions, a separate task.** The owner accepts none of them: D11-31 on Today without a profile, `dynamicType`, findings
+  without an element at AX5, the accent in Dark. Find the causes. The fix of the accent is outside of the phase (existing todo on contrast, with
+  "Set Up Profile", 4.28:1 in Light and 2.95:1 in Dark), so ask the owner what happens with that one exemption at the close.
+- **`NoProfileUITests/test_noProfile_accessibilityAudit_ax5` is red** (contrast of "Calories" and "Drinks" on Today; on `3d3f2888` only
+  "Calories"). The delete with a choice of scope did not cause it. It belongs to the task on the exemptions.
+- **Live store with one shared `uuid`:** check with a test whether `StoreOpenCoordinator` protects it from `RecordDeduplicator` after an
+  interrupted first migration. If not, it is a data-loss bug.
+- **Full suite:** recommended. The owner wants it before the close. Ask again right before the run.
+- **Closing steps of `/gsd-execute-phase`:** wave hooks, regression gate and phase verification. None of them has run for wave 4.
+
+Known and not new: `appintentsmetadataprocessor ... Metadata extraction skipped`, and 13 warnings in `HistorySegmentBarFitUITests.swift`.

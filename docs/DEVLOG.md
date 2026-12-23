@@ -7666,3 +7666,15 @@ run of the entry above. No new build warnings. No code changed.
 
 **Open:** the fix of the History calendar crash is only on this branch, not on `main`. The red AX5 contrast audit of Today without a profile, the
 manual checks of the owner, and tasks 4 and 5 of 15-05.
+
+## 2026-12-23 21:56 — 15-05 is complete: rehearsal and iPhone accepted
+
+**What:** the restore was rehearsed with the owner's real pre-migration backup. All 218 drinks were added, and after two were deleted the second
+restore added only those two. The new build then replaced the app on the owner's iPhone: 219 drinks and 1 profile before and after, no migration. The
+owner accepted it. The container copy on the Mac is deleted. REC-13 and REC-14 are done. No code changed.
+
+**Decision (owner):** the rehearsal ran on the iPhone in a separate test app with its own container, not on a simulator. The test app had no Apple
+Health entitlement, so it could not write duplicates there. Rejected: test launch arguments in the real app, because the seed removes its settings.
+
+**Open before Phase 15 closes:** the accessibility exemptions and the red AX5 audit, the live-store check, the full suite (recommended, the owner
+decides), and the closing steps. The list is in `deferred-items.md` of the phase.
