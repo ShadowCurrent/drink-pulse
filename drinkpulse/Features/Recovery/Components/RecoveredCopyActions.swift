@@ -2,6 +2,9 @@
 /// later JSON backup use their own closures.
 struct RecoveredCopyActions {
     var restore: () -> Void = {}
+    /// Add to Apple Health and Try Again.
+    var addToHealth: () -> Void = {}
+    var declineHealth: () -> Void = {}
     var export: () -> Void = {}
     var saveFiles: () -> Void = {}
     var retry: () -> Void = {}

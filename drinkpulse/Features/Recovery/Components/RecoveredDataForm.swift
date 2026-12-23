@@ -9,6 +9,7 @@ struct RecoveredDataForm: View {
         /// Takes the place of the preview.
         var result: RestoreResult?
         var status: RecoveredStatus?
+        var health = RecoveredHealthState.hidden
         /// All drinks of the copy.
         var drinks = 0
         var isHandled = false
@@ -35,6 +36,9 @@ struct RecoveredDataForm: View {
                             result: result, deletedAfter: content.deletedAfter, isFocused: $isSummaryFocused
                         )
                         .id(Anchor.summary)
+                        RecoveredHealthSection(
+                            state: content.health, add: actions.addToHealth, decline: actions.declineHealth
+                        )
                     } else if let preview = content.preview {
                         RecoveredPreviewSections(preview: preview)
                     }
@@ -50,7 +54,8 @@ struct RecoveredDataForm: View {
 
                 RecoveredActionsSection(
                     drinks: content.drinks, isHandled: content.isHandled,
-                    deletedAfter: content.result == nil ? content.deletedAfter : nil, actions: actions
+                    deletedAfter: content.result == nil ? content.deletedAfter : nil,
+                    canDelete: content.health != .writing, actions: actions
                 )
                 .brandRowBackground()
                 .disabled(content.activity != nil)
@@ -72,8 +77,8 @@ extension RecoveredDataForm.Content {
     init?(_ copy: RecoveredCopyState) {
         guard let records = copy.records, copy.activity != .reading, !copy.needsPreview else { return nil }
         self.init(
-            preview: copy.preview, result: copy.result, status: copy.status, drinks: records.events.count,
-            isHandled: copy.entry.handledAt != nil, deletedAfter: copy.entry.deletedAfter, activity: copy.activity
+            preview: copy.preview, result: copy.result, status: copy.status, health: copy.health,
+            drinks: records.events.count, isHandled: copy.entry.handledAt != nil, deletedAfter: copy.entry.deletedAfter, activity: copy.activity
         )
     }
 }

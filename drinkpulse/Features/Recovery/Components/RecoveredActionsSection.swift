@@ -6,6 +6,8 @@ struct RecoveredActionsSection: View {
     let isHandled: Bool
     /// Nil when the summary above already names the date.
     let deletedAfter: Date?
+    /// False while the restored drinks are written to Apple Health.
+    var canDelete = true
     let actions: RecoveredCopyActions
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -30,7 +32,7 @@ struct RecoveredActionsSection: View {
         }
 
         Section {
-            RecoveredConfirmButton(kind: .delete(drinks: drinks), action: actions.delete)
+            RecoveredConfirmButton(kind: .delete(drinks: drinks), action: actions.delete).disabled(!canDelete)
         } footer: {
             if let deletedAfter {
                 Text(RecoveredDataText().deletedAfterFooter(deletedAfter)).foregroundStyle(Color.dpSecondaryText)

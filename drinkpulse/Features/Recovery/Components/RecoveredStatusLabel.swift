@@ -3,6 +3,7 @@ import SwiftUI
 /// A symbol and text, never colour alone. One accessibility element.
 struct RecoveredStatusLabel: View {
     let status: RecoveredStatus
+    var identifier = "recovered.status"
 
     var body: some View {
         Label {
@@ -14,7 +15,7 @@ struct RecoveredStatusLabel: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("recovered.status")
+        .accessibilityIdentifier(identifier)
     }
 }
 

@@ -8,6 +8,7 @@ struct RecoveredDataView: View {
 
     @Environment(\.recoveredData) private var model
     @Environment(\.modelContext) private var context
+    @Environment(\.healthService) private var healthService
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query private var profiles: [UserProfile]
@@ -55,7 +56,9 @@ struct RecoveredDataView: View {
 
     private var actions: RecoveredCopyActions {
         RecoveredCopyActions(
-            restore: { animated { _ = $0.restore(id, in: context, reduceMotion: reduceMotion) } },
+            restore: { animated { _ = $0.restore(id, in: context, health: healthService, reduceMotion: reduceMotion) } },
+            addToHealth: { model?.addToHealth(id, in: context, using: healthService, reduceMotion: reduceMotion) },
+            declineHealth: { animated { $0.declineHealth(id) } },
             export: {
                 animated { backup = $0.prepareExport(id) }
                 isExportingBackup = backup != nil

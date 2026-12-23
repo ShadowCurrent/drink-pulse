@@ -7,6 +7,10 @@ final class UITestHealthStore: HealthWriting, @unchecked Sendable {
         didSet { UserDefaults.standard.set(samplesByEvent.count, forKey: Self.sampleCountKey) }
     }
 
+    private var failsNextSave = UITestSeed.recoveryHealthFailure
+
+    private struct ForcedFailure: Error {}
+
     var isHealthDataAvailable: Bool { true }
 
     func requestAuthorization() async throws -> Bool { true }
@@ -14,6 +18,10 @@ final class UITestHealthStore: HealthWriting, @unchecked Sendable {
     func authorizationStatus() -> HealthAuthStatus { .authorized }
 
     func save(grams: Double, date: Date, eventUUID: UUID) async throws -> UUID {
+        if failsNextSave {
+            failsNextSave = false
+            throw ForcedFailure()
+        }
         let sampleUUID = UUID()
         samplesByEvent[eventUUID] = sampleUUID
         return sampleUUID

@@ -80,7 +80,8 @@ extension RecoveredDataModel {
     /// True when the copy is gone and the screen has to close. The state stays until then, so the
     /// closing screen does not turn blank.
     func delete(_ id: String) -> Bool {
-        guard let catalog, let copy = state(id), !copy.isDeleted, copy.activity == nil else { return false }
+        guard let catalog, let copy = state(id), !copy.isDeleted, copy.activity == nil, copy.health != .writing
+        else { return false }
         do {
             try catalog.delete(id)
         } catch {

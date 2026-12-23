@@ -63,8 +63,21 @@ private func screen(_ content: RecoveredDataForm.Content) -> some View {
     screen(.init(result: .sample(), status: status, isHandled: true, deletedAfter: deletion))
 }
 
+#Preview("Summary, Health question") {
+    screen(.init(result: .sample(), health: .offered([]), isHandled: true, deletedAfter: deletion))
+}
+
+#Preview("Summary, Health failed, Dark") {
+    screen(.init(result: .sample(), health: .incomplete([]), isHandled: true, deletedAfter: deletion))
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Summary, writing to Health") {
+    screen(.init(result: .sample(), health: .writing, isHandled: true, deletedAfter: deletion))
+}
+
 #Preview("Summary, Dark, AX5") {
-    screen(.init(result: .sample(), isHandled: true, deletedAfter: deletion))
+    screen(.init(result: .sample(), health: .offered([]), isHandled: true, deletedAfter: deletion))
         .preferredColorScheme(.dark)
         .dynamicTypeSize(.accessibility5)
 }

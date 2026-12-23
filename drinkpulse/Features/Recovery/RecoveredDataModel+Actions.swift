@@ -19,9 +19,10 @@ extension RecoveredDataModel {
         update(id) {
             // An exporter closes with its screen and then reports nothing.
             if isNew, $0.activity == .exporting { $0.activity = nil }
-            if isNew, !$0.hasUnseenEnd {
+            if isNew, !$0.hasUnseenEnd, $0.health != .writing {
                 $0.result = nil
                 $0.status = nil
+                $0.health = .hidden
             }
             $0.hasUnseenEnd = false
         }
@@ -31,6 +32,8 @@ extension RecoveredDataModel {
 
     func screenDisappeared(_ id: String) {
         visibleScreens.remove(id)
+        // Leaving without an answer is a no (D-14).
+        if case .offered = state(id)?.health { declineHealth(id) }
         if state(id)?.isDeleted == true { forget(id) }
     }
 
@@ -79,6 +82,7 @@ extension RecoveredDataModel {
                     end(id) {
                         $0.result = result
                         $0.preview = nil
+                        $0.health = healthOffer(for: result, from: records, using: health, isEnabled: isHealthEnabled)
                     }
                 }
                 var spoken = AttributedString(RecoveredDataText().restoreAnnouncement(result))

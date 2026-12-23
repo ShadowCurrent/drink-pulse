@@ -25,6 +25,16 @@ extension UITestSeed {
         return UITestRecovery(rawValue: args[idx + 1].lowercased())
     }()
 
+    /// Test hook: `-dp_uitest_recovery_health_failure YES`, honored only with `-dp_uitest`. The first
+    /// write of the UI-test Health store fails.
+    nonisolated static let recoveryHealthFailure: Bool = {
+        guard isActive else { return false }
+        let args = ProcessInfo.processInfo.arguments
+        guard let idx = args.firstIndex(of: "-dp_uitest_recovery_health_failure"), args.indices.contains(idx + 1)
+        else { return false }
+        return args[idx + 1].uppercased() == "YES"
+    }()
+
     /// The recovery root of a UI test: a temporary folder, emptied at the first use in a launch and
     /// then filled with the requested copies. Nil outside of a UI test.
     static let recoveryRoot: URL? = {
@@ -137,6 +147,7 @@ extension UITestSeed {
 #else
 extension UITestSeed {
     static let recovery: UITestRecovery? = nil
+    nonisolated static let recoveryHealthFailure = false
     static let recoveryRoot: URL? = nil
     static func seedRecoveryLiveDrinks(into context: ModelContext) {}
 }
