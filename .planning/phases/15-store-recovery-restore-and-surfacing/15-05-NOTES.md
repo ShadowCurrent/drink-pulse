@@ -330,3 +330,14 @@ iPhone 18 Pro simulator, iOS 27.3, synthetic data. The owner has not looked at t
 
 `-dp_uitest` must not be used in the owner's real app on the iPhone: `UITestSeed` removes stored settings (reminder, weekly summary, Health switch,
 appearance).
+
+## Task 4, real copy: prepared on the owner's iPhone (2026-12-23)
+
+The owner agreed to use the physical iPhone for this rehearsal, with a separate test app.
+
+- The test app is named "DP TEST" (`com.haniewicz.drinkpulse.rehearsal`). It has its own container. The real app was not changed or launched.
+- It is built without the HealthKit entitlement, so the rehearsal cannot write duplicates to Apple Health. The Health question is therefore not part of this rehearsal.
+- The pre-migration backup was read from the real app and put in the test app as a recovered copy. It has 218 drinks and passes the integrity check. The files in the test app are byte-equal to the source. The copy on the Mac was deleted.
+- `-dp_uitest` must not run in the real app: the seed removes its settings.
+
+Open: the owner does the rehearsal and gives the numbers. After that, delete the test app from the iPhone and the "DrinkPulse Rehearsal" simulator.
