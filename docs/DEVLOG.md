@@ -7698,3 +7698,20 @@ says V2, so `didMigrate` of the first step does not run again, the open succeeds
 warnings. The full suite was not run.
 
 **Open:** the owner chooses the fix (options in `deferred-items.md`). No production code, schema or migration changed. The two tests stay red until then.
+
+## 2026-12-23 22:25 — A killed migration no longer loses drinks (Phase 15, ADR 0021)
+
+**What:** the bug of the entry above is fixed in both places, as the owner chose. After a kill the coordinator restores the backup and migrates again in
+the same launch (`StoreOpenCoordinator+Killed`). The sweep gives rows with one `uuid` and the 1970 clock their own identity instead of deleting them.
+A kill inside the V2 to V3 step, which left `creationDate` at 1970, was reproduced too and is repaired by the restore.
+
+**Decisions:** the store is moved only when it is proven that no open ever succeeded on it. An unreadable digest, another build, an earlier open in the
+same process or a missing backup leave it in place, and the sweep protects the drinks there. Rejected: a kill as a failed migration, because it would
+block the app until the next build. No schema or migration stage changed. The state file has one new optional field, `processWasKilled`.
+
+**Verification:** 10 of the 17 tests in three classes were red first. Now 139 of 139 are green in 12 persistence test classes, iPhone 18 Pro simulator,
+iOS 27.3, confirmed in the xcresult. `StoreOpenCoordinator+Killed` and `RecordDeduplicator` are at 100 % coverage. No build warnings. No UI test: no
+screen changed. Two earlier result bundles were never finished by Xcode, so those runs were repeated.
+
+**Open:** full suite not run; recommended before the phase closes, because shared persistence code changed (owner decides). `uuid`s of repaired rows before
+sync is enabled (open-questions.md).

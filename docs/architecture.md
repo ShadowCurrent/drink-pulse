@@ -652,9 +652,11 @@ REC-15, REC-16). All types live in `Domain/Persistence/` unless noted.
      above the REC-16 bound. A failed copy stops before the open (`lowSpace`, `locked`
      when protected data went away, a corrupt source, otherwise `unknown`).
   8. Journal write, then the plain `openContainer` (`ModelContainer` with `MigrationPlan`).
-  - **Known gap (2026-12-23, fix not decided):** an `opening` journal left by a killed process skips steps 5 to 7, and the store is opened as
-    it is. After a kill inside `v1ToV2` all rows share one `uuid`, and the launch sweep deletes all but one
-    (`InterruptedFirstMigrationSweepTests`, red).
+- **A process killed inside a migration** ([ADR-0021](decisions/0021-process-killed-inside-a-migration.md),
+  `StoreOpenCoordinator+Killed`): a leftover `opening` journal of the same build, with a store that carries neither the schema it
+  started from nor the current one, restores the backup before the first open of the process. The half-migrated files become
+  evidence, no failure marker is written, and the launch goes on with step 5. The journal field `processWasKilled` lets a later
+  launch finish a restore that was itself cut off. Any other leftover `opening` journal opens the store without a new backup.
 - **Success** writes the schema marker, clears the journal and any failure marker in one save,
   then prunes evidence from other builds (`RecoveryRetention`).
 - **Failure without a journal** is classified only (`StoreDiagnosis` over read-only `StoreProbe`
@@ -781,7 +783,8 @@ identity and uniqueness moved into app code:
   `modifiedDate`. It never creates a profile (15 D-15): no profile is a valid state.
 - `RecordDeduplicator` runs a launch (Phase A) / post-sync (Phase B) **sweep**:
   group by `uuid`, keep newest `modifiedDate`, delete the rest; plus an insert-time
-  `ensureUniqueIdentity` guard.
+  `ensureUniqueIdentity` guard. Two or more rows with one `uuid` and the 1970 default clock come from an interrupted
+  first migration: each gets its own `uuid` and clock and none is deleted (ADR-0021).
 - The sweep, the insert-time guard and the profile de-dup read through `PersistenceFetch`
   (`Domain/Persistence/`). A failed fetch is logged once at error level (model type, error
   domain and error code only, never record values) and treated as an empty result. Equal

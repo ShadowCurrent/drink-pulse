@@ -24,6 +24,24 @@ enum KilledFirstMigrationPlan: SchemaMigrationPlan {
     )
 }
 
+/// TEST TARGET ONLY. The same for the second stage (V2 to V3), before `creationDate` is filled in.
+enum KilledSecondMigrationPlan: SchemaMigrationPlan {
+    nonisolated static var schemas: [any VersionedSchema.Type] { MigrationPlan.schemas }
+
+    nonisolated static var stages: [MigrationStage] {
+        [MigrationPlan.v1ToV2, v2ToV3, MigrationPlan.v3ToV4, MigrationPlan.v4ToV5]
+    }
+
+    nonisolated static let v2ToV3 = MigrationStage.custom(
+        fromVersion: SchemaV2.self, toVersion: SchemaV3.self, willMigrate: nil,
+        didMigrate: { context in
+            guard let storeURL = context.container.configurations.first?.url else { throw KilledProcessImage.NoStoreURL() }
+            try KilledProcessImage.capture(directory: storeURL.deletingLastPathComponent())
+            throw ThrowingStageError()
+        }
+    )
+}
+
 nonisolated enum KilledProcessImage {
     struct NoStoreURL: Error {}
 

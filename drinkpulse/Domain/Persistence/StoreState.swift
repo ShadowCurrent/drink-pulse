@@ -58,6 +58,10 @@ nonisolated struct MigrationJournal: Codable, Equatable, Sendable {
     var fromDigest: String?
     var build: BuildIdentity
     var backupFolderName: String
+    /// True while a rollback cleans up after a killed process and not after a failed migration
+    /// (ADR 0021): the finished rollback leaves no failure marker and the launch goes on.
+    /// Optional, so a state file of an older build still decodes.
+    var processWasKilled: Bool?
 }
 
 nonisolated enum JournalPhase: Codable, Equatable, Sendable {

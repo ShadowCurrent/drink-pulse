@@ -76,6 +76,7 @@ struct InterruptedFirstMigrationSweepTests {
 
             let counts = try launchAndSweep(image, build: Self.buildA)
             #expect(counts.beforeSweep == Self.seededDrinks)
+            #expect(counts.uuidsBeforeSweep == Self.seededDrinks, "the half-migrated store was opened")
             #expect(counts.afterSweep == Self.seededDrinks, "the sweep deleted drinks: \(counts)")
         }
     }

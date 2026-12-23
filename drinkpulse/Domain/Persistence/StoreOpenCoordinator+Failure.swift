@@ -91,7 +91,7 @@ extension StoreOpenCoordinator {
     }
 
     /// `lowSpace` for an `outOfSpace` marker, otherwise a blocked `migrationFailed`.
-    private func markerFailure(_ state: StoreState, openError: OpenErrorKind?) -> StartupError {
+    func markerFailure(_ state: StoreState, openError: OpenErrorKind?) -> StartupError {
         var diagnostics = StartupDiagnostics(openError: openError)
         if let available = availableBytes() {
             diagnostics.spaceVsBound = StartupDiagnostics.SpaceVsBound(

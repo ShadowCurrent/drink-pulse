@@ -22,10 +22,9 @@ facts in `15-RESEARCH.md`. Executed by gsd-executor subagents (owner, 2026-12-22
 - **Done after the review: Delete Data… with a choice** (Delete Drinks Only, or Delete Drinks and Profile). Plan `15-05-DELETE-SCOPE.md`, results in
   `15-05-NOTES.md`. ADR 0020 is Accepted. A crash of the History calendar, older than this work, is fixed too.
 - **Next, before the phase closes** (list in `deferred-items.md` of the phase, "Before Phase 15 closes"): the causes of the accessibility
-  exemptions with the red AX5 audit, the fix below, the owner's decision on the full suite (recommended), then the closing steps.
-- **Data-loss bug found by the live-store check (2026-12-23), the owner chooses the fix.** A process killed inside the first migration leaves
-  all drinks with one `uuid`, and the sweep of the next launch keeps one. Two tests of `InterruptedFirstMigrationSweepTests` are red on
-  purpose. Options in `deferred-items.md`; recommended: restore the backup in the coordinator and a guard in the sweep.
+  exemptions with the red AX5 audit, the owner's decision on the full suite (recommended), then the closing steps.
+- **Done: the live-store check (2026-12-23).** A process killed inside the first migration lost all drinks but one. Fixed in the coordinator and in
+  the sweep, ADR 0021. Local commits, not pushed.
 - The owner's manual checks are done: the three amounts, the screens without a profile, the copy screens and the hero with the card.
 
 ## Quick task 261222-iza done: stored bad values and negative price (2026-12-22)

@@ -668,10 +668,8 @@ all their classes passed in the plan 13-15 closeout sweep.
 
 **To resolve**: whether parallel UI tests are retried after the parallel-only failures are understood.
 
-## Killed first migration: the sweep deletes drinks (Phase 15, 2026-12-23)
+## Repair of rows without an identity and sync (ADR 0021, 2026-12-23)
 
-A process killed inside the V1 to V2 step leaves a live store where all drinks share one `uuid`. `StoreOpenCoordinator` opens it, and
-`RecordDeduplicator.sweep` keeps one drink. Reproduced by two red tests in `InterruptedFirstMigrationSweepTests`.
+The launch sweep gives rows of an interrupted first migration new random `uuid`s. Two synced devices that both do this would show the drinks twice.
 
-**To resolve**: the owner chooses the fix: (A) the coordinator restores the backup, (B) the sweep gives such rows their own `uuid`, or both
-(recommended). Details in `deferred-items.md` of Phase 15. It blocks the close of the phase.
+**To resolve**: before CloudKit sync is enabled (Phase B). No effect while sync is off.

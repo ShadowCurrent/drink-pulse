@@ -30,6 +30,9 @@ final class E2EStore {
     /// Runs with the container of a successful launch, before the "process" ends.
     var onOpened: (ModelContainer) throws -> Void = { _ in }
 
+    /// Set to run two launches in one process; otherwise each launch gets a fresh gate.
+    var sharedGate: RollbackGate?
+
     init(directory: URL) {
         self.directory = directory
         self.storeURL = directory.appendingPathComponent(StoreFailureFixture.storeFileName)
@@ -62,7 +65,7 @@ final class E2EStore {
         env.backup = PreMigrationBackup(
             root: backupRoot, ops: ops, verifyCopy: { QuiescentStoreReader.quickCheck($0) == .ok }
         )
-        env.rollbackGate = RollbackGate()
+        env.rollbackGate = sharedGate ?? RollbackGate()
         env.lastStageIsCustom = MigrationPlan.isCustom(plan.stages.last)
         let around = aroundOpen
         env.open = {
@@ -89,6 +92,10 @@ final class E2EStore {
     func loadState() -> StoreState? {
         if case .loaded(let state) = StoreStateFile.load(at: StoreStateFile.url(forStore: storeURL)) { return state }
         return nil
+    }
+
+    func saveState(_ state: StoreState) throws {
+        try StoreStateFile.save(state, at: StoreStateFile.url(forStore: storeURL), protectionFrom: nil)
     }
 
     func folders(in root: URL) -> [String] {

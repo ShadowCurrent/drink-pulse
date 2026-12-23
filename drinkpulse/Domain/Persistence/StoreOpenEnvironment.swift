@@ -6,6 +6,8 @@ import SwiftData
 final class RollbackGate {
     static let shared = RollbackGate()
     var didRollBack = false
+    /// True once this process tried to open a container (ADR 0021).
+    var didAttemptOpen = false
 }
 
 /// Everything `StoreOpenCoordinator` touches, injected so tests run against temporary roots

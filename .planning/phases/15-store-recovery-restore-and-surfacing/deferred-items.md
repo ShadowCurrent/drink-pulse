@@ -17,7 +17,7 @@ Found during execution, not caused by the plan, not fixed.
 | 15-05 | A backup file (`drinkpulse-backup-<date>.json`, full history) that an older build left in the temporary folder survives Delete All Data, and no alert names it | One such file was seen on the owner's iPhone on 2026-12-19 (`open-questions.md`). The exporters of today use a document in memory (read in the code); `BackupExport.writeTempFile()` belongs to a transfer path that no screen uses. The task allowed the removal of the recovery folders only | Resolved 2026-12-23 (owner): Delete All Data removes both name patterns |
 | 15 review | A process that ends between the save and the removal of the folders leaves `PreMigrationBackups` without a word. Recovered copies show up again on the card, backups do not | Read in the code. The window is a few milliseconds; the next Delete All Data removes them | Open, minor: a "clean-up pending" flag |
 | 15 review | Too little free space and a read marker that cannot be written both show "Can't Read This Copy", so a good copy can look damaged | Read in the code. Try Again reads it once there is space; the text says that the files are unchanged | Open, minor: a text for low space |
-| 15 review | `RecordDeduplicator.sweep` keeps one drink per `uuid` in the live store at launch. After a first migration that ended before its save, all drinks share one `uuid` (ADR-0019 covers copies only) | Reproduced 2026-12-23 on real files (`InterruptedFirstMigrationSweepTests`): 2 drinks before the sweep, 1 after. The coordinator covers a step that throws, not a killed process | **Open, data loss:** the owner chooses the fix, see below |
+| 15 review | `RecordDeduplicator.sweep` keeps one drink per `uuid` in the live store at launch. After a first migration that ended before its save, all drinks share one `uuid` (ADR-0019 covers copies only) | Reproduced 2026-12-23 on real files (`InterruptedFirstMigrationSweepTests`): 2 drinks before the sweep, 1 after. The coordinator covers a step that throws, not a killed process | Resolved 2026-12-23 (owner chose both parts): ADR 0021 |
 
 ## Before Phase 15 closes (moved from the 15-05 handoff, 2026-12-23)
 
@@ -26,20 +26,8 @@ Found during execution, not caused by the plan, not fixed.
   "Set Up Profile", 4.28:1 in Light and 2.95:1 in Dark), so ask the owner what happens with that one exemption at the close.
 - **`NoProfileUITests/test_noProfile_accessibilityAudit_ax5` is red** (contrast of "Calories" and "Drinks" on Today; on `3d3f2888` only
   "Calories"). The delete with a choice of scope did not cause it. It belongs to the task on the exemptions.
-- **Live store with one shared `uuid`: a data-loss bug, reproduced 2026-12-23.** Waiting for the owner's choice of the fix. Two tests of
-  `InterruptedFirstMigrationSweepTests` stay red until then.
-  - The step throws: safe. The rollback restores the backup and the next build migrates again (green test).
-  - The process is killed inside the step: the `opening` journal stays. The next launch skips the backup, opens the half-migrated store, the
-    open succeeds and clears the journal, and the sweep deletes all drinks but one (red test).
-  - The store was left like this by a build before Phase 14, without a journal: the same loss (red test).
-  - Templates go through the same `dedupe`, so they are at the same risk (read in the code, no test of their own).
-  - A process killed inside the V2 to V3 step loses no drink, but `creationDate` stays 1970 (read in the code, not reproduced).
-  - Only a store of the first schema is exposed. All release tags (v1.1 and later) already contain SchemaV4.
-  - Option A, coordinator: a leftover `opening` journal with a readable digest that is not the current one restores the backup before the open.
-    It repairs every killed step, but not a store without a journal.
-  - Option B, sweep: rows that share a `uuid` and still have the 1970 clock get their own `uuid` and clock instead of being deleted. It repairs
-    both red cases, but not `creationDate`.
-  - Recommended: A and B together. Neither changes the schema or a migration stage.
+- **Live store with one shared `uuid`: done 2026-12-23.** It was a data-loss bug, reproduced and fixed. After a kill the coordinator restores the
+  backup and migrates again, and the sweep gives rows without an identity their own instead of deleting them (ADR 0021).
 - **Full suite:** recommended. The owner wants it before the close. Ask again right before the run.
 - **Closing steps of `/gsd-execute-phase`:** wave hooks, regression gate and phase verification. None of them has run for wave 4.
 

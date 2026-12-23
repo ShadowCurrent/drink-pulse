@@ -237,7 +237,8 @@ category + volume; see "Naming".)
 Additional fields:
 - `uuid: UUID` — stable record identity (plan-0023). NOT `@Attribute(.unique)`
   (CloudKit can't enforce it), so de-dup/upsert by `uuid` lives in app code
-  (`RecordDeduplicator`, importer). `duplicated()` mints a fresh `uuid`.
+  (`RecordDeduplicator`, importer). `duplicated()` mints a fresh `uuid`. Rows that share a `uuid`
+  and still have the 1970 clock are different drinks, not duplicates (ADR-0021).
 - `modifiedDate: Date` — last-write-wins clock (plan-0023). Set to `.now` on
   create and on every edit (`touch()`); drives import LWW + the de-dup sweep.
 - `consumptionDate: Date` — when the drink was **consumed** (user may backdate).

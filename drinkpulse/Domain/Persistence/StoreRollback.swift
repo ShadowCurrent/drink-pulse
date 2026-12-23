@@ -26,7 +26,10 @@ struct StoreRollback {
     /// stays `rollingBack`, so the next process restores before any container exists. With
     /// `restoreNow` true, on success `state` holds the marker and no journal, saved in one write.
     func run(journal: MigrationJournal, state: inout StoreState, restoreNow: Bool) throws(RollbackError) {
-        env.rollbackGate.didRollBack = true
+        let afterKill = journal.processWasKilled == true
+        // After a kill no container of this process exists yet, so the migration that follows may
+        // still be rolled back if it fails.
+        if !afterKill { env.rollbackGate.didRollBack = true }
         let name: String
         if case .rollingBack(let existing) = journal.phase {
             name = existing
@@ -78,7 +81,11 @@ struct StoreRollback {
                 throw .restoreFailed
             }
         }
-        next.failure = marker(evidenceFolderName: name, previous: state.failure, record: record)
+        if !afterKill {
+            next.failure = marker(evidenceFolderName: name, previous: state.failure, record: record)
+        } else if state.failure?.kind == .migrationFailed {
+            next.failure = nil // Left by an earlier restore that failed; it must not block this build.
+        }
         next.journal = nil
         try saveOrThrow(next)
         state = next

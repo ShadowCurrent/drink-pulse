@@ -29,9 +29,13 @@ struct StoreOpenCoordinator {
         var state = if case .loaded(let loaded) = load { loaded } else { StoreState() }
 
         if let journal = state.journal, case .rollingBack = journal.phase {
-            throw resumeRollback(journal: journal, state: state)
+            guard journal.processWasKilled == true else { throw resumeRollback(journal: journal, state: state) }
+            state = try restoreAfterKill(journal, state: state)
         }
         let usesRetry = try checkBlocks(state)
+        if let journal = state.journal, wasKilledDuringMigration(journal) {
+            state = try restoreAfterKill(journal, state: state)
+        }
         var retryRecorded = false
         if state.journal == nil {
             retryRecorded = try prepareMigration(load: load, state: &state, recordingRetry: usesRetry)
@@ -43,6 +47,7 @@ struct StoreOpenCoordinator {
             state = next
         }
         let container: ModelContainer
+        env.rollbackGate.didAttemptOpen = true
         do {
             container = try env.open()
         } catch {
