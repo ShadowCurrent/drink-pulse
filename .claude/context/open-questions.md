@@ -567,7 +567,10 @@ chart labelled, one value formatter). Spoken-output proof stays with the M5 devi
 - Element-less `contrast` on Today: 2 / 2 / 1 findings (standard / dark / AX5), ignored through D11-31 as in D13-02. It is
   not the week chart (bars, axis) and not the tile icons or details: it stayed when each was removed.
 
-**To resolve**: owner confirms D11-31 for this screen, decides on the tile title, and plans the accent task.
+**Decided 2026-12-23 (owner):** the tile title gets fixed before 15-05. "Set Up Profile" belongs to the accent todo, not to Phase 15. The
+D11-31 exemption is **not** accepted for this screen.
+
+**To resolve**: find the cause of the `contrast` findings without an element, after 15-05 and before Phase 15 closes.
 
 
 ## Accessibility findings of the recovered-data screens (15-03 and 15-04, 2026-12-23)
@@ -593,7 +596,10 @@ chart labelled, one value formatter). Spoken-output proof stays with the M5 devi
 (`.planning/todos/pending/2026-12-23-raise-accent-colored-button-labels-to-the-4-5-1-contrast-tar.md`), not work of Phase 15. The content
 match covers drinks and templates of the first schema only, and its limit is accepted (`docs/domain.md`, "Restore rule").
 
-**To resolve**: owner confirms the audit records (`dynamicType`, findings without an element at AX5).
+**Decided 2026-12-23 (owner):** none of the audit records of 15-03 and 15-04 is accepted.
+
+**To resolve**: find the causes after 15-05 and before Phase 15 closes: `dynamicType`, the findings without an element at AX5, and the accent
+in Dark. The accent fix itself is a todo outside of Phase 15, so the owner has to say what happens to that record when the phase closes.
 
 
 ## Report the cancelled-swipe Back button bug to Apple

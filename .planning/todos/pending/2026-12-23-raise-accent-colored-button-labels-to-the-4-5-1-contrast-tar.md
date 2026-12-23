@@ -19,8 +19,8 @@ on the screen of a recovered copy that cannot be read:
 | "Try Again", "Dismiss Recovered Data" (17 pt semibold, bordered fill) | 3.64:1 | 3.95:1 |
 | "Save a Copy to Files" | - | 3.63:1 |
 
-"Set Up Profile" (15-02, bordered fill) is a related case: about 4.5:1 in Light and about 3.0:1 in Dark. The owner has not
-decided yet whether that one stays.
+"Set Up Profile" (15-02, bordered fill) is a related case: about 4.5:1 in Light and about 3.0:1 in Dark. The owner
+decided on 2026-12-23 that it belongs to this todo.
 
 Details: `.claude/context/open-questions.md`, "Accessibility findings of the recovered-data screen (15-03, 2026-12-23)".
 
