@@ -5,7 +5,7 @@ milestone_name: Reliability Hardening
 current_phase: 15
 current_phase_name: "Store recovery: restore and surfacing"
 status: executing
-stopped_at: 15-05 paused before Task 4 (rehearsal with the owner)
+stopped_at: 15-05 paused before Task 4; continue from 15-05-HANDOFF.md
 last_updated: "2026-12-23T06:47:48.389Z"
 last_activity: 2026-12-23
 last_activity_desc: 15-05 tasks 1 to 3 and the phase review done; paused before Task 4 (rehearsal with the owner)

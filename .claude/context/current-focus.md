@@ -17,8 +17,8 @@ facts in `15-RESEARCH.md`. Executed by gsd-executor subagents (owner, 2026-12-22
 - **Done: 15-04 (card on Today).** The card, the list of several copies and the Apple Health question after a restore. Structure in
   `docs/architecture.md` ("Recovered data"), results in `15-04-SUMMARY.md`. Local commits, not pushed. **Wave 3 is complete.**
 - **In progress: 15-05 (wave 4).** Tasks 1 to 3 (complete Delete All Data, setup starts again, ADR 0018 and 0019) and the independent review of
-  the phase are done, and its important findings are fixed; results in `15-05-NOTES.md`. Local commits, not pushed. **Next: the owner's four
-  manual checks, then Task 4 (rehearsal) and Task 5 (iPhone), both with the owner.** REC-13 and REC-14 are ticked only after Task 5.
+  the phase are done, and its important findings are fixed; results in `15-05-NOTES.md`. Local commits, not pushed. **Paused by the owner
+  on 2026-12-23. Continue from `15-05-HANDOFF.md`: manual checks, Task 4 (rehearsal), Task 5 (iPhone), then the close of the phase.** REC-13 and REC-14 are ticked only after Task 5.
 - After 15-05 and before the phase closes: the causes of the accessibility exemptions, the live-store check in `deferred-items.md`, and the
   owner's decision on the full suite.
 - **Changed with the owner's approval (D-21, D-23):** no real recovered copy exists. In 15-05 the full restore is rehearsed on the simulator
