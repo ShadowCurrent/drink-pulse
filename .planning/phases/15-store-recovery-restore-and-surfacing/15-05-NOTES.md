@@ -312,3 +312,21 @@ one with an invalid volume, and a profile) was placed in `Library/Application Su
 
 After the restores `default.store` and `-wal` of the copy were byte-equal to the source; only `manifest.json` was added. The app was then
 installed again with an empty store. Not covered: a copy of an older schema (unit tests only) and the real copy.
+
+### Manual checks, done by the agent at the owner's request (2026-12-23)
+
+iPhone 18 Pro simulator, iOS 27.3, synthetic data. The owner has not looked at these screens yet and has not confirmed the hand calculation.
+
+- **No profile:** Today and Insights show 19.7 g for one 500 ml 5 % beer; Settings offers Set Up Profile.
+- **Readable copy:** 6 drinks: New 3, Already 2, Can't Be Restored 1. Restore: Added 3, Skipped 2. The Apple Health question appears, then "Added
+  to Apple Health."
+- **Unreadable copy:** "Can't Read This Copy" with Save a Copy to Files, Try Again, Dismiss and Delete. The buttons were not used.
+- **Today with the card:** seen in Light (readable, several, unreadable) and Dark (readable, several). No layout problem. Whether the hero is still
+  the focal point is for the owner to say.
+- **Delete Data…:** seen in Light and Dark. Cancel keeps the drinks. Delete Drinks Only: "Drinks Deleted", History empty, no card, profile kept.
+  Delete Drinks and Profile: setup starts. Not repeated here: the largest text size, progress, failure and the alerts about what remains.
+- **Seen on the way:** a change of the text size while the question is open closes it, and nothing is deleted. Likely cause, not checked: the
+  row that owns the alert scrolls off the screen.
+
+`-dp_uitest` must not be used in the owner's real app on the iPhone: `UITestSeed` removes stored settings (reminder, weekly summary, Health switch,
+appearance).
