@@ -51,6 +51,27 @@ extension RecoveredCopyReaderTests {
         }
     }
 
+    // MARK: - An interrupted first migration
+
+    @Test func read_keepsEveryDrink_whenTheFirstMigrationWasInterrupted() async throws {
+        try await RecoveredCopyFixture.with { fixture in
+            let storeURL = try fixture.addCopy("copy") { url in
+                _ = try MigrationFixtures.seedV1Store(at: url)
+                let schema = Schema(versionedSchema: SchemaV2.self)
+                #expect(throws: (any Error).self) {
+                    _ = try ModelContainer(
+                        for: schema, migrationPlan: InterruptedFirstMigrationPlan.self,
+                        configurations: [ModelConfiguration(schema: schema, url: url)]
+                    )
+                }
+            }
+            let first = try fixture.read(storeURL)
+            #expect(first.events.count == 2)
+            #expect(Set(first.events.compactMap(\.uuid)).count == 2)
+            #expect(Set(try fixture.read(storeURL).events.compactMap(\.uuid)) == Set(first.events.compactMap(\.uuid)))
+        }
+    }
+
     // MARK: - The first schema
 
     @Test func read_givesSchemaV1RowsTheSameUUIDs_onEveryRead() async throws {

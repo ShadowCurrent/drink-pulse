@@ -24,6 +24,18 @@ enum ThrowingWillMigratePlan: SchemaMigrationPlan {
     )
 }
 
+/// TEST TARGET ONLY (15-05 review). The first migration ends after SwiftData rewrote the store to
+/// the V2 shape and before `didMigrate` gave the rows their uuids.
+enum InterruptedFirstMigrationPlan: SchemaMigrationPlan {
+    nonisolated static var schemas: [any VersionedSchema.Type] { [SchemaV1.self, SchemaV2.self] }
+    nonisolated static var stages: [MigrationStage] { [v1ToV2] }
+
+    nonisolated static let v1ToV2 = MigrationStage.custom(
+        fromVersion: SchemaV1.self, toVersion: SchemaV2.self, willMigrate: nil,
+        didMigrate: { _ in throw ThrowingStageError() }
+    )
+}
+
 /// TEST TARGET ONLY (plan 14-05). Like `ThrowingWillMigratePlan`, but the V4 to V5 stage throws
 /// in `didMigrate`, after SwiftData rewrote the store to the V5 shape and a change was saved.
 enum ThrowingDidMigratePlan: SchemaMigrationPlan {

@@ -71,6 +71,11 @@ final class HealthService {
         }
     }
 
+    // MARK: - Pause (Delete All Data)
+
+    func suspendWrites() {}
+    func resumeWrites() {}
+
     // MARK: - Implementations
 
     private func isAuthorizedForWrite() async -> Bool {

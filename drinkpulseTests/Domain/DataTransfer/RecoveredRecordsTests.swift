@@ -59,6 +59,46 @@ struct RecoveredRecordsTests {
         #expect(RecoveredRecords(bundle: ExportBundle(events: drinks)).events.map(\.volumeMl) == [2])
     }
 
+    // MARK: - One uuid on different rows
+
+    private static func sharing(_ volumes: [Double], clock: Date?) -> [ExportRecord] {
+        volumes.map { volume in
+            var record = drink()
+            record.uuid = UUID(uuidString: "00000000-0000-0000-0000-000000000002")
+            record.volumeMl = volume
+            record.modifiedDate = clock
+            return record
+        }
+    }
+
+    /// A migration from the first schema that ended before its save leaves one default uuid and one
+    /// default clock on every row. Such a uuid says nothing, so each row gets its own (ADR-0019).
+    @Test func records_keepEveryRow_whenOneUUIDAndClockStandOnDifferentContent() {
+        let rows = Self.sharing([500, 330, 330], clock: Date(timeIntervalSince1970: 0))
+        let records = Self.records(events: rows)
+        #expect(records.events.map(\.volumeMl) == [500, 330, 330])
+        #expect(Self.uuids(records).count == 3)
+        #expect(records.assignedIdentity == Self.uuids(records))
+        #expect(Self.uuids(Self.records(events: rows.reversed())) == Self.uuids(records), "The same uuids at every read")
+    }
+
+    @Test func templates_keepEveryRow_whenOneUUIDAndClockStandOnDifferentContent() {
+        let rows = ["Lager", "Ale"].map { name in
+            var record = Self.template(name: name)
+            record.uuid = UUID(uuidString: "00000000-0000-0000-0000-000000000002")
+            record.modifiedDate = Date(timeIntervalSince1970: 0)
+            return record
+        }
+        #expect(Set(Self.records(templates: rows).templates.map(\.name)) == ["Lager", "Ale"])
+    }
+
+    /// The same row twice stays one row, as before.
+    @Test func records_mergeEqualRows_withOneUUIDAndClock() {
+        let records = Self.records(events: Self.sharing([500, 500], clock: Self.date))
+        #expect(records.events.count == 1)
+        #expect(records.assignedIdentity.isEmpty)
+    }
+
     // MARK: - Derived identity
 
     /// 500 ml of 5 % beer, two portions, 700,000,000 s after the reference date.

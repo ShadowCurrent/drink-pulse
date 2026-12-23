@@ -201,16 +201,30 @@ extension RecoveredDataModelTests {
         }
     }
 
+    /// Nothing is written without a tap, and the next visit starts with the preview (D-14).
     @Test func leavingTheScreen_countsAsNotNow() async throws {
         let store = FakeHealthStore()
         try await Harness.opened(Self.twoDrinks) { harness in
             _ = await Self.restore(harness, using: store)
             #expect(harness.copy?.health == .offered(Self.both))
             harness.model.screenDisappeared(Harness.newest)
-            #expect(harness.copy?.health == .hidden)
             harness.model.screenAppeared(Harness.newest, isNew: true, in: harness.context)
             #expect(harness.copy?.health == .hidden)
+            #expect(harness.copy?.result == nil)
             #expect(store.saveCount == 0)
+        }
+    }
+
+    /// A tap on the weekly summary shows another tab. The screen is still open under it.
+    @Test func anotherTab_keepsTheQuestion() async throws {
+        let store = FakeHealthStore()
+        try await Harness.opened(Self.twoDrinks) { harness in
+            let service = await Self.restore(harness, using: store)
+            harness.model.screenDisappeared(Harness.newest)
+            harness.model.screenAppeared(Harness.newest, isNew: false, in: harness.context)
+            #expect(harness.copy?.health == .offered(Self.both))
+            await harness.model.addToHealth(Harness.newest, in: harness.context, using: service)?.value
+            #expect(store.saveCount == 2)
         }
     }
 

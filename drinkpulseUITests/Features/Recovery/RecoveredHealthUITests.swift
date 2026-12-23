@@ -49,6 +49,22 @@ final class RecoveredHealthUITests: RecoveryUITestCase {
         XCTAssertEqual(sampleCount.label, "3", "Only the missing one was added")
     }
 
+    /// The tab bar is hidden here, so only a tap on the weekly summary leads to another tab.
+    func test_question_isStillThere_afterAWeeklySummaryTap() {
+        restore(extraArguments: ["-dp_uitest_warm_weekly_tap", "YES"])
+        XCTAssertTrue(addToHealth.waitForExistence(timeout: 5))
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10))
+        app.activate()
+        XCTAssertTrue(app.navigationBars["Insights"].waitForExistence(timeout: 10), "The tap leads to Insights")
+        openTab("Today")
+
+        XCTAssertTrue(addToHealth.waitForExistence(timeout: 5), "The user has not answered yet")
+        addToHealth.tap()
+        XCTAssertTrue(status.waitForExistence(timeout: 10))
+        XCTAssertEqual(sampleCount.label, "3")
+    }
+
     func test_restore_withoutHealthWriting_asksNothing() {
         restore(writesToHealth: false)
         XCTAssertFalse(addToHealth.waitForExistence(timeout: 2))
