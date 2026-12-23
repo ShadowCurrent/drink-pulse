@@ -8,6 +8,19 @@ nonisolated struct RecoveredStatus: Equatable, Sendable {
     let text: String
 }
 
+/// The question whether the restored drinks go to Apple Health (D-14). It holds uuids only; the
+/// drinks are read again when they are written.
+nonisolated enum RecoveredHealthState: Equatable, Sendable {
+    case hidden
+    /// Waits for the user. Nothing is written before a tap.
+    case offered([UUID])
+    case writing
+    /// Every offered drink that is still in the app has its sample.
+    case added
+    /// These drinks have no sample yet, or their link was not saved.
+    case incomplete([UUID])
+}
+
 /// Everything the app knows about one recovered copy. The records stay in memory only.
 struct RecoveredCopyState: Identifiable {
     enum Read { case first, retry }
@@ -25,6 +38,8 @@ struct RecoveredCopyState: Identifiable {
     /// The result of a restore. The screen shows it in place of the preview until the user leaves.
     var result: RestoreResult?
     var status: RecoveredStatus?
+    /// Belongs to `result`.
+    var health = RecoveredHealthState.hidden
     /// A restore ended while its screen was not visible, so the next screen still shows the end.
     var hasUnseenEnd = false
     /// The folder is gone. The state stays until the screen of the copy has closed.

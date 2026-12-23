@@ -62,7 +62,8 @@ extension RecoveredDataModel {
     /// stop it. Nil when nothing was started.
     @discardableResult
     func restore(
-        _ id: String, in context: ModelContext, reduceMotion: Bool = false,
+        _ id: String, in context: ModelContext, health: HealthService? = nil,
+        isHealthEnabled: Bool = HealthWriteHooks.isEnabled, reduceMotion: Bool = false,
         save: @escaping (ModelContext) throws -> Void = { try $0.save() }
     ) -> Task<Void, Never>? {
         guard let records = state(id)?.records, begin(.restoring, for: id) else { return nil }

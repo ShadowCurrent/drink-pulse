@@ -151,6 +151,9 @@ nonisolated struct RecoveredDataText {
     static var deleted: String { String(localized: "recovered.announce.deleted") }
     static var deleteFailed: String { String(localized: "recovered.status.deleteFailed") }
 
+    static var healthAdded: String { String(localized: "recovered.health.added") }
+    static var healthIncomplete: String { String(localized: "recovered.health.incomplete") }
+
     static func exportSaved(leftOut: Int) -> String {
         let saved = String(localized: "recovered.status.exportSaved")
         guard leftOut > 0 else { return saved }
