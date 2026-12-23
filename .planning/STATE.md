@@ -268,9 +268,11 @@ Recent decisions affecting future work:
 - [2026-11-22] [testing] Pin missing Today / Insights review tests — [todo file](.planning/todos/pending/2026-11-22-pin-missing-today-insights-review-tests.md)
 - [2026-11-22] [general] Remove dead Today / Insights code and keys — [todo file](.planning/todos/pending/2026-11-22-remove-dead-today-insights-code-and-keys.md)
 - [2026-11-22] [testing] Run owner device checks for port plans 0042–0046 — [todo file](.planning/todos/pending/2026-11-22-run-owner-device-checks-for-port-plans-0042-0046.md)
-- [2026-11-22] [ui] Settle Insights trend semantics — [todo file](.planning/todos/pending/2026-11-22-settle-insights-trend-semantics.md) — Needs Base glyph and text on the same rounded value; decide the empty-previous copy and the partial-.
 - [2026-11-22] [ui] Tidy Insights chart scrub cost and AX weekday initials — [todo file](.planning/todos/pending/2026-11-22-tidy-insights-chart-performance-and-ax-initials.md)
+- [2026-12-06] [domain] App-wide locale-aware number formatting — [todo file](.planning/todos/pending/2026-12-06-app-wide-locale-aware-number-formatting.md)
+- [2026-12-11] [ui] Localize and fix the element-less contrast on Today dark over limit (D13-02) — [todo file](.planning/todos/pending/2026-12-11-localize-today-dark-over-limit-elementless-contrast.md)
 - [2026-12-18] [general] Insights spend adds prices in different currencies — [todo file](.planning/todos/pending/2026-12-18-insights-spend-mixes-currencies.md)
+- [2026-12-23] [ui] Raise accent-colored button labels to the 4.5:1 contrast target — [todo file](.planning/todos/pending/2026-12-23-raise-accent-colored-button-labels-to-the-4-5-1-contrast-tar.md)
 
 ### Blockers/Concerns
 
