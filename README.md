@@ -28,6 +28,7 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 - Guideline Limits: Today / 7-day / 30-day gauges vs guideline limit
 - This Week bar chart with risk colours, daily-% annotations and a daily-limit line
 - Over Weekly Limit card when the rolling 7-day total is over the weekly limit
+- Recovered Data card at the top while data that an older version set aside waits for a review
 
 ### History
 - Consumption events grouped by day, newest first, with each day's drink count and total
@@ -56,7 +57,7 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 - Notifications: opt-in log reminder with a time and weekday picker and opt-in weekly summary (both off by default)
 - Apple Health: opt-in write-back of logged drinks as Alcohol Consumption (off by default; also offered during onboarding; 0 % drinks are not written)
 - Data: export all data (JSON), import DrinkPulse backup, import from DrinkControl, delete all data
-- Recovered data: when an older version set data aside, compare it with the current data and restore, export or delete it
+- Recovered data: when an older version set data aside, compare it with the current data and restore, export or delete it; restored drinks go to Apple Health only after a question
 - App version: version and build number at the bottom of Settings (Debug builds also show a Debug marker and the build time)
 
 ### Guidelines & calculations

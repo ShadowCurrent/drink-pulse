@@ -55,7 +55,8 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   area, `CardPressStyle` darkens it with `.systemFill` while pressed (no scale or offset, so
   nothing for Reduce Motion), one accessibility element. Cards that do not navigate keep the
   plain `CardTitle` in the primary colour, so the accent title alone says "tappable". First
-  user: Insights "Your drinks".
+  user: Insights "Your drinks". It takes a destination view or a navigation value. Use the value
+  form when the card can go away while its screen is open (`RecoveredDataCard`).
 - **One risk palette.** `RiskLevel.tone` (`RiskLow` / `RiskModerate` / `RiskHigh` assets) for
   every risk mark and risk text. Never colour alone: pair it with text or a symbol.
 - **Tint on every screen**, sheets too: `brandBackground()` (card screens) or
@@ -367,7 +368,7 @@ fails; quick 261205-fjy)
   The tab bar hides while any screen is pushed (see Shell, `TabBarVisibility`).
   Value-based `NavigationLink(value:)` + `.navigationDestination(for:)` is used by the AddDrink
   flow (`AddDrinkRoute`: `.preset` / `.recent`, list → serving step).
-  Today (`DashboardView`), Insights and Settings use `NavigationStack` for the title bar only.
+  Today and Settings use it for recovered copies (`RecoveredDataRoute`).
 - Add Drink (plan 0047): step 1 `DrinkTypeListView` is a `List` with Recent (newest 50 events,
   `RecentDrinks.make`, at most 3 distinct drinks, hidden while searching) and the four family
   sections of `DrinkTypeSections` (`DrinkTypeGroup`; one explicit `Section` per group, never a
@@ -724,11 +725,25 @@ REC-07 to REC-10). The original files are never opened: reading works on a scrat
   one. `reload()` runs after Delete All Data.
 - **Screen**: `RecoveredDataView(id:)` connects the model with views that take plain values:
   `RecoveredDataForm` (preview or summary, actions) and `RecoveredUnreadableView`.
-  `RecoveredDataRoute` maps a navigation value to its screen. The `navigationDestination(for:)`
-  stands on the `Form` of Settings, outside the rows, so the screen stays when handling the copy
-  removes the row that opened it.
+- **Ways to the screen**: `RecoveredDataSection` in Settings and `RecoveredDataCard`, the first card on
+  Today. The card shows while a copy is unhandled, with or without a profile. It opens the copy, or
+  `RecoveredDataListView` when there are several.
+- **Navigation**: rows and card push a `RecoveredDataRoute` value (`copy(id)` or `list`), and the route
+  maps the value to its screen. Rule: the `navigationDestination(for:)` stands outside the row or the
+  card, on the `Form` of Settings and on the `ScrollView` of Today. Handling a copy removes the row or
+  the card, and the pushed screen must stay. The list closes itself when every copy is handled, the
+  list is on the screen and no copy screen is open (`visibleScreens`), so a cancelled swipe back keeps
+  the last summary.
+- **Apple Health after a restore**: `RecoveredHealthSection` asks under the summary
+  (`RecoveredHealthState`, `RecoveredDataModel+Health`). It asks only when Write to Apple Health is on,
+  the permission exists and the restore added a drink with alcohol. Nothing is written before the tap;
+  Not Now and leaving the screen are a no. The state holds uuids only, and the write reads the drinks
+  again. It goes through `HealthService.backfill`, which reuses an existing sample of the same drink, so
+  Try Again makes no duplicate. A running write survives the end of the screen, and only Delete waits
+  for it.
 - **UI tests**: `-dp_uitest_recovery` builds synthetic copies in a temporary folder. Under
   `-dp_uitest` the model and Delete All Data always use that folder, never the one of the app.
+  `-dp_uitest_recovery_health_failure YES` lets the first write of the UI-test Health store fail.
 
 ### Record identity, singleton, de-dup (plan-0023 Phase A)
 
