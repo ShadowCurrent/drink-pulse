@@ -591,7 +591,11 @@ A restore brings back a copy of the user's own data that an older version of the
   summary. The summary shows the numbers of the saved restore.
 - A drink the user deleted earlier is not in the app, so it counts as new.
 - A restored drink has no link to a template and no Apple Health sample.
-- A second restore of the same copy adds nothing.
+- A second restore of the same copy adds nothing, with one exception. In a copy of the first schema a
+  drink or template that matched only by its content has another `uuid` than the one in the app. When
+  the user then changes the compared values in the app, it no longer matches and counts as new in
+  the next restore (accepted by the owner, 2026-12-23). What a restore added itself is matched by its
+  `uuid`, also after a change.
 - A copy can also be saved as a backup file (`drinkpulse-recovered-yyyy-MM-dd.json`) with the format
   of the normal backup. A drink or template with an amount that JSON cannot hold is left out and
   counted.

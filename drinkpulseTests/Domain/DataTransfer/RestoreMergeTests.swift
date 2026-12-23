@@ -94,6 +94,23 @@ struct RestoreMergeTests {
         }
     }
 
+    /// The accepted limit of the content match (docs/domain.md, "Restore rule").
+    @Test func restore_countsAContentMatchAsNew_afterItWasEdited_butNotADrinkItAdded() throws {
+        let inApp = insertDrink(9, volume: 500)
+        let records = RecoveredRecords(
+            events: [MergePlanTests.drink(), MergePlanTests.drink(at: Self.date.addingTimeInterval(60))],
+            templates: [], profile: nil, hasStoredIdentity: false
+        )
+        #expect(try RestoreMerge.apply(records, in: context).added == 1)
+
+        let added = try #require(try Self.drinks(in: context).last)
+        added.volumeMl = 330
+        #expect(try RestoreMerge.apply(records, in: context).added == 0)
+
+        inApp.volumeMl = 330
+        #expect(try RestoreMerge.apply(records, in: context).added == 1)
+    }
+
     // MARK: - Nothing in the app changes
 
     @Test func apply_keepsTheCurrentRecord_whenTheCopyIsNewer() throws {
