@@ -248,7 +248,7 @@ At most one status section is on screen; a new status replaces the old one.
 **Summary (D-13).** Replaces the two preview sections and the Restore button on the same screen:
 
 - Section `Restore Complete`, with `checkmark.circle.fill` in accent in the header row. Rows: `Added` 37; `Skipped` 105; `Can't Be Restored` 2, only when above 0; `Profile` Restored, only when it was restored.
-- Footer: `Skipped drinks were already in the app. This copy stays in Settings and is deleted after 21 January 2027.` When some can't be restored, add: `Drinks that can't be restored have an amount or strength that isn't valid.`
+- Footer: `Skipped drinks were already in the app. This copy stays in Settings and is deleted after 21 January 2027.` When some can't be restored, add: `Drinks that can't be restored have a value that isn't valid, such as the date, amount or strength.`
 - `Can't Be Restored` is the user-facing name of "rejected" in D-13. Preview, summary and announcement use this one term.
 - The numbers are the real result of the merge, not the preview numbers.
 - Export and Delete stay below. Dismiss Recovered Data is gone, because the copy is handled.

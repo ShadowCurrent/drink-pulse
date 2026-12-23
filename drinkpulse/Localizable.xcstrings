@@ -3716,7 +3716,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drinks that can't be restored have an amount or strength that isn't valid."
+            "value" : "Drinks that can't be restored have a value that isn't valid, such as the date, amount or strength."
           }
         }
       }

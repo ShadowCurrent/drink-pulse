@@ -119,7 +119,7 @@ struct RecoveredDataTextTests {
     @Test func summaryFooter_leavesOutTheDeletion_whenTheDateWasNotWritten() {
         let skipped = "Skipped drinks were already in the app."
         let stays = " This copy stays in Settings and is deleted after 21 January 2027."
-        let rejected = " Drinks that can't be restored have an amount or strength that isn't valid."
+        let rejected = " Drinks that can't be restored have a value that isn't valid, such as the date, amount or strength."
         #expect(text.summaryFooter(Self.result(2, skipped: 1), deletedAfter: Self.deletion) == skipped + stays)
         #expect(
             text.summaryFooter(Self.result(2, skipped: 1, rejected: 1), deletedAfter: Self.deletion)
