@@ -47,8 +47,12 @@ struct RootShellView: View {
         .ignoresSafeArea()
         .accessibilityHidden(recoveredData.isSuspended)
         .overlay { if recoveredData.isSuspended { DeletingDataCover() } }
-        // A delete that failed leads to no onboarding, so the actions that waited run now.
-        .onChange(of: recoveredData.isSuspended) { openPendingScreens() }
+        // When no onboarding follows the delete, the actions that waited run now.
+        .onChange(of: recoveredData.isSuspended) { _, isSuspended in
+            openPendingScreens()
+            // Without earlier drinks this cancels the weekly summary, which would come every week.
+            if !isSuspended { Task { await weeklySummaryService.scheduleIfEnabled(context: modelContext) } }
+        }
         .sensoryFeedback(trigger: logPulse) { _, new in new?.feedback }
         // One success haptic when onboarding's Done sets `onboardingDone` (D0048-14).
         .sensoryFeedback(trigger: onboardingDone) { old, new in !old && new ? .success : nil }
