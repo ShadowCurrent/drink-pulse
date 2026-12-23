@@ -1,13 +1,13 @@
 import XCTest
 
-/// Plan 15-05: what the app shows after Delete All Data, from the new setup to the empty tabs.
+/// Plan 15-05: what the app shows after Delete Drinks and Profile, from the new setup to the empty tabs.
 extension DeleteAllDataUITests {
 
     /// The deleted profile was male. The second setup knows nothing of it, and the app it leads to
     /// holds no earlier drink.
     func test_secondOnboarding_startsFresh_andLeadsToAnEmptyToday() {
         launch()
-        confirmDeleteAll(scrollToDeleteAll())
+        confirmDelete(scrollToDeleteAll())
         assertOnboardingStarts()
 
         getStarted.tap()
@@ -48,7 +48,7 @@ extension DeleteAllDataUITests {
         XCTAssertTrue(app.tabBars.buttons[UITestTabs.today].waitForExistence(timeout: 15))
         XCTAssertFalse(getStarted.exists, "Setup was finished in the launch before")
 
-        confirmDeleteAll(scrollToDeleteAll())
+        confirmDelete(scrollToDeleteAll())
         assertOnboardingStarts()
         app.terminate()
         app.launch()
@@ -59,7 +59,7 @@ extension DeleteAllDataUITests {
     func test_deleteAll_removesARecoveredCopy() {
         launch(extraArguments: ["-dp_uitest_recovery", "readable"])
         XCTAssertTrue(recoveredCard.waitForExistence(timeout: 15), "Today shows the copy before the delete")
-        confirmDeleteAll(scrollToDeleteAll())
+        confirmDelete(scrollToDeleteAll())
         assertOnboardingStarts()
         OnboardingWalk.walkToHealth(in: app)
         finishOnboarding()
@@ -86,7 +86,7 @@ extension DeleteAllDataUITests {
         app.activate()
         XCTAssertTrue(app.navigationBars["Insights"].waitForExistence(timeout: 10), "The tap leads to Insights")
 
-        confirmDeleteAll(scrollToDeleteAll())
+        confirmDelete(scrollToDeleteAll())
         assertOnboardingStarts()
         OnboardingWalk.walkToHealth(in: app)
         finishOnboarding()
@@ -96,10 +96,10 @@ extension DeleteAllDataUITests {
         XCTAssertFalse(recoveredCard.exists)
     }
 
-    private var recoveredCard: XCUIElement { app.buttons["today.recoveredData"] }
+    var recoveredCard: XCUIElement { app.buttons["today.recoveredData"] }
 
     /// Taps Done on Apple Health and waits for the app under the cover.
-    private func finishOnboarding() {
+    func finishOnboarding() {
         let done = app.buttons["Done"]
         XCTAssertTrue(done.waitForExistence(timeout: 5))
         done.tap()

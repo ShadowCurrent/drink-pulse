@@ -15,17 +15,18 @@ final class DeleteAllDataUITests: XCTestCase {
         let versionRow = app.descendants(matching: .any).matching(identifier: "settings.appVersion").firstMatch
         XCTAssertTrue(versionRow.waitForExistence(timeout: 5), "The version footer must close the Settings screen")
         XCTAssertGreaterThanOrEqual(versionRow.frame.minY, delete.frame.maxY,
-                                    "The version footer must sit below the Delete All Data row")
+                                    "The version footer must sit below the Delete Data row")
 
         delete.tap()
-        let confirm = app.alerts["Delete All Data?"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
-        let message = "All drinks, templates, your profile, and recovered and backup copies kept in the app will be "
-            + "permanently deleted. Drinks that DrinkPulse added to Apple Health are removed too. "
-            + "Setup starts again. This cannot be undone."
-        XCTAssertTrue(confirm.staticTexts.matching(NSPredicate(format: "label == %@", message)).firstMatch.exists,
-                      "The confirmation says what is deleted and what happens next")
-        confirm.buttons["Delete All"].tap()
+        XCTAssertTrue(app.staticTexts["Delete Data?"].waitForExistence(timeout: 5))
+        XCTAssertEqual(option(.drinks).label, "Delete Drinks Only")
+        XCTAssertEqual(option(.everything).label, "Delete Drinks and Profile")
+        let message = "Both options permanently delete all drinks, templates, and recovered and backup copies kept in "
+            + "the app. Drinks that DrinkPulse added to Apple Health are removed too. Your profile is deleted only with "
+            + "Delete Drinks and Profile, and setup then starts again. This cannot be undone."
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", message)).firstMatch.exists,
+                      "The question says what is deleted and what happens next")
+        option(.everything).tap()
 
         // The UI-test Health store is always authorized and holds no samples, so nothing remains.
         assertOnboardingStarts()
@@ -36,9 +37,9 @@ final class DeleteAllDataUITests: XCTestCase {
         launch(failure: "store")
         assertSeededEventExists()
         let delete = scrollToDeleteAll()
-        confirmDeleteAll(delete)
+        confirmDelete(delete)
 
-        let error = app.alerts["Couldn't Delete All Data"]
+        let error = app.alerts["Couldn't Delete Data"]
         XCTAssertTrue(error.waitForExistence(timeout: 5),
                       "A failed save must show the delete error alert")
         let hint = "Some drinks may already be gone from Apple Health."
@@ -54,19 +55,19 @@ final class DeleteAllDataUITests: XCTestCase {
 
     func test_deleteAll_healthFailure_showsOneWarning_thenOnboarding() throws {
         launch(failure: "health")
-        confirmDeleteAll(scrollToDeleteAll())
+        confirmDelete(scrollToDeleteAll())
         assertOnboardingStarts(after: "Some Health Data Remains", saying: "could not be removed from Apple Health")
     }
 
     func test_deleteAll_copiesFailure_showsSomeCopiesRemain_thenOnboarding() throws {
         launch(failure: "copies")
-        confirmDeleteAll(scrollToDeleteAll())
-        assertOnboardingStarts(after: "Some Copies Remain", saying: "Choose Delete All Data again to remove them.")
+        confirmDelete(scrollToDeleteAll())
+        assertOnboardingStarts(after: "Some Copies Remain", saying: "Choose Delete Data again to remove them.")
     }
 
     func test_deleteAll_bothFail_showsOneCombinedAlert_thenOnboarding() throws {
         launch(failure: "both")
-        confirmDeleteAll(scrollToDeleteAll())
+        confirmDelete(scrollToDeleteAll())
         assertOnboardingStarts(after: "Some Data Remains", saying: "Open the Health app to delete the drinks there.")
     }
 
@@ -74,8 +75,7 @@ final class DeleteAllDataUITests: XCTestCase {
     func test_deleteAll_coversTheApp_whileItRuns() throws {
         launch(failure: "health", extraArguments: ["-dp_uitest_deleteall_slow", "YES"])
         let delete = scrollToDeleteAll()
-        delete.tap()
-        app.alerts["Delete All Data?"].buttons["Delete All"].tap()
+        confirmDelete(delete)
 
         let cover = app.descendants(matching: .any)["deleteAll.progress"].firstMatch
         XCTAssertTrue(cover.waitForExistence(timeout: 3), "The app says that it is deleting")
@@ -101,6 +101,11 @@ final class DeleteAllDataUITests: XCTestCase {
 
     // MARK: - Helpers (internal: reused by +Onboarding)
 
+    /// The identifiers of the two options.
+    enum Option: String { case drinks = "deleteAll.drinks", everything = "deleteAll.everything" }
+
+    func option(_ option: Option) -> XCUIElement { app.buttons[option.rawValue].firstMatch }
+
     var getStarted: XCUIElement { app.buttons["Get Started"] }
 
     func launch(failure: String? = nil, extraArguments: [String] = []) {
@@ -124,13 +129,13 @@ final class DeleteAllDataUITests: XCTestCase {
         openTab("Settings")
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5),
                       "Settings navigation bar should appear")
-        let delete = app.buttons["Delete All Data"]
+        let delete = app.buttons["Delete Data…"]
         var swipes = 0
         while !(delete.exists && delete.isHittable) && swipes < 8 {
             app.collectionViews.firstMatch.swipeUp()
             swipes += 1
         }
-        XCTAssertTrue(delete.isHittable, "Delete All Data row should be reachable by scrolling")
+        XCTAssertTrue(delete.isHittable, "The Delete Data row should be reachable by scrolling")
         return delete
     }
 
@@ -147,12 +152,11 @@ final class DeleteAllDataUITests: XCTestCase {
         return frame
     }
 
-    func confirmDeleteAll(_ delete: XCUIElement) {
+    func confirmDelete(_ delete: XCUIElement, _ choice: Option = .everything) {
         delete.tap()
-        let confirm = app.alerts["Delete All Data?"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Delete-all confirmation should appear")
-        confirm.buttons["Delete All"].tap()
-        XCTAssertTrue(confirm.waitForNonExistence(timeout: 5), "Confirming should dismiss the confirmation")
+        XCTAssertTrue(option(choice).waitForExistence(timeout: 5), "The app should ask what to delete")
+        option(choice).tap()
+        XCTAssertTrue(option(choice).waitForNonExistence(timeout: 5), "A choice should close the question")
     }
 
     /// The first step of setup covers the app, after one alert with this title when one is expected.

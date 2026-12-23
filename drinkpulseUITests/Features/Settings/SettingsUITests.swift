@@ -202,32 +202,6 @@ final class SettingsUITests: XCTestCase {
                        "Profile section should have no Date of Birth row")
     }
 
-    // MARK: - Delete all (plan 0043 review focus 2)
-
-    func test_deleteAll_cancel_keepsData() throws {
-        launchApp()
-        openSettings()
-
-        let delete = app.buttons["Delete All Data"]
-        scrollUntilExists(delete)
-        var swipes = 0
-        while !delete.isHittable && swipes < 4 {
-            app.collectionViews.firstMatch.swipeUp()
-            swipes += 1
-        }
-        delete.tap()
-
-        let alert = app.alerts["Delete All Data?"]
-        XCTAssertTrue(alert.waitForExistence(timeout: 5), "Delete-all confirmation should appear")
-        XCTAssertEqual(app.alerts.count, 1, "Exactly one confirmation alert should be presented")
-        alert.buttons["Cancel"].tap()
-        XCTAssertTrue(alert.waitForNonExistence(timeout: 5), "Cancel should dismiss the alert")
-
-        openHistory()
-        XCTAssertTrue(eventRow(containing: "500 ml").waitForExistence(timeout: 10),
-                      "Cancelling delete-all must keep the seeded '500 ml' event")
-    }
-
     // MARK: - Helpers
 
     private func openSettings() {

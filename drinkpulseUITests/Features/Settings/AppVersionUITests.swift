@@ -24,14 +24,14 @@ final class AppVersionUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5),
                       "Settings navigation bar should appear")
 
-        let deleteAll = app.buttons["Delete All Data"]
+        let deleteAll = app.buttons["Delete Data…"]
         var swipes = 0
         while !deleteAll.isHittable && swipes < 8 {
             app.swipeUp()
             swipes += 1
         }
         XCTAssertTrue(deleteAll.isHittable,
-                      "'Delete All Data' row should be reachable by scrolling")
+                      "'Delete Data…' row should be reachable by scrolling")
 
         let versionRow = app.descendants(matching: .any)
             .matching(identifier: "settings.appVersion").firstMatch

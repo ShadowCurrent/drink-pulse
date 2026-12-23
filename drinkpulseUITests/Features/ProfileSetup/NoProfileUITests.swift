@@ -139,7 +139,7 @@ final class NoProfileUITests: XCTestCase {
         let app = launchWithoutProfile()
         app.dpTab("Settings").tap()
         XCTAssertTrue(app.buttons["profile.setUp"].waitForExistence(timeout: 10))
-        for title in ["Export All Data", "Delete All Data"] {
+        for title in ["Export All Data", "Delete Data…"] {
             let row = app.buttons[title]
             for _ in 0..<5 where !row.isHittable { app.swipeUp() }
             XCTAssertTrue(row.isHittable, "\(title) works without a profile")

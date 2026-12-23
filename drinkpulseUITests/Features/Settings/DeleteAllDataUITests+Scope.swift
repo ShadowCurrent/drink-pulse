@@ -1,0 +1,103 @@
+import XCTest
+
+/// Delete Drinks Only keeps the profile and the user in Settings, and Cancel keeps everything.
+extension DeleteAllDataUITests {
+
+    func test_drinksOnly_staysInSettings_withTheProfile_andAnEmptyHistory() {
+        launch()
+        assertSeededEventExists()
+        confirmDelete(scrollToDeleteAll(), .drinks)
+
+        assertStaysInSettings()
+        assertProfileIsKept()
+        openTab("History")
+        XCTAssertTrue(app.staticTexts["No Drinks Yet"].waitForExistence(timeout: 10), "History is empty")
+        XCTAssertFalse(eventRow(containing: "500 ml").exists)
+        openTab(UITestTabs.today)
+        XCTAssertTrue(app.navigationBars[UITestTabs.today].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["profile.setUp"].exists, "Today still knows the profile")
+    }
+
+    /// OK has to uncover the app, and the second run removes the rest.
+    func test_drinksOnly_copiesFailure_saysWhatRemains_andASecondDeleteFinishes() {
+        launch(failure: "copies")
+        confirmDelete(scrollToDeleteAll(), .drinks)
+        let alert = app.alerts["Some Copies Remain"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 10))
+        XCTAssertEqual(app.alerts.count, 1)
+        alert.buttons["OK"].tap()
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 5))
+        assertStaysInSettings()
+
+        confirmDelete(scrollToDeleteAll(), .drinks)
+        XCTAssertFalse(alert.waitForExistence(timeout: 3), "Nothing remains after the second delete")
+        assertStaysInSettings()
+        assertProfileIsKept()
+    }
+
+    /// The other tests set the flag by a launch argument, which hides the stored one. Here a real
+    /// setup stores it.
+    func test_drinksOnly_relaunch_staysInTheApp() {
+        app = XCUIApplication.dpMake()
+        app.launchArguments += ["-dp_uitest", "YES"]
+        let stored = app.launchArguments
+        app.launchArguments += ["-dp_force_onboarding", "YES"]
+        app.launch()
+        OnboardingWalk.walkToHealth(in: app)
+        finishOnboarding()
+        app.launchArguments = stored
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons[UITestTabs.today].waitForExistence(timeout: 15))
+
+        confirmDelete(scrollToDeleteAll(), .drinks)
+        assertStaysInSettings()
+        app.terminate()
+        app.launch()
+
+        XCTAssertTrue(app.tabBars.buttons[UITestTabs.today].waitForExistence(timeout: 15))
+        XCTAssertFalse(getStarted.waitForExistence(timeout: 2), "Setup does not start again")
+    }
+
+    func test_drinksOnly_removesARecoveredCopy() {
+        launch(extraArguments: ["-dp_uitest_recovery", "readable"])
+        XCTAssertTrue(recoveredCard.waitForExistence(timeout: 15), "Today shows the copy before the delete")
+        confirmDelete(scrollToDeleteAll(), .drinks)
+        assertStaysInSettings()
+
+        openTab(UITestTabs.today)
+        XCTAssertTrue(app.navigationBars[UITestTabs.today].waitForExistence(timeout: 5))
+        XCTAssertFalse(recoveredCard.waitForExistence(timeout: 2), "Nothing offers the deleted drinks again")
+    }
+
+    /// On the iPhone the question is a popover without a Cancel button of its own, and a tap outside
+    /// cancels. The tap lands far above it.
+    func test_cancel_deletesNothing() {
+        launch()
+        scrollToDeleteAll().tap()
+        XCTAssertTrue(option(.drinks).waitForExistence(timeout: 5))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
+        XCTAssertTrue(option(.drinks).waitForNonExistence(timeout: 5), "A tap outside closes the question")
+
+        assertStaysInSettings()
+        assertProfileIsKept()
+        assertSeededEventExists()
+    }
+
+    // MARK: - Helpers
+
+    private func assertStaysInSettings() {
+        let cover = app.descendants(matching: .any)["deleteAll.progress"].firstMatch
+        XCTAssertTrue(cover.waitForNonExistence(timeout: 10), "The app is not covered any more")
+        XCTAssertFalse(getStarted.waitForExistence(timeout: 2), "Setup does not start")
+        XCTAssertEqual(app.alerts.count, 0)
+        XCTAssertTrue(app.navigationBars["Settings"].isHittable, "The user is still in Settings")
+    }
+
+    /// The seeded profile is male.
+    private func assertProfileIsKept() {
+        let sex = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sex'")).firstMatch
+        for _ in 0..<8 where !(sex.exists && sex.isHittable) { app.swipeDown() }
+        XCTAssertTrue(sex.exists, "The profile rows are there")
+        XCTAssertTrue(sex.label.contains("Male") || (sex.value as? String)?.contains("Male") == true, sex.label)
+    }
+}
