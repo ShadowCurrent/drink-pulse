@@ -3,7 +3,7 @@ import SwiftUI
 /// While a copy is read. No number shows before the content is known.
 struct RecoveredLoadingView: View {
     var body: some View {
-        ProgressView { Text(String(localized: "recovered.loading")) }
+        ProgressView { Text(String(localized: "recovered.loading")).foregroundStyle(Color.dpSecondaryText) }
             .multilineTextAlignment(.center)
             .padding()
             .frame(maxWidth: .infinity, maxHeight: .infinity)

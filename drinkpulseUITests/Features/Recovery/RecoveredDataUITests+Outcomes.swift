@@ -66,7 +66,16 @@ extension RecoveredDataUITests {
 
     /// Taps Save, the last button of the panel, and replaces files of an earlier run when asked.
     private func save(until text: String) {
-        savePanel.buttons.element(boundBy: savePanel.buttons.count - 1).tap()
+        // The panel gets its buttons one after another, so the last one is Save only when none is added any more.
+        var count = 0
+        for _ in 0..<30 {
+            let current = savePanel.buttons.count
+            if current > 1, current == count { break }
+            count = current
+            usleep(500_000)
+        }
+        XCTAssertGreaterThan(count, 1, "The save panel should have its buttons")
+        savePanel.buttons.element(boundBy: count - 1).tap()
         let status = app.descendants(matching: .any)["recovered.status"].firstMatch
         for _ in 0..<30 where !status.exists {
             let question = app.alerts.firstMatch

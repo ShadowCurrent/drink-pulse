@@ -9,6 +9,7 @@ struct RecoveredActionsSection: View {
     let actions: RecoveredCopyActions
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         Section {
@@ -19,6 +20,8 @@ struct RecoveredActionsSection: View {
                     // Dropped at accessibility sizes, as in the drink type rows: beside large text it takes the width.
                     if !dynamicTypeSize.isAccessibilitySize { Image(systemName: "square.and.arrow.up") }
                 }
+                // A label with an icon does not dim by itself in a disabled row.
+                .foregroundStyle(isEnabled ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
             }
             .accessibilityIdentifier("recovered.export")
             if !isHandled { RecoveredConfirmButton(kind: .dismissNow, action: actions.dismiss) }
@@ -45,5 +48,13 @@ struct RecoveredActionsSection: View {
 #Preview("Handled") {
     Form {
         RecoveredActionsSection(drinks: 142, isHandled: true, deletedAfter: .now, actions: RecoveredCopyActions())
+    }
+}
+
+#Preview("Disabled") {
+    Form {
+        RecoveredActionsSection(drinks: 142, isHandled: false, deletedAfter: nil, actions: RecoveredCopyActions())
+        RecoveredActionsSection(drinks: 142, isHandled: false, deletedAfter: nil, actions: RecoveredCopyActions())
+            .disabled(true)
     }
 }
