@@ -7656,3 +7656,13 @@ the one after an export (owner's decision). ADR 0020 is Accepted.
 
 **Verification:** one UI test red. The green run of `DeleteAllDataUITests` was stopped by the owner and is still open. Full suite: not needed for
 this change (owner decision).
+
+## 2026-12-23 17:26 — Delete Data… is tested and ready to push (15-05)
+
+**What:** `DeleteAllDataUITests` with the alert "Drinks Deleted" is green, 17 of 17, on the iPhone 18 Pro simulator (iOS 27.3). This closes the open
+run of the entry above. No new build warnings. No code changed.
+
+**Decisions (owner):** no full suite for this change. The branch `gsd/v1.5-reliability-hardening` may be pushed once, without a merge to `main`.
+
+**Open:** the fix of the History calendar crash is only on this branch, not on `main`. The red AX5 contrast audit of Today without a profile, the
+manual checks of the owner, and tasks 4 and 5 of 15-05.

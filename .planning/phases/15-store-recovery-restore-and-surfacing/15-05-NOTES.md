@@ -291,6 +291,6 @@ The owner wants a panel in the middle of the screen with Cancel at the bottom. `
 - The owner accepted ADR 0020 and wants a message after "Delete Drinks Only". It is an alert like the one after an export: "Drinks Deleted", "Your
   profile and settings have not changed." It comes after the app is uncovered. It does not come when something remains (that alert says it) or
   after "Delete Drinks and Profile" (setup starts). The text is also true without a profile.
-- **Red:** 1 test ("The app confirms the delete"). **Green: not confirmed yet.** The run of `DeleteAllDataUITests` (17 tests, about 12 minutes) with
-  the message was stopped by the owner. Run it before the push.
+- **Red:** 1 test ("The app confirms the delete"). **Green:** `DeleteAllDataUITests` 17 of 17 (iPhone 18 Pro simulator, iOS 27.3,
+  2026-12-23). No new build warnings.
 - **Full suite:** the owner decided that this change does not need it. The decision for the close of the phase is separate.

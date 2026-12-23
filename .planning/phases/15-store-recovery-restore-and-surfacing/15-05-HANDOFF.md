@@ -6,9 +6,7 @@ Written 2026-12-23, when the owner paused the work. Delete this file when 15-05 
 
 - Tasks 1 to 3 of 15-05, the independent review of the whole phase and its fixes are done.
 - The delete with a choice of scope came after them (plan `15-05-DELETE-SCOPE.md`, results in `15-05-NOTES.md`), with its own review.
-- Local commits on `gsd/v1.5-reliability-hardening`, nothing pushed. REC-13 and REC-14 are open. `15-05-SUMMARY.md` does not exist on purpose.
-- **Open for the delete with a choice of scope:** run `DeleteAllDataUITests` (17 tests, about 12 minutes) with the new success message, write the
-  result into `15-05-NOTES.md`, then push (the owner asked for it on 2026-12-23; nothing is pushed yet).
+- The branch `gsd/v1.5-reliability-hardening` was pushed on 2026-12-23. REC-13 and REC-14 are open. `15-05-SUMMARY.md` does not exist on purpose.
 - Nothing of Task 4 has started: no rehearsal simulator exists, and the owner's container was not opened in this session.
 - The owner postponed the manual checks below. None is done.
 

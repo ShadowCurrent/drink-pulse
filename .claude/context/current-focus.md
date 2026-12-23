@@ -8,16 +8,16 @@ Five plans in four waves in `.planning/phases/15-store-recovery-restore-and-surf
 facts in `15-RESEARCH.md`. Executed by gsd-executor subagents (owner, 2026-12-22).
 
 - **Done: 15-02 (no profile).** Without a profile the app shows grams and no limits, and offers one short profile sheet. Rules in
-  `docs/domain.md`, results in `15-02-SUMMARY.md`. Local commits, not pushed.
+  `docs/domain.md`, results in `15-02-SUMMARY.md`. Pushed on 2026-12-23.
 - **Done: 15-01 (reading layer).** The app can list, read, mark as handled and delete a recovered copy; no screen uses it yet. ADR 0018 is
-  Proposed. Results in `15-01-SUMMARY.md`. Local commits, not pushed. **Wave 1 is complete.**
+  Proposed. Results in `15-01-SUMMARY.md`. Pushed on 2026-12-23. **Wave 1 is complete.**
 - **Done: 15-03 (restore from Settings).** Preview, additive restore, summary, export, dismiss and delete of a recovered copy, and the screen of
-  a copy that cannot be read. Rules in `docs/domain.md` ("Restore rule"), results in `15-03-SUMMARY.md`. Local commits, not pushed. **Wave 2 is
+  a copy that cannot be read. Rules in `docs/domain.md` ("Restore rule"), results in `15-03-SUMMARY.md`. Pushed on 2026-12-23. **Wave 2 is
   complete.**
 - **Done: 15-04 (card on Today).** The card, the list of several copies and the Apple Health question after a restore. Structure in
-  `docs/architecture.md` ("Recovered data"), results in `15-04-SUMMARY.md`. Local commits, not pushed. **Wave 3 is complete.**
+  `docs/architecture.md` ("Recovered data"), results in `15-04-SUMMARY.md`. Pushed on 2026-12-23. **Wave 3 is complete.**
 - **In progress: 15-05 (wave 4).** Tasks 1 to 3 (complete Delete All Data, setup starts again, ADR 0018 and 0019) and the independent review of
-  the phase are done, and its important findings are fixed; results in `15-05-NOTES.md`. Local commits, not pushed. **Paused by the owner
+  the phase are done, and its important findings are fixed; results in `15-05-NOTES.md`. Pushed on 2026-12-23. **Paused by the owner
   on 2026-12-23. Continue from `15-05-HANDOFF.md`: manual checks, Task 4 (rehearsal), Task 5 (iPhone), then the close of the phase.** REC-13 and REC-14 are ticked only after Task 5.
 - **Done after the review: Delete Data… with a choice** (Delete Drinks Only, or Delete Drinks and Profile). Plan `15-05-DELETE-SCOPE.md`, results in
   `15-05-NOTES.md`. ADR 0020 is Accepted. A crash of the History calendar, older than this work, is fixed too.
