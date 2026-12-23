@@ -43,23 +43,6 @@ extension RecoveredDataUITests {
         XCTAssertTrue(app.buttons["recovered.dismiss"].waitForNonExistence(timeout: 5), "The copy is handled")
     }
 
-    /// Delete All Data removes the copies, too, and no row of a removed copy stays.
-    func test_deleteAllData_removesTheRowOfTheCopy() {
-        launch(.readable)
-        openSettings()
-        XCTAssertTrue(app.buttons["settings.recoveredData"].waitForExistence(timeout: 10))
-        let delete = app.buttons["Delete All Data"]
-        for _ in 0..<8 where !(delete.exists && delete.isHittable) { app.swipeUp() }
-        delete.tap()
-        let confirm = app.alerts.buttons["Delete All"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
-        confirm.tap()
-        XCTAssertTrue(confirm.waitForNonExistence(timeout: 5))
-        for _ in 0..<8 { app.swipeDown() }
-        XCTAssertTrue(app.staticTexts["Profile"].firstMatch.waitForExistence(timeout: 5), "The top of Settings")
-        XCTAssertFalse(app.buttons["settings.recoveredData"].exists)
-    }
-
     // MARK: - Save panel
 
     private var savePanel: XCUIElement { app.navigationBars["FullDocumentManagerViewControllerNavigationBar"] }

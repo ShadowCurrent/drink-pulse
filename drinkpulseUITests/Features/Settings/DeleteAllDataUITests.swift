@@ -2,54 +2,33 @@ import XCTest
 
 @MainActor
 final class DeleteAllDataUITests: XCTestCase {
-    private var app: XCUIApplication!
+    var app: XCUIApplication!
 
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
 
-    func test_deleteAll_confirm_emptiesHistory_andLeavesNoAlert() throws {
+    func test_deleteAll_confirm_startsOnboarding_withoutAnotherAlert() throws {
         launch()
-
-        openTab("History")
-        XCTAssertTrue(eventRow(containing: "500 ml").waitForExistence(timeout: 10),
-                      "The seeded '500 ml' event must exist before deleting, so its absence later means something")
-
-        openTab("Settings")
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5),
-                      "Settings navigation bar should appear")
-        let delete = app.buttons["Delete All Data"]
-        var swipes = 0
-        while !(delete.exists && delete.isHittable) && swipes < 8 {
-            app.collectionViews.firstMatch.swipeUp()
-            swipes += 1
-        }
-        XCTAssertTrue(delete.isHittable, "Delete All Data row should be reachable by scrolling")
-        delete.tap()
-
-        let alert = app.alerts["Delete All Data?"]
-        XCTAssertTrue(alert.waitForExistence(timeout: 5), "Delete-all confirmation should appear")
-        XCTAssertEqual(app.alerts.count, 1, "Exactly one confirmation alert should be presented")
-        alert.buttons["Delete All"].tap()
-
-        XCTAssertTrue(alert.waitForNonExistence(timeout: 5), "Confirming should dismiss the alert")
-        // The success path must show neither the error nor the Health warning (the UI-test
-        // Health store is always authorized and holds no samples).
-        XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 2),
-                       "No second alert may follow a successful delete-all")
-
-        let versionRow = app.descendants(matching: .any)
-            .matching(identifier: "settings.appVersion").firstMatch
-        XCTAssertTrue(versionRow.waitForExistence(timeout: 5),
-                      "The version footer must still close the Settings screen")
+        assertSeededEventExists()
+        let delete = scrollToDeleteAll()
+        let versionRow = app.descendants(matching: .any).matching(identifier: "settings.appVersion").firstMatch
+        XCTAssertTrue(versionRow.waitForExistence(timeout: 5), "The version footer must close the Settings screen")
         XCTAssertGreaterThanOrEqual(versionRow.frame.minY, delete.frame.maxY,
-                                    "The version footer must still sit below the Delete All Data row")
+                                    "The version footer must sit below the Delete All Data row")
 
-        openTab("History")
-        XCTAssertTrue(app.staticTexts["No Drinks Yet"].waitForExistence(timeout: 10),
-                      "History should show the empty state after delete-all")
-        XCTAssertFalse(eventRow(containing: "500 ml").exists,
-                       "The seeded '500 ml' event must be gone after delete-all")
+        delete.tap()
+        let confirm = app.alerts["Delete All Data?"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        let message = "All drinks, templates, your profile, and recovered and backup copies kept in the app will be "
+            + "permanently deleted. Setup starts again. This cannot be undone."
+        XCTAssertTrue(confirm.staticTexts.matching(NSPredicate(format: "label == %@", message)).firstMatch.exists,
+                      "The confirmation says what is deleted and what happens next")
+        confirm.buttons["Delete All"].tap()
+
+        // The UI-test Health store is always authorized and holds no samples, so nothing remains.
+        assertOnboardingStarts()
+        XCTAssertEqual(app.alerts.count, 0, "No second alert may follow a successful delete-all")
     }
 
     func test_deleteAll_storeFailure_showsErrorAlert_andKeepsHistory() throws {
@@ -67,23 +46,25 @@ final class DeleteAllDataUITests: XCTestCase {
         openTab("History")
         XCTAssertTrue(eventRow(containing: "500 ml").waitForExistence(timeout: 10),
                       "A failed delete-all must leave the seeded event in place")
+        XCTAssertFalse(getStarted.exists, "Nothing was deleted, so setup does not start again")
     }
 
-    func test_deleteAll_healthFailure_showsHealthWarning_andStillEmptiesHistory() throws {
+    func test_deleteAll_healthFailure_showsOneWarning_thenOnboarding() throws {
         launch(failure: "health")
-        assertSeededEventExists()
-        let delete = scrollToDeleteAll()
-        confirmDeleteAll(delete)
+        confirmDeleteAll(scrollToDeleteAll())
+        assertOnboardingStarts(after: "Some Health Data Remains", saying: "could not be removed from Apple Health")
+    }
 
-        let warning = app.alerts["Some Health Data Remains"]
-        XCTAssertTrue(warning.waitForExistence(timeout: 5),
-                      "A failed Health removal must show the Health warning")
-        warning.buttons["OK"].tap()
-        XCTAssertTrue(warning.waitForNonExistence(timeout: 5), "OK should dismiss the Health warning")
+    func test_deleteAll_copiesFailure_showsSomeCopiesRemain_thenOnboarding() throws {
+        launch(failure: "copies")
+        confirmDeleteAll(scrollToDeleteAll())
+        assertOnboardingStarts(after: "Some Copies Remain", saying: "Choose Delete All Data again to remove them.")
+    }
 
-        openTab("History")
-        XCTAssertTrue(app.staticTexts["No Drinks Yet"].waitForExistence(timeout: 10),
-                      "App data must still be deleted when Health removal fails")
+    func test_deleteAll_bothFail_showsOneCombinedAlert_thenOnboarding() throws {
+        launch(failure: "both")
+        confirmDeleteAll(scrollToDeleteAll())
+        assertOnboardingStarts(after: "Some Data Remains", saying: "Open the Health app to delete the drinks there.")
     }
 
     /// The row uses the darker red of the app, like Delete Recovered Data, not the red of the system.
@@ -101,9 +82,13 @@ final class DeleteAllDataUITests: XCTestCase {
         XCTAssertLessThanOrEqual(try XCTUnwrap(nearest), 8, "The letters should be drawn in the red of the app")
     }
 
-    private func launch(failure: String? = nil) {
+    // MARK: - Helpers (internal: reused by +Onboarding)
+
+    var getStarted: XCUIElement { app.buttons["Get Started"] }
+
+    func launch(failure: String? = nil, extraArguments: [String] = []) {
         app = XCUIApplication.dpMake()
-        app.launchArguments += [
+        app.launchArguments += extraArguments + [
             "-dp_onboarding_done", "YES",
             "-dp_uitest", "YES",
             "-dp_uitest_unit", "metric",
@@ -112,13 +97,13 @@ final class DeleteAllDataUITests: XCTestCase {
         app.launch()
     }
 
-    private func assertSeededEventExists() {
+    func assertSeededEventExists() {
         openTab("History")
         XCTAssertTrue(eventRow(containing: "500 ml").waitForExistence(timeout: 10),
                       "The seeded '500 ml' event must exist before deleting")
     }
 
-    private func scrollToDeleteAll() -> XCUIElement {
+    func scrollToDeleteAll() -> XCUIElement {
         openTab("Settings")
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5),
                       "Settings navigation bar should appear")
@@ -132,7 +117,7 @@ final class DeleteAllDataUITests: XCTestCase {
         return delete
     }
 
-    private func confirmDeleteAll(_ delete: XCUIElement) {
+    func confirmDeleteAll(_ delete: XCUIElement) {
         delete.tap()
         let confirm = app.alerts["Delete All Data?"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Delete-all confirmation should appear")
@@ -140,13 +125,28 @@ final class DeleteAllDataUITests: XCTestCase {
         XCTAssertTrue(confirm.waitForNonExistence(timeout: 5), "Confirming should dismiss the confirmation")
     }
 
-    private func openTab(_ name: String) {
+    /// The first step of setup covers the app, after one alert with this title when one is expected.
+    func assertOnboardingStarts(after title: String? = nil, saying text: String = "") {
+        if let title {
+            let alert = app.alerts[title]
+            XCTAssertTrue(alert.waitForExistence(timeout: 10), "What remains must be said: \(title)")
+            XCTAssertEqual(app.alerts.count, 1)
+            XCTAssertTrue(alert.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.exists)
+            XCTAssertFalse(getStarted.exists, "Setup waits until the user has read the alert")
+            alert.buttons["OK"].tap()
+            XCTAssertTrue(alert.waitForNonExistence(timeout: 5), "OK should dismiss the alert")
+        }
+        XCTAssertTrue(getStarted.waitForExistence(timeout: 10), "Setup should start again")
+        XCTAssertEqual(app.alerts.count, 0, "One alert at most")
+    }
+
+    func openTab(_ name: String) {
         let tab = app.tabBars.buttons[name]
         XCTAssertTrue(tab.waitForExistence(timeout: 10), "\(name) tab should be accessible")
         tab.tap()
     }
 
-    private func eventRow(containing substring: String) -> XCUIElement {
+    func eventRow(containing substring: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", substring)).firstMatch
     }
 }
