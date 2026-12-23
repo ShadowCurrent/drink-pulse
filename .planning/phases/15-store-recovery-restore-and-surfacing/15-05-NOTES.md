@@ -147,7 +147,7 @@ other run. The two numbers were not merged.
 
 1. **[Rule 1 - Bug, caused by this change] A deleted profile ended the app.** Views are rendered once more before their query has the new
    result, and SwiftData traps when they read the deleted profile. Seen on Today and in a Settings picker. New `UserProfile+Removed.swift`
-   (`isRemoved`, `ifNotRemoved`), used where a view, a view model or a Settings binding reads the profile: 14 files in Today, Insights, History,
+   (`isRemoved`, `ifNotRemoved`), used where a view, a view model or a Settings binding reads the profile: 15 files in Today, Insights, History,
    Add Drink, Settings and `AlcoholDisplay`. None of them is in the plan's file list. No calculation changed; `AlcoholDisplay` treats a deleted
    profile like no profile. Commit `924ae925`.
 2. **`resume(dataWasDeleted:)` instead of `resume()`.** After a delete the model must forget what it knew about a copy that could not be removed.
