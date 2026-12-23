@@ -7648,3 +7648,11 @@ did not change. This changes the decision in the entry above. ADR 0020 is update
 **Trade-off:** the HIG prefers an action sheet for a choice between options. At the largest text size Cancel is reached by scrolling the buttons.
 
 **Verification:** two UI tests red, then `DeleteAllDataUITests` green, screenshots in Light, Dark and AX5. The full suite was not run.
+
+## 2026-12-23 17:05 — Delete Drinks Only confirms the result (15-05)
+
+**What and why:** the user stays in Settings after this delete and saw no result there. An alert "Drinks Deleted" now confirms a complete delete, like
+the one after an export (owner's decision). ADR 0020 is Accepted.
+
+**Verification:** one UI test red. The green run of `DeleteAllDataUITests` was stopped by the owner and is still open. Full suite: not needed for
+this change (owner decision).

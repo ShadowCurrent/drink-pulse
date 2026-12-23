@@ -7,6 +7,8 @@ Written 2026-12-23, when the owner paused the work. Delete this file when 15-05 
 - Tasks 1 to 3 of 15-05, the independent review of the whole phase and its fixes are done.
 - The delete with a choice of scope came after them (plan `15-05-DELETE-SCOPE.md`, results in `15-05-NOTES.md`), with its own review.
 - Local commits on `gsd/v1.5-reliability-hardening`, nothing pushed. REC-13 and REC-14 are open. `15-05-SUMMARY.md` does not exist on purpose.
+- **Open for the delete with a choice of scope:** run `DeleteAllDataUITests` (17 tests, about 12 minutes) with the new success message, write the
+  result into `15-05-NOTES.md`, then push (the owner asked for it on 2026-12-23; nothing is pushed yet).
 - Nothing of Task 4 has started: no rehearsal simulator exists, and the owner's container was not opened in this session.
 - The owner postponed the manual checks below. None is done.
 
@@ -20,10 +22,9 @@ Written 2026-12-23, when the owner paused the work. Delete this file when 15-05 
 5. Delete Data… in Settings, with the arguments of 3 and `-dp_health_write_enabled YES`, on the simulator only:
    - The question and its text, in Light and Dark and at a large text size. Cancel is below both options; at the largest size
      you reach it by scrolling the buttons.
-   - Delete Drinks Only: you stay in Settings, the profile is there, History is empty, no card on Today. No message confirms it: is that fine?
+   - Delete Drinks Only: you stay in Settings, the profile is there, History is empty, no card on Today. The alert "Drinks Deleted" confirms it.
    - Delete Drinks and Profile: setup starts.
    - The text table in `15-05-DELETE-SCOPE.md` (progress, failure and the three alerts about what remains).
-6. Accept or change ADR 0020 (Proposed).
 
 ## 2. Task 4: rehearsal, with the owner (changes to the plan)
 

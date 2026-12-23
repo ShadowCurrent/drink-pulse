@@ -1,6 +1,6 @@
 # 0020 — The user chooses what a delete removes
 
-**Status**: Proposed  
+**Status**: Accepted  
 **Date**: 2026-12-23
 
 Amends decision 4 of ADR-0018. The rest of ADR-0018 stays as it is.
@@ -22,7 +22,7 @@ wants an empty history then has to set up the profile a second time. The owner a
    | Profile | stays | deleted |
    | Settings of the app | stay | stay |
    | `onboardingDone` | stays `true` | becomes `false` |
-   | Afterwards | the user stays in Settings | setup starts |
+   | Afterwards | an alert confirms it, the user stays in Settings | setup starts |
 
 2. Both options use the order of ADR-0018, decision 4, with the same rollback and the same report of what
    remains. The profile (step 4) and `onboardingDone` (step 5) are touched only by the second option.
@@ -42,7 +42,6 @@ wants an empty history then has to set up the profile a second time. The owner a
   disappear. History and Insights return to today when the last drink is gone.
 - Apple's Human Interface Guidelines prefer an action sheet for a choice like this one.
 - At the largest text size Cancel is below the visible part of the alert, and the user has to scroll the buttons.
-- No message confirms the first option.
 
 ### Alternatives considered
 - **Two rows in Settings** — rejected by the owner: easy to mix up.

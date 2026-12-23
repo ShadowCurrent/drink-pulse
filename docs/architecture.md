@@ -184,7 +184,7 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   removal of the temporary recovery folders, old `drinkpulse-backup-*.json` and `drinkpulse-recovered-*.json`
   files in the temporary folder, `RecoveredStores/` and `PreMigrationBackups/`. The outcome says
   whether Health samples or copies remain; one alert names them. Then the recovery model resumes, and for `.everything`
-  `\.restartOnboarding` starts onboarding first. When the model resumes, `RootShellView` also checks the weekly summary again, so none is
+  `\.restartOnboarding` starts onboarding first; a complete `.drinks` ends with a success alert. When the model resumes, `RootShellView` also checks the weekly summary again, so none is
   sent for deleted drinks. While the recovery model is suspended, `RootShellView` covers the app (`DeletingDataCover`) and
   notification actions wait, so nothing can be logged and the alert stays with its screen. The folders have no default values and `save` is a closure, so tests use temporary folders
   and can fail the save (audit M1, quick 261205-fjy; 15-05). Recovered copies have two places here: `RecoveredDataSection` is the first section while a copy is

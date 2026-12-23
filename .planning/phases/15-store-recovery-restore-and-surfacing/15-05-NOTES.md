@@ -285,3 +285,12 @@ The owner wants a panel in the middle of the screen with Cancel at the bottom. `
 - **Red, then green:** 2 of 2 tests red ("The question is an alert"); then `DeleteAllDataUITests` 17 of 17.
 - **Seen in screenshots, Light and Dark:** title, whole text, both options and Cancel. At AX5 the text and the buttons scroll separately. When the
   alert opens, "Delete Drinks and Profile" is cut after "Delete Drinks and", and Cancel is below it. Scrolling the buttons shows both.
+
+### Success message, ADR 0020 accepted (owner, 2026-12-23)
+
+- The owner accepted ADR 0020 and wants a message after "Delete Drinks Only". It is an alert like the one after an export: "Drinks Deleted", "Your
+  profile and settings have not changed." It comes after the app is uncovered. It does not come when something remains (that alert says it) or
+  after "Delete Drinks and Profile" (setup starts). The text is also true without a profile.
+- **Red:** 1 test ("The app confirms the delete"). **Green: not confirmed yet.** The run of `DeleteAllDataUITests` (17 tests, about 12 minutes) with
+  the message was stopped by the owner. Run it before the push.
+- **Full suite:** the owner decided that this change does not need it. The decision for the close of the phase is separate.
