@@ -9,8 +9,8 @@ extension DeleteAllDataTests {
 
     private func delete(_ fx: Fixture, service: HealthService) async -> DeleteAllData.Outcome {
         await DeleteAllData.run(
-            in: fx.context, healthService: service, recoveryRoot: fx.folders.recovery,
-            backupRoot: fx.folders.backup, tempRoot: fx.folders.temp, suspendRecovery: {}, didSave: {}
+            .everything, in: fx.context, healthService: service, recoveryRoot: fx.folders.recovery,
+            backupRoot: fx.folders.backup, tempRoot: fx.folders.temp, suspendRecovery: {}, resetOnboarding: {}
         )
     }
 

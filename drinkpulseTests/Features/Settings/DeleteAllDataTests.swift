@@ -51,33 +51,36 @@ struct DeleteAllDataTests {
         let service: HealthService
         let folders: Folders
         let flag = Flag()
+        let saved = Flag()
 
         /// The delete with the folders of this fixture.
         @discardableResult
         func run(
-            withHealth: Bool = true, save: (ModelContext) throws -> Void = { try $0.save() }
+            _ scope: DeleteAllData.Scope = .everything, withHealth: Bool = true, save: (ModelContext) throws -> Void = { try $0.save() }
         ) async -> DeleteAllData.Outcome {
             await DeleteAllData.run(
-                in: context, healthService: withHealth ? service : nil,
+                scope, in: context, healthService: withHealth ? service : nil,
                 recoveryRoot: folders.recovery, backupRoot: folders.backup, tempRoot: folders.temp,
                 suspendRecovery: {},
-                didSave: { flag.set(recoveryExists: folders.exists(folders.recovery), backupExists: folders.exists(folders.backup)) },
+                resetOnboarding: { flag.set(folders) },
+                didSave: { saved.set(folders) },
                 save: save
             )
         }
     }
 
-    /// Stands for the onboarding flag, and remembers what was on disk when it was set.
+    /// Stands for one step after the save (the onboarding flag, or `didSave`), and remembers what was
+    /// on disk when it ran.
     @MainActor
     final class Flag {
         private(set) var count = 0
         private(set) var recoveryExisted = false
         private(set) var backupExisted = false
 
-        func set(recoveryExists: Bool, backupExists: Bool) {
+        func set(_ folders: Folders) {
             count += 1
-            recoveryExisted = recoveryExists
-            backupExisted = backupExists
+            recoveryExisted = folders.exists(folders.recovery)
+            backupExisted = folders.exists(folders.backup)
         }
     }
 
@@ -218,9 +221,9 @@ struct DeleteAllDataTests {
         var flags = 0
 
         let outcome = await DeleteAllData.run(
-            in: context, healthService: HealthService(store: FakeHealthStore()),
+            .everything, in: context, healthService: HealthService(store: FakeHealthStore()),
             recoveryRoot: folders.recovery, backupRoot: folders.backup, tempRoot: folders.temp,
-            suspendRecovery: {}, didSave: { flags += 1 }
+            suspendRecovery: {}, resetOnboarding: { flags += 1 }
         )
 
         #expect(outcome == Self.complete)

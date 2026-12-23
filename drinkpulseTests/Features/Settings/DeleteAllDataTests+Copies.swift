@@ -112,9 +112,9 @@ extension DeleteAllDataTests {
     /// The delete as Settings runs it, on the store and the copies of `harness`.
     private func delete(_ harness: Harness, healthService: HealthService? = nil) async -> DeleteAllData.Outcome {
         await DeleteAllData.run(
-            in: harness.context, healthService: healthService, recoveryRoot: harness.fixture.root,
+            .everything, in: harness.context, healthService: healthService, recoveryRoot: harness.fixture.root,
             backupRoot: harness.fixture.root.deletingLastPathComponent().appendingPathComponent("PreMigrationBackups"),
-            tempRoot: harness.fixture.scratchRoot, suspendRecovery: harness.model.suspend, didSave: {}
+            tempRoot: harness.fixture.scratchRoot, suspendRecovery: harness.model.suspend, resetOnboarding: {}
         )
     }
 

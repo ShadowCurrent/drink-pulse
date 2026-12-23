@@ -60,16 +60,15 @@ struct DeleteAllDataSection: View {
         Task {
             // A UI test always gets temporary folders, so it never reaches those of the app.
             let outcome = await DeleteAllData.run(
+                .everything,
                 in: modelContext,
                 healthService: healthService,
                 recoveryRoot: UITestSeed.isActive ? UITestSeed.recoveryRoot : StoreBootstrap.defaultRecoveryRoot(),
                 backupRoot: UITestSeed.isActive ? UITestSeed.backupRoot : PreMigrationBackup.defaultRoot(),
                 tempRoot: .temporaryDirectory,
                 suspendRecovery: { await recoveredData?.suspend() },
-                didSave: {
-                    UserDefaults.standard.set(false, forKey: AppStorageKeys.onboardingDone)
-                    UITestSeed.deleteAllDidSave()
-                },
+                resetOnboarding: { UserDefaults.standard.set(false, forKey: AppStorageKeys.onboardingDone) },
+                didSave: { UITestSeed.deleteAllDidSave() },
                 save: { context in
                     // Debug-only UI-test hook (`-dp_uitest_deleteall_failure store`); nil in production.
                     if UITestSeed.deleteAllFailure == .store { throw UITestForcedDeleteAllFailure() }

@@ -50,8 +50,8 @@ struct ConsumptionEventDetachedTests {
         try folders.fill()
         defer { folders.remove() }
         let outcome = await DeleteAllData.run(
-            in: context, healthService: nil, recoveryRoot: folders.recovery, backupRoot: folders.backup,
-            tempRoot: folders.temp, suspendRecovery: {}, didSave: {}
+            .everything, in: context, healthService: nil, recoveryRoot: folders.recovery, backupRoot: folders.backup,
+            tempRoot: folders.temp, suspendRecovery: {}, resetOnboarding: {}
         )
         #expect(outcome == DeleteAllDataTests.complete)
         #expect(events.allSatisfy { $0.isDetached })

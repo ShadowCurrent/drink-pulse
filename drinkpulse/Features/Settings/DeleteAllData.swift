@@ -26,6 +26,11 @@ import OSLog
 /// it to recognize the store.
 @MainActor
 enum DeleteAllData {
+    enum Scope: CaseIterable, Sendable {
+        case drinks
+        case everything
+    }
+
     enum Outcome: Equatable {
         /// App data is gone. `healthRemovalIncomplete` asks the view to warn that some Health
         /// samples could not be removed (owner decision 2026-12-05: Health never blocks the delete).
@@ -40,13 +45,15 @@ enum DeleteAllData {
     /// The folders have no default values, so a test cannot reach those of the app by accident. The
     /// caller resumes what `suspendRecovery` stopped.
     static func run(
+        _ scope: Scope,
         in context: ModelContext,
         healthService: HealthService?,
         recoveryRoot: URL?,
         backupRoot: URL?,
         tempRoot: URL,
         suspendRecovery: () async -> Void,
-        didSave: () -> Void,
+        resetOnboarding: () -> Void,
+        didSave: () -> Void = {},
         save: (ModelContext) throws -> Void = { try $0.save() }
     ) async -> Outcome {
         await suspendRecovery()
@@ -79,6 +86,7 @@ enum DeleteAllData {
             return .storeFailed
         }
 
+        resetOnboarding()
         didSave()
 
         // Each step runs, also after another one failed.
