@@ -2,9 +2,12 @@ import Foundation
 import SwiftData
 import OSLog
 
-/// Ordered, testable logic behind Settings > Delete All Data (audit M1, REC-14). The view owns the
-/// confirmation and the alerts; this helper owns the order of the destructive steps (ADR-0004:
+/// Ordered, testable logic behind Settings > Delete Data (audit M1, REC-14). The view owns the
+/// question and the alerts; this helper owns the order of the destructive steps (ADR-0004:
 /// views mutate through their `modelContext`, so the context is passed in, like `EventActions`).
+///
+/// The user chooses the `Scope`. Both scopes remove the copies and backups, because the card on Today
+/// could otherwise offer to restore the drinks that were just deleted.
 ///
 /// The order is a safety property (ADR-0018). Nothing outside the store changes before the save
 /// returned, except the samples in Apple Health:
@@ -14,10 +17,12 @@ import OSLog
 ///    Then save earlier changes, so that a later rollback reverts only this operation.
 /// 3. Remove the app's samples from Apple Health while the drinks that name them still exist. A
 ///    failure is reported and never blocks the delete (owner decision 2026-12-05).
-/// 4. Without an `await`, delete every drink, template and profile, and save. A failure rolls back.
-///    No profile takes the place of the deleted ones: the app must not assume a sex or a guideline.
-/// 5. `didSave` marks onboarding as not done. It comes before the folders, so that a process that
-///    ends in between starts with onboarding and not with an app without a profile.
+/// 4. Without an `await`, delete every drink and template, for `everything` also every profile, and
+///    save. A failure rolls back. No profile takes the place of the deleted ones: the app must not
+///    assume a sex or a guideline.
+/// 5. For `everything`, `resetOnboarding` marks onboarding as not done (ADR-0012). It comes before the
+///    folders, so that a process that ends in between starts with onboarding and not with an app
+///    without a profile.
 /// 6. Remove the temporary recovery folders, backup files that an older build left next to them, the
 ///    recovered copies and the migration backups. What cannot be removed is reported; running the
 ///    delete again removes the rest.
@@ -27,7 +32,9 @@ import OSLog
 @MainActor
 enum DeleteAllData {
     enum Scope: CaseIterable, Sendable {
+        /// The profile, the settings and the onboarding flag stay.
         case drinks
+        /// The profile goes too, so onboarding has to start again.
         case everything
     }
 
@@ -43,7 +50,8 @@ enum DeleteAllData {
     private static let logger = Logger(subsystem: "com.drinkpulse.app", category: "DeleteAllData")
 
     /// The folders have no default values, so a test cannot reach those of the app by accident. The
-    /// caller resumes what `suspendRecovery` stopped.
+    /// caller resumes what `suspendRecovery` stopped. `didSave` runs for both scopes, after
+    /// `resetOnboarding` and before the folders are removed.
     static func run(
         _ scope: Scope,
         in context: ModelContext,
@@ -78,7 +86,9 @@ enum DeleteAllData {
             // context sees the rows gone with `hasChanges` false), which a rollback cannot revert.
             for event in try context.fetch(FetchDescriptor<ConsumptionEvent>()) { context.delete(event) }
             for template in try context.fetch(FetchDescriptor<DrinkTemplate>()) { context.delete(template) }
-            for profile in try context.fetch(FetchDescriptor<UserProfile>()) { context.delete(profile) }
+            if scope == .everything {
+                for profile in try context.fetch(FetchDescriptor<UserProfile>()) { context.delete(profile) }
+            }
             try save(context)
         } catch {
             context.rollback()
@@ -86,7 +96,7 @@ enum DeleteAllData {
             return .storeFailed
         }
 
-        resetOnboarding()
+        if scope == .everything { resetOnboarding() }
         didSave()
 
         // Each step runs, also after another one failed.
