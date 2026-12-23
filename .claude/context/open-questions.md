@@ -570,9 +570,9 @@ chart labelled, one value formatter). Spoken-output proof stays with the M5 devi
 **To resolve**: owner confirms D11-31 for this screen, decides on the tile title, and plans the accent task.
 
 
-## Accessibility findings of the recovered-data screen (15-03, 2026-12-23)
+## Accessibility findings of the recovered-data screens (15-03 and 15-04, 2026-12-23)
 
-**Question**: Does the owner accept the audit records of `RecoveredDataUITests`?
+**Question**: Does the owner accept the audit records of `RecoveredDataUITests` and `RecoveredCardUITests`?
 
 **Current state**: simulator audit and pixel measurements; Accessibility Inspector and VoiceOver were not used.
 - "Try Again" and "Dismiss Recovered Data" on the unreadable screen (17 pt semibold accent label on the bordered fill): 3.64:1 in Light,
@@ -583,6 +583,11 @@ chart labelled, one value formatter). Spoken-output proof stays with the M5 devi
   failure.
 - At AX5 on scrolled pages the audit reports `contrast` and `textClipped` without an element. Two runs of the same page differed. The
   screenshots show no clipped text. Recorded as exemptions, only without an element and only on scrolled pages.
+- 15-04: on the summary with the Apple Health question, `dynamicType` on the question, its two buttons and the export footer at the standard
+  size, none at AX5. The same likely cause, and also a strict expected failure.
+- 15-04: in Dark the card title on Today, "Add to Apple Health", "Not Now" and one finding without an element are recorded as the known accent
+  limitation.
+- 15-04 measured "Set Up Profile": 4.28:1 in Light, 2.95:1 in Dark. All six values are in the accent todo.
 
 **Resolved 2026-12-23:** "Delete All Data" uses the same red as "Delete Recovered Data" (`DestructiveLabel`). The accent contrast is a todo
 (`.planning/todos/pending/2026-12-23-raise-accent-colored-button-labels-to-the-4-5-1-contrast-tar.md`), not work of Phase 15. The content

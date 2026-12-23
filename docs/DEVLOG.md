@@ -7550,3 +7550,23 @@ the Data section until it is deleted. Rules in `docs/domain.md`, "Restore rule",
 coverage. Synthetic data only. Full suite not run (proposed, owner decides).
 
 **Open:** the audit records and the contrast of the bordered buttons (open-questions.md); the independent review at the end of the phase.
+
+## 2026-12-23 07:47 — Recovered data shows on Today, and a restore can go to Apple Health (15-04)
+
+**What:** While an unhandled recovered copy exists, a "Recovered Data" card is the first card on Today. It opens the copy, or a list when there
+are several. After a restore the summary asks whether the added drinks go to Apple Health. Structure in `docs/architecture.md`, "Recovered data".
+
+**Decisions:**
+- The card pushes a navigation value, and the destination stands on the scroll view. So the summary stays when the restore removes the card.
+  The alternative of the plan, `navigationDestination(item:)`, was not needed.
+- The list closes only when no copy screen is open. Rejected: closing as soon as the list appears, as the plan said. The list appears under
+  the summary when a swipe back starts, and a cancelled swipe then left an empty list and lost the summary.
+- The Health question offers only added drinks with alcohol and holds only their uuids. A drink without alcohol never gets a sample, so
+  with it in the list the write could never end as done.
+- A write that was started goes on when the user leaves, because the tap was a yes. Leaving without an answer is a no.
+- Drinks are written one at a time, so a drink that the user deletes during the write is skipped and not read.
+
+**Verification:** TDD for both code tasks, red runs in `15-04-SUMMARY.md`. Scoped runs on the iPhone 18 Pro simulator are green: 65 unit tests in
+2 suites and 5 UI test classes, each in its own run. Synthetic data only. Full suite not run (proposed, owner decides).
+
+**Open:** the owner's look at Today with the card; the audit records (open-questions.md); the accent contrast (todo).

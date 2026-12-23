@@ -26,10 +26,10 @@ Requirements for this milestone. Each maps to a roadmap phase.
 - [x] **REC-05**: When a migration fails, the app puts the pre-migration backup back in place, keeps the failed files aside as evidence, records a marker with the build number and failure kind, and shows the blocking screen; the same build does not retry the migration, and a new build retries it automatically on its first launch
   - Interpretation (Phase 14 D-07): if free space after the rollback is below max(4.5 x store size, 50 MB), the marker kind is outOfSpace and the same build may retry once; otherwise the kind is migrationFailed and the build is blocked until a new build. Failed files are kept as evidence only when the failed migration changed the live store; an unchanged store gets the marker only.
 - [x] **REC-06**: Recovery state is stored on disk and survives a killed process and a failed second open, so no recovery event is ever lost silently
-- [ ] **REC-07**: While recovered data exists that the user has not handled, a non-modal notice is shown (Dashboard card and a Settings section)
+- [x] **REC-07**: While recovered data exists that the user has not handled, a non-modal notice is shown (Dashboard card and a Settings section)
   - Clarification (Phase 15 D-07): after the data is handled, a quiet row with the deletion date stays in the Settings Data section until the 30-day expiry. A snapshot that opens and holds no data is not shown (D-09).
 - [x] **REC-08**: User can preview a recovered snapshot before restoring it (number of drinks, date range, how many are new and how many already exist)
-- [ ] **REC-09**: User can restore a recovered snapshot by merging it into current data (deduplicated by `uuid`, nothing overwritten) and sees a summary of what was restored and skipped
+- [x] **REC-09**: User can restore a recovered snapshot by merging it into current data (deduplicated by `uuid`, nothing overwritten) and sees a summary of what was restored and skipped
 - [x] **REC-10**: User can export a recovered snapshot as a backup file
 - [x] **REC-11**: A snapshot that contains data is never deleted automatically before the user has handled it; the retention rule is documented
 - [x] **REC-12**: Settings shows an explicit state instead of an endless spinner when no user profile exists (OBS-C)
@@ -105,9 +105,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | REC-11 | Phase 14 | Complete |
 | REC-15 | Phase 14 | Complete |
 | REC-16 | Phase 14 | Complete |
-| REC-07 | Phase 15 | Pending |
+| REC-07 | Phase 15 | Complete |
 | REC-08 | Phase 15 | Complete |
-| REC-09 | Phase 15 | Pending |
+| REC-09 | Phase 15 | Complete |
 | REC-10 | Phase 15 | Complete |
 | REC-12 | Phase 15 | Complete |
 | REC-13 | Phase 15 | Pending |

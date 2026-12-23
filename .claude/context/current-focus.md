@@ -14,11 +14,15 @@ facts in `15-RESEARCH.md`. Executed by gsd-executor subagents (owner, 2026-12-22
 - **Done: 15-03 (restore from Settings).** Preview, additive restore, summary, export, dismiss and delete of a recovered copy, and the screen of
   a copy that cannot be read. Rules in `docs/domain.md` ("Restore rule"), results in `15-03-SUMMARY.md`. Local commits, not pushed. **Wave 2 is
   complete.**
-- **Next: wave 3, 15-04** (card on Today, list of several copies, Apple Health question).
+- **Done: 15-04 (card on Today).** The card, the list of several copies and the Apple Health question after a restore. Structure in
+  `docs/architecture.md` ("Recovered data"), results in `15-04-SUMMARY.md`. Local commits, not pushed. **Wave 3 is complete.**
+- **Next: wave 4, 15-05** (Delete All Data with profile and copies, onboarding restart, ADR 0018, rehearsal and acceptance). It needs the owner.
 - **Changed with the owner's approval (D-21, D-23):** no real recovered copy exists. In 15-05 the full restore is rehearsed on the simulator
   with the pre-migration backup placed as a recovered copy. On the iPhone there is nothing to restore; the owner checks there only that the
   app works normally and shows no recovery card. The container copy stays with the owner until the acceptance in 15-05, then it is deleted (D-22).
 - Owner: look at the preview, summary and unreadable screens (`-dp_uitest_recovery readable` or `unreadable`, with `-dp_uitest YES`).
+- Owner: look at Today with the card in Light and Dark (`-dp_uitest YES -dp_onboarding_done YES -dp_uitest_recovery readable`) and judge whether
+  the hero is still the focal point.
 - Owner: look at Today, Insights and Settings without a profile; check 19.7 g, 13.0 g and 12.6 g by hand; decide the audit findings
   (open-questions.md) and the full-suite run (recommended: many test classes and a shared Domain type changed).
 

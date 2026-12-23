@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 15
 current_phase_name: "Store recovery: restore and surfacing"
 status: executing
-stopped_at: Completed 15-03-PLAN.md
-last_updated: "2026-12-23T00:26:15.418Z"
+stopped_at: Completed 15-04-PLAN.md
+last_updated: "2026-12-23T06:47:48.389Z"
 last_activity: 2026-12-23
-last_activity_desc: Completed 15-03 (restore from Settings); wave 2 done, next is wave 3 (15-04)
-state_head: 944a4bd31a4fc78a6f900cd3931f58d24c999380
+last_activity_desc: Completed 15-04 (card on Today, Apple Health question); wave 3 done, next is wave 4 (15-05)
+state_head: 40b324b9187ee0fb5b75b1f40f13423f25c43c44
 progress:
   total_phases: 8
   completed_phases: 3
   total_plans: 31
-  completed_plans: 29
+  completed_plans: 30
   percent: 38
 ---
 
@@ -30,9 +30,9 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 ## Current Position
 
 Phase: 15 (Store recovery: restore and surfacing) — EXECUTING
-Plan: 4 of 5
+Plan: 5 of 5
 Status: Ready to execute
-Last activity: 2026-12-23 — Completed 15-03 (restore from Settings); wave 2 done, next is wave 3 (15-04)
+Last activity: 2026-12-23 — Completed 15-04 (card on Today, Apple Health question); wave 3 done, next is wave 4 (15-05)
 
 Progress: [████░░░░░░] 38%
 
@@ -125,6 +125,7 @@ Progress: [████░░░░░░] 38%
 | Phase 15 P02 | 47min | 4 tasks | 56 files |
 | Phase 15 P01 | 18min | 5 tasks | 24 files |
 | Phase 15 P03 | 126min | 4 tasks | 53 files |
+| Phase 15 P04 | 47min | 3 tasks | 32 files |
 
 ## Accumulated Context
 
@@ -256,6 +257,8 @@ Recent decisions affecting future work:
 - [Phase 15]: 15-03: preview and restore share MergePlan.make; the restore plans again on fresh data, only inserts, saves once; the content match runs only for assignedIdentity (drinks and templates of the first schema)
 - [Phase 15]: 15-03: only a saved restore, a complete export or Dismiss marks a copy as handled; RecoveredDataModel lives in the shell and owns a running restore
 - [Phase 15]: 15-03: audit records of RecoveredDataUITests (accent on bordered buttons 3.64:1 Light, expected dynamicType failures) wait for the owner
+- [Phase 15]: 15-04: the list of recovered copies closes only when no copy screen is open, so a cancelled swipe back keeps the last summary
+- [Phase 15]: 15-04: restored drinks go to Apple Health only after a tap, one at a time; the state holds uuids only
 
 ### Pending Todos
 
@@ -376,8 +379,8 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-23T00:26:15.211Z
-Stopped at: Completed 15-03-PLAN.md
+Last session: 2026-12-23T06:47:48.187Z
+Stopped at: Completed 15-04-PLAN.md
 Resume file: None
 
 ## Operator Next Steps

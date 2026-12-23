@@ -31,3 +31,17 @@ used in the whole app, so check the other accent pairs too, and rerun the access
 bordered buttons again; use those ratios.
 
 Related: `2026-11-22-name-secondary-ink-and-add-increase-contrast-variants.md` (Increase Contrast appearances of the accent).
+
+## Measurements of plan 15-04 (2026-12-23)
+
+Label against fill, from the pixels of full-size simulator screenshots (iPhone 18 Pro, iOS 27.3, standard contrast). Label: `#2F6CC2` in
+Light and `#3F86E8` in Dark. Target: 4.5:1.
+
+| Button (bordered) | Light | Dark |
+|-------------------|-------|------|
+| "Set Up Profile" (in a card) | 4.28:1 on `#E9E9EB` | 2.95:1 on `#3B3E46` |
+| "Try Again" (on the page) | 3.64:1 on `#D4D8E1` | 3.95:1 on `#272A33` |
+| "Dismiss Recovered Data" (on the page) | 3.64:1 on `#D4D8E1` | 3.95:1 on `#272A33` |
+
+All six miss the target. "Set Up Profile" in Light is lower than the estimate above (about 4.5:1). The plain accent rows "Add to Apple Health"
+and "Not Now" and the title of the card on Today are reported by the audit in Dark only.
