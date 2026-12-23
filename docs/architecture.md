@@ -83,6 +83,8 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   the guideline row sets it on its `LabeledContent` value.
   Permission-denied footer messages use `Color.dpDeniedText` (asset `DeniedText`, Light #B3261E,
   Dark #FF6961), not system red (about 3:1 on the Light tint); pinned by `DPSemanticColorsTests`.
+  Buttons that delete data (Delete All Data, Delete Recovered Data) use the same red through `DestructiveLabel`, which
+  keeps the style of the system while the button is disabled.
 - **Style modifiers go on the control, not the `Section`.** A conditional modifier
   (`if … else` body) applied to a whole `Section` made the audit report `dynamicType` on every
   picker label in it; the same modifier on each `Picker` does not.

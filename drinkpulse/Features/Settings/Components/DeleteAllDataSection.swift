@@ -20,8 +20,10 @@ struct DeleteAllDataSection: View {
 
     var body: some View {
         Section {
-            Button(String(localized: "settings.data.deleteAll"), role: .destructive) {
+            Button(role: .destructive) {
                 showConfirm = true
+            } label: {
+                DestructiveLabel(title: String(localized: "settings.data.deleteAll"))
             }
             .disabled(isDeleting)
             .alert(

@@ -14,7 +14,6 @@ struct RecoveredConfirmButton: View {
     let action: () -> Void
 
     @State private var isConfirming = false
-    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         Button(role: role) { isConfirming = true } label: { label }
@@ -26,12 +25,10 @@ struct RecoveredConfirmButton: View {
             }
     }
 
-    /// The red of the system is below 4.5:1 on a white row; the failure red of the app is above it.
-    /// A color set here does not dim by itself, so the disabled button keeps the style of the system.
     @ViewBuilder private var label: some View {
         switch kind {
         case .dismiss: Text(title)
-        case .delete: Text(title).foregroundStyle(isEnabled ? AnyShapeStyle(Color.dpDeniedText) : AnyShapeStyle(.primary))
+        case .delete: DestructiveLabel(title: title)
         }
     }
 

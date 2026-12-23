@@ -4,6 +4,10 @@ import XCTest
 struct ScreenColour: CustomStringConvertible {
     private let channels: [UInt8]
 
+    init(red: UInt8, green: UInt8, blue: UInt8) {
+        channels = [red, green, blue]
+    }
+
     @MainActor
     init(in screenshot: XCUIScreenshot, at point: CGPoint, width: CGFloat) throws {
         let cgImage = screenshot.image.cgImage

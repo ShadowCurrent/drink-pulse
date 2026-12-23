@@ -86,6 +86,21 @@ final class DeleteAllDataUITests: XCTestCase {
                       "App data must still be deleted when Health removal fails")
     }
 
+    /// The row uses the darker red of the app, like Delete Recovered Data, not the red of the system.
+    func test_deleteAll_usesTheRedOfTheApp() throws {
+        let previous = XCUIDevice.shared.appearance
+        defer { XCUIDevice.shared.appearance = previous }
+        XCUIDevice.shared.appearance = .light
+        launch()
+        let frame = scrollToDeleteAll().frame
+        let screenshot = app.screenshot()
+        let red = ScreenColour(red: 179, green: 38, blue: 30)
+        let nearest = try stride(from: frame.minX, to: frame.maxX, by: 1 / 3).map { x in
+            try ScreenColour(in: screenshot, at: CGPoint(x: x, y: frame.midY), width: app.frame.width).distance(to: red)
+        }.min()
+        XCTAssertLessThanOrEqual(try XCTUnwrap(nearest), 8, "The letters should be drawn in the red of the app")
+    }
+
     private func launch(failure: String? = nil) {
         app = XCUIApplication.dpMake()
         app.launchArguments += [
