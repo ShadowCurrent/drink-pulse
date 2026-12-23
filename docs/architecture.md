@@ -157,6 +157,9 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   `InsightsViewModel+YourDrinksText` and `+YourDrinksComparison`, strings in the catalog under `insights.yourDrinks.*`.
 - **No profile** (15-02; rule in `docs/domain.md`, "Without a profile"): `AlcoholDisplay` (`Domain/`) is the single place
   for unit, density and label; build it from `UserProfile?` and never write `?? .standardDrinks` or `?? .who` in a feature.
+  Read the profile of a `@Query` through `ifNotRemoved` (`Domain/UserProfile+Removed.swift`): Delete All Data
+  removes it while every tab is alive, a view can be rendered before its query has the new result, and SwiftData
+  traps at a read of the deleted object.
   View models expose limits, percentages and risk as optionals, and a view leaves out what is `nil`. `ProfilePromptCard`
   (Today, Insights) and `ProfilePromptSection` (Settings) open `ProfileSetupSheet`; `ProfileSetupViewModel` inserts the
   profile only after the user chose a sex, and rolls back and shows an alert if the save fails. The sheet reuses
@@ -174,10 +177,13 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   (`GuidelineSelectionView`, like Edit Drink's type list): the list a `.navigationLink` picker
   pushes keeps the system greys and does not take the brand background. The Delete All Data row is `DeleteAllDataSection`; its logic lives in the
   feature-local `DeleteAllData` helper, called by the view with the view's context like
-  `EventActions`: Health samples first, then one do/catch that deletes per object, resets and
-  touches the profile and saves once (rollback on failure), and the recovery snapshots are cleared
-  only after that save. It takes a `save` closure so tests can fail the save (audit M1, quick
-  261205-fjy). Recovered copies have two places here: `RecoveredDataSection` is the first section while a copy is
+  `EventActions`. The order is a safety property (ADR-0018): suspend the recovery model, save earlier
+  changes, Health samples, then one do/catch that deletes drinks, templates and every profile per object
+  and saves once (rollback on failure). Only after that save come `didSave` (onboarding flag) and the
+  removal of the temporary recovery folders, `RecoveredStores/` and `PreMigrationBackups/`. The outcome says
+  whether Health samples or copies remain; one alert names them, and then `\.restartOnboarding` starts
+  onboarding. The folders have no default values and `save` is a closure, so tests use temporary folders
+  and can fail the save (audit M1, quick 261205-fjy; 15-05). Recovered copies have two places here: `RecoveredDataSection` is the first section while a copy is
   unhandled, and handled copies are quiet rows at the end of `DataSection` (see "Recovered data (Phase 15)").
 - **Developer section** (plan 0052, Debug builds only): `DeveloperSection` is the last Settings
   section, compiled under `#if DEBUG` with verbatim (uncatalogued) copy. "Replay Onboarding" calls
@@ -276,10 +282,11 @@ fails; quick 261205-fjy)
   presents `OnboardingView` as a `.fullScreenCover(isPresented:onDismiss:)` when
   `@AppStorage("dp_onboarding_done")` is `false` at launch (or a UI test forces it), from the
   first frame. `onboardingDone` is still the **single source of truth** (ADR-0012): it is
-  write-only from explicit user action (`OnboardingView.onFinish`, and — in the future — an
-  explicit delete-all-data flow); a transient or empty `@Query` result never writes to it. The
-  shell owns the first-run state: while the cover is up, pending notification actions
-  (Add Drink, Insights) wait and the two notification loops skip; `onDismiss` sets
+  write-only from explicit user action (`OnboardingView.onFinish` sets it, and Delete All Data clears
+  it after its save, 15-05); a transient or empty `@Query` result never writes to it. The cover itself
+  follows the shell's state, so `\.restartOnboarding` shows it again in the same session, with a new view
+  model, Today selected and the entrance reset. The shell owns the first-run state: while the cover is
+  up, pending notification actions (Add Drink, Insights) wait and the two notification loops skip; `onDismiss` sets
   `\.firstRunRevealed` to `true` (Today's entrance) and runs the waiting actions. A success
   haptic plays when `onboardingDone` turns `true`. `ShellStartup` (UI-test seed and the
   `RecordDeduplicator` sweep) runs from the shell's `onAppear`.
@@ -346,8 +353,8 @@ fails; quick 261205-fjy)
     `TabReselect` stays for a bar shown over a pushed screen.
   - Each page is the root of its own `UIHostingController`, which does not inherit this view's
     environment, so `ShellEnvironment` injects what tab content reads (`modelContext`,
-    `healthService`, `firstRunRevealed`, `addDrink`, `drinkLogged`, `recoveredData`, Debug `replayOnboarding`)
-    into every page. A new `@Entry` read by tab content must be added there. The root applies
+    `healthService`, `firstRunRevealed`, `addDrink`, `drinkLogged`, `recoveredData`,
+    `restartOnboarding`, Debug `replayOnboarding`) into every page. A new `@Entry` read by tab content must be added there. The root applies
     the same modifier (outside `.sheet`, so the sheet and the onboarding cover see it).
   It provides two environment actions through `ShellEnvironment`:
   - `\.addDrink` (`AddDrinkAction`): presents the Add Drink sheet. Screens that log
@@ -599,8 +606,10 @@ the test targets carried it).
   `v5ToV6` `MigrationStage`; do not edit any shipped snapshot in place.
 - **Store-open safety net**: `makeContainer` runs `StoreOpenCoordinator`; see "Store-open safety
   net (Phase 14)" below and [ADR-0017](decisions/0017-store-recovery-safety-net.md).
-- `clearRecoveredStores(root:)` is called by "Delete all data" only after the delete was saved,
-  so a failed delete never discards the recovery snapshots.
+- `clearRecoveredStores(root:)` and `clearPreMigrationBackups(root:)` are called by Delete All Data only
+  after the delete was saved, so a failed delete never discards a copy. Each returns `false` when the
+  folder may still be there; a missing folder counts as removed. A state file that names a removed backup
+  is no problem: the store opens, and the next migration makes a new backup.
 - `drinkpulseApp.swift` builds a `ContainerLoader` whose open closure delegates to
   `StoreBootstrap.makeContainer` (`@MainActor`); `loader.loadIfNeeded()` runs from a
   `.task` after the first frame renders — not eagerly at `App.init` (STARTUP-02) — and
@@ -722,7 +731,10 @@ REC-07 to REC-10). The original files are never opened: reading works on a scrat
   passes it on as `\.recoveredData` through `ShellEnvironment`. It reads the copies one after
   another off the main actor and keeps the records in memory only. It owns a running restore, so
   leaving the screen does not stop it. While one operation of a copy runs, it refuses every other
-  one. `reload()` runs after Delete All Data.
+  one. `suspend()` stops it for Delete All Data: nothing new starts, and it returns when nothing runs
+  any more. A running read or restore ends first, and a running Health write ends at the next drink.
+  `resume(dataWasDeleted:)` goes on afterwards; after a delete it forgets the old copies and lists what
+  is left. While it is suspended, the screen of a copy is disabled.
 - **Screen**: `RecoveredDataView(id:)` connects the model with views that take plain values:
   `RecoveredDataForm` (preview or summary, actions) and `RecoveredUnreadableView`.
 - **Ways to the screen**: `RecoveredDataSection` in Settings and `RecoveredDataCard`, the first card on
@@ -739,8 +751,8 @@ REC-07 to REC-10). The original files are never opened: reading works on a scrat
   the permission exists and the restore added a drink with alcohol. Nothing is written before the tap;
   Not Now and leaving the screen are a no. The state holds uuids only, and the write reads the drinks
   again. It goes through `HealthService.backfill`, which reuses an existing sample of the same drink, so
-  Try Again makes no duplicate. A running write survives the end of the screen, and only Delete waits
-  for it.
+  Try Again makes no duplicate. A running write survives the end of the screen. Delete Recovered Data
+  waits for it, and Delete All Data stops it at the next drink.
 - **UI tests**: `-dp_uitest_recovery` builds synthetic copies in a temporary folder. Under
   `-dp_uitest` the model and Delete All Data always use that folder, never the one of the app.
   `-dp_uitest_recovery_health_failure YES` lets the first write of the UI-test Health store fail.

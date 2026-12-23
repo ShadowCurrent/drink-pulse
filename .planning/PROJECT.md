@@ -219,6 +219,9 @@ the Dashboard flash are diagnosed and fixed.
   earlier recovery happened, data can be
   restored from `RecoveredStores/`, Settings no longer spins forever without
   a profile (OBS-C), and the onboarding flag is consistent after recovery
+  and after Delete All Data (ADR-0018). Built in Phases 14 and 15; the
+  rehearsal on real data and the owner's acceptance of the restore are
+  still open, and Phase 15.1 remains
 - `HealthWriteHooks` (audit L2): no fire-and-forget `try? save`; interleaved
   update/remove covered by a test
 - Failing and flaky UI tests (audit L3) diagnosed and fixed
@@ -366,8 +369,10 @@ Milestone v1.5 Reliability Hardening (scoped requirements in
 `.planning/REQUIREMENTS.md`):
 
 - [ ] Store recovery hardening (audit L1) — safety net done in Phase 14
-      (REC-01..06, REC-11, REC-15, REC-16; 2026-12-20); restore and surfacing
-      remain for Phase 15
+      (REC-01..06, REC-11, REC-15, REC-16; 2026-12-20); restore, surfacing and
+      the complete Delete All Data built in Phase 15 (plans 15-01 to 15-05).
+      Still open: rehearsal on real data and the owner's acceptance (15-05,
+      Tasks 4 and 5), then Phase 15.1
 - [ ] `HealthWriteHooks` save error handling (audit L2)
 - [x] Failing and flaky UI tests (audit L3) — Phase 13 (UIT-01..03; 2026-12-11)
 - [ ] Dashboard flash after Add Drink dismissal (audit L4, D1)
