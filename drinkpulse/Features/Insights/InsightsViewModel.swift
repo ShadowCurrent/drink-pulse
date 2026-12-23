@@ -2,7 +2,11 @@ import Foundation
 
 @Observable @MainActor final class InsightsViewModel {
     var events: [ConsumptionEvent] = [] {
-        didSet { rebuildGramsByDay() }
+        didSet {
+            rebuildGramsByDay()
+            // Without drinks there is no past to show, and the next drink is logged today.
+            if events.isEmpty { (weekOffset, monthOffset, yearOffset) = (0, 0, 0) }
+        }
     }
     /// Nil also for a profile that was deleted in the meantime, as on Today.
     var profile: UserProfile? {

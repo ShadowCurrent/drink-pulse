@@ -46,6 +46,11 @@ struct HistoryView: View {
         .toolbar { AddDrinkToolbarItem() }
         .onChange(of: earliestEvent != nil, initial: true) { _, hasEvents in
             state.setHasEvents(hasEvents)
+            // The page stays alive after a delete of all drinks, and the next drink is logged today.
+            if !hasEvents {
+                showToday()
+                listPageLimit = HistoryViewModel.listPageSize
+            }
         }
         .dp_logViewLoad("History")
     }
@@ -70,13 +75,23 @@ struct HistoryView: View {
     }
 
     private var calendarContent: some View {
-        HistoryCalendarQueryView(
+        let range = vm.calendarRange(earliest: earliestEvent?.consumptionDate)
+        return HistoryCalendarQueryView(
             vm: vm,
             profile: profile,
             selectedDay: $selectedDay,
             visibleMonth: $visibleMonth,
-            availableRange: vm.calendarRange(earliest: earliestEvent?.consumptionDate)
+            availableRange: range
         )
+        // Deleting the oldest drink can take the shown days out of the range.
+        .onChange(of: range.start, initial: true) { _, start in
+            if min(selectedDay, visibleMonth) < start { showToday() }
+        }
+    }
+
+    private func showToday() {
+        selectedDay = Calendar.current.startOfDay(for: .now)
+        visibleMonth = .now
     }
 
     private func loadNextListPage() {

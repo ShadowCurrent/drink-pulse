@@ -14,7 +14,7 @@ struct DecoratedCalendar: UIViewRepresentable {
     @Binding var visibleMonth: Date
     /// Start of day → risk level; days without alcohol are absent.
     let marks: [Date: RiskLevel]
-    /// Earliest event's month … now; `setVisibleDateComponents` must stay inside it.
+    /// Earliest event's month … now; the visible and the selected day must stay inside it.
     let availableRange: DateInterval
 
     private static var calendar: Calendar { .current }
@@ -27,7 +27,7 @@ struct DecoratedCalendar: UIViewRepresentable {
         view.availableDateRange = availableRange
         view.delegate = context.coordinator
         let single = UICalendarSelectionSingleDate(delegate: context.coordinator)
-        single.selectedDate = Self.components(selection)
+        single.selectedDate = Self.components(clamped(selection))
         view.selectionBehavior = single
         view.tintColor = UIColor(Brand.accent)
         view.visibleDateComponents = Self.components(clamped(visibleMonth))
@@ -54,8 +54,8 @@ struct DecoratedCalendar: UIViewRepresentable {
             view.setVisibleDateComponents(Self.components(target), animated: animated)
         }
         if let single = view.selectionBehavior as? UICalendarSelectionSingleDate,
-           single.selectedDate.flatMap(Self.calendar.date(from:)) != Self.calendar.startOfDay(for: selection) {
-            single.setSelected(Self.components(selection), animated: animated)
+           single.selectedDate.flatMap(Self.calendar.date(from:)) != Self.calendar.startOfDay(for: clamped(selection)) {
+            single.setSelected(Self.components(clamped(selection)), animated: animated)
         }
     }
 
@@ -69,6 +69,8 @@ struct DecoratedCalendar: UIViewRepresentable {
         return CGSize(width: width, height: fitted.height)
     }
 
+    /// UIKit raises an exception for a visible or selected day outside of `availableDateRange`, and
+    /// the range gets shorter when the oldest drink is deleted.
     private func clamped(_ date: Date) -> Date {
         min(max(date, availableRange.start), availableRange.end)
     }

@@ -69,6 +69,30 @@ extension DeleteAllDataUITests {
         XCTAssertFalse(recoveredCard.waitForExistence(timeout: 2), "Nothing offers the deleted drinks again")
     }
 
+    /// The tabs stay alive, so an old month in the calendar would hide the next drink.
+    func test_drinksOnly_returnsTheCalendarToToday() {
+        launch(extraArguments: ["-dp_uitest_dataset", "outsidewindow"])
+        openTab("History")
+        app.historySegmentButton("Calendar").tap()
+        XCTAssertTrue(app.historyCalendar.waitForExistence(timeout: 5))
+        let today = app.buttons["history.calendar.today"].firstMatch
+        XCTAssertFalse(today.exists, "The calendar opens on today")
+        let grid = app.historyCalendar.collectionViews.firstMatch
+        grid.swipeRight()
+        XCTAssertTrue(today.waitForExistence(timeout: 5), "The calendar shows an earlier month")
+        // The middle of the grid is a day in every month.
+        grid.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.staticTexts["Today"].waitForNonExistence(timeout: 5), "An earlier day is selected")
+
+        confirmDelete(scrollToDeleteAll(), .drinks)
+        assertStaysInSettings()
+
+        openTab("History")
+        XCTAssertTrue(app.historyCalendar.waitForExistence(timeout: 5))
+        XCTAssertFalse(today.waitForExistence(timeout: 2), "The calendar is back on today")
+        XCTAssertTrue(app.historyCalendar.isHittable)
+    }
+
     /// On the iPhone the question is a popover without a Cancel button of its own, and a tap outside
     /// cancels. The tap lands far above it.
     func test_cancel_deletesNothing() {

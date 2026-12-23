@@ -35,6 +35,27 @@ extension InsightsViewModelTests {
         #expect(vm.isCurrentPeriod)
     }
 
+    /// Review of the delete with a choice of scope: the user stays in the app without any drink, and
+    /// the next one is logged today. An old period would not show it.
+    @Test func period_returnsToNow_inEveryScope_whenTheLastDrinkIsGone() throws {
+        let c = try makeContainer()
+        let vm = makeVM()
+        vm.events = [event(daysAgo: 800, in: c.mainContext)]
+        let periods: [InsightsPeriod] = [.week, .month, .year]
+        for period in periods {
+            vm.period = period
+            vm.navigatePrev()
+            #expect(vm.activeOffset == -1)
+        }
+
+        vm.events = []
+
+        for period in periods {
+            vm.period = period
+            #expect(vm.activeOffset == 0)
+        }
+    }
+
     @Test func period_independentOffsets_preservedAcrossScopeSwitch() throws {
         let c = try makeContainer()
         let vm = makeVM()
