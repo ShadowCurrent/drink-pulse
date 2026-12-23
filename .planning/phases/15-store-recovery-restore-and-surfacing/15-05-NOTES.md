@@ -230,3 +230,46 @@ related unit suites. On the way:
   after this change of the test.
 
 Questions 1 and 2 above are answered (yes to both). Question 3, the full suite, stays open.
+
+## Delete with a choice of scope (2026-12-23, after the review above)
+
+Plan and design: `15-05-DELETE-SCOPE.md`, accepted by the owner on 2026-12-23. Commits after `3d3f2888`.
+
+**D-19 changes (owner, 2026-12-23).** The delete of the profile and the new setup now belong to "Delete Drinks and Profile" only. "Delete Drinks
+Only" keeps the profile, the settings and `onboardingDone`, and the user stays in Settings. Both options remove the copies, the backups and the
+samples in Apple Health. ADR 0020 records this and is **Proposed**; ADR 0018 is accepted and was not edited.
+
+**Weekly summary (accepted by the owner before the change).** Its text never names figures, so it cannot show old data. But the repeating
+request was checked only when the app became active, so it could go on after a delete. `RootShellView` now checks it when a delete ends. No
+automated test covers this call: a UI test cannot see pending notifications.
+
+**Red, then green** (iPhone 18 Pro simulator, iOS 27.3, synthetic data):
+
+| Step | Red | Green |
+|------|-----|-------|
+| Scope in `DeleteAllData` | 3 of 44, as planned | 124 of 124 with the recovery model and detached events; `DeleteAllData.swift` 100 % |
+| Dialog and texts | 11 without the row; then 4 with both options deleting everything | `DeleteAllDataUITests` 16 of 16 |
+| Findings of the review | 3 tests, two of them ended the app | see below |
+
+**Dialog:** on the iPhone it is a popover without a Cancel button (checked in Light, Dark and at AX5 in both); a tap next to it cancels. At AX5 the
+message scrolls to its last word and both options can be reached.
+
+### Review of this change (one fresh reviewer, by reading only)
+
+| Finding | Severity | Result |
+|---------|----------|--------|
+| History Calendar keeps an old month and day after the delete | Important; the test showed a crash | Fixed |
+| Insights keeps an old period, so the next drink is not shown | Reported as minor, raised to important | Fixed |
+
+**The crash is older than this work.** `DecoratedCalendar` set a day outside of `availableDateRange`, and UIKit raised an exception. Deleting the
+oldest drink from History > Calendar also ended the app when the range got shorter, with code that is on `main` as well. A second test proves it
+(`HistorySwipeActionsUITests+Calendar.swift`). Apple's documentation asks for this limit in `setVisibleDateComponents(_:animated:)`.
+
+**After the fixes:** `InsightsViewModelTests`, `HistoryViewModelTests` and the new History test 138 of 138; `DeleteAllDataUITests` 17 of 17;
+`HistoryInteractionUITests` 18 of 18; `HistorySwipeActionsUITests` 6 of 6. Before them: `SettingsUITests` 8 of 8, `AppVersionUITests` 1 of 1.
+No new build warnings, no file over 300 lines.
+
+**Red, not from this work:** `NoProfileUITests` 8 of 9. The AX5 audit reports the contrast of "Calories" and "Drinks" on Today. It is also red on
+`3d3f2888`, there with "Calories" only. Entry in `15-05-HANDOFF.md`, section 4.
+
+**Full suite:** not run. Recommended; the owner decides.

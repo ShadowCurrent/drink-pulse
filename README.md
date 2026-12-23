@@ -56,7 +56,7 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 - ABV picker precision
 - Notifications: opt-in log reminder with a time and weekday picker and opt-in weekly summary (both off by default)
 - Apple Health: opt-in write-back of logged drinks as Alcohol Consumption (off by default; also offered during onboarding; 0 % drinks are not written)
-- Data: export all data (JSON), import DrinkPulse backup, import from DrinkControl, delete all data (with the profile, recovered copies and backups; setup then starts again)
+- Data: export all data (JSON), import DrinkPulse backup, import from DrinkControl, delete data (only the drinks, or the drinks and the profile, after which setup starts again; recovered copies and backups go with both)
 - Recovered data: when an older version set data aside, compare it with the current data and restore, export or delete it; restored drinks go to Apple Health only after a question
 - App version: version and build number at the bottom of Settings (Debug builds also show a Debug marker and the build time)
 

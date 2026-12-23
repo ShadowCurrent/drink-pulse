@@ -7615,3 +7615,26 @@ edit would become a second drink).
 
 **Open:** the rehearsal with real data and the owner's acceptance (tasks 4 and 5); two minor findings and one check of the live store in
 `deferred-items.md`; the causes of the accessibility exemptions.
+
+## 2026-12-23 13:45 — Delete Data… asks what to delete (15-05)
+
+**What and why:** a user who only wants an empty history had to set up the profile again. "Delete Data…" in Settings now offers "Delete Drinks
+Only" (keeps the profile and the settings, no setup) and "Delete Drinks and Profile" (as before). Both also remove recovered copies, backups and
+the samples in Apple Health, so that the card on Today cannot bring deleted drinks back. No SwiftData migration.
+
+**Also fixed:** a crash of the History calendar when its range gets shorter, for example after deleting the oldest drink there. It is older than this
+work and also in the code on `main`. History and Insights return to today when the last drink is gone. The weekly summary is checked again after
+a delete.
+
+**Decisions (owner):** one button with a `confirmationDialog` (HIG: action sheet for a choice between options). ADR 0020 is Proposed.
+
+**Rejected:** two rows in Settings (easy to mix up); an own screen like "Transfer or Reset iPhone" (too much); keeping the copies with the first
+option.
+
+**Apple sources (Xcode MCP DocumentationSearch, iOS 27):** `confirmationDialog(_:isPresented:titleVisibility:actions:message:)`; HIG Action sheets;
+`UICalendarView.availableDateRange` and `setVisibleDateComponents(_:animated:)`.
+
+**Verification:** red first, then green in scoped runs on the iPhone 18 Pro simulator, and one independent review. Details: `15-05-NOTES.md`. The
+full suite was not run (recommended, owner decides).
+
+**Open:** acceptance of ADR 0020; the red AX5 contrast audit of Today without a profile (red before this work too); tasks 4 and 5 of 15-05.

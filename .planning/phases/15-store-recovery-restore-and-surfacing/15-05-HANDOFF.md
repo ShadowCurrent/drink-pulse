@@ -4,7 +4,8 @@ Written 2026-12-23, when the owner paused the work. Delete this file when 15-05 
 
 ## State
 
-- Tasks 1 to 3 of 15-05, the independent review of the whole phase and its fixes are done. Code is at `1d59b36a`; only documents follow it.
+- Tasks 1 to 3 of 15-05, the independent review of the whole phase and its fixes are done.
+- The delete with a choice of scope came after them (plan `15-05-DELETE-SCOPE.md`, results in `15-05-NOTES.md`), with its own review.
 - Local commits on `gsd/v1.5-reliability-hardening`, nothing pushed. REC-13 and REC-14 are open. `15-05-SUMMARY.md` does not exist on purpose.
 - Nothing of Task 4 has started: no rehearsal simulator exists, and the owner's container was not opened in this session.
 - The owner postponed the manual checks below. None is done.
@@ -16,7 +17,12 @@ Written 2026-12-23, when the owner paused the work. Delete this file when 15-05 
 3. Preview, summary and unreadable copy: `-dp_uitest YES -dp_onboarding_done YES -dp_uitest_recovery readable` (then `unreadable`).
 4. Today with the card in Light and Dark, is the hero still the focal point: the arguments of 3, also `several`. With
    `-dp_health_write_enabled YES` the Apple Health question shows after a restore.
-5. New texts since the review: the confirmation and the failure alert of Delete All Data name Apple Health, and "Deleting All Data…" covers the app.
+5. Delete Data… in Settings, with the arguments of 3 and `-dp_health_write_enabled YES`, on the simulator only:
+   - The question and its text, in Light and Dark and at a large text size. No Cancel button is visible; a tap next to the question cancels.
+   - Delete Drinks Only: you stay in Settings, the profile is there, History is empty, no card on Today. No message confirms it: is that fine?
+   - Delete Drinks and Profile: setup starts.
+   - The text table in `15-05-DELETE-SCOPE.md` (progress, failure and the three alerts about what remains).
+6. Accept or change ADR 0020 (Proposed).
 
 ## 2. Task 4: rehearsal, with the owner (changes to the plan)
 
@@ -41,7 +47,8 @@ There is nothing to restore there, so skip the steps about the card, Restore and
 
 1. The owner runs Export All Data first, then installs the new build over the existing app.
 2. The owner checks that the app works normally and shows no recovery card.
-3. **Remind the owner not to use Delete All Data on the iPhone.** Since 15-05 it also removes the profile, the copies and the backups.
+3. **Remind the owner not to use Delete Data… on the iPhone, neither option.** Both remove all drinks, the samples in Apple Health, the copies
+   and the backups. Delete Drinks Only keeps nothing but the profile and the settings.
 4. After the acceptance the owner deletes the container from the Mac, also from the Trash. Then check that the path is gone.
 5. Only then tick REC-13 and REC-14, and write `15-05-SUMMARY.md` from `15-05-NOTES.md`.
 
@@ -52,6 +59,8 @@ There is nothing to restore there, so skip the steps about the card, Restore and
   "Set Up Profile", 4.28:1 in Light and 2.95:1 in Dark), so ask the owner what happens with that one exemption at the close.
 - **Live store with one shared `uuid`:** check with a test whether `StoreOpenCoordinator` protects it from `RecordDeduplicator` after an
   interrupted first migration (`deferred-items.md`). If not, it is a data-loss bug.
+- **`NoProfileUITests/test_noProfile_accessibilityAudit_ax5` is red** (contrast): on 2026-12-23 three runs named "Calories" and "Drinks". One
+  run on `3d3f2888`, before the delete with a choice of scope, named only "Calories". That work changed nothing on Today. It belongs to the task on the exemptions above.
 - Two minor review findings stay open in `deferred-items.md`: backups left by a crash between two steps, and the text for low storage.
 - **Full suite:** recommended (`Domain/`, all tabs, many test classes). The owner wants it after 15-05 and before the close. Ask again right
   before the run.

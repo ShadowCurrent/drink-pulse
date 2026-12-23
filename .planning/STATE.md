@@ -8,8 +8,8 @@ status: executing
 stopped_at: 15-05 paused before Task 4; continue from 15-05-HANDOFF.md
 last_updated: "2026-12-23T06:47:48.389Z"
 last_activity: 2026-12-23
-last_activity_desc: 15-05 tasks 1 to 3 and the phase review done; paused before Task 4 (rehearsal with the owner)
-state_head: 40b324b9187ee0fb5b75b1f40f13423f25c43c44
+last_activity_desc: 15-05 tasks 1 to 3, the phase review and the delete with a choice of scope done; paused before Task 4 (rehearsal with the owner)
+state_head: 1e4ceeadd80565c0f4ced630441aeed5b78cbec8
 progress:
   total_phases: 8
   completed_phases: 3
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 Phase: 15 (Store recovery: restore and surfacing) — EXECUTING
 Plan: 5 of 5
 Status: Paused before Task 4 of 15-05
-Last activity: 2026-12-23 — 15-05 tasks 1 to 3 and the phase review done; paused before Task 4 (rehearsal with the owner)
+Last activity: 2026-12-23 — 15-05 tasks 1 to 3, the phase review and the delete with a choice of scope done; paused before Task 4 (rehearsal with the owner)
 
 Progress: [████░░░░░░] 38%
 

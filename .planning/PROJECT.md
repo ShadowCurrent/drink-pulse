@@ -219,7 +219,7 @@ the Dashboard flash are diagnosed and fixed.
   earlier recovery happened, data can be
   restored from `RecoveredStores/`, Settings no longer spins forever without
   a profile (OBS-C), and the onboarding flag is consistent after recovery
-  and after Delete All Data (ADR-0018). Built in Phases 14 and 15; the
+  and after Delete Drinks and Profile (ADR-0018, ADR-0020). Built in Phases 14 and 15; the
   rehearsal on real data and the owner's acceptance of the restore are
   still open, and Phase 15.1 remains
 - `HealthWriteHooks` (audit L2): no fire-and-forget `try? save`; interleaved

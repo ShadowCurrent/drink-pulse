@@ -84,7 +84,7 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   the guideline row sets it on its `LabeledContent` value.
   Permission-denied footer messages use `Color.dpDeniedText` (asset `DeniedText`, Light #B3261E,
   Dark #FF6961), not system red (about 3:1 on the Light tint); pinned by `DPSemanticColorsTests`.
-  Buttons that delete data (Delete All Data, Delete Recovered Data) use the same red through `DestructiveLabel`, which
+  Buttons that delete data (Delete Data…, Delete Recovered Data) use the same red through `DestructiveLabel`, which
   keeps the style of the system while the button is disabled.
 - **Style modifiers go on the control, not the `Section`.** A conditional modifier
   (`if … else` body) applied to a whole `Section` made the audit report `dynamicType` on every
@@ -157,7 +157,7 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   `InsightsViewModel+YourDrinksText` and `+YourDrinksComparison`, strings in the catalog under `insights.yourDrinks.*`.
 - **No profile** (15-02; rule in `docs/domain.md`, "Without a profile"): `AlcoholDisplay` (`Domain/`) is the single place
   for unit, density and label; build it from `UserProfile?` and never write `?? .standardDrinks` or `?? .who` in a feature.
-  Read the profile of a `@Query` through `ifNotRemoved` (`Domain/PersistentModel+Removed.swift`): Delete All Data
+  Read the profile of a `@Query` through `ifNotRemoved` (`Domain/PersistentModel+Removed.swift`): Delete Data
   removes it while every tab is alive, a view can be rendered before its query has the new result, and SwiftData
   traps at a read of the deleted object.
   View models expose limits, percentages and risk as optionals, and a view leaves out what is `nil`. `ProfilePromptCard`
@@ -175,15 +175,17 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   (menu) at standard sizes, and Add / Edit Drink's `ServingOptionRow` pushing `ServingOptionList`
   (brand colours) at accessibility sizes. The guideline row is a `NavigationLink` to the app's own list
   (`GuidelineSelectionView`, like Edit Drink's type list): the list a `.navigationLink` picker
-  pushes keeps the system greys and does not take the brand background. The Delete All Data row is `DeleteAllDataSection`; its logic lives in the
+  pushes keeps the system greys and does not take the brand background. The Delete Data… row is `DeleteAllDataSection`: a
+  `confirmationDialog` asks for a `DeleteAllData.Scope` (`.drinks` keeps the profile and the onboarding flag, `.everything` does not; ADR-0020). Its logic lives in the
   feature-local `DeleteAllData` helper, called by the view with the view's context like
   `EventActions`. The order is a safety property (ADR-0018): suspend the recovery model, pause all
-  writes to Apple Health (`HealthService.suspendWrites()`), save earlier changes, Health samples, then one do/catch that deletes drinks, templates and every profile per object
-  and saves once (rollback on failure). Only after that save come `didSave` (onboarding flag) and the
+  writes to Apple Health (`HealthService.suspendWrites()`), save earlier changes, Health samples, then one do/catch that deletes drinks, templates and, for `.everything`, every profile per object
+  and saves once (rollback on failure). Only after that save come `resetOnboarding` (the flag, `.everything` only), `didSave` (test hook) and the
   removal of the temporary recovery folders, old `drinkpulse-backup-*.json` and `drinkpulse-recovered-*.json`
   files in the temporary folder, `RecoveredStores/` and `PreMigrationBackups/`. The outcome says
-  whether Health samples or copies remain; one alert names them, and then `\.restartOnboarding` starts
-  onboarding. While the recovery model is suspended, `RootShellView` covers the app (`DeletingDataCover`) and
+  whether Health samples or copies remain; one alert names them. Then the recovery model resumes, and for `.everything`
+  `\.restartOnboarding` starts onboarding first. When the model resumes, `RootShellView` also checks the weekly summary again, so none is
+  sent for deleted drinks. While the recovery model is suspended, `RootShellView` covers the app (`DeletingDataCover`) and
   notification actions wait, so nothing can be logged and the alert stays with its screen. The folders have no default values and `save` is a closure, so tests use temporary folders
   and can fail the save (audit M1, quick 261205-fjy; 15-05). Recovered copies have two places here: `RecoveredDataSection` is the first section while a copy is
   unhandled, and handled copies are quiet rows at the end of `DataSection` (see "Recovered data (Phase 15)").
@@ -226,7 +228,7 @@ because a calendar trigger takes one weekday. Every schedule and cancel clears a
 one shared instance is provided via `@Environment(\.healthService)` at the app
 root; the gated write/update/remove hooks live in `HealthWriteHooks` (Add Drink, Edit,
 Delete, and Log Again through `EventActions`, plan 0047). `removeAllSamples(of:)` is the bulk
-removal used only by Delete All Data: it returns the typed `HealthBulkRemoval`, ignores the Write to
+removal used only by Delete Data: it returns the typed `HealthBulkRemoval`, ignores the Write to
 Apple Health toggle, never requests authorization, and skips silently when Health is unavailable or
 not determined (warns only when write is denied while events carry a Health link, or when a delete
 fails; quick 261205-fjy)
@@ -284,7 +286,7 @@ fails; quick 261205-fjy)
   presents `OnboardingView` as a `.fullScreenCover(isPresented:onDismiss:)` when
   `@AppStorage("dp_onboarding_done")` is `false` at launch (or a UI test forces it), from the
   first frame. `onboardingDone` is still the **single source of truth** (ADR-0012): it is
-  write-only from explicit user action (`OnboardingView.onFinish` sets it, and Delete All Data clears
+  write-only from explicit user action (`OnboardingView.onFinish` sets it, and Delete Drinks and Profile clears
   it after its save, 15-05); a transient or empty `@Query` result never writes to it. The cover itself
   follows the shell's state, so `\.restartOnboarding` shows it again in the same session, with a new view
   model, Today selected and the entrance reset. The shell owns the first-run state: while the cover is
@@ -476,7 +478,8 @@ fails; quick 261205-fjy)
   `UIViewRepresentable` over `UICalendarView` (the one allowed UIKit wrapper on this screen,
   because SwiftUI's graphical `DatePicker` cannot mark dates), with `RiskLevel` decorations
   (`HistoryCalendarMarks`: small dot / medium dot / exclamation symbol) and the selected day's
-  section below it.
+  section below it. UIKit raises an exception for a day outside of `availableDateRange`, so `DecoratedCalendar` keeps the visible and the
+  selected day inside it, and `HistoryView` returns to today when the oldest drink of the shown days is deleted.
 - Modals: `.sheet(isPresented:)` for "create new" flows;
   `.sheet(item:)` for model-driven sheets.
 - Sheets own their dismiss via `@Environment(\.dismiss)`.
@@ -608,7 +611,7 @@ the test targets carried it).
   `v5ToV6` `MigrationStage`; do not edit any shipped snapshot in place.
 - **Store-open safety net**: `makeContainer` runs `StoreOpenCoordinator`; see "Store-open safety
   net (Phase 14)" below and [ADR-0017](decisions/0017-store-recovery-safety-net.md).
-- `clearRecoveredStores(root:)` and `clearPreMigrationBackups(root:)` are called by Delete All Data only
+- `clearRecoveredStores(root:)` and `clearPreMigrationBackups(root:)` are called by Delete Data only
   after the delete was saved, so a failed delete never discards a copy. Each returns `false` when the
   folder may still be there; a missing folder counts as removed. A state file that names a removed backup
   is no problem: the store opens, and the next migration makes a new backup.
@@ -735,7 +738,7 @@ REC-07 to REC-10). The original files are never opened: reading works on a scrat
   passes it on as `\.recoveredData` through `ShellEnvironment`. It reads the copies one after
   another off the main actor and keeps the records in memory only. It owns a running restore, so
   leaving the screen does not stop it. While one operation of a copy runs, it refuses every other
-  one. `suspend()` stops it for Delete All Data: nothing new starts, and it returns when nothing runs
+  one. `suspend()` stops it for Delete Data: nothing new starts, and it returns when nothing runs
   any more. A running read or restore ends first, and a running Health write ends at the next drink.
   `resume(dataWasDeleted:)` goes on afterwards; after a delete it forgets the old copies and lists what
   is left. While it is suspended, the screen of a copy is disabled.
@@ -757,9 +760,9 @@ REC-07 to REC-10). The original files are never opened: reading works on a scrat
   new screen of the copy opens. The state holds uuids only, and the write reads the drinks
   again. It goes through `HealthService.backfill`, which reuses an existing sample of the same drink, so
   Try Again makes no duplicate. A running write survives the end of the screen. Delete Recovered Data
-  waits for it, and Delete All Data stops it at the next drink.
+  waits for it, and Delete Data stops it at the next drink.
 - **UI tests**: `-dp_uitest_recovery` builds synthetic copies in a temporary folder. Under
-  `-dp_uitest` the model and Delete All Data always use that folder, never the one of the app.
+  `-dp_uitest` the model and Delete Data always use that folder, never the one of the app.
   `-dp_uitest_recovery_health_failure YES` lets the first write of the UI-test Health store fail.
 
 ### Record identity, singleton, de-dup (plan-0023 Phase A)

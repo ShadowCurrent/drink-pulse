@@ -474,8 +474,8 @@ WHO/DE/AU/UK/custom); physical mass (calories, future BAC) always uses **0.789 g
 
 ### Without a profile
 
-A profile may be absent while drinks exist, for example after a store recovery. After Delete All Data there is none
-either, until the user finishes the setup that follows. This is a complete state, not
+A profile may be absent while drinks exist, for example after a store recovery. After Delete Drinks and Profile there is none
+either (Delete Drinks Only keeps it), until the user finishes the setup that follows. This is a complete state, not
 loading and not an error (15 D-15 to D-18, REC-12 and REC-13):
 
 - Amounts are grams of pure alcohol at density 0.789 with one decimal. Every other unit depends on a guideline the
