@@ -294,3 +294,21 @@ The owner wants a panel in the middle of the screen with Cancel at the bottom. `
 - **Red:** 1 test ("The app confirms the delete"). **Green:** `DeleteAllDataUITests` 17 of 17 (iPhone 18 Pro simulator, iOS 27.3,
   2026-12-23). No new build warnings.
 - **Full suite:** the owner decided that this change does not need it. The decision for the close of the phase is separate.
+
+## Task 4, practice with synthetic data (2026-12-23)
+
+Simulator "DrinkPulse Rehearsal" (iPhone 18 Pro, iOS 27.3), Debug build, no launch arguments, empty store. A copy of the UI-test seed (6 drinks,
+one with an invalid volume, and a profile) was placed in `Library/Application Support/RecoveredStores/2026-11-09T10-00-00Z-0000000a/` with
+`default.store`, `-wal` and `-shm`, and without a manifest. The folder name and format work.
+
+| Step | Result |
+|------|--------|
+| Today | Card with 6 drinks |
+| First visit | New 5, Already in the App 0, Can't Be Restored 1 |
+| Restore | Added 5, Skipped 0, Profile Restored; the card is gone |
+| 2 drinks deleted in History, copy opened from Settings | New 2, Already in the App 3 |
+| Restore again | Added 2, Skipped 3 |
+| Next visit | New 0, Already in the App 5, no Restore button |
+
+After the restores `default.store` and `-wal` of the copy were byte-equal to the source; only `manifest.json` was added. The app was then
+installed again with an empty store. Not covered: a copy of an older schema (unit tests only) and the real copy.
