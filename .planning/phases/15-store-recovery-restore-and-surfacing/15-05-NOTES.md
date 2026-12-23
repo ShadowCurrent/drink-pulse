@@ -341,3 +341,20 @@ The owner agreed to use the physical iPhone for this rehearsal, with a separate 
 - `-dp_uitest` must not run in the real app: the seed removes its settings.
 
 Open: the owner does the rehearsal and gives the numbers. After that, delete the test app from the iPhone and the "DrinkPulse Rehearsal" simulator.
+
+## Task 4, real copy: PASS (2026-12-23)
+
+The owner did the rehearsal in "DP TEST" and confirmed that all numbers and screens are as expected.
+
+| Step | Expected, and confirmed by the owner |
+|---|---|
+| First visit | Drinks 218, New 218, Already in the App 0 |
+| Restore | Added 218, Skipped 0; the card is gone; History and profile look right |
+| 2 drinks deleted in History, copy opened from Settings | New 2, Already in the App 216 |
+| Second Restore | Added 2, Skipped 216 |
+
+- Counted by the agent in the store of the test app: 216 drinks after the deletion, 218 at the end. The copy's `default.store` and `-wal` were still byte-equal to the source.
+- A handled copy does not bring the card on Today back, also not after drinks are deleted. That is the design (D-07); it stays in Settings.
+- The owner also confirmed the open manual checks: the hero is still the focal point on Today with the card, and the three amounts match the hand calculation (19.7 g, 13.0 g, 12.6 g).
+- Removed: the test app with its data, the "DrinkPulse Rehearsal" simulator and all working copies. The App ID of the test app may still exist in the developer account.
+- The container on the Mac was not needed. Its deletion is still part of Task 5.
