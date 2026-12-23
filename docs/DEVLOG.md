@@ -7715,3 +7715,14 @@ screen changed. Two earlier result bundles were never finished by Xcode, so thos
 
 **Open:** full suite not run; recommended before the phase closes, because shared persistence code changed (owner decides). `uuid`s of repaired rows before
 sync is enabled (open-questions.md).
+
+## 2026-12-23 22:33 — AGENTS.md shortened by half
+
+**What:** owner request. AGENTS.md went from 699 to 300 lines. Rules repeated in several places are merged, the fixed reading order and the
+step-by-step checklist became a table and a list of conditions, and capital-letter emphasis is gone. Rules now say when they apply and why.
+
+**Decisions:** approvals, schema rules, privacy, coverage targets, the 300-line limit, commands and paths stay. Calculation details stay in
+`docs/domain.md` only; AGENTS.md keeps the traps and a pointer. Dropped: generic testing advice, the rule to write tests before or alongside the code
+(a regression test per bug and complete tests before a task is done remain), and a dead link to `08-BASELINE.md`.
+
+**Open:** run `/doctor prompt-audit` on the new file. No code changed, so no build or tests were run.
