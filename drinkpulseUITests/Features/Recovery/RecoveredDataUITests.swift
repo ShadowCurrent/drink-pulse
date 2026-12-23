@@ -4,12 +4,7 @@ import XCTest
 /// argument `-dp_uitest_recovery` writes into a temporary folder. The live store holds two of the
 /// drinks of a readable copy; the copy has three more and one that cannot be restored.
 @MainActor
-final class RecoveredDataUITests: XCTestCase {
-    var app: XCUIApplication!
-
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-    }
+final class RecoveredDataUITests: RecoveryUITestCase {
 
     func test_settings_restoreFromACopy_showsSummary_andLeavesAQuietRow() {
         launch(.readable)
@@ -137,24 +132,6 @@ final class RecoveredDataUITests: XCTestCase {
         XCTAssertTrue(bar.waitForNonExistence(timeout: 5), "Swiping down closes the save panel")
     }
 
-    enum Scenario: String {
-        case readable, unreadable, several, handled, empty
-    }
-
-    func launch(_ scenario: Scenario, extraArguments: [String] = []) {
-        app = XCUIApplication.dpMake()
-        app.launchArguments += extraArguments + [
-            "-dp_uitest", "YES", "-dp_onboarding_done", "YES", "-dp_uitest_recovery", scenario.rawValue,
-        ]
-        app.launch()
-    }
-
-    func openTab(_ name: String) {
-        let tab = app.dpTab(name)
-        XCTAssertTrue(tab.waitForExistence(timeout: 15), "\(name) tab should exist")
-        tab.tap()
-    }
-
     func openSettings() {
         openTab("Settings")
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
@@ -169,22 +146,7 @@ final class RecoveredDataUITests: XCTestCase {
     }
 
     func goBack() {
-        app.navigationBars["Recovered Data"].buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "Back leads to Settings")
-    }
-
-    func value(_ identifier: String) -> String? {
-        let row = app.descendants(matching: .any)[identifier].firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "\(identifier) should be on the screen")
-        return row.value as? String
-    }
-
-    @discardableResult
-    func scrolledTo(_ identifier: String) -> XCUIElement {
-        let element = app.descendants(matching: .any)[identifier].firstMatch
-        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp() }
-        XCTAssertTrue(element.isHittable, "\(identifier) should be reachable by scrolling")
-        return element
+        goBack(to: "Settings")
     }
 
     private func historyRow(_ text: String) -> XCUIElement {

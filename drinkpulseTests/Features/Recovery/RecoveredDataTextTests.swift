@@ -65,6 +65,27 @@ struct RecoveredDataTextTests {
         #expect(text.quietDetail(of: .unreadable, deletedAfter: nil) == nil)
     }
 
+    // MARK: - Card on Today
+
+    @Test func cardText_forOneCopy_oneWithoutDrinks_oneUnreadable_andSeveral() {
+        #expect(text.cardText(for: []) == nil)
+        let review = " from an earlier copy of your data. Review and restore "
+        #expect(text.cardText(for: [Self.readable(1)]) == "1 drink" + review + "it.")
+        #expect(text.cardText(for: [Self.readable(2)]) == "2 drinks" + review + "them.")
+        #expect(text.cardText(for: [Self.readable(12_345)]) == "12,345 drinks" + review + "them.")
+        #expect(text.cardText(for: [Self.readable(0)]) == "An earlier copy of your data. Review and restore it.")
+        #expect(
+            text.cardText(for: [.unreadable])
+                == "An earlier copy of your data can't be read. See what you can do with it."
+        )
+        #expect(
+            text.cardText(for: [Self.readable(1), .unreadable])
+                == "2 earlier copies of your data. Review them one by one."
+        )
+        let many = Array(repeating: RecoveredCopyContent.unreadable, count: 12_345)
+        #expect(text.cardText(for: many) == "12,345 earlier copies of your data. Review them one by one.")
+    }
+
     // MARK: - Dates
 
     @Test func spokenDateRange_saysTo_withFullMonths() {

@@ -45,6 +45,11 @@ nonisolated struct RecoveredDataText {
         }
     }
 
+    // MARK: - Card on Today
+
+    /// Nil without a copy.
+    func cardText(for contents: [RecoveredCopyContent]) -> String? { nil }
+
     // MARK: - Dates
 
     func dates(_ range: ClosedRange<Date>) -> RecoveredLine {
