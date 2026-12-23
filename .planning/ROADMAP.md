@@ -206,14 +206,14 @@ Plans:
   4. Settings without a user profile shows an explicit state instead of an endless spinner (OBS-C), and after a recovery or restore the onboarding flag and profile agree, with no guideline numbers computed from a profile the user did not set or restore.
   5. Delete All Data also removes recovery snapshots and pre-migration backups.
 **Owner decisions (discuss-phase)**: settled 2026-12-22 in `15-CONTEXT.md`: D4, D10, D11, D12 and D15 (D9 was settled in Phase 14).
-**Plans**: 2/5 plans executed
+**Plans**: 3/5 plans executed
 
 **Wave 1**
 - [x] 15-01-PLAN.md — Rehearsal on the owner's copy (blocking), then the reading layer: list, scratch copy, stable identity, crash guard, handled state; ADR 0018 Proposed (wave 1)
 - [x] 15-02-PLAN.md — No profile: grams, no limits, prompt and profile sheet on Today, Insights and Settings (wave 1; can run while 15-01 waits for the owner)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 15-03-PLAN.md — Restore by merging, recovered-data screen with every state, Settings section and quiet row, export, dismiss, delete (wave 2)
+- [x] 15-03-PLAN.md — Restore by merging, recovered-data screen with every state, Settings section and quiet row, export, dismiss, delete (wave 2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 15-04-PLAN.md — Card on Today, list of several copies, Apple Health question (wave 3)
@@ -280,7 +280,7 @@ Plans:
 | 12. Test foundation and error characterization | v1.5 | 6/6 | Complete    | 2026-12-11 |
 | 13. UI-test stabilization | v1.5 | 15/15 | Complete    | 2026-12-11 |
 | 14. Store recovery hardening: safety net | v1.5 | 5/5 | Complete    | 2026-12-20 |
-| 15. Store recovery: restore and surfacing | v1.5 | 2/5 | In Progress | - |
+| 15. Store recovery: restore and surfacing | v1.5 | 3/5 | In Progress | - |
 | 15.1. Automatic local backups | v1.5 | 0/TBD | Not started | - |
 | 16. Apple Health write reliability | v1.5 | 0/TBD | Not started | - |
 | 17. SchemaV6 consumption-date index | v1.5 | 0/TBD | Not started | - |

@@ -28,9 +28,9 @@ Requirements for this milestone. Each maps to a roadmap phase.
 - [x] **REC-06**: Recovery state is stored on disk and survives a killed process and a failed second open, so no recovery event is ever lost silently
 - [ ] **REC-07**: While recovered data exists that the user has not handled, a non-modal notice is shown (Dashboard card and a Settings section)
   - Clarification (Phase 15 D-07): after the data is handled, a quiet row with the deletion date stays in the Settings Data section until the 30-day expiry. A snapshot that opens and holds no data is not shown (D-09).
-- [ ] **REC-08**: User can preview a recovered snapshot before restoring it (number of drinks, date range, how many are new and how many already exist)
+- [x] **REC-08**: User can preview a recovered snapshot before restoring it (number of drinks, date range, how many are new and how many already exist)
 - [ ] **REC-09**: User can restore a recovered snapshot by merging it into current data (deduplicated by `uuid`, nothing overwritten) and sees a summary of what was restored and skipped
-- [ ] **REC-10**: User can export a recovered snapshot as a backup file
+- [x] **REC-10**: User can export a recovered snapshot as a backup file
 - [x] **REC-11**: A snapshot that contains data is never deleted automatically before the user has handled it; the retention rule is documented
 - [x] **REC-12**: Settings shows an explicit state instead of an endless spinner when no user profile exists (OBS-C)
 - [ ] **REC-13**: After a recovery or restore, the onboarding flag and the user profile are consistent (ADR-0012); guideline numbers are never silently computed from a profile the user did not set or restore (exact behaviour decided in discuss-phase, D4 and D11)
@@ -106,9 +106,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | REC-15 | Phase 14 | Complete |
 | REC-16 | Phase 14 | Complete |
 | REC-07 | Phase 15 | Pending |
-| REC-08 | Phase 15 | Pending |
+| REC-08 | Phase 15 | Complete |
 | REC-09 | Phase 15 | Pending |
-| REC-10 | Phase 15 | Pending |
+| REC-10 | Phase 15 | Complete |
 | REC-12 | Phase 15 | Complete |
 | REC-13 | Phase 15 | Pending |
 | REC-14 | Phase 15 | Pending |

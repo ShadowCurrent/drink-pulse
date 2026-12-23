@@ -5,16 +5,16 @@ milestone_name: Reliability Hardening
 current_phase: 15
 current_phase_name: "Store recovery: restore and surfacing"
 status: executing
-stopped_at: Completed 15-01-PLAN.md
-last_updated: "2026-12-22T21:05:51.605Z"
-last_activity: 2026-12-22
-last_activity_desc: Completed 15-01 (reading layer for recovered copies); wave 1 done, next is wave 2 (15-03)
-state_head: bb7185ee7a9fc3c9ec47621e0c608da588f596b2
+stopped_at: Completed 15-03-PLAN.md
+last_updated: "2026-12-23T00:26:15.418Z"
+last_activity: 2026-12-23
+last_activity_desc: Completed 15-03 (restore from Settings); wave 2 done, next is wave 3 (15-04)
+state_head: 944a4bd31a4fc78a6f900cd3931f58d24c999380
 progress:
   total_phases: 8
   completed_phases: 3
   total_plans: 31
-  completed_plans: 28
+  completed_plans: 29
   percent: 38
 ---
 
@@ -30,9 +30,9 @@ See: .planning/PROJECT.md (updated 2026-12-20)
 ## Current Position
 
 Phase: 15 (Store recovery: restore and surfacing) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 Status: Ready to execute
-Last activity: 2026-12-22 — Completed 15-01 (reading layer for recovered copies); wave 1 done, next is wave 2 (15-03)
+Last activity: 2026-12-23 — Completed 15-03 (restore from Settings); wave 2 done, next is wave 3 (15-04)
 
 Progress: [████░░░░░░] 38%
 
@@ -124,6 +124,7 @@ Progress: [████░░░░░░] 38%
 | Phase 14 P05 | 75min | 5 tasks | 21 files |
 | Phase 15 P02 | 47min | 4 tasks | 56 files |
 | Phase 15 P01 | 18min | 5 tasks | 24 files |
+| Phase 15 P03 | 126min | 4 tasks | 53 files |
 
 ## Accumulated Context
 
@@ -252,6 +253,9 @@ Recent decisions affecting future work:
 - [Phase 15]: 15-01: the owner accepted the content match for rows without a stored uuid only (RecoveredRecords.assignedIdentity); ADR 0018 stays Proposed until 15-05
 - [Phase 15]: D-21 and D-23 changed with the owner's approval (2026-12-22): no real recovered copy exists; 15-05 rehearses the full restore on the simulator with the pre-migration backup placed as a recovered copy; on the iPhone the owner checks only that the app works normally and shows no recovery card
 - [Phase 15]: The container copy stays with the owner until the acceptance in 15-05 and is then deleted (D-22)
+- [Phase 15]: 15-03: preview and restore share MergePlan.make; the restore plans again on fresh data, only inserts, saves once; the content match runs only for assignedIdentity (drinks and templates of the first schema)
+- [Phase 15]: 15-03: only a saved restore, a complete export or Dismiss marks a copy as handled; RecoveredDataModel lives in the shell and owns a running restore
+- [Phase 15]: 15-03: audit records of RecoveredDataUITests (accent on bordered buttons 3.64:1 Light, expected dynamicType failures) wait for the owner
 
 ### Pending Todos
 
@@ -370,8 +374,8 @@ Items acknowledged and deferred at milestone close, most recent first.
 
 ## Session Continuity
 
-Last session: 2026-12-22T21:05:51.401Z
-Stopped at: Completed 15-01-PLAN.md
+Last session: 2026-12-23T00:26:15.211Z
+Stopped at: Completed 15-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps

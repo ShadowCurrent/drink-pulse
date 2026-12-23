@@ -7527,3 +7527,26 @@ scratch copy into plain values, mark it as handled and delete it. No screen uses
 coverage of the new files, no compiler warnings. Full suite not run (proposed, owner decides).
 
 **Open:** the independent review of 15-01; the full-suite decision.
+
+## 2026-12-23 01:25 — A recovered copy can be restored from Settings (15-03)
+
+**What:** Settings shows a "Recovered Data" section while an unhandled copy exists. One pushed screen shows what the copy holds and how many
+drinks are new, restores by adding only what is missing, and then shows the real numbers. The copy can also be exported as a backup file,
+dismissed or deleted. A copy that cannot be read has its own screen without numbers and without a cause. A handled copy stays as a quiet row in
+the Data section until it is deleted. Rules in `docs/domain.md`, "Restore rule", structure in `docs/architecture.md`, "Recovered data".
+
+**Decisions:**
+- One function (`MergePlan.make`) gives the preview and the restore, and the restore runs it again on fresh data. Rejected: showing the numbers
+  of the preview in the summary, because the data can change in between.
+- The content match applies only to rows without a stored uuid, as the owner decided. It covers templates of the first schema too, as the plan says.
+- Only a saved restore, a complete export or Dismiss marks a copy as handled. For an unreadable copy "complete" means every store file.
+- The model lives in the shell, not in the screen, so a restore continues when the user leaves.
+- The accessibility audit found real defects, now fixed: secondary text without the app's own color, the red of the system on Delete (now
+  `dpDeniedText`), value rows that lost their identity when the text size changed, and an export icon that took width from large
+  text. The previews showed two disabled rows that looked enabled; fixed too. Rejected: a local tint for the accent labels (15-UI-SPEC forbids it).
+
+**Verification:** TDD for three tasks, red runs in `15-03-SUMMARY.md`. Scoped runs on the iPhone 18 Pro simulator are green: 160 unit tests in
+10 suites, 13 UI tests in `RecoveredDataUITests`, of which two audits are strict expected failures. New Domain files have 100 % line
+coverage. Synthetic data only. Full suite not run (proposed, owner decides).
+
+**Open:** the audit records and the contrast of the bordered buttons (open-questions.md); the independent review at the end of the phase.

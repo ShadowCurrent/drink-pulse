@@ -570,6 +570,25 @@ chart labelled, one value formatter). Spoken-output proof stays with the M5 devi
 **To resolve**: owner confirms D11-31 for this screen, decides on the tile title, and plans the accent task.
 
 
+## Accessibility findings of the recovered-data screen (15-03, 2026-12-23)
+
+**Question**: Does the owner accept the audit records of `RecoveredDataUITests`?
+
+**Current state**: simulator audit and pixel measurements; Accessibility Inspector and VoiceOver were not used.
+- "Try Again" and "Dismiss Recovered Data" on the unreadable screen (17 pt semibold accent label on the bordered fill): 3.64:1 in Light,
+  3.95:1 in Dark. Below the 4.5:1 target of the project. 15-UI-SPEC forbids a local tint. Belongs to the accent task above.
+- In Dark the accent pairs miss the target on "Save a Copy to Files" (3.63:1) and "Dismiss Recovered Data", the known limitation.
+- At the standard size the preview reports `dynamicType` on two footers and "Dismiss Recovered Data". The same footer has no finding on the
+  summary, where it stays visible, and none at AX5. Likely cause: the texts leave the viewport while the audit enlarges them. Strict expected
+  failure.
+- At AX5 on scrolled pages the audit reports `contrast` and `textClipped` without an element. Two runs of the same page differed. The
+  screenshots show no clipped text. Recorded as exemptions, only without an element and only on scrolled pages.
+- "Delete Recovered Data" uses `dpDeniedText` (4.58:1 on the bordered fill), while "Delete All Data" in Settings keeps the lighter red of the
+  system. The two reds differ.
+
+**To resolve**: owner confirms the records, decides whether "Delete All Data" takes the same red, and plans the accent task.
+
+
 ## Report the cancelled-swipe Back button bug to Apple
 
 **Question**: Should the iOS 27 framework bug behind the Add Drink step 2 fix be filed with Feedback Assistant?

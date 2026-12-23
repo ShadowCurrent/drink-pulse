@@ -2,7 +2,7 @@
 
 _Update this file at the end of every session._
 
-## Phase 15 in progress: restore and surfacing (2026-12-22)
+## Phase 15 in progress: restore and surfacing (2026-12-23)
 
 Five plans in four waves in `.planning/phases/15-store-recovery-restore-and-surfacing/`; decisions in `15-CONTEXT.md`, measured
 facts in `15-RESEARCH.md`. Executed by gsd-executor subagents (owner, 2026-12-22).
@@ -11,11 +11,14 @@ facts in `15-RESEARCH.md`. Executed by gsd-executor subagents (owner, 2026-12-22
   `docs/domain.md`, results in `15-02-SUMMARY.md`. Local commits, not pushed.
 - **Done: 15-01 (reading layer).** The app can list, read, mark as handled and delete a recovered copy; no screen uses it yet. ADR 0018 is
   Proposed. Results in `15-01-SUMMARY.md`. Local commits, not pushed. **Wave 1 is complete.**
-- **Next: wave 2, 15-03** (restore by merging, recovered-data screen). The content match is accepted for rows without a stored uuid only
-  (`RecoveredRecords.assignedIdentity`).
+- **Done: 15-03 (restore from Settings).** Preview, additive restore, summary, export, dismiss and delete of a recovered copy, and the screen of
+  a copy that cannot be read. Rules in `docs/domain.md` ("Restore rule"), results in `15-03-SUMMARY.md`. Local commits, not pushed. **Wave 2 is
+  complete.**
+- **Next: wave 3, 15-04** (card on Today, list of several copies, Apple Health question).
 - **Changed with the owner's approval (D-21, D-23):** no real recovered copy exists. In 15-05 the full restore is rehearsed on the simulator
   with the pre-migration backup placed as a recovered copy. On the iPhone there is nothing to restore; the owner checks there only that the
   app works normally and shows no recovery card. The container copy stays with the owner until the acceptance in 15-05, then it is deleted (D-22).
+- Owner: look at the preview, summary and unreadable screens (`-dp_uitest_recovery readable` or `unreadable`, with `-dp_uitest YES`).
 - Owner: look at Today, Insights and Settings without a profile; check 19.7 g, 13.0 g and 12.6 g by hand; decide the audit findings
   (open-questions.md) and the full-suite run (recommended: many test classes and a shared Domain type changed).
 
