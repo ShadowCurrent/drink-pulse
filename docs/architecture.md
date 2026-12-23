@@ -175,8 +175,8 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   (menu) at standard sizes, and Add / Edit Drink's `ServingOptionRow` pushing `ServingOptionList`
   (brand colours) at accessibility sizes. The guideline row is a `NavigationLink` to the app's own list
   (`GuidelineSelectionView`, like Edit Drink's type list): the list a `.navigationLink` picker
-  pushes keeps the system greys and does not take the brand background. The Delete Data… row is `DeleteAllDataSection`: a
-  `confirmationDialog` asks for a `DeleteAllData.Scope` (`.drinks` keeps the profile and the onboarding flag, `.everything` does not; ADR-0020). Its logic lives in the
+  pushes keeps the system greys and does not take the brand background. The Delete Data… row is `DeleteAllDataSection`:
+  an alert asks for a `DeleteAllData.Scope` (`.drinks` keeps the profile and the onboarding flag, `.everything` does not; ADR-0020). Its logic lives in the
   feature-local `DeleteAllData` helper, called by the view with the view's context like
   `EventActions`. The order is a safety property (ADR-0018): suspend the recovery model, pause all
   writes to Apple Health (`HealthService.suspendWrites()`), save earlier changes, Health samples, then one do/catch that deletes drinks, templates and, for `.everything`, every profile per object

@@ -13,7 +13,7 @@ wants an empty history then has to set up the profile a second time. The owner a
 
 ## Decision
 
-1. The Settings row "Delete Data…" asks what to delete:
+1. The Settings row "Delete Data…" asks in an alert with both options and a Cancel button:
 
    | | Delete Drinks Only | Delete Drinks and Profile |
    |---|---|---|
@@ -40,14 +40,16 @@ wants an empty history then has to set up the profile a second time. The owner a
 ### Negative / trade-offs
 - The user stays in the running app after the first option, so every screen must work when its drinks
   disappear. History and Insights return to today when the last drink is gone.
-- On the iPhone the system shows the question as a popover without a Cancel button. A tap next to it cancels.
+- Apple's Human Interface Guidelines prefer an action sheet for a choice like this one.
+- At the largest text size Cancel is below the visible part of the alert, and the user has to scroll the buttons.
 - No message confirms the first option.
 
 ### Alternatives considered
 - **Two rows in Settings** — rejected by the owner: easy to mix up.
 - **An own screen like "Transfer or Reset iPhone"** — rejected by the owner: too much for two options.
-- **An alert** — rejected: Apple's Human Interface Guidelines use an action sheet for a choice between
-  options of an action that the user started.
+- **An action sheet (`confirmationDialog`)** — built first, then replaced by the owner on 2026-12-23. On the
+  iPhone the system shows it as a popover without a Cancel button. Nothing can be restored after this delete,
+  so a visible Cancel matters more here than the guideline.
 - **Keep the copies and backups with the first option** — rejected, see decision 3.
 
 Related: ADR-0012 (onboarding authority), ADR-0018 (restore policy and the missing profile).

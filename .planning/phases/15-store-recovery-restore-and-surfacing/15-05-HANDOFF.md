@@ -18,7 +18,8 @@ Written 2026-12-23, when the owner paused the work. Delete this file when 15-05 
 4. Today with the card in Light and Dark, is the hero still the focal point: the arguments of 3, also `several`. With
    `-dp_health_write_enabled YES` the Apple Health question shows after a restore.
 5. Delete Data… in Settings, with the arguments of 3 and `-dp_health_write_enabled YES`, on the simulator only:
-   - The question and its text, in Light and Dark and at a large text size. No Cancel button is visible; a tap next to the question cancels.
+   - The question and its text, in Light and Dark and at a large text size. Cancel is below both options; at the largest size
+     you reach it by scrolling the buttons.
    - Delete Drinks Only: you stay in Settings, the profile is there, History is empty, no card on Today. No message confirms it: is that fine?
    - Delete Drinks and Profile: setup starts.
    - The text table in `15-05-DELETE-SCOPE.md` (progress, failure and the three alerts about what remains).

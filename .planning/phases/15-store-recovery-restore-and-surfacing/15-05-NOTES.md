@@ -273,3 +273,15 @@ No new build warnings, no file over 300 lines.
 `3d3f2888`, there with "Calories" only. Entry in `15-05-HANDOFF.md`, section 4.
 
 **Full suite:** not run. Recommended; the owner decides.
+
+### The question is an alert now (owner, 2026-12-23, after the review)
+
+The owner wants a panel in the middle of the screen with Cancel at the bottom. `confirmationDialog` cannot show that on the iPhone, so
+`DeleteAllDataSection` uses `.alert` with the same texts and options. This replaces the paragraph "Dialog" above and the dialog in
+`15-05-DELETE-SCOPE.md`. The logic of the delete did not change.
+
+- **Source:** the HIG prefers an action sheet for such a choice (Alerts, iOS), and also asks for a visible Cancel button in an alert with a
+  destructive action (Alerts, Buttons). The owner decided for the visible Cancel.
+- **Red, then green:** 2 of 2 tests red ("The question is an alert"); then `DeleteAllDataUITests` 17 of 17.
+- **Seen in screenshots, Light and Dark:** title, whole text, both options and Cancel. At AX5 the text and the buttons scroll separately. When the
+  alert opens, "Delete Drinks and Profile" is cut after "Delete Drinks and", and Cancel is below it. Scrolling the buttons shows both.

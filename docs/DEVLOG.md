@@ -7638,3 +7638,13 @@ option.
 full suite was not run (recommended, owner decides).
 
 **Open:** acceptance of ADR 0020; the red AX5 contrast audit of Today without a profile (red before this work too); tasks 4 and 5 of 15-05.
+
+## 2026-12-23 16:45 — The question of Delete Data… is an alert (15-05)
+
+**What and why:** the owner wants a panel in the middle of the screen with Cancel at the bottom. On the iPhone the system shows a
+`confirmationDialog` as a popover without Cancel, and nothing can be restored after this delete. The texts, the options and the delete itself
+did not change. This changes the decision in the entry above. ADR 0020 is updated (still Proposed).
+
+**Trade-off:** the HIG prefers an action sheet for a choice between options. At the largest text size Cancel is reached by scrolling the buttons.
+
+**Verification:** two UI tests red, then `DeleteAllDataUITests` green, screenshots in Light, Dark and AX5. The full suite was not run.
