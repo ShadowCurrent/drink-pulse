@@ -583,10 +583,12 @@ chart labelled, one value formatter). Spoken-output proof stays with the M5 devi
   failure.
 - At AX5 on scrolled pages the audit reports `contrast` and `textClipped` without an element. Two runs of the same page differed. The
   screenshots show no clipped text. Recorded as exemptions, only without an element and only on scrolled pages.
-- "Delete Recovered Data" uses `dpDeniedText` (4.58:1 on the bordered fill), while "Delete All Data" in Settings keeps the lighter red of the
-  system. The two reds differ.
 
-**To resolve**: owner confirms the records, decides whether "Delete All Data" takes the same red, and plans the accent task.
+**Resolved 2026-12-23:** "Delete All Data" uses the same red as "Delete Recovered Data" (`DestructiveLabel`). The accent contrast is a todo
+(`.planning/todos/pending/2026-12-23-raise-accent-colored-button-labels-to-the-4-5-1-contrast-tar.md`), not work of Phase 15. The content
+match covers drinks and templates of the first schema only, and its limit is accepted (`docs/domain.md`, "Restore rule").
+
+**To resolve**: owner confirms the audit records (`dynamicType`, findings without an element at AX5).
 
 
 ## Report the cancelled-swipe Back button bug to Apple
