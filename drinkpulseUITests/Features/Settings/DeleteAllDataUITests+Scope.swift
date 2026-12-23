@@ -93,14 +93,19 @@ extension DeleteAllDataUITests {
         XCTAssertTrue(app.historyCalendar.isHittable)
     }
 
-    /// On the iPhone the question is a popover without a Cancel button of its own, and a tap outside
-    /// cancels. The tap lands far above it.
+    /// Nothing can be restored after a delete, so the question is an alert with a visible Cancel
+    /// button below both options.
     func test_cancel_deletesNothing() {
         launch()
         scrollToDeleteAll().tap()
-        XCTAssertTrue(option(.drinks).waitForExistence(timeout: 5))
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
-        XCTAssertTrue(option(.drinks).waitForNonExistence(timeout: 5), "A tap outside closes the question")
+        let question = app.alerts["Delete Data?"]
+        XCTAssertTrue(question.waitForExistence(timeout: 5), "The question is an alert")
+        let cancel = question.buttons["Cancel"]
+        XCTAssertTrue(cancel.isHittable)
+        XCTAssertGreaterThanOrEqual(cancel.frame.minY, option(.drinks).frame.maxY)
+        XCTAssertGreaterThanOrEqual(cancel.frame.minY, option(.everything).frame.maxY)
+        cancel.tap()
+        XCTAssertTrue(question.waitForNonExistence(timeout: 5), "Cancel closes the question")
 
         assertStaysInSettings()
         assertProfileIsKept()

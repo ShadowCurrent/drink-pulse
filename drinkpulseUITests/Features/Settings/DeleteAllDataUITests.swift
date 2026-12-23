@@ -18,7 +18,7 @@ final class DeleteAllDataUITests: XCTestCase {
                                     "The version footer must sit below the Delete Data row")
 
         delete.tap()
-        XCTAssertTrue(app.staticTexts["Delete Data?"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.alerts["Delete Data?"].waitForExistence(timeout: 5))
         XCTAssertEqual(option(.drinks).label, "Delete Drinks Only")
         XCTAssertEqual(option(.everything).label, "Delete Drinks and Profile")
         let message = "Both options permanently delete all drinks, templates, and recovered and backup copies kept in "

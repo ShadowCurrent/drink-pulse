@@ -4,8 +4,9 @@ import SwiftData
 /// Text-only destructive button in its own section (FINDINGS trade-off 6); the version
 /// footer closes the screen (D0043-5). The delete logic lives in `DeleteAllData`.
 ///
-/// The user chooses the scope in an action sheet (HIG Action sheets: choices related to an intentional
-/// action). After one alert when something remains, `everything` leads to onboarding (15 D-19) and
+/// The user chooses the scope in an alert. The HIG prefers an action sheet for such a choice, but on the
+/// iPhone the system shows that one as a popover without a Cancel button, and nothing can be restored
+/// after this delete (owner's decision, ADR-0020). After one alert when something remains, `everything` leads to onboarding (15 D-19) and
 /// `drinks` leaves the user here.
 struct DeleteAllDataSection: View {
     @Environment(\.modelContext) private var modelContext
@@ -30,10 +31,9 @@ struct DeleteAllDataSection: View {
                 DestructiveLabel(title: String(localized: "settings.data.deleteAll"))
             }
             .disabled(isDeleting)
-            .confirmationDialog(
+            .alert(
                 String(localized: "settings.data.deleteAll.title"),
-                isPresented: $showConfirm,
-                titleVisibility: .visible
+                isPresented: $showConfirm
             ) {
                 Button(String(localized: "settings.data.deleteAll.drinks"), role: .destructive) {
                     confirmDelete(.drinks)
