@@ -1,0 +1,202 @@
+# Phase 15 Plan 05: executor notes for Tasks 1 to 3
+
+Record of the executor, input for `15-05-SUMMARY.md`. The plan is **not** complete: the independent review, Task 4 (rehearsal with real
+data) and Task 5 (owner's acceptance) are open. REC-13 and REC-14 are not ticked.
+
+- Work: 2026-12-23, 07:59 to about 09:15 UTC. Tasks 1, 2 and 3 of 5.
+- `plan_head_before`: `3644a865d6727c30e9842ae9b67573667ae16692` (ledger file `gsd-plan-head-before-15-05` in the git folder).
+- Realized diff before this file: 145 261 characters, about 36 300 tokens (characters / 4). Estimate for all five tasks: 80 000.
+
+## Commits
+
+| Commit | Content |
+|--------|---------|
+| `b9aac7af` test(15-05) | Task 1, failing tests with the new signatures and the old behaviour |
+| `5aae42c6` test(15-05) | Task 2, failing UI tests, and unit tests for a deleted profile |
+| `924ae925` feat(15-05) | Tasks 1 and 2 together: with Task 1 alone the app would show no onboarding after a delete |
+| `e4bfcb15` docs(15-05) | Task 3, ADR 0018 accepted, living docs |
+| docs(15-05), this commit | These notes, two more entries for the owner |
+
+## Red evidence
+
+All xcresult bundles named here are temporary files in the scratchpad of the session (`xcr/`), not in the repo.
+
+| Run | Result | Bundle |
+|-----|--------|--------|
+| Task 1 | 140 tests, 117 passed, **23 failed**, all on assertions. Xcode counts each parameter value: 169, 140 passed, 29 failed | `task1-red` |
+| Task 2, unit | 5 tests, 2 passed, **3 failed** on assertions (`isRemoved`, Today, Insights) | `task2-unit-red` |
+| Task 2, UI (with 10 unit tests) | 20 tests, 12 passed, **8 failed**, all UI and all on assertions: 5 x "Setup should start again", the new confirmation text, "Some Copies Remain", "Some Data Remains" | `task2-ui-red` |
+
+- Failed in Task 1: `run_removesEverything_onRealFiles` (the tracer), `run_deletesEveryProfile`, `run_commitsTheDelete_visibleToASecondContext`,
+  `run_clearsCopies_backups_andFlag_onlyAfterTheSave`, `run_callsTheFlagBeforeTheFolders`, `run_succeeds_withoutAnyData`,
+  `run_reportsCopiesRemain_whenAFolderCannotBeRemoved`, `run_reportsHealthAndCopies_whenBothRemain`, `run_removesTheRest_onTheSecondRun`,
+  `run_waitsForARunningRead`, `run_waitsForARunningRestore`, `run_leavesNoSample_ofAHealthWriteThatWasRunning`,
+  `model_startsNoReadOrRestore_whileSuspended`, `model_isUsableAgain_afterAFailedDelete`, `start_waitsForTheEndOfASuspension`,
+  `resume_afterADelete_knowsOnlyTheCopiesThatRemain`, `suspend_endsAHealthWriteAtTheNextDrink_andKeepsTheRestForTryAgain`,
+  `clear_removesTheFolder`, `clear_neverTouchesTheParentFolder`, `clear_reportsFailure_whenAFileCannotBeRemoved`,
+  `clear_reportsFailure_withoutALocation`, `open_succeeds_afterTheBackupsWereCleared`, `sweep_goesOn_whenOneFolderCannotBeRemoved`.
+- **Weaker red:** `amounts_areShownAsWithoutAProfile_onceItIsDeleted` and
+  `settingsBinding_keepsTheLastValue_andWritesNothing_onceTheProfileIsDeleted` failed by a trap of SwiftData and not on an assertion. The trap
+  is the bug they pin, and there is no other way to see it.
+- The UI red ran with the guards for a deleted profile already in the working tree. Without them the app ended and hid the assertions.
+- Tests that were green from the start, because the old code already did it: `run_restoresProfile_whenSaveThrows`,
+  `run_doesNotTouchFlag_orCopies_whenSaveThrows`, `clear_isSuccess_forAMissingFolder`, `test_deleteAll_storeFailure_showsErrorAlert_andKeepsHistory`,
+  `test_deleteAll_usesTheRedOfTheApp`.
+
+## Verification
+
+iPhone 18 Pro simulator, iOS 27.3. One UI class per run. No full suite, no iPhone.
+
+| Check | Result | Bundle |
+|-------|--------|--------|
+| Gate Task 1 (4 suites) | exit 0, 122 tests, 0 failed | `task1-gate` |
+| Gate Task 2, `DeleteAllDataUITests` | exit 0, 10 tests, 0 failed | `task2-ui-green1` |
+| Gate Task 2, `OnboardingAuthorityUITests` | exit 0, 1 test, 0 failed; the file is unchanged | `ui-OnboardingAuthorityUITests` |
+| `SettingsUITests` | exit 0, 9 tests, 0 failed | `ui-SettingsUITests` |
+| `RecoveredDataUITests` | exit 0, 12 tests: 10 passed, 2 expected failures (the strict ones of 15-03, not new) | `ui-RecoveredDataUITests` |
+| 13 more unit suites (Today, Insights, History, profile, loader, detached drink) | exit 0, 290 tests, 0 failed | `task2-units` |
+| Gate Task 3, first run | **exit 1**. Not a failure, see below | none |
+| Gate Task 3, two more runs without a change | exit 0, exit 0 | none |
+| Gate Task 3 after touching one source file | **exit 1**, one match | none |
+| Build of all targets into an empty folder | exit 0. No warning in the app and the unit tests | none |
+| Swift files over 300 lines | 0 (`RootShellView.swift`: 276) | none |
+
+- The only match of the gate: `appintentsmetadataprocessor[...] warning: Metadata extraction skipped, no AppIntents.framework dependency found`.
+  It appears whenever something is compiled. The output of the first run was not kept; the run after the touch shows this line and no other.
+- The build into an empty folder also shows the 13 known warnings in `HistorySegmentBarFitUITests.swift` (deferred since 15-02).
+
+### Coverage
+
+| File | Lines | Target |
+|------|-------|--------|
+| `DeleteAllData.swift` | 100 % (47/47) | 90 % |
+| `StoreBootstrap`: `clearRecoveredStores`, `clearPreMigrationBackups`, `removeFolder` | 100 % | 100 % |
+| `RecoveredDataModel.swift`; `suspend()`, `resume(dataWasDeleted:)` | 94.74 %; 100 % | 90 % |
+| `+Actions`, `+Health`, `+Files` | 100 %, 100 %, 98.65 % | 90 % |
+| `UserProfile+Removed`, `AlcoholDisplay`, `UserProfile+TouchingBinding` | 100 % | 100 % |
+
+`RecoveredScratch.swift` shows 93.10 % in the Task 1 gate, because the test of its last branch is in `RecoveredCopyLoaderTests`, which ran in the
+other run. The two numbers were not merged.
+
+### Checks with temporary code (removed again)
+
+- **Store on disk.** The UI tests use a store in memory. For one run `UITestSeed` used a new store file in the temporary folder, the dataset
+  with 60 drinks, and every tab was opened first. 3 tests passed (`task2-ondisk`): second onboarding, Health failure, store failure. No trap.
+- **AX5.** Screenshots at the largest size of the confirmation, "Couldn't Delete All Data", "Some Copies Remain" and "Some Data Remains"
+  (`ax5`): every text can be scrolled to its last word, nothing is cut, the buttons stay on screen and can be tapped. The Health alert
+  (unchanged text) was not photographed. No accessibility audit ran on the alerts.
+
+## Acceptance criteria
+
+| Criterion | Result |
+|-----------|--------|
+| Task 1: `biologicalSex = .male` in `DeleteAllData.swift` == 0 | 0 |
+| Task 1: `clearPreMigrationBackups` in `StoreBootstrap.swift` >= 1 | 1 |
+| Task 1: all tests of the behavior list exist and pass, also `isDetached_isTrue_afterDeleteAllData` | yes |
+| Task 2: all UI tests of the behavior list exist and pass | yes |
+| Task 2: `Setup starts again` in the catalog >= 1 | 1 |
+| Task 2: `restartOnboarding` in `ShellEnvironment.swift` >= 1 | 2 |
+| Task 2: `test_midSessionProfileDeletion_staysOnRootShell_doesNotResetToOnboarding` passes unchanged | yes |
+| Task 2: `SettingsUITests` passes in its own run | yes, no test changed |
+| Task 3: `Accepted` in ADR 0018 >= 1 | 1 |
+| Task 3: `in the future` in `docs/architecture.md` == 0 | 0 |
+| Task 3: coverage | met, table above |
+| Task 3: review findings in the SUMMARY | **open**, the orchestrator runs the review |
+
+## Must-have truths
+
+| Truth | Proof |
+|-------|-------|
+| Removes drinks, templates, every profile, copies and backups | `run_removesEverything_onRealFiles`, `run_deletesEveryProfile`, `test_deleteAll_removesARecoveredCopy` |
+| Onboarding from the start, new profile in the same session | `test_secondOnboarding_startsFresh_andLeadsToAnEmptyToday` |
+| Never resets the profile to assumed values | `run_deletesEveryProfile`; the second setup has no sex chosen in advance |
+| Flag and folders only after the save; a failed delete changes no app data and shows no onboarding | `run_clearsCopies_backups_andFlag_onlyAfterTheSave`, `run_doesNotTouchFlag_orCopies_whenSaveThrows`, `run_restoresProfile_whenSaveThrows`, `test_deleteAll_storeFailure_...` |
+| Exactly one alert when something remains, none otherwise, then onboarding | the UI tests for Health, copies and both, and `test_deleteAll_confirm_startsOnboarding_withoutAnotherAlert` |
+| Rehearsal and deletion of the container copy (D-21, D-22) | **open**, Tasks 4 and 5 |
+| E10 loading: the button is disabled while the delete runs | code only (`.disabled(isDeleting)`, unchanged); **no test** |
+| E10 error text | seen in the AX5 screenshot; the UI test checks the title of the alert, not the text |
+| E10 partial: one alert names what remains | the three UI tests |
+| REC-14/empty | `run_succeeds_withoutAnyData` (unit). No UI test without a profile |
+| REC-14/idempotency | `run_removesTheRest_onTheSecondRun`, `clear_isSuccess_forAMissingFolder` |
+| REC-14/ordering | `run_callsTheFlagBeforeTheFolders`, `run_clearsCopies_...`, the two "waits" tests |
+| REC-14/concurrency | `run_waitsForARunningRead`, `run_waitsForARunningRestore`, `model_startsNoReadOrRestore_whileSuspended`, `start_waitsForTheEndOfASuspension` |
+| REC-14/adjacency | `clear_neverTouchesTheParentFolder`, `run_removesEverything_onRealFiles` (store and state file stay), `open_succeeds_afterTheBackupsWereCleared` |
+| E10 overflow at AX5 (backstop) | screenshots above |
+| E10 long text: audit and AX5 (backstop) | AX5 by screenshots; **no audit of the alerts** |
+
+## Prohibitions
+
+- **Never say that everything was deleted when something remains.** The outcome carries both facts and each combination has its own text. A
+  temporary recovery folder that cannot be removed also counts as "copies remain", and so does an unknown folder location. **One gap:** a
+  backup file that an older build left in the temporary folder is not removed and not named (question 1 below).
+- **Never set the flag back from an empty query or a failed read.** The only writer is `didSave`, after the save.
+  `OnboardingAuthorityUITests` is unchanged and green.
+
+## Decisions made during the work
+
+- **A Health write that still runs.** After the restore (15-04) it goes on when its screen is closed. Delete All Data asks it to stop at the next
+  drink and waits for that drink, and only then removes the samples. So no sample is written after the removal
+  (`run_leavesNoSample_ofAHealthWriteThatWasRunning`). If the delete then fails, the rest stays available with Try Again, and nothing is announced.
+- **What waits.** Every operation counts from its tap to its end, so a restore that was tapped and has not started to write is covered too.
+- **Open screens after the delete.** Reachable today only through a tap on the weekly summary, because a pushed screen hides the tab bar. The open
+  copy and the list under it close, and the Today card is gone (`test_deleteAll_closesTheOpenScreensOfTheCopies`). While the delete runs, the
+  screen of a copy is disabled.
+- **The cover from the alert's OK button appears reliably**, so the alternative in Task 2 step 6 was not needed.
+
+## Deviations
+
+1. **[Rule 1 - Bug, caused by this change] A deleted profile ended the app.** Views are rendered once more before their query has the new
+   result, and SwiftData traps when they read the deleted profile. Seen on Today and in a Settings picker. New `UserProfile+Removed.swift`
+   (`isRemoved`, `ifNotRemoved`), used where a view, a view model or a Settings binding reads the profile: 14 files in Today, Insights, History,
+   Add Drink, Settings and `AlcoholDisplay`. None of them is in the plan's file list. No calculation changed; `AlcoholDisplay` treats a deleted
+   profile like no profile. Commit `924ae925`.
+2. **`resume(dataWasDeleted:)` instead of `resume()`.** After a delete the model must forget what it knew about a copy that could not be removed.
+3. **`RecoveredScratch.sweep` and `remove` return a result**, so that "copies remain" is true for them as well.
+4. **One UI test moved.** `test_deleteAllData_removesTheRowOfTheCopy` (`RecoveredDataUITests`) is replaced by the stronger
+   `test_deleteAll_removesARecoveredCopy` in `DeleteAllDataUITests`.
+5. **More tests than planned**, for the cases in "Decisions", and a new file `RecoveredDataModelTests+Suspend.swift` (file size).
+6. **Download Container.** The plan wants its unverified location kept in `open-questions.md` "with the answer found in 15-01". That file has no
+   such item, and `15-01-SUMMARY.md` records no location. Nothing was added.
+7. **ADR index:** `docs/decisions/README.md` has no list of records, so it was not changed.
+8. `REQUIREMENTS.md`, `STATE.md`, `ROADMAP.md`, `current-focus.md` and `DEVLOG.md` were not edited (instruction of the orchestrator).
+
+## Threat mitigations
+
+| Threat | State |
+|--------|-------|
+| T-15-19 copies left after the delete | mitigated for both folders and the temporary recovery folders, on real files; open: question 1 |
+| T-15-20 data removed although the delete failed | mitigated and tested. Samples in Apple Health may already be gone, as before |
+| T-15-21 a running restore writes after the delete | mitigated and tested, also for a Health write |
+| T-15-22 real data in the rehearsal | not part of Tasks 1 to 3. Only synthetic data was used |
+| T-15-23 wrong folder deleted | mitigated: no default values for the folders, temporary folders under `-dp_uitest`, the parent is tested |
+| T-15-SC package installs | none |
+
+No new network call, no new log with personal data (counts, flags and error types only), no schema change.
+
+## Not verified
+
+- Anything on an iPhone, with real data, with VoiceOver or with the Accessibility Inspector.
+- Real Apple Health: tests use the UI-test store and fakes.
+- Edit Drink left open in History while the delete runs (only reachable through a weekly summary tap).
+- The button being disabled during a slow delete.
+
+## Findings outside of this plan
+
+In `deferred-items.md`: the backfill that the Health switch in Settings starts is not stopped by the delete, and a drink logged during the Health
+removal could leave its sample. Both were read in the code and not reproduced.
+
+## Questions for the owner
+
+1. Should Delete All Data also remove `drinkpulse-backup-*.json` files that an older build left in the temporary folder? They hold the full
+   history. One was seen on the owner's iPhone on 2026-12-19. Recommended: yes, before Task 5.
+2. Should the Health backfill of the Settings switch get the same stop as the recovery model?
+3. Full suite: recommended, because the change touches `Domain/`, more than three test classes and all four tabs. Not started.
+
+## Apple sources
+
+Xcode MCP DocumentationSearch, 2026-12-23, iOS 27: `alert(_:isPresented:presenting:actions:message:)`, `alert(_:isPresented:actions:message:)`,
+`alert(_:item:actions:)` (changes of the data after the presentation are ignored), `fullScreenCover(isPresented:onDismiss:content:)`,
+`fileExporter(isPresented:document:...)`, `withCheckedContinuation`, `FileManager.removeItem(at:)`, `CocoaError`, `ModelContext.delete(_:)`,
+`ModelContext.rollback()`, `autosaveEnabled`, `PersistentModel.modelContext`, `PersistentIdentifier.isTemporary` (temporary until the first `save()`).
+From the plan (2026-12-22): `UserDefaults.argumentDomain`, HIG Alerts. The trap when a deleted profile is read is measured on iOS 27.3 and not
+documented.
