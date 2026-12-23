@@ -48,7 +48,15 @@ nonisolated struct RecoveredDataText {
     // MARK: - Card on Today
 
     /// Nil without a copy.
-    func cardText(for contents: [RecoveredCopyContent]) -> String? { nil }
+    func cardText(for contents: [RecoveredCopyContent]) -> String? {
+        guard let content = contents.first else { return nil }
+        guard contents.count == 1 else {
+            return String(localized: "recovered.card.several \(contents.count)", locale: locale)
+        }
+        guard case .readable(let records) = content else { return String(localized: "recovered.card.unreadable") }
+        guard !records.events.isEmpty else { return String(localized: "recovered.card.noDrinks") }
+        return String(localized: "recovered.card.drinks \(records.events.count)", locale: locale)
+    }
 
     // MARK: - Dates
 

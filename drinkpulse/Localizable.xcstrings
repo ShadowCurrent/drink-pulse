@@ -3135,6 +3135,62 @@
         }
       }
     },
+    "recovered.card.drinks %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld drink from an earlier copy of your data. Review and restore it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld drinks from an earlier copy of your data. Review and restore them."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "recovered.card.noDrinks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An earlier copy of your data. Review and restore it."
+          }
+        }
+      }
+    },
+    "recovered.card.several %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld earlier copies of your data. Review them one by one."
+          }
+        }
+      }
+    },
+    "recovered.card.unreadable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An earlier copy of your data can't be read. See what you can do with it."
+          }
+        }
+      }
+    },
     "recovered.dates.shown %@ %@" : {
       "extractionState" : "manual",
       "localizations" : {

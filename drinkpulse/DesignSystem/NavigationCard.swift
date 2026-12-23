@@ -9,41 +9,64 @@ import SwiftUI
 /// - one accessibility element (the system adds the button trait); the caller sets the
 ///   identifier and, where needed, an accessibility label on its rows.
 /// A `NavigationLink` needs a `NavigationStack` above it.
-struct NavigationCard<Destination: View, Content: View>: View {
-    let title: LocalizedStringKey
-    @ViewBuilder let destination: () -> Destination
-    @ViewBuilder let content: () -> Content
+struct NavigationCard<Value: Hashable, Destination: View, Content: View>: View {
+    private enum Target {
+        case destination(() -> Destination)
+        case value(Value)
+    }
 
+    private let title: LocalizedStringKey
+    private let target: Target
+    private let content: () -> Content
+
+    /// Opens a view that belongs to the card.
     init(
         _ title: LocalizedStringKey,
         @ViewBuilder destination: @escaping () -> Destination,
         @ViewBuilder content: @escaping () -> Content
-    ) {
+    ) where Value == Never {
         self.title = title
-        self.destination = destination
+        target = .destination(destination)
+        self.content = content
+    }
+
+    /// Pushes a value, for a card that can go away while its screen is open. The matching
+    /// `navigationDestination(for:)` must stand outside of the card.
+    init(
+        _ title: LocalizedStringKey, value: Value, @ViewBuilder content: @escaping () -> Content
+    ) where Destination == Never {
+        self.title = title
+        target = .value(value)
         self.content = content
     }
 
     var body: some View {
-        NavigationLink {
-            destination()
-        } label: {
-            GroupBox {
-                content()
-            } label: {
-                HStack {
-                    CardTitle(title)
-                    Spacer()
-                    Image(systemName: "chevron.forward")
-                        .font(.headline.weight(.semibold))
-                        .accessibilityHidden(true)
-                }
-                .foregroundStyle(Brand.accent)
-            }
-            .contentShape(.rect)
+        link
+            .buttonStyle(CardPressStyle())
+            .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var link: some View {
+        switch target {
+        case .destination(let destination): NavigationLink(destination: destination) { label }
+        case .value(let value): NavigationLink(value: value) { label }
         }
-        .buttonStyle(CardPressStyle())
-        .accessibilityElement(children: .combine)
+    }
+
+    private var label: some View {
+        GroupBox {
+            content()
+        } label: {
+            HStack {
+                CardTitle(title)
+                Spacer()
+                Image(systemName: "chevron.forward")
+                    .font(.headline.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(Brand.accent)
+        }
+        .contentShape(.rect)
     }
 }
 
@@ -55,8 +78,13 @@ struct NavigationCard<Destination: View, Content: View>: View {
             } content: {
                 Text(verbatim: "Lager  3×").frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding()
+            .padding([.horizontal, .top])
+            NavigationCard("recovered.title", value: 1) {
+                Text(verbatim: "Opened by value").frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal)
         }
+        .navigationDestination(for: Int.self) { _ in Text(verbatim: "Detail") }
         .brandBackground()
     }
 }

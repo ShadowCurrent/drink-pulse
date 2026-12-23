@@ -16,6 +16,8 @@ struct DashboardView: View {
         ScrollView {
             VStack(spacing: 16) {
                 // First-run entrance orders (plan 0048, D0048-12); no effect after the first run.
+                RecoveredDataCard()
+                    .firstRunReveal(0)
                 TodayHeroCard(vm: vm)
                     .firstRunReveal(0)
                 TilePair {
@@ -53,6 +55,8 @@ struct DashboardView: View {
             .padding()
         }
         .brandBackground()
+        // Outside of the card: the pushed screen stays when handling the copy removes the card.
+        .navigationDestination(for: RecoveredDataRoute.self) { $0.destination }
         .brandNavigationTitle("tab.home")
         .navigationSubtitle(vm.subtitle)
         .toolbar { AddDrinkToolbarItem() }

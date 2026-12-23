@@ -6,10 +6,13 @@ import SwiftUI
 enum RecoveredDataRoute: Hashable {
     /// The copy with this id of `RecoveredCopyEntry`.
     case copy(String)
+    /// Every copy the user has not handled yet.
+    case list
 
     @ViewBuilder var destination: some View {
         switch self {
         case .copy(let id): RecoveredDataView(id: id)
+        case .list: RecoveredDataListView()
         }
     }
 }

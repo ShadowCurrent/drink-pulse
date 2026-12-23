@@ -16,7 +16,7 @@ final class RecoveredDataModel {
     @ObservationIgnored let now: () -> Date
     @ObservationIgnored let announce: (AttributedString) -> Void
     /// The copies whose screen is visible now.
-    @ObservationIgnored var visibleScreens: Set<String> = []
+    var visibleScreens: Set<String> = []
     @ObservationIgnored private let loader: RecoveredCopyLoader?
     @ObservationIgnored let scratchRoot: URL
     @ObservationIgnored private var hasStarted = false
@@ -98,3 +98,13 @@ final class RecoveredDataModel {
         }
     }
 }
+
+#if DEBUG
+extension RecoveredDataModel {
+    /// A model with known copies and without a folder, for previews.
+    convenience init(previewCopies: [RecoveredCopyState]) {
+        self.init(catalog: nil, loader: nil)
+        copies = previewCopies
+    }
+}
+#endif

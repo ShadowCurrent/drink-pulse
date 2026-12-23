@@ -112,17 +112,18 @@ import SwiftData
         .modelContainer(container)
 }
 
-/// Setup is done and there is no profile (15 D-16): grams, no comparison, the profile prompt.
-private struct NoProfilePreview: View {
+/// One beer today. Without a profile (15 D-16): grams, no comparison, the profile prompt.
+private struct OneBeerPreview: View {
     private let container: ModelContainer
 
-    init() {
+    init(hasProfile: Bool = false) {
         container = try! ModelContainer(
             for: ConsumptionEvent.self, DrinkTemplate.self, UserProfile.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         container.mainContext.insert(ConsumptionEvent(consumptionDate: .now, volumeMl: 500, abv: 0.05,
                                                       category: .beer, icon: "🍺"))
+        if hasProfile { container.mainContext.insert(UserProfile.preview) }
     }
 
     var body: some View {
@@ -130,11 +131,27 @@ private struct NoProfilePreview: View {
     }
 }
 
-#Preview("No profile") { NoProfilePreview() }
+#Preview("No profile") { OneBeerPreview() }
 
-#Preview("No profile · Dark") { NoProfilePreview().preferredColorScheme(.dark) }
+#Preview("No profile · Dark") { OneBeerPreview().preferredColorScheme(.dark) }
 
-#Preview("No profile · AX5") { NoProfilePreview().dynamicTypeSize(.accessibility5) }
+#Preview("No profile · AX5") { OneBeerPreview().dynamicTypeSize(.accessibility5) }
+
+/// A recovered copy waits for the user (REC-07): the card is first, the hero stays the focal point.
+@MainActor
+private func recovered(_ copies: [RecoveredCopyState]) -> some View {
+    OneBeerPreview(hasProfile: true).environment(\.recoveredData, RecoveredDataModel(previewCopies: copies))
+}
+
+#Preview("Recovered copy") { recovered([.sample()]) }
+
+#Preview("Recovered copy · Dark") { recovered([.sample()]).preferredColorScheme(.dark) }
+
+#Preview("Recovered copy · AX5") { recovered([.sample(drinks: 12_345)]).dynamicTypeSize(.accessibility5) }
+
+#Preview("Several recovered copies") { recovered([.sample("a"), .sample("b"), .unreadableSample()]) }
+
+#Preview("Unreadable recovered copy") { recovered([.unreadableSample()]) }
 
 /// First run (plan 0048, D0048-12 / D0048-13): Today starts hidden, as under the onboarding
 /// cover; "Reveal" plays the entrance (cards rise in order, the arc track draws).
