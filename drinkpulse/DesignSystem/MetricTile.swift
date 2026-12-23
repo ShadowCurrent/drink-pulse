@@ -35,7 +35,10 @@ struct MetricTile: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } label: {
             Label {
-                Text(title).fontDesign(.rounded)
+                Text(title)
+                    .fontDesign(.rounded)
+                    // The content below takes all free height, so a title of three lines (XXX Large) was cut.
+                    .fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: systemImage)
                     .foregroundStyle(tint)

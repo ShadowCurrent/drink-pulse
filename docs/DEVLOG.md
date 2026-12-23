@@ -7582,3 +7582,17 @@ amount or strength".
 
 **Verification:** red first for the color and the text; the exception is a test of existing behavior. 39 of 39 scoped tests on the iPhone 18
 Pro simulator, with `DeleteAllDataUITests`. Full suite not run (owner decides).
+
+## 2026-12-23 08:57 — Today tile titles are no longer cut (made before 15-05)
+
+**What and why:** at XXX Large the tile showed "Alcohol-Free This…" instead of "Alcohol-Free This Month". The content of `MetricTile` takes all
+free height (equal tile heights, 2026-11-29), so a title of three lines got the height of two. The title now has a fixed vertical size
+(`fixedSize(horizontal: false, vertical: true)`). The strict expected failure `textClipped` in `NoProfileUITests` is removed.
+
+**Rejected:** `lineLimit(nil)`, tried first. The preview did not change, so a line limit was not the cause.
+
+**Apple sources (Xcode MCP DocumentationSearch, iOS 27):** `fixedSize(horizontal:vertical:)`; "Performing accessibility audits for your app": the
+clipped-text test checks whether clipping might occur at larger Dynamic Type sizes, so a finding at the standard size can be real.
+
+**Verification:** both audits red without the expected failure, green after the fix. `NoProfileUITests` 9 of 9 and `DashboardTilePairHeightUITests`
+2 of 2 on the iPhone 18 Pro simulator, previews at Large and XXX Large. Full suite not run (after 15-05, owner decides).

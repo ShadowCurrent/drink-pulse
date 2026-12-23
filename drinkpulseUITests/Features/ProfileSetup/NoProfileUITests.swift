@@ -175,27 +175,13 @@ final class NoProfileUITests: XCTestCase {
         XCTAssertTrue(setUp.isHittable, "The prompt should be on screen for the audit")
         // Report every issue of a pass, not only the first one.
         continueAfterFailure = true
-        let auditToday = {
-            try self.assertNoAuditIssues(
-                in: app, types: .all, screen: "Today without a profile", variant: variant,
-                exemptElementKeys: contentSizeCategory == nil ? [] : AuditBarControls.keys,
-                ignoreTabBarOccludedContent: true,
-                ignoreTabBarElementlessContrast: true, // D11-31; D13-02 known gap on Today, also with a profile
-                exemptSystemControl: Self.borderedAccentLabel
-            )
-        }
-        if contentSizeCategory == nil {
-            // Not decided by the owner yet, so a visible expected failure and not an exemption: the
-            // title "Alcohol-Free ..." of `MetricTile`. The finding also appears with a profile once
-            // the tiles are in view. Strict: remove this when the finding is gone.
-            try XCTExpectFailure(
-                "MetricTile title reports textClipped (15-02 deferred item)", strict: true,
-                failingBlock: auditToday,
-                issueMatcher: { $0.compactDescription.contains("type=textClipped element=none#type=nil") }
-            )
-        } else {
-            try auditToday()
-        }
+        try assertNoAuditIssues(
+            in: app, types: .all, screen: "Today without a profile", variant: variant,
+            exemptElementKeys: contentSizeCategory == nil ? [] : AuditBarControls.keys,
+            ignoreTabBarOccludedContent: true,
+            ignoreTabBarElementlessContrast: true, // D11-31; D13-02 known gap on Today, also with a profile
+            exemptSystemControl: Self.borderedAccentLabel
+        )
 
         setUp.tap()
         guard app.buttons["profileSetup.confirm"].waitForExistence(timeout: 5) else {

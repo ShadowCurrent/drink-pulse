@@ -90,7 +90,8 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   (`if … else` body) applied to a whole `Section` made the audit report `dynamicType` on every
   picker label in it; the same modifier on each `Picker` does not.
 - **Shared card components** (plan 0046, `DesignSystem/`): `MetricTile` (icon + title label,
-  rounded value, optional detail, optional one-time bounce) and `TilePair` (side by side,
+  rounded value, optional detail, optional one-time bounce; the title keeps its full height,
+  because the content below takes all free height) and `TilePair` (side by side,
   stacked at accessibility sizes); `LimitGaugeRow` (`.linearCapacity` `Gauge` tinted by
   `RiskLevel.from(pct:).tone`, title / value text above the gauge, "x over the limit" line,
   `fraction` = 0 when the limit is 0, one accessibility element "title" + "x of y unit, n
@@ -549,8 +550,7 @@ Decided in [ADR-0013](decisions/0013-accessibility-motion-and-adaptive-layout.md
     source is app content, a known gap), Settings AX5 (D13-01) and Today without a profile (15-02, same
     known gap, owner to confirm). History calendar and search do not use it (D13-06).
   - `NoProfileUITests` (15-02): `contrast` on `profile.setUp` is recorded under the 15-UI-SPEC rule for bordered accent
-    labels. An element-less `textClipped` from the `MetricTile` title is a strict `XCTExpectFailure`, not an exemption,
-    until the owner decides; it also appears with a profile once the tiles are in view.
+    labels.
   - The History calendar standard audit checks `dynamicType` in a second pass, with the day's rows
     scrolled to the top: otherwise the growing calendar pushes the row off the screen and the audit
     reports texts that do scale (13-14).

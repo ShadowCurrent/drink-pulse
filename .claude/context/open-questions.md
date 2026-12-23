@@ -562,12 +562,12 @@ chart labelled, one value formatter). Spoken-output proof stays with the M5 devi
 **Current state**: simulator audit and pixel measurements; Accessibility Inspector was not used.
 - "Set Up Profile" (accent label on the bordered fill): Light renders at 4.45 to 4.51:1, borderline to the 4.5:1 target,
   and the audit reports "nearly passed". Dark is about 3.0:1, the known accent limitation. 15-UI-SPEC forbids a local tint.
-- The `MetricTile` title "Alcohol-Free ..." reports `textClipped` at the standard size, also with a profile once the tiles
-  are in view. At AX5 the audit does not report it. Kept as a strict expected failure.
 - Element-less `contrast` on Today: 2 / 2 / 1 findings (standard / dark / AX5), ignored through D11-31 as in D13-02. It is
   not the week chart (bars, axis) and not the tile icons or details: it stayed when each was removed.
 
-**Decided 2026-12-23 (owner):** the tile title gets fixed before 15-05. "Set Up Profile" belongs to the accent todo, not to Phase 15. The
+**Resolved 2026-12-23:** the `MetricTile` title "Alcohol-Free This Month" was really cut at XXX Large. Fixed, and the expected failure is gone.
+
+**Decided 2026-12-23 (owner):** "Set Up Profile" belongs to the accent todo, not to Phase 15. The
 D11-31 exemption is **not** accepted for this screen.
 
 **To resolve**: find the cause of the `contrast` findings without an element, after 15-05 and before Phase 15 closes.
