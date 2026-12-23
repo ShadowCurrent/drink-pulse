@@ -16,7 +16,11 @@ facts in `15-RESEARCH.md`. Executed by gsd-executor subagents (owner, 2026-12-22
   complete.**
 - **Done: 15-04 (card on Today).** The card, the list of several copies and the Apple Health question after a restore. Structure in
   `docs/architecture.md` ("Recovered data"), results in `15-04-SUMMARY.md`. Local commits, not pushed. **Wave 3 is complete.**
-- **Next: wave 4, 15-05** (Delete All Data with profile and copies, onboarding restart, ADR 0018, rehearsal and acceptance). It needs the owner.
+- **In progress: 15-05 (wave 4).** Tasks 1 to 3 (complete Delete All Data, setup starts again, ADR 0018 and 0019) and the independent review of
+  the phase are done, and its important findings are fixed; results in `15-05-NOTES.md`. Local commits, not pushed. **Next: the owner's four
+  manual checks, then Task 4 (rehearsal) and Task 5 (iPhone), both with the owner.** REC-13 and REC-14 are ticked only after Task 5.
+- After 15-05 and before the phase closes: the causes of the accessibility exemptions, the live-store check in `deferred-items.md`, and the
+  owner's decision on the full suite.
 - **Changed with the owner's approval (D-21, D-23):** no real recovered copy exists. In 15-05 the full restore is rehearsed on the simulator
   with the pre-migration backup placed as a recovered copy. On the iPhone there is nothing to restore; the owner checks there only that the
   app works normally and shows no recovery card. The container copy stays with the owner until the acceptance in 15-05, then it is deleted (D-22).

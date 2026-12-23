@@ -200,3 +200,33 @@ Xcode MCP DocumentationSearch, 2026-12-23, iOS 27: `alert(_:isPresented:presenti
 `ModelContext.rollback()`, `autosaveEnabled`, `PersistentModel.modelContext`, `PersistentIdentifier.isTemporary` (temporary until the first `save()`).
 From the plan (2026-12-22): `UserDefaults.argumentDomain`, HIG Alerts. The trap when a deleted profile is read is measured on iOS 27.3 and not
 documented.
+
+## Independent review of the whole phase (2026-12-23, after Task 3)
+
+One fresh reviewer, `330b86d0..417b1131`. No critical finding, and no way found to lose or change current drinks or to change an original copy.
+
+| Finding | Severity | Result |
+|---------|----------|--------|
+| I1 The Settings Health backfill goes on after Delete All Data and leaves samples | Important, reproduced | Fixed: `HealthService.suspendWrites()` (owner's choice) |
+| I2 A drink logged during the Health removal leaves its sample | Important, reproduced | Fixed: writes are paused, `DeletingDataCover` covers the app (owner's choice) |
+| I3 A copy whose rows share one `uuid` shows and restores one drink | Important, reproduced | Fixed: ADR 0019 (owner's choice) |
+| I4 A tap on the weekly summary removes the Apple Health question | Important, reproduced | Fixed: the question stays until a new screen of the copy opens |
+| I5 Old `drinkpulse-backup-*.json` files survive | Important, read | Fixed: both name patterns are removed or reported (owner's choice) |
+| M1 The alert of the delete late or on another screen | Minor, reproduced | Fixed by the cover |
+| M2 A second profile after M1 | Minor, reproduced | Not changed: the cover closes the only known way to it |
+| M3 The texts of the delete do not name Apple Health | Minor | Fixed: one sentence in the confirmation and in the failure alert |
+| M4 Migration backups after a crash between two steps; M5 low space looks like a damaged copy | Minor, read | Open, `deferred-items.md` |
+| Live store with one shared `uuid` and `RecordDeduplicator` | Read | Open, `deferred-items.md`: check before the phase closes |
+
+The two questions for the reviewer: a change of the tab did count as leaving (I4). The card on Today after a restart behaves correctly; the missing
+test exists now (`RecoveredDataModelTests+Restart.swift`, green from the start).
+
+**Red:** 163 tests, 12 failed, all on assertions. The UI test of the cover had no separate red run: it needs the launch argument of the fix.
+**Green:** the 12 red tests; `DeleteAllDataUITests` 11, `RecoveredHealthUITests` 5, `UIKitTabShellUITests` 7; 137 tests in the last run of the
+related unit suites. On the way:
+- The first version of the fix resumed the recovery model one step too late, and an open copy stayed on Today. The existing UI test found it.
+- `test_deleteAll_usesTheRedOfTheApp` failed once and passed before and after: no pixel on the tested line had the color of the letters. Likely
+  cause: the frame was read while the list still scrolled. The test now waits until the frame stops. The rest of the class did not run again
+  after this change of the test.
+
+Questions 1 and 2 above are answered (yes to both). Question 3, the full suite, stays open.

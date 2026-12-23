@@ -7596,3 +7596,22 @@ clipped-text test checks whether clipping might occur at larger Dynamic Type siz
 
 **Verification:** both audits red without the expected failure, green after the fix. `NoProfileUITests` 9 of 9 and `DashboardTilePairHeightUITests`
 2 of 2 on the iPhone 18 Pro simulator, previews at Large and XXX Large. Full suite not run (after 15-05, owner decides).
+
+## 2026-12-23 11:29 — Delete All Data is complete, and the review of Phase 15 (15-05, tasks 1 to 3)
+
+**What:** Delete All Data removes drinks, templates, every profile, recovered copies, migration backups and old backup files, says in one alert what
+remains, and starts setup again. ADR 0018 is Accepted. One independent review of the whole phase found nothing critical and five important
+problems, all fixed. Details: `15-05-NOTES.md`.
+
+**Decisions (owner):** old `drinkpulse-backup-*.json` and `drinkpulse-recovered-*.json` files are removed too; every write to Apple Health pauses
+during the delete and a progress screen covers the app; rows of a copy that share one `uuid` and clock but not their content are all restored
+(ADR 0019).
+
+**Rejected:** waiting for a running Health backfill (long, and nothing on screen says so); treating every shared `uuid` as meaningless (each synced
+edit would become a second drink).
+
+**Verification:** red first, then green on the iPhone 18 Pro simulator, synthetic data only. The full suite was not run (owner decides after
+15-05).
+
+**Open:** the rehearsal with real data and the owner's acceptance (tasks 4 and 5); two minor findings and one check of the live store in
+`deferred-items.md`; the causes of the accessibility exemptions.

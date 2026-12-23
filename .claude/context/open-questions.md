@@ -216,10 +216,9 @@ Only the name and size were read. `BackupExport` writes to the temporary folder.
 file was not tested. The folder is inside the app container and iOS may purge it at any time.
 
 **Read in the code on 2026-12-23 (15-05):** both exporters now use a document in memory, and no screen uses the path that writes the file.
-Not confirmed by a test. A file that an older build left there survives Delete All Data, which says nothing about it.
+Not confirmed by a test. Since 2026-12-23 (owner) Delete All Data removes such files and says when one remains.
 
-**To resolve**: reproduce on the simulator with a test, then remove the file after the export ends or is cancelled. Owner: should
-Delete All Data also remove files with this name?
+**To resolve**: reproduce on the simulator with a test, then remove the file after the export ends or is cancelled.
 
 ## Weekly summary natural delivery not yet observed on device
 
