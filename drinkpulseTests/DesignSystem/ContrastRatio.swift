@@ -1,4 +1,6 @@
 import SwiftUI
+import Testing
+import UIKit
 
 /// Test helpers for colour tokens: resolve a `Color` in a given appearance and measure
 /// WCAG 2.x contrast between two resolved colours.
@@ -37,3 +39,45 @@ func matches(_ color: Color.Resolved, _ rgb: (Double, Double, Double), tolerance
         && abs(Double(color.green) - rgb.1) <= tolerance
         && abs(Double(color.blue) - rgb.2) <= tolerance
 }
+
+/// One appearance in which a colour is drawn: scheme, interface level (sheets are `.elevated`) and
+/// Increase Contrast.
+struct Look: CustomTestStringConvertible {
+    let scheme: ColorScheme
+    let level: UIUserInterfaceLevel
+    let contrast: UIAccessibilityContrast
+
+    init(_ scheme: ColorScheme, level: UIUserInterfaceLevel = .base, contrast: UIAccessibilityContrast = .normal) {
+        self.scheme = scheme
+        self.level = level
+        self.contrast = contrast
+    }
+
+    static let all: [Look] = [ColorScheme.light, .dark].flatMap { scheme in
+        [UIUserInterfaceLevel.base, .elevated].flatMap { level in
+            [UIAccessibilityContrast.normal, .high].map { Look(scheme, level: level, contrast: $0) }
+        }
+    }
+
+    var testDescription: String {
+        "\(scheme)\(level == .elevated ? ", sheet" : "")\(contrast == .high ? ", increased contrast" : "")"
+    }
+}
+
+/// `color` as UIKit draws it in `look`.
+@MainActor func drawn(_ color: Color, _ look: Look) -> Color.Resolved {
+    let traits = UITraitCollection {
+        $0.userInterfaceStyle = look.scheme == .dark ? .dark : .light
+        $0.accessibilityContrast = look.contrast
+        $0.userInterfaceLevel = look.level
+    }
+    return resolved(Color(uiColor: UIColor(color).resolvedColor(with: traits)), look.scheme)
+}
+
+/// `color` as 8-bit sRGB in `look`.
+@MainActor func rgb(_ color: Color, _ look: Look) -> [Int] {
+    let color = drawn(color, look)
+    return [color.red, color.green, color.blue].map { Int(($0 * 255).rounded()) }
+}
+
+@MainActor func rgb(_ color: Color, _ scheme: ColorScheme) -> [Int] { rgb(color, Look(scheme)) }

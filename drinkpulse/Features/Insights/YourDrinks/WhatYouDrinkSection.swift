@@ -4,7 +4,6 @@ import SwiftUI
 struct WhatYouDrinkSection: View {
     let vm: InsightsViewModel
     let report: YourDrinksReport
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         StatSection(title: "insights.yourDrinks.section.what") {
@@ -15,7 +14,7 @@ struct WhatYouDrinkSection: View {
             }
             StatCard(title: "insights.yourDrinks.type.title") {
                 VStack(alignment: .leading, spacing: 12) {
-                    ShareBar(parts: report.split.parts.map { (Double($0.count), $0.type.color(scheme)) })
+                    ShareBar(parts: report.split.parts.map { (Double($0.count), $0.type.color) })
                     legend
                     if let byMonth = report.byMonth {
                         Divider().padding(.vertical, 8)
@@ -44,7 +43,7 @@ struct WhatYouDrinkSection: View {
                 }
                 GeometryReader { proxy in
                     Capsule()
-                        .fill(drink.type.color(scheme))
+                        .fill(drink.type.color)
                         .frame(width: proxy.size.width * Double(drink.count) / Double(report.top.first?.count ?? 1))
                 }
                 .frame(height: 6)
@@ -60,7 +59,7 @@ struct WhatYouDrinkSection: View {
             ForEach(report.split.parts, id: \.type) { part in
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 5) {
-                        Circle().fill(part.type.color(scheme)).frame(width: 9, height: 9)
+                        Circle().fill(part.type.color).frame(width: 9, height: 9)
                         Text(part.type.shortTitle)
                             .font(.footnote)
                             .foregroundStyle(Color.dpSecondaryText)

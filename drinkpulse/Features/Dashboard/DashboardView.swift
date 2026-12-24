@@ -22,12 +22,12 @@ struct DashboardView: View {
                     .firstRunReveal(0)
                 TilePair {
                     MetricTile(title: String(localized: "dashboard.chip.calories"),
-                               systemImage: "flame.fill", tint: .orange,
+                               systemImage: "flame.fill", tint: MetricColor.calories,
                                value: "\(vm.todayCaloriesKcal) kcal",
                                identifier: "today.tile.calories")
                 } second: {
                     MetricTile(title: String(localized: "dashboard.chip.drinks"),
-                               systemImage: "wineglass.fill", tint: .pink,
+                               systemImage: "wineglass.fill", tint: MetricColor.drinks,
                                value: "\(vm.todayDrinkCount)",
                                identifier: "today.tile.drinks")
                 }
@@ -57,8 +57,7 @@ struct DashboardView: View {
         .brandBackground()
         // Outside of the card: the pushed screen stays when handling the copy removes the card.
         .navigationDestination(for: RecoveredDataRoute.self) { $0.destination }
-        .brandNavigationTitle("tab.home")
-        .navigationSubtitle(vm.subtitle)
+        .brandNavigationTitle("tab.home", subtitle: vm.subtitle)
         .toolbar { AddDrinkToolbarItem() }
         .onChange(of: allEvents, initial: true) {
             vm.events = allEvents
@@ -82,7 +81,7 @@ struct DashboardView: View {
         let streak = vm.currentStreakDays
         return TilePair {
             MetricTile(title: String(localized: "dashboard.streak.current"),
-                       systemImage: "trophy.fill", tint: .purple,
+                       systemImage: "trophy.fill", tint: MetricColor.streak,
                        value: "^[\(streak) day](inflect: true)",
                        detail: streak == 0
                            ? String(localized: "dashboard.streak.zeroState") : nil,
@@ -90,7 +89,7 @@ struct DashboardView: View {
                        identifier: "today.tile.streak")
         } second: {
             MetricTile(title: String(localized: "dashboard.streak.soberThisMonth"),
-                       systemImage: "moon.fill", tint: .teal,
+                       systemImage: "moon.fill", tint: MetricColor.alcoholFree,
                        value: "^[\(vm.soberDaysThisMonth) day](inflect: true)",
                        identifier: "today.tile.soberThisMonth")
         }

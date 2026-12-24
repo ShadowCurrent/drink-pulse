@@ -34,14 +34,14 @@ struct HeroGauge: View {
 #Preview("Risk states") {
     HStack(spacing: 16) {
         ForEach([0.45, 0.88, 1.6], id: \.self) { f in
-            HeroGauge(fraction: f, tone: RiskLevel.from(pct: f).tone, ink: Brand.ink(for: .light))
+            HeroGauge(fraction: f, tone: RiskLevel.from(pct: f).heroTone, ink: Brand.ink(for: .light))
         }
     }
     .padding()
 }
 
 #Preview("AX5") {
-    HeroGauge(fraction: 0.62, tone: RiskLevel.caution.tone, ink: Brand.ink(for: .light))
+    HeroGauge(fraction: 0.62, tone: RiskLevel.caution.heroTone, ink: Brand.ink(for: .light))
         .padding()
         .dynamicTypeSize(.accessibility5)
 }

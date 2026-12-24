@@ -462,16 +462,8 @@ classes (Dashboard, Insights, History, Settings), `DashboardUITests`, `InsightsU
 
 ## Increase Contrast variants for the accent and risk colours (plan 0042)
 
-**Question**: Should `AccentColor` and `RiskLow` / `RiskModerate` / `RiskHigh`
-get Increase Contrast appearances in the asset catalog?
-
-**Current state** (2026-11-20): not in the prototype. Increase Contrast already
-removes the page tint and the Dark card mix (`Brand.tintFraction` /
-`surfaceFraction` = 0) and doubles the arc track opacity.
-
-**To resolve**: device check under Increase Contrast, then add variants at
-the `ui-revamp` → `main` checkpoint or in a separate small plan (moved from step 11 by plan
-0051, D0051-4).
+**Resolved 2026-12-24:** all four colour sets and the new colour tokens have Increase Contrast variants ("Ice" palette,
+DEVLOG 2026-12-24). `SecondaryText` and `DeniedText` still have none. A device check is still open.
 
 ---
 

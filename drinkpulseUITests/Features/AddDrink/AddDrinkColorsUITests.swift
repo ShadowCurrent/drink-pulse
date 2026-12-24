@@ -14,10 +14,10 @@ final class AddDrinkColorsUITests: XCTestCase {
 
     func test_addDrink_dark_isOneStepBrighterThanEditDrink() throws {
         let (edit, add) = try openBothForms(appearance: "dark")
-        assertClose(edit.page, [1, 5, 15], "Edit Drink page")
-        assertClose(edit.row, [31, 35, 42], "Edit Drink row")
+        assertClose(edit.page, [7, 10, 16], "Edit Drink page")
+        assertClose(edit.row, [27, 31, 40], "Edit Drink row")
         assertClose(add.page, edit.row, "Add Drink page")
-        assertClose(add.row, [46, 50, 58], "Add Drink row")
+        assertClose(add.row, [43, 48, 59], "Add Drink row")
     }
 
     func test_addDrink_light_hasTheColoursOfEditDrink() throws {

@@ -20,13 +20,20 @@ extension View {
     /// Navigation title with a rounded large form. `navigationTitle` stays: the system uses it for
     /// accessibility, the back button and the inline title. `.largeTitle` placement replaces only
     /// the large title's view (SwiftUI docs, `ToolbarItemPlacement.largeTitle`).
-    func brandNavigationTitle(_ title: LocalizedStringKey) -> some View {
+    func brandNavigationTitle(_ title: LocalizedStringKey, subtitle: String? = nil) -> some View {
         navigationTitle(title)
             .toolbar {
                 ToolbarItem(placement: .largeTitle) {
-                    Text(title)
-                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title)
+                            .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                        if let subtitle {
+                            Text(verbatim: subtitle)
+                                .font(.footnote)
+                                .foregroundStyle(Color.dpSecondaryText)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
     }

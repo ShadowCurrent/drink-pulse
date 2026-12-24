@@ -1,29 +1,23 @@
 import SwiftUI
 
 extension DrinkTypeGroup {
-    /// The colour of the type in bars and legends. Every use also names the type in text.
-    func color(_ scheme: ColorScheme) -> Color {
-        let isDark = scheme == .dark
-        return switch self {
-        case .beerCider: Self.rgb(isDark ? 0xD28E05 : 0xE09600)
-        case .wine: Self.rgb(isDark ? 0xD0508C : 0xB03A72)
-        case .mixed: Self.rgb(isDark ? 0x3F86E8 : 0x2F6CC2)
-        case .spirits: Self.rgb(isDark ? 0x00A888 : 0x00A088)
+    /// The colour of the type in bars and legends. Every use also names the type in text. No type
+    /// uses the accent or a risk tone (HIG Color: one colour, one meaning).
+    nonisolated var color: Color {
+        switch self {
+        case .beerCider: Color(light: 0xC08600, dark: 0xF5B82E, lightHigh: 0x805900, darkHigh: 0xFFD166)
+        case .wine: Color(light: 0xA32F68, dark: 0xE0609B, lightHigh: 0x7E1B4C, darkHigh: 0xF592C0)
+        case .mixed: Color(light: 0x7C6BE8, dark: 0x9D8CFF, lightHigh: 0x5140B8, darkHigh: 0xC0B4FF)
+        case .spirits: Color(light: 0x2B5566, dark: 0xB9D3DC, lightHigh: 0x1B3A47, darkHigh: 0xDCEBF0)
         }
-    }
-
-    private static func rgb(_ value: UInt32) -> Color {
-        Color(red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255,
-              blue: Double(value & 0xFF) / 255)
     }
 }
 
 #Preview {
-    @Previewable @Environment(\.colorScheme) var scheme
     HStack {
         ForEach(DrinkTypeGroup.chartOrder, id: \.self) { type in
             VStack {
-                Circle().fill(type.color(scheme)).frame(width: 40, height: 40)
+                Circle().fill(type.color).frame(width: 40, height: 40)
                 Text(type.shortTitle)
             }
         }

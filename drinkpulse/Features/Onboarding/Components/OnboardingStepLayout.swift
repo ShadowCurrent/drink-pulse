@@ -44,6 +44,7 @@ struct OnboardingStepLayout<Content: View>: View {
         }
         // The one prominent action per step (HIG Buttons › Style), in the iOS 27 glass look.
         .buttonStyle(.glassProminent)
+        .tint(Brand.accentFill)
         .controlSize(.large)
         .disabled(!isEnabled)
         .accessibilityHint(buttonHint ?? "")

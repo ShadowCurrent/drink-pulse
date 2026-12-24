@@ -1,33 +1,15 @@
 import SwiftUI
 
-extension EnvironmentValues {
-    /// True for the content of a sheet. Set it on the `NavigationStack` of every sheet that uses the
-    /// Frost background: SwiftUI has no value for the elevated level (checked 2026-12-20).
-    @Entry var isInSheet = false
-}
-
-/// Frost tint behind every screen, sheets too (`Brand.page`). Placed with
-/// `containerBackground(for: .navigation)`, which fills the enclosing NavigationStack (SwiftUI docs,
-/// `ContainerBackgroundPlacement.navigation`).
+/// Page colour behind every screen, sheets too. Placed with `containerBackground(for: .navigation)`,
+/// which fills the enclosing NavigationStack (SwiftUI docs, `ContainerBackgroundPlacement.navigation`).
+/// `Brand.page` picks the brighter value for sheets itself, from the interface level.
 struct BrandBackdrop: View {
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.colorSchemeContrast) private var contrast
-    @Environment(\.isInSheet) private var isInSheet
-
-    var body: some View {
-        Brand.page(scheme: scheme, contrast: contrast, isInSheet: isInSheet)
-    }
+    var body: some View { Brand.page }
 }
 
-/// Card / row surface on the tinted page (`Brand.surface`). Shared by cards (`BrandCardStyle`) and
-/// List rows.
+/// Card / row surface on the page. Shared by cards (`BrandCardStyle`) and List rows.
 struct BrandSurface: View {
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.colorSchemeContrast) private var contrast
-
-    var body: some View {
-        Brand.surface(scheme: scheme, contrast: contrast)
-    }
+    var body: some View { Brand.surface }
 }
 
 extension View {

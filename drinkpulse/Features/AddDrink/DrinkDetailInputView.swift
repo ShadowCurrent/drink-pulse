@@ -134,6 +134,7 @@ struct DrinkDetailInputView: View {
                         in: ...Date(),
                         displayedComponents: [.date, .hourAndMinute]
                     )
+                    .tint(Brand.selection)
                 }
 
                 EditNotesSection(notes: $notesText)
@@ -164,6 +165,7 @@ struct DrinkDetailInputView: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(role: .confirm) { save() }
+                    .tint(Brand.accentFill)
                     .accessibilityIdentifier("drinkForm.confirm")
             }
         }

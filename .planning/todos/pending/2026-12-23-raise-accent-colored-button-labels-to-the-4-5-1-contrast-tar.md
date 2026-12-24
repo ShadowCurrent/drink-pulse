@@ -45,3 +45,9 @@ Light and `#3F86E8` in Dark. Target: 4.5:1.
 
 All six miss the target. "Set Up Profile" in Light is lower than the estimate above (about 4.5:1). The plain accent rows "Add to Apple Health"
 and "Not Now" and the title of the card on Today are reported by the audit in Dark only.
+
+## Update 2026-12-24
+
+The accent changed to `#1F5FC4` / `#76ACFF`, and prominent buttons use `Brand.accentFill`. Calculated on the old fills: "Set Up
+Profile" 4.96:1 in Light and 4.64:1 in Dark, page buttons 4.21:1 in Light and 6.22:1 in Dark. The page is lighter now, so the
+Light page buttons have to be measured again, and the audits of the recovered-data screens rerun, before this todo is closed.

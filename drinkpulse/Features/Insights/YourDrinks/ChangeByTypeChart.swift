@@ -6,7 +6,6 @@ import SwiftUI
 struct ChangeByTypeChart: View {
     let vm: InsightsViewModel
     let changes: [ConsumptionChange.TypeChange]
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .subheadline) private var rowHeight: CGFloat = 34
 
@@ -45,7 +44,7 @@ struct ChangeByTypeChart: View {
                 BarMark(x: .value(String(localized: "insights.yourDrinks.axis.change"), change.grams),
                         y: .value(String(localized: "insights.yourDrinks.axis.type"), change.type.shortTitle),
                         height: .fixed(16))
-                .foregroundStyle(change.type.color(scheme))
+                .foregroundStyle(change.type.color)
                 .cornerRadius(4)
                 .annotation(position: change.grams < 0 ? .leading : .trailing, spacing: 6) {
                     Text(vm.signedAmount(change.grams))

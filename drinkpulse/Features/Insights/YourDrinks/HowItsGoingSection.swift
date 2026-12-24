@@ -41,7 +41,7 @@ struct HowItsGoingSection: View {
                     ForEach(0..<(moons.filled + moons.outlined), id: \.self) { index in
                         let isFilled = index < moons.filled
                         Image(systemName: isFilled ? "moon.fill" : "moon")
-                            .foregroundStyle(isFilled ? Color.teal : Color.dpSecondaryText.opacity(0.5))
+                            .foregroundStyle(isFilled ? MetricColor.alcoholFree : Color.dpSecondaryText.opacity(0.5))
                     }
                 }
                 .font(.title3)

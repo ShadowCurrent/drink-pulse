@@ -38,7 +38,7 @@ import Testing
 
     @Test(arguments: [ColorScheme.light, .dark])
     func red_meetsSmallTextContrast_onARow(scheme: ColorScheme) {
-        let row = resolved(Brand.surface(scheme: scheme, contrast: .standard), scheme)
+        let row = resolved(Brand.surface, scheme)
         let ratio = contrastRatio(resolved(Color.dpDeniedText, scheme), row)
         #expect(ratio >= 4.5, "\(ratio)")
     }

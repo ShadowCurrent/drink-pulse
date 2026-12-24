@@ -11,6 +11,7 @@ struct AddDrinkToolbarItem: ToolbarContent {
                 addDrink()
             }
             .buttonStyle(.glassProminent)
+            .tint(Brand.accentFill)
             .accessibilityIdentifier("addDrink.button")
         }
     }

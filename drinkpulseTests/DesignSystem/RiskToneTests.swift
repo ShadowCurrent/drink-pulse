@@ -1,47 +1,36 @@
 import SwiftUI
 import Testing
+import UIKit
 @testable import drinkpulse
 
-/// One risk palette (plan 0042, D0042-1): the prototype's `riskTone`, held as three asset
-/// colour sets. Light = the former `RiskText*` Light values, Dark = the former `Risk*` Dark values.
+/// Risk palette on cards (`tone`) and on the Today hero (`heroTone`), in every appearance.
+@MainActor
 @Suite struct RiskToneTests {
+    nonisolated static let levels = [RiskLevel.safe, .caution, .exceeded]
 
-    static let light: [(RiskLevel, (Double, Double, Double))] = [
-        (.safe, (0.11, 0.42, 0.14)),
-        (.caution, (0.62, 0.30, 0.00)),
-        (.exceeded, (0.72, 0.12, 0.12)),
-    ]
-
-    static let dark: [(RiskLevel, (Double, Double, Double))] = [
-        (.safe, (0.30, 0.75, 0.32)),
-        (.caution, (1.00, 0.68, 0.20)),
-        (.exceeded, (1.00, 0.33, 0.30)),
-    ]
-
-    @Test(arguments: [0, 1, 2])
-    func test_tone_light_matchesPalette(_ index: Int) {
-        let (level, rgb) = Self.light[index]
-        #expect(matches(resolved(level.tone, .light), rgb), "\(level)")
+    @Test func test_tone_matchesPalette() {
+        #expect(Self.levels.map { rgb($0.tone, .light) } == [[0x00, 0x7F, 0x65], [0xC9, 0x7A, 0x00], [0xC2, 0x18, 0x3A]])
+        #expect(Self.levels.map { rgb($0.tone, .dark) } == [[0x35, 0xC9, 0xA0], [0xFF, 0xC2, 0x4A], [0xFF, 0x6B, 0x78]])
     }
 
-    @Test(arguments: [0, 1, 2])
-    func test_tone_dark_matchesPalette(_ index: Int) {
-        let (level, rgb) = Self.dark[index]
-        #expect(matches(resolved(level.tone, .dark), rgb), "\(level)")
+    @Test(arguments: levels, Look.all)
+    func test_tone_meetsGraphicContrast_onCard(_ level: RiskLevel, _ look: Look) {
+        let ratio = contrastRatio(drawn(level.tone, look), drawn(Brand.surface, look))
+        #expect(ratio >= 3, "\(level), \(look): \(ratio)")
     }
 
-    /// Light tones double as text, so they must reach 4.5:1 on a white card.
-    @Test(arguments: [RiskLevel.safe, .caution, .exceeded])
-    func test_tone_light_meetsNonTextContrastOnWhiteCard(_ level: RiskLevel) {
-        let ratio = contrastRatio(resolved(level.tone, .light), resolved(.white, .light))
-        #expect(ratio >= 4.5, "\(level): \(ratio)")
+    /// "x over the limit" and the note counter are text in this tone.
+    @Test(arguments: Look.all)
+    func test_exceededTone_meetsTextContrast_onCard(_ look: Look) {
+        let ratio = contrastRatio(drawn(RiskLevel.exceeded.tone, look), drawn(Brand.surface, look))
+        #expect(ratio >= 4.5, "\(look): \(ratio)")
     }
 
-    /// Dark card = secondarySystemGroupedBackground Dark (#1C1C1E) mixed 7 % with the Dark accent.
-    @Test(arguments: [RiskLevel.safe, .caution, .exceeded])
-    func test_tone_dark_meetsContrastOnDarkCard(_ level: RiskLevel) {
-        let card = hexColor(0x1C1C1E).mix(with: hexColor(0x3F86E8), by: 0.07)
-        let ratio = contrastRatio(resolved(level.tone, .dark), resolved(card, .dark))
-        #expect(ratio >= 4.5, "\(level): \(ratio)")
+    @Test(arguments: levels, Look.all)
+    func test_heroTone_meetsGraphicContrast_onEveryMeshStop(_ level: RiskLevel, _ look: Look) {
+        for stop in Brand.heroMesh(for: look.scheme) {
+            let ratio = contrastRatio(drawn(level.heroTone, look), drawn(stop, look))
+            #expect(ratio >= 3, "\(level), \(look): \(ratio)")
+        }
     }
 }

@@ -89,7 +89,7 @@ struct TodayHeroCard: View {
     @ViewBuilder
     private var gauge: some View {
         if let fraction = vm.todayPct, let level = vm.todayRiskLevel {
-            HeroGauge(fraction: fraction, tone: level.tone, ink: ink)
+            HeroGauge(fraction: fraction, tone: level.heroTone, ink: ink)
         }
     }
 

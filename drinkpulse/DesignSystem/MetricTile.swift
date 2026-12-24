@@ -63,9 +63,9 @@ struct MetricTile: View {
 #Preview("Tiles") {
     ScrollView {
         TilePair {
-            MetricTile(title: "Calories", systemImage: "flame.fill", tint: .orange, value: "224 kcal")
+            MetricTile(title: "Calories", systemImage: "flame.fill", tint: MetricColor.calories, value: "224 kcal")
         } second: {
-            MetricTile(title: "Drinks", systemImage: "wineglass.fill", tint: .pink, value: "2")
+            MetricTile(title: "Drinks", systemImage: "wineglass.fill", tint: MetricColor.drinks, value: "2")
         }
         .padding()
     }
@@ -75,10 +75,10 @@ struct MetricTile: View {
 #Preview("Tiles · AX5") {
     ScrollView {
         TilePair {
-            MetricTile(title: "Alcohol-Free Streak", systemImage: "trophy.fill", tint: .purple,
+            MetricTile(title: "Alcohol-Free Streak", systemImage: "trophy.fill", tint: MetricColor.streak,
                        value: "^[0 day](inflect: true)", detail: "Start one tomorrow")
         } second: {
-            MetricTile(title: "Alcohol-Free This Month", systemImage: "moon.fill", tint: .teal,
+            MetricTile(title: "Alcohol-Free This Month", systemImage: "moon.fill", tint: MetricColor.alcoholFree,
                        value: "^[12 day](inflect: true)")
         }
         .padding()
@@ -90,10 +90,10 @@ struct MetricTile: View {
 #Preview("Tiles · unequal content") {
     ScrollView {
         TilePair {
-            MetricTile(title: "Alcohol-Free Streak", systemImage: "trophy.fill", tint: .purple,
+            MetricTile(title: "Alcohol-Free Streak", systemImage: "trophy.fill", tint: MetricColor.streak,
                        value: "^[0 day](inflect: true)", detail: "Start one tomorrow")
         } second: {
-            MetricTile(title: "Alcohol-Free This Month", systemImage: "moon.fill", tint: .teal,
+            MetricTile(title: "Alcohol-Free This Month", systemImage: "moon.fill", tint: MetricColor.alcoholFree,
                        value: "^[12 day](inflect: true)")
         }
         .padding()

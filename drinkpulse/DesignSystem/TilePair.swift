@@ -27,9 +27,9 @@ struct TilePair<First: View, Second: View>: View {
 
 #Preview {
     TilePair {
-        MetricTile(title: "Calories", systemImage: "flame.fill", tint: .orange, value: "224 kcal")
+        MetricTile(title: "Calories", systemImage: "flame.fill", tint: MetricColor.calories, value: "224 kcal")
     } second: {
-        MetricTile(title: "Drinks", systemImage: "wineglass.fill", tint: .pink, value: "2")
+        MetricTile(title: "Drinks", systemImage: "wineglass.fill", tint: MetricColor.drinks, value: "2")
     }
     .padding()
     .brandBackground()

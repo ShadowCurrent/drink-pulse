@@ -29,7 +29,7 @@ struct StartupErrorView: View {
                 }
             } actions: {
                 if let primary = model.primaryAction {
-                    control(for: primary).buttonStyle(.borderedProminent)
+                    control(for: primary).buttonStyle(.borderedProminent).tint(Brand.accentFill)
                 }
                 ForEach(model.secondaryActions, id: \.self) { action in
                     control(for: action).buttonStyle(.bordered)

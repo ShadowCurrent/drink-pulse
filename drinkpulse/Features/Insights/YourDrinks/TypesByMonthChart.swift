@@ -5,7 +5,6 @@ import SwiftUI
 struct TypesByMonthChart: View {
     let vm: InsightsViewModel
     let byMonth: DrinkTypesByMonth
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -30,7 +29,7 @@ struct TypesByMonthChart: View {
             ForEach(DrinkTypeGroup.chartOrder, id: \.self) { type in
                 BarMark(x: .value(monthAxis, names[index]), y: .value(drinksAxis, month.count(of: type)),
                         width: .ratio(0.66))
-                .foregroundStyle(type.color(scheme))
+                .foregroundStyle(type.color)
                 .accessibilityHidden(true)
             }
             // One element per month, as tall as the chart: the parts of a bar are too small to touch.

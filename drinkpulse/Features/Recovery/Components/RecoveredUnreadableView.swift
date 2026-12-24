@@ -36,6 +36,7 @@ struct RecoveredUnreadableView: View {
     @ViewBuilder private var buttons: some View {
         Button(String(localized: "recovered.action.saveFiles"), action: actions.saveFiles)
             .buttonStyle(.borderedProminent)
+            .tint(Brand.accentFill)
             .accessibilityIdentifier("recovered.saveFiles")
         Group {
             Button(String(localized: "recovered.action.retry"), action: actions.retry)

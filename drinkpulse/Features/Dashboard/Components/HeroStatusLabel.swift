@@ -18,7 +18,7 @@ struct HeroStatusLabel: View {
         } icon: {
             Image(systemName: level.statusSymbol)
                 .symbolRenderingMode(.palette)
-                .foregroundStyle(markColor, level.tone)
+                .foregroundStyle(markColor, level.heroTone)
                 .contentTransition(.symbolEffect(.replace))
         }
         .accessibilityIdentifier("today.status")

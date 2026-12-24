@@ -46,9 +46,14 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   applied by `brandBackground()`. The hero and every card use `CardMetrics.cornerRadius` (24 pt,
   matches the iOS 27 inset-grouped section corner; re-check after each major iOS release) and
   `CardMetrics.padding`.
-- **Frost accent** (`AccentColor` asset, `Brand.accent`; Light `#2F6CC2`, Dark `#3F86E8`) is
-  only for the primary action, selection, amount charts and the title + chevron of a tappable
-  card (`NavigationCard`). Never for risk.
+- **Frost accent** ("Ice" palette, owner decision 2026-12-24; `AccentColor` asset, `Brand.accent`; Light
+  `#1F5FC4`, Dark `#76ACFF`) is only for the primary action, selection, amount charts and the title +
+  chevron of a tappable card (`NavigationCard`). Never for risk.
+- **White on the accent needs another blue in Dark.** `Brand.accentFill` is the `tint` of every
+  prominent button, `Button(role: .confirm)` and swipe action (white label >= 4.5:1).
+  `Brand.selection` is the tint of system calendars (`DatePicker` with a date, `DecoratedCalendar`),
+  which use one colour under white and as text (>= 3:1, large text). White on `Brand.accent` is
+  only 2.3:1 in Dark.
 - **Tappable cards are `NavigationCard`** (`DesignSystem/NavigationCard.swift`, owner decision
   2026-12-21): a card that opens another screen uses it, never a hand-built `NavigationLink` +
   `GroupBox`. Title and `chevron.forward` (title size) in the accent, the whole card is the hit
@@ -58,25 +63,28 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   user: Insights "Your drinks". It takes a destination view or a navigation value. Use the value
   form when the card can go away while its screen is open (`RecoveredDataCard`).
 - **One risk palette.** `RiskLevel.tone` (`RiskLow` / `RiskModerate` / `RiskHigh` assets) for
-  every risk mark and risk text. Never colour alone: pair it with text or a symbol.
+  every risk mark, `RiskLevel.heroTone` for the same marks on the hero mesh. At least 3:1; only
+  `exceeded` reaches 4.5:1 and may colour text. Never colour alone: pair it with text or a symbol.
 - **Tint on every screen**, sheets too: `brandBackground()` (card screens) or
-  `brandListBackground()` + `brandRowBackground()` (List / Form screens). The page mixes the
-  grouped background with the accent by `Brand.tintFraction`, the card / row surface by
-  `Brand.surfaceFraction`. Increase Contrast removes both (fraction 0).
-- **Sheets are one step brighter in Dark** (HIG Dark Mode, "elevated" backgrounds), so their page takes
-  a smaller share of the accent (7 %, not 18 %). Set `.environment(\.isInSheet, true)` on the
-  `NavigationStack` of every sheet with the Frost background; today only Add Drink is one. Pinned by
-  `BrandSheetColorsTests` and `AddDrinkColorsUITests`.
-- **Hero** colours: `Brand.heroMesh(for:)` and `Brand.ink(for:)` (navy on the Light mesh, >= 7:1;
-  white on the Dark mesh, >= 4.5:1).
-- **Icons** keep their natural colours; one colour per concept.
+  `brandListBackground()` + `brandRowBackground()` (List / Form screens). They draw `Brand.page`
+  and `Brand.surface`. Increase Contrast switches both to the system backgrounds.
+- **Sheets are one step brighter in Dark** (HIG Dark Mode, "elevated" backgrounds): page `#1B1F28`
+  and rows `#2B303B`, instead of `#070A10` and `#1B1F28`. The colours read `userInterfaceLevel`
+  themselves, so a new sheet needs no extra code. Pinned by `BrandSheetColorsTests` and
+  `AddDrinkColorsUITests`.
+- **Hero** colours: `Brand.heroMesh(for:)` and `Brand.ink(for:)` (navy on the Light mesh, white on
+  the Dark mesh, both >= 7:1).
+- **Icons** are coloured, one colour per metric (`MetricColor`), at least 3:1 on a card and never the
+  accent or a risk tone. Heavy days are a warning and use `RiskLevel.exceeded.tone`.
 - **Rounded SF only on figures, large titles and card titles**: `CardTitle`,
   `brandNavigationTitle(_:)`, and `.fontDesign(.rounded)` + `.monospacedDigit()` inline on
   figures. Everything else is default SF.
+- **Every custom colour has Increase Contrast variants** (HIG Color): in the asset, or through
+  `Color(light:dark:elevated:lightHigh:darkHigh:)` (`DesignSystem/Color+Adaptive.swift`).
 - **Appearance-dependent colours are asset colour sets** (or `@Sendable` providers). SwiftUI and
   Swift Charts resolve colours off the main actor; a `UIColor` provider closure inferred
   `@MainActor` traps there. Colour tokens that are read off-main are `nonisolated`.
-- Token values are pinned by `drinkpulseTests/DesignSystem/` (`RiskToneTests`, `BrandTests`,
+- Token values are pinned by `drinkpulseTests/DesignSystem/` (`RiskToneTests`, `BrandTests`, `MetricColorTests`,
   `CardMetricsTests`, `ArcShapeTests`, `DPSemanticColorsTests`), including WCAG contrast checks in both appearances.
 - **List / Form text on the tint** (plan 0043): the system grey of section headers, footers and
   picker values is about 3.2–3.4:1 on the Light Frost tint and fails the 4.5:1 audit. Headers,

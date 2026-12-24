@@ -20,6 +20,7 @@ struct RecoveredRestoreSection: View {
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(Brand.accentFill)
                 .controlSize(.large)
                 .disabled(isDisabled)
                 .accessibilityLabel(isRestoring ? String(localized: "recovered.restore.inProgress.spoken") : label)

@@ -29,7 +29,7 @@ struct DecoratedCalendar: UIViewRepresentable {
         let single = UICalendarSelectionSingleDate(delegate: context.coordinator)
         single.selectedDate = Self.components(clamped(selection))
         view.selectionBehavior = single
-        view.tintColor = UIColor(Brand.accent)
+        view.tintColor = UIColor(Brand.selection)
         view.visibleDateComponents = Self.components(clamped(visibleMonth))
         view.accessibilityIdentifier = "history.calendar"
         return view

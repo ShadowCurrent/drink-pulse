@@ -21,7 +21,7 @@ private struct HistoryRowActionsModifier: ViewModifier {
                 Button(String(localized: "action.duplicate"), systemImage: "repeat") {
                     logAgain()
                 }
-                .tint(Brand.accent)
+                .tint(Brand.accentFill)
                 .accessibilityIdentifier("history.row.logAgain")
             }
             .swipeActions(edge: .trailing) {

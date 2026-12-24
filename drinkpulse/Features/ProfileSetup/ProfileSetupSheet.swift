@@ -34,6 +34,7 @@ struct ProfileSetupSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(role: .confirm) { save() }
+                        .tint(Brand.accentFill)
                         .disabled(!vm.canSave)
                         .accessibilityLabel(String(localized: "profileSetup.save"))
                         .accessibilityIdentifier("profileSetup.confirm")
@@ -43,7 +44,6 @@ struct ProfileSetupSheet: View {
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
         }
-        .environment(\.isInSheet, true)
     }
 
     private var failure: some View {

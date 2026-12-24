@@ -28,27 +28,27 @@ struct HealthMetricsCard: View {
 
     private var heavyDaysCell: some View {
         MetricCell(title: String(localized: "insights.metric.bingeEpisodes"),
-                   systemImage: "exclamationmark.triangle.fill", tint: .red,
+                   systemImage: "exclamationmark.triangle.fill", tint: RiskLevel.exceeded.tone,
                    value: "\(vm.bingeEpisodes)",
                    detail: String(localized: "insights.metric.heavyDays.detail"))
     }
 
     private var caloriesCell: some View {
         MetricCell(title: String(localized: "insights.metric.calories"),
-                   systemImage: "flame.fill", tint: .orange,
+                   systemImage: "flame.fill", tint: MetricColor.calories,
                    value: "\(vm.periodCaloriesKcal) kcal")
     }
 
     private var drinkFreeCell: some View {
         MetricCell(title: String(localized: "insights.metric.drinkFreeDays"),
-                   systemImage: "moon.fill", tint: .teal,
+                   systemImage: "moon.fill", tint: MetricColor.alcoholFree,
                    value: hasCountedDays ? "\(vm.drinkFreeDays.count)/\(vm.drinkFreeDays.total)" : "–",
                    detail: drinkFreePercent)
     }
 
     private var streakCell: some View {
         MetricCell(title: String(localized: "insights.metric.soberStreak"),
-                   systemImage: "trophy.fill", tint: .purple,
+                   systemImage: "trophy.fill", tint: MetricColor.streak,
                    value: hasCountedDays ? streakText : "–")
     }
 
@@ -81,7 +81,7 @@ struct HealthMetricsCard: View {
     private var heaviestDayCell: some View {
         let day = vm.heaviestDay
         return MetricCell(title: String(localized: "insights.metric.heaviestDay"),
-                          systemImage: "chart.line.uptrend.xyaxis", tint: .orange,
+                          systemImage: "chart.line.uptrend.xyaxis", tint: MetricColor.highestDay,
                           value: day.map { vm.formattedValue($0.grams) } ?? "–",
                           detail: day.map { $0.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()) })
     }
@@ -90,7 +90,7 @@ struct HealthMetricsCard: View {
         let spend = vm.periodSpend
         let perDay = vm.periodSpendPerDay.map { vm.formattedSpend($0) + "/" + String(localized: "unit.day") }
         return MetricCell(title: String(localized: "insights.metric.spend"),
-                          systemImage: "eurosign.circle", tint: .green,
+                          systemImage: "eurosign.circle", tint: MetricColor.spend,
                           value: spend.map { vm.formattedSpend($0) } ?? "–",
                           detail: spend == nil ? nil : perDay)
     }

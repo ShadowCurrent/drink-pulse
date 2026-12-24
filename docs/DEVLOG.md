@@ -7745,3 +7745,28 @@ Its size is fixed. The arrow stays only as a fallback if the image cannot be dra
 temporary test, now deleted: open and folded, dark, AX5, and a day change with a posted notification. `TodayDateImage` coverage 100%.
 
 **Open:** Full suite not run and not recommended for this change alone. The day change has no automated test. Physical device not checked.
+
+## 2026-12-24 14:52 — "Ice" colour palette
+
+**What changed and why:** Owner decision after two rounds of "now vs proposed" previews. The old palette had close risk colours in Light
+(caution and exceeded), icons near 2.2:1 on white, one colour with several meanings and no Increase Contrast variants. New: calm hero mesh, neutral
+page, accent `#1F5FC4` / `#76ACFF`, teal / amber / crimson risk tones, coloured icons (`MetricColor`), drink types that no longer reuse the accent.
+
+**Key decisions:**
+- `Brand.page` and `Brand.surface` read `userInterfaceLevel`, so every sheet gets the brighter Dark values by itself. This replaces the
+  `isInSheet` environment value and the mixing of the accent into system colours.
+- White on the Dark accent is only 2.3:1, so `Brand.accentFill` tints prominent and confirm buttons and swipe actions, and `Brand.selection`
+  tints system calendars.
+- The subtitle of Today is drawn in the large title item. `navigationSubtitle` ignores the colour of its `Text`, and `.largeSubtitle` failed the
+  `dynamicType` audit. The collapsed bar therefore shows only "Today", without the date.
+- Rejected: navy hero in Light (too intense for the owner), Dusk (indigo accent), Mist and Steel heroes, grey icons.
+
+**Sources:** HIG Color, Dark Mode and Accessibility; `UITraitCollection.userInterfaceLevel` and `accessibilityContrast` (UIKit), "Supporting Dark Mode
+in your interface", `View.tint(_:)`, `ButtonRole.confirm`, `ToolbarItemPlacement.largeSubtitle`. All are available in iOS 27.0.
+
+**Verification:** iPhone 18 Pro simulator, iOS 27.3: seven design unit test classes and `AddDrinkColorsUITests`, 119 of 119 passed;
+`BrandTests` again after `selection` was added; `DashboardAccessibilityAuditUITests` 3 of 3. Date popover in the Dark sheet checked with a temporary
+test, now deleted.
+
+**Open:** Full suite not run; recommended, because shared `DesignSystem/` code and every screen changed (owner decides). Safe and exceeded stay
+close for red-green colour blindness, so symbols and percentages must stay. Physical device not checked.
