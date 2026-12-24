@@ -67,6 +67,9 @@ struct HistoryListQueryView: View {
         .listStyle(.insetGrouped)
         .listSectionSpacing(.compact)
         .brandListBackground()
+        // While search is active the bar holds only glass controls, and the automatic style then blurs
+        // just the status bar.
+        .scrollEdgeEffectStyle(.soft, for: .top)
         .accessibilityIdentifier(HistoryAccessibilityID.list)
         .onChange(of: events.map(\.modifiedDate), initial: true) { _, _ in refreshSections() }
         .onChange(of: scenePhase) { _, phase in

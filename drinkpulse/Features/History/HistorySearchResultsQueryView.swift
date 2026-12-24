@@ -52,6 +52,9 @@ struct HistorySearchResultsQueryView: View {
                 resultsList
             }
         }
+        // While search is active the bar holds only glass controls, and the automatic style then blurs
+        // just the status bar.
+        .scrollEdgeEffectStyle(.soft, for: .top)
         .accessibilityIdentifier("history.search.results")
         .onChange(of: matches.map(\.uuid), initial: true) { _, _ in refreshSections(matches) }
         .onChange(of: matches.map(\.modifiedDate)) { _, _ in refreshSections(matches) }

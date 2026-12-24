@@ -482,7 +482,8 @@ fails; quick 261205-fjy)
   no confirmation, removes the Health sample), context menu Log Again + confirmed Delete, and the
   same two VoiceOver actions. Log Again and Delete run through `EventActions` (shared with
   Edit Drink; Log Again also writes the copy to Apple Health, plan 0047). Both modes use `brandListBackground()` / `brandRowBackground()` and
-  the system default (soft) scroll edge effect. The calendar mode is `DecoratedCalendar`, a
+  an explicit soft top scroll edge effect (also on the search results): the automatic style blurs only the status bar while the
+  header holds nothing but glass controls, and a hard one leaves a stuck band under the bar. The calendar mode is `DecoratedCalendar`, a
   `UIViewRepresentable` over `UICalendarView` (the one allowed UIKit wrapper on this screen,
   because SwiftUI's graphical `DatePicker` cannot mark dates), with `RiskLevel` decorations
   (`HistoryCalendarMarks`: small dot / medium dot / exclamation symbol) and the selected day's

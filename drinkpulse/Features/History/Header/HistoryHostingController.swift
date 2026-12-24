@@ -5,8 +5,9 @@ import UIKit
 /// control in the bar and pushes and pops pages (ADR-0015). Search is in
 /// `HistoryHostingController+Search`.
 ///
-/// No edge effect style is set: the system default (soft) is the owner-approved look; a forced
-/// hard style leaves a stuck band under the bar on iOS 27.2.
+/// The pages set the soft edge effect style themselves: the automatic style blurs only the status
+/// bar while this bar holds nothing but glass controls. A hard style leaves a stuck band under the
+/// bar (iOS 27.2 and 27.3).
 @MainActor
 final class HistoryHostingController: UIHostingController<HistoryRootView> {
     let state: HistoryHeaderState

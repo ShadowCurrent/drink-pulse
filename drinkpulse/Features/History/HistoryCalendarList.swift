@@ -48,6 +48,8 @@ struct HistoryCalendarList: View {
         .listStyle(.insetGrouped)
         .listSectionSpacing(.compact)
         .brandListBackground()
+        // The bar holds only glass controls here, and the automatic style then blurs just the status bar.
+        .scrollEdgeEffectStyle(.soft, for: .top)
         .animation(DPMotion.animation(.snappy, reduceMotion: reduceMotion), value: selectedDay)
         .overlay { DPMotionProbe(site: "historyCalendar", reduceMotion: reduceMotion) }
         .toolbar {
@@ -59,6 +61,8 @@ struct HistoryCalendarList: View {
                 }
             }
         }
+        // After `.toolbar`, so that it also covers the Today button coming and going.
+        .animation(DPMotion.animation(.snappy, reduceMotion: reduceMotion), value: isAtToday)
     }
 }
 

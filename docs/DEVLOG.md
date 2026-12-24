@@ -7770,3 +7770,34 @@ test, now deleted.
 
 **Open:** Full suite not run; recommended, because shared `DesignSystem/` code and every screen changed (owner decides). Safe and exceeded stay
 close for red-green colour blindness, so symbols and percentages must stay. Physical device not checked.
+
+## 2026-12-24 17:15 — History: blur behind the whole header, Today button fades
+
+**What changed and why:** Two owner reports. (1) In Calendar, and in List while search is active, content scrolling behind the header was
+blurred only behind the status bar and stayed sharp behind the controls. (2) The Today button of the calendar appeared and disappeared in one frame.
+
+**Causes:**
+- Blur: the pages used the automatic edge effect style. In our tests on iOS 27.3 it stops at the status bar when the bar holds only glass
+  controls; a search field below the picker or a text title brings the full blur back. Apple does not document this rule. The statement in
+  ADR-0015 that the default is soft is therefore true only for List without active search (the ADR is frozen).
+- Today: the calendar changes the shown month and day without an animation, and the existing `.animation` stood before `.toolbar`, so it did
+  not cover the toolbar.
+
+**Key decisions:** `.scrollEdgeEffectStyle(.soft, for: .top)` on Calendar, List and the search results. Rejected: `.hard`, compared by the owner on
+the iPhone; the stuck band under the bar is still there on iOS 27.3. The Today button uses a second `.animation(_:value:)` after `.toolbar`,
+through `DPMotion`, instead of `withAnimation` in each place that changes the state.
+
+**Sources:** SwiftUI `scrollEdgeEffectStyle(_:for:)` and `ScrollEdgeEffectStyle` (iOS 26.0); HIG "Scroll views", Scroll edge effects, which prefers
+the automatic style and asks for legibility tests with soft; SwiftUI `animation(_:value:)`.
+
+**Verification:** TDD, each test red before its fix: `HistoryEdgeBlurUITests` measures the sharpness of the pixels behind the header while
+scrolling (up to 255 before, limit 60), `HistoryCalendarTodayAnimationTests` watches the opacity of the bar's layers.
+iPhone 18 Pro simulator, iOS 27.3: both new classes, `HistorySearchUITests`, `ReduceMotionHistoryUITests`, the calendar Today button test and
+three related unit test classes pass. The blur and search tests also ran in Dark. One independent review: the blur tests now also require that
+text did pass behind the header.
+
+**Open:**
+- When Today disappears, its label vanishes at once and only the glass fades. Insights does the same; the cause is not determined.
+- The blur tests ran on iPhone 18 Pro only; iPhone Duo is not checked. The owner has the soft build on the iPhone.
+- On each new iOS release, check whether the automatic style covers the whole header again; then the explicit style can go.
+- Full suite not run and not recommended for this change alone (owner decides).
