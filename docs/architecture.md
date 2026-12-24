@@ -442,8 +442,8 @@ fails; quick 261205-fjy)
 - In-tab controls: Insights keeps its period picker as the first content row, the navigator
   under it, and a "Today" toolbar button (`.topBarLeading`) off the current period (plan 0046). "Today" here and in
   the History calendar is the shared `TodayToolbarItem`: the word in a horizontal bar; in iPhone Duo's
-  vertical bar (`EnvironmentValues.toolbarVerticalEdge`, iOS 27.1) the `arrow.uturn.forward` symbol,
-  because a text-only item stays out of that bar and covers the large title. History
+  vertical bar (`EnvironmentValues.toolbarVerticalEdge`, iOS 27.1) today's weekday and day number, drawn
+  as an image (`TodayDateImage`), because a text item stays out of that bar and covers the large title. History
   puts its List / Calendar control in the bar (inline title, `+` stays) and switches modes with a
   plain state change (no slide). Since quick 261129-ggr (ADR-0015) the control is a
   `UISegmentedControl` in `navigationItem.titleView` of a UIKit navigation controller whose root is

@@ -104,8 +104,8 @@ The search field is always visible under an inline title. Step 2 keeps the stren
 
 ## Earlier fix: iPhone Duo "Today" button and tab bar on swipe back (2026-12-17)
 
-"Today" in Insights and the History calendar is the shared `TodayToolbarItem`: the word in a horizontal bar, the
-`arrow.uturn.forward` symbol in Duo's vertical bar (owner decision 2026-12-18). On Duo's vertical bar the tabs come in when the finger lifts, never during the drag. Checked by the owner on Duo. Full suite not run.
+"Today" in Insights and the History calendar is the shared `TodayToolbarItem`: the word in a horizontal bar,
+today's date in a circle, such as "THU 24", in Duo's vertical bar (owner decision 2026-12-24). On Duo's vertical bar the tabs come in when the finger lifts, never during the drag. Checked by the owner on Duo. Full suite not run.
 
 ## Earlier fix: Settings option lists in brand colours (2026-12-16)
 

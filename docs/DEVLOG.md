@@ -7726,3 +7726,22 @@ step-by-step checklist became a table and a list of conditions, and capital-lett
 (a regression test per bug and complete tests before a task is done remain), and a dead link to `08-BASELINE.md`.
 
 **Open:** run `/doctor prompt-audit` on the new file. No code changed, so no build or tests were run.
+
+## 2026-12-24 14:14 — "Today" on iPhone Duo shows the date, as in the system Calendar
+
+**What changed and why:** Owner decision after a prototype. In iPhone Duo's vertical bar the "Today" button of Insights and the History
+calendar shows the weekday over the day number ("THU 24") instead of `arrow.uturn.forward`, which often means "redo". Horizontal bars
+still show the word "Today", also on Duo open in portrait. The date changes at midnight while the button is on screen.
+
+**Key decisions:** The date is a template image (`TodayDateImage`, `ImageRenderer`). A text view was tried first: the system put it in the top
+leading corner, outside the vertical bar. The same button is used folded and open, because the HIG asks for consistent controls across poses.
+Its size is fixed. The arrow stays only as a fallback if the image cannot be drawn. Rejected: a button on the left side of the content.
+
+**Sources:** HIG "Designing for iPhone Duo", Vertical controls; `EnvironmentValues.toolbarVerticalEdge` (iOS 27.1, already behind
+`#available`); SwiftUI `ImageRenderer`; Foundation `NSCalendarDayChanged` (posted on wake if the device slept through midnight).
+
+**Verification:** TDD: two unit tests were red on a stub, then green. iPhone Duo simulator, iOS 27.3, 0 warnings: `TodayDateImageTests`,
+`TodayToolbarItemTests` and the existing "Today" button UI tests of Insights and the History calendar pass. Screenshots checked with a
+temporary test, now deleted: open and folded, dark, AX5, and a day change with a posted notification. `TodayDateImage` coverage 100%.
+
+**Open:** Full suite not run and not recommended for this change alone. The day change has no automated test. Physical device not checked.
