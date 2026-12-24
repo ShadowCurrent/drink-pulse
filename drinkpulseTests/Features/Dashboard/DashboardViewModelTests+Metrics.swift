@@ -8,13 +8,13 @@ extension DashboardViewModelTests {
 
     // MARK: - todayCaloriesKcal
 
-    @Test func todayCaloriesKcal_20g_gives_142kcal() throws {
+    @Test func todayCaloriesKcal_uses7KcalPerGram() throws {
         let c = try makeContainer()
         let vm = DashboardViewModel()
         vm.profile = UserProfile()
         vm.events = [event(daysAgo: 0, grams: 20, in: c.mainContext)]
         vm.now = .now
-        #expect(vm.todayCaloriesKcal == 142)
+        #expect(vm.todayCaloriesKcal == 140)
     }
 
     @Test func todayCaloriesKcal_zeroGrams_givesZero() {
@@ -187,7 +187,16 @@ extension DashboardViewModelTests {
         let unitsVM = DashboardViewModel(); unitsVM.profile = unitsP; unitsVM.events = [e1]; unitsVM.now = .now
         let gramsVM = DashboardViewModel(); gramsVM.profile = gramsP; gramsVM.events = [e2]; gramsVM.now = .now
         #expect(unitsVM.todayCaloriesKcal == gramsVM.todayCaloriesKcal)
-        #expect(unitsVM.todayCaloriesKcal == 140)
+        #expect(unitsVM.todayCaloriesKcal == 138)
+    }
+
+    @Test func todayCalories_equalInsightsCalories_forTheSameDrinks() {
+        let drinks = [1, 3].map {
+            ConsumptionEvent(consumptionDate: .now, volumeMl: 500, abv: 0.05, quantity: $0, category: .beer, icon: "🍺")
+        }
+        let today = DashboardViewModel(); today.events = drinks
+        let insights = InsightsViewModel(); insights.events = drinks
+        #expect(today.todayCaloriesKcal == insights.periodCaloriesKcal)
     }
 
     // MARK: - limits custom guideline (SB-2)

@@ -16,12 +16,11 @@ nonisolated struct WalkEquivalent: Equatable, Sendable {
     /// 17190. One MET is about 1 kcal per kg of body weight per hour.
     static let walkingMET = 3.8
     static let referenceWeightKg: Double = 70
-    private static let kcalPerGram: Double = 7
 
     /// `days` are the days the time is spread over.
     init?(pureMl: Double, weightKg: Double = referenceWeightKg, days: Int) {
         guard pureMl > 0, pureMl.isFinite, weightKg > 0, days > 0 else { return nil }
-        kcal = pureMl * AlcoholUnit.physicalDensityGramsPerMl * Self.kcalPerGram
+        kcal = pureMl * AlcoholUnit.physicalDensityGramsPerMl * AlcoholUnit.kcalPerGram
         hours = kcal / (Self.walkingMET * weightKg)
         duration = Self.rounded(hours)
         minutesPerDay = max(Int(saturating: (hours * 60 / Double(days)).rounded()), 1)

@@ -90,6 +90,7 @@ All are found by code reading and are unverified at runtime.
 - Trigger: Restore an edited backup with that profile value, then open Add Drink step 2.
 
 **Today and Insights use different kcal factors:**
+- **Resolved 2026-12-24:** 7 kcal/g everywhere (`AlcoholUnit.kcalPerGram`), owner decision, documented in `docs/domain.md`.
 - Symptoms: The same drinks give different calories: 7.1 kcal/g on Today, 7 kcal/g in Insights (about 1.4% apart).
 - Files: `drinkpulse/Features/Dashboard/DashboardViewModel.swift:57`, `drinkpulse/Features/Insights/InsightsViewModel+HealthMetrics.swift:17`
 - Trigger: Compare Today with an Insights period that holds only today's drinks.

@@ -13,6 +13,10 @@ enum AlcoholUnit: String, Codable, CaseIterable, Sendable {
 extension AlcoholUnit {
     nonisolated static let physicalDensityGramsPerMl = 0.789
 
+    /// Energy of alcohol in food labelling (Regulation (EU) No 1169/2011, Annex XIV: 29 kJ/g, 7 kcal/g).
+    /// Multiply only physical grams with it (`physicalDensityGramsPerMl`).
+    nonisolated static let kcalPerGram: Double = 7
+
     nonisolated func density(for guideline: GuidelineChoice) -> Double {
         switch self {
         case .grams:

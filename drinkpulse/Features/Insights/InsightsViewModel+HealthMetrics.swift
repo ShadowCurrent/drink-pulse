@@ -14,7 +14,8 @@ extension InsightsViewModel {
     }
 
     var periodCaloriesKcal: Int {
-        Int(saturating: periodTotalGrams * AlcoholUnit.physicalDensityGramsPerMl / modeDensity * 7)
+        Int(saturating: periodTotalGrams * AlcoholUnit.physicalDensityGramsPerMl / modeDensity
+            * AlcoholUnit.kcalPerGram)
     }
 
     var drinkFreeDays: (count: Int, total: Int) {

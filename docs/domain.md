@@ -55,6 +55,13 @@ exposed as `ConsumptionEvent.pureAlcoholGrams`. Calories use it unconditionally
 (kcal must not move when the user toggles units); **BAC, when added, also uses
 0.789** — never the display-unit density.
 
+### Calories (owner decision 2026-12-24)
+
+kcal = physical mass (0.789) × **7 kcal/g** (`AlcoholUnit.kcalPerGram`), on Today, in Insights and in A Long Walk.
+7 kcal/g (29 kJ/g) is the factor for alcohol in food labelling: Regulation (EU) No 1169/2011, Annex XIV. The heat of
+combustion of ethanol is about 7.1 kcal/g, but that is not the nutritional value. Only the energy of the alcohol is
+counted, not the sugar and other carbohydrates of the drink. Example: 500 ml × 5% × 0.789 × 7 = 138.075, shown as 138 kcal.
+
 ### Alcohol units (UK standard)
 
 ```
