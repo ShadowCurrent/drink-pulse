@@ -5,7 +5,7 @@ import SwiftData
 /// keeps its internal name; only the user-facing name is "Today" (D0046-1).
 struct DashboardView: View {
     @State private var vm = DashboardViewModel()
-    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dateSource) private var dateSource
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Query(sort: \ConsumptionEvent.consumptionDate, order: .reverse)
@@ -60,6 +60,7 @@ struct DashboardView: View {
         .brandNavigationTitle("tab.home", subtitle: vm.subtitle)
         .toolbar { AddDrinkToolbarItem() }
         .onChange(of: allEvents, initial: true) {
+            vm.now = dateSource.now()
             vm.events = allEvents
         }
         .onChange(of: profiles, initial: true) { old, new in
@@ -71,9 +72,7 @@ struct DashboardView: View {
                 withMotion(reduceMotion: reduceMotion) { vm.profile = new.first }
             }
         }
-        .onChange(of: scenePhase) {
-            if scenePhase == .active { vm.now = .now }
-        }
+        .onCurrentDateChange { vm.now = $0 }
         .dp_logViewLoad("Dashboard")
     }
 

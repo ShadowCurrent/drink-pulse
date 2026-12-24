@@ -25,7 +25,8 @@ import Foundation
 
     var modeDensity: Double { display.density }
 
-    @ObservationIgnored private var gramsByDay: [Date: Double] = [:]
+    /// Observed: the cards read only this map, not `events`, so it has to report its changes.
+    private var gramsByDay: [Date: Double] = [:]
 
     private var cachedOldestEventDate: Date?
 

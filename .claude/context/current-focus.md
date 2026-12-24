@@ -2,6 +2,12 @@
 
 _Update this file at the end of every session._
 
+## Insights refresh and calorie factor (2026-12-24)
+
+Insights follows every change of the drinks at once; Today, Insights and the History calendar move to the new day at midnight;
+calories use 7 kcal/g everywhere. Details in `docs/DEVLOG.md`. Open: full suite (recommended, owner decides) and a possible stale
+Insights after a time zone change.
+
 ## Phase 15 in progress: restore and surfacing (2026-12-23)
 
 Five plans in four waves in `.planning/phases/15-store-recovery-restore-and-surfacing/`; decisions in `15-CONTEXT.md`, measured

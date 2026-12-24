@@ -9,7 +9,7 @@ struct InsightsView: View {
     @State private var vm = InsightsViewModel()
     @State private var countsDown = false
     @State private var lastPeriodChange: Date?
-    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dateSource) private var dateSource
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Query(sort: \ConsumptionEvent.consumptionDate, order: .reverse)
@@ -37,7 +37,11 @@ struct InsightsView: View {
             }
             AddDrinkToolbarItem()
         }
-        .onChange(of: allEvents, initial: true) { vm.events = allEvents }
+        .onChange(of: allEvents, initial: true) {
+            // A new drink is later than the old `now`, where All Time would end.
+            vm.now = dateSource.now()
+            vm.events = allEvents
+        }
         .onChange(of: profiles, initial: true) { old, new in
             // As on Today: only a profile that appears or goes away animates.
             if old.isEmpty == new.isEmpty {
@@ -46,7 +50,7 @@ struct InsightsView: View {
                 withMotion(reduceMotion: reduceMotion) { vm.profile = new.first }
             }
         }
-        .onChange(of: scenePhase) { if scenePhase == .active { vm.now = .now } }
+        .onCurrentDateChange { vm.now = $0 }
         .dp_logViewLoad("Insights")
     }
 

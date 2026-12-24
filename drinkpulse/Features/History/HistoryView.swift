@@ -11,10 +11,14 @@ struct HistoryView: View {
     @Query private var profiles: [UserProfile]
     @Query private var earliestEvents: [ConsumptionEvent]
 
+    @Environment(\.dateSource) private var dateSource
+
     @State private var listPageLimit = HistoryViewModel.listPageSize
     @State private var visibleMonth = Date.now
     @State private var selectedDay = Calendar.current.startOfDay(for: .now)
     @State private var vm = HistoryViewModel()
+    /// The calendar's title and range follow this date, so they change at midnight.
+    @State private var now = Date.now
 
     private var profile: UserProfile? { profiles.first.ifNotRemoved }
 
@@ -52,6 +56,9 @@ struct HistoryView: View {
                 listPageLimit = HistoryViewModel.listPageSize
             }
         }
+        .onCurrentDateChange { now = $0 }
+        // The system may report a new day late, and the Today button already selects it.
+        .onChange(of: selectedDay) { now = dateSource.now() }
         .dp_logViewLoad("History")
     }
 
@@ -75,13 +82,14 @@ struct HistoryView: View {
     }
 
     private var calendarContent: some View {
-        let range = vm.calendarRange(earliest: earliestEvent?.consumptionDate)
+        let range = vm.calendarRange(earliest: earliestEvent?.consumptionDate, now: now)
         return HistoryCalendarQueryView(
             vm: vm,
             profile: profile,
             selectedDay: $selectedDay,
             visibleMonth: $visibleMonth,
-            availableRange: range
+            availableRange: range,
+            now: now
         )
         // Deleting the oldest drink can take the shown days out of the range.
         .onChange(of: range.start, initial: true) { _, start in

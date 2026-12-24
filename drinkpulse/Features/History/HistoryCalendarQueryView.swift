@@ -11,13 +11,15 @@ struct HistoryCalendarQueryView: View {
     @Binding private var selectedDay: Date
     @Binding private var visibleMonth: Date
     private let availableRange: DateInterval
+    private let now: Date
 
     init(
         vm: HistoryViewModel,
         profile: UserProfile?,
         selectedDay: Binding<Date>,
         visibleMonth: Binding<Date>,
-        availableRange: DateInterval
+        availableRange: DateInterval,
+        now: Date
     ) {
         let cal = Calendar.current
         let month = cal.dateInterval(of: .month, for: visibleMonth.wrappedValue)
@@ -38,6 +40,7 @@ struct HistoryCalendarQueryView: View {
         _selectedDay = selectedDay
         _visibleMonth = visibleMonth
         self.availableRange = availableRange
+        self.now = now
     }
 
     private var unitContext: RowUnitContext { RowUnitContext(profile) }
@@ -62,8 +65,8 @@ struct HistoryCalendarQueryView: View {
             dayEvents: events.filter { cal.isDate($0.consumptionDate, inSameDayAs: selectedDay) },
             dayTitle: vm.sectionTitle(
                 for: cal.startOfDay(for: selectedDay),
-                todayStart: cal.startOfDay(for: .now),
-                yesterdayStart: cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: .now)),
+                todayStart: cal.startOfDay(for: now),
+                yesterdayStart: cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: now)),
                 calendar: cal
             ),
             unitContext: unitContext

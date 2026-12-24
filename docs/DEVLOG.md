@@ -7801,3 +7801,35 @@ text did pass behind the header.
 - The blur tests ran on iPhone 18 Pro only; iPhone Duo is not checked. The owner has the soft build on the iPhone.
 - On each new iOS release, check whether the automatic style covers the whole header again; then the explicit style can go.
 - Full suite not run and not recommended for this change alone (owner decides).
+
+## 2026-12-24 22:46 — Insights follows every change of the drinks; one calorie factor
+
+**What changed and why:** Owner report: a drink added on Insights did not change the chart and the total until another tab was opened.
+Four fixes: (1) the Insights total, chart and guideline rows update at once after a drink is added, edited or deleted; (2) the price of a new
+drink counts in All Time Spend at once; (3) Today, Insights and the History calendar move to the new day at midnight while the app is open;
+(4) Today uses 7 kcal/g like Insights, not 7.1.
+
+**Causes:**
+- `InsightsViewModel.gramsByDay` was `@ObservationIgnored`. Cards that read only this map were not drawn again; cards that also read `events`
+  were, so the screen contradicted itself. The old values stayed for 8 to 15 seconds or longer, in one probe also after a tab change.
+- `now` was refreshed only when the app became active. All Time ends at `now`, so a drink logged later was outside it.
+
+**Key decisions:**
+- `gramsByDay` is observed. Rejected: reading `dataRevision` in every getter, which is easy to forget in the next one.
+- New modifier `onCurrentDateChange` (`DesignSystem/CurrentDateRefresh`) with a replaceable clock, `\.dateSource`.
+- Calories, owner decision: 7 kcal/g (`AlcoholUnit.kcalPerGram`), the factor of food labelling; 7.1 is close to the heat of combustion. Today shows
+  about 1.4% less than before. Rejected by the owner: renaming the Today tile to "Alcohol Calories".
+
+**Sources:** Observation `Observable()` and `ObservationIgnored()` (iOS 17.0); Foundation `NSCalendarDayChanged` (posted on wake after sleep, no promise
+about the time); SwiftUI `onReceive(_:perform:)`. Our tests show that `onReceive` also works for a post off the main thread and in a hidden tab.
+Regulation (EU) No 1169/2011, Annex XIV, for the calorie factor.
+
+**Verification:** TDD, every new test red before its fix: `CurrentDateRefreshTests`, `InsightsViewModelTests+Observation`, calorie tests of Today,
+`InsightsLiveUpdateUITests` (add, edit, delete, spend, same calories on both tabs). iPhone 18 Pro simulator, iOS 27.3: these and the unit
+tests of Today, Insights, History and the changed domain types pass. One independent review: no blocking finding.
+
+**Open:**
+- Midnight is tested with a posted notification: the screens read the clock again. No test checks the changed title on screen.
+- Time zone change while the app is in memory (from reading, not reproduced): `gramsByDay` is keyed by the old zone's days, so Insights could show 0
+  until the drinks or the profile change. Needs its own task.
+- Full suite not run; recommended, because `Domain/` and three screens changed (owner decides). Physical device not checked.
