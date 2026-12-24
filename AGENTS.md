@@ -25,8 +25,8 @@ These need explicit approval. Work that is local and easy to undo, including loc
   Why: UIKit is a documented exception here (see Stack).
 - **The full test suite** (`RunAllTests` or an unscoped `xcodebuild test`). When: at the end of
   every non-trivial task, propose it and say whether you recommend it; never start it, even if a
-  plan or gate calls for it. Recommend it when 3+ test classes are affected, shared or `Domain/`
-  code changed, or at a checkpoint (milestone close, real-device or release build). Record the
+  plan, gate, skill or plugin calls for it. Recommend it when 3+ test classes are affected, shared or
+  `Domain/` code changed, or at a checkpoint (milestone close, real-device or release build). Record the
   owner's choice (full, unit-only `drinkpulseTests`, or skip) in `execution.md`, the SUMMARY or the
   DEVLOG. Why: it takes about 25 minutes.
 - **A network call or a third-party SDK.** When: a task seems to need one. Why: see Privacy.
@@ -67,6 +67,8 @@ because outdated docs cause wrong assumptions.
     even when the project is open. It changes at runtime, so never write it into docs or code.
   - If MCP is unavailable because Xcode or the project is closed, ask the owner to open it instead
     of falling back to the CLI.
+  - If MCP lacks a capability the step needs, use the CLI for that step without asking, but name the
+    missing capability in chat and in the plan or SUMMARY. An unmeasured "MCP is slow" does not count.
   - In a git worktree (for example `.claude/worktrees/agent-*`) use `xcodebuild`, because MCP builds
     the main checkout. This is expected, not an MCP failure.
 
@@ -227,7 +229,8 @@ type or a relationship).
 
 ## Build commands
 
-For worktrees, or for something Xcode MCP cannot do. Simulator ids differ per Mac, so select one first.
+For worktrees, or for a named capability Xcode MCP lacks (see Apple APIs and Xcode).
+Simulator ids differ per Mac, so select one first.
 
 ```bash
 xcrun simctl list devices available
