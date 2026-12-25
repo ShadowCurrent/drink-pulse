@@ -1,6 +1,6 @@
 # Plans Index
 
-Next number: **0055**
+Next number: **0056**
 
 | # | Title | Status | Size | Created |
 |---|-------|--------|------|---------|
@@ -58,3 +58,4 @@ Next number: **0055**
 | [0052](0052-developer-menu/) | Debug-only Developer menu (Replay Onboarding as a rehearsal: no profile write, first-run entrance replays) and Debug-only `UITestSeed` (Release stub) | completed | small | 2026-11-26 |
 | [0053](0053-your-drinks/) | Your Drinks: Insights card and screen with drink statistics computed from the log; Guideline Comparison on the weekly limit with six guidelines | completed | large | 2026-12-18 |
 | [0054](0054-alcohol-free-drinks/) | Alcohol-free drinks: strength from 0 %, "Low or No Alcohol" capsules in Add / Edit Drink, marker in History, no Apple Health sample at 0 %, sentence and card in Your Drinks | completed | medium | 2026-12-19 |
+| [0055](0055-drink-time-zone/) | Drinks keep their time zone: screens follow a zone change; each drink stays on the day and time of the zone it was logged in (`SchemaV6`); a drink dated tomorrow in Insights and History | draft | large | 2026-12-25 |
