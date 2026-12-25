@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 @testable import drinkpulse
 
-// What the live store must hold after a legacy (V1-V4) fixture migrates to the latest
+// What the live store must hold after a legacy (V1-V5) fixture migrates to the latest
 // schema. Values a stage backfills (the V1 identity and clocks, the V1/V2 creationDate)
 // are expressed through DateExpectation and a nil uuid, so one ledger-wrapped helper
 // asserts every live stored property for every legacy version.
@@ -88,6 +88,8 @@ extension MigrationPropertyCoverageLegacyTests {
         #expect(gaps.isEmpty, "\(coverage.name) registry gaps:\n\(gaps.joined(separator: "\n"))")
         let contradictions = MigrationPropertyCoverage.dispositionMismatches(for: coverage, liveSchema: liveSchema)
         #expect(contradictions.isEmpty, "\(coverage.name) dispositions the live schema contradicts:\n\(contradictions.joined(separator: "\n"))")
+        let fills = MigrationPropertyCoverage.fillMismatches(for: coverage, liveSchema: liveSchema)
+        #expect(fills.isEmpty, "\(coverage.name) fills the live schema contradicts:\n\(fills.joined(separator: "\n"))")
         let defaults = MigrationPropertyCoverage.nonDefaultViolations(for: coverage, schema: coverage.makeSchema())
         #expect(defaults.isEmpty, "\(coverage.name) seeded values equal to their default:\n\(defaults.joined(separator: "\n"))")
     }
@@ -157,6 +159,8 @@ extension MigrationPropertyCoverageLegacyTests {
         ledger.check(e, "priceCurrency") { #expect(live.priceCurrency == v.priceCurrency) }
         ledger.check(e, "modifiedDate") { #expect(exp.modifiedDate.matches(live.modifiedDate)) }
         ledger.check(e, "healthKitUUID") { #expect(live.healthKitUUID == exp.healthKitUUID) }
+        // No source version has a zone, so v5ToV6 fills every row with the property default.
+        ledger.check(e, "timeZoneIdentifier") { #expect(live.timeZoneIdentifier == "Europe/Berlin") }
         // Relationship: checked by linkage, not by value.
         ledger.check(e, "template") { #expect(live.template?.uuid == templateUUID) }
     }

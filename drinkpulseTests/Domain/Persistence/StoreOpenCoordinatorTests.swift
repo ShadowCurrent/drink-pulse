@@ -32,7 +32,7 @@ struct StoreOpenCoordinatorTests {
             #expect(harness.stateSeenByOpen == [nil])
             #expect(!harness.exists(harness.backupRoot))
             let state = try #require(harness.loadState())
-            #expect(state.schemaMarker?.appSchema == "SchemaV5")
+            #expect(state.schemaMarker?.appSchema == "SchemaV6")
             #expect(state.schemaMarker?.fileDigest != nil)
             #expect(state.journal == nil)
         }
@@ -48,7 +48,7 @@ struct StoreOpenCoordinatorTests {
             #expect(seen.journal?.backupFolderName == "unknown")
             let state = try #require(harness.loadState())
             #expect(state.journal == nil)
-            #expect(state.schemaMarker?.appSchema == "SchemaV5")
+            #expect(state.schemaMarker?.appSchema == "SchemaV6")
             #expect(state.lastBackup?.folderName == "unknown")
             #expect(harness.stateWrites == 2) // journal, then marker + cleared journal together
         }
@@ -68,7 +68,7 @@ struct StoreOpenCoordinatorTests {
         try StoreOpenHarness.with { harness in
             try harness.seed()
             let digest = QuiescentStoreReader.digest(at: harness.storeURL)
-            try harness.saveState(StoreState(schemaMarker: SchemaMarker(appSchema: "SchemaV5", fileDigest: digest)))
+            try harness.saveState(StoreState(schemaMarker: SchemaMarker(appSchema: "SchemaV6", fileDigest: digest)))
             guard case .success = harness.launch() else { Issue.record("open failed"); return }
             #expect(harness.openCalls == 1)
             #expect(harness.stateSeenByOpen.first??.journal == nil)
@@ -199,7 +199,7 @@ struct StoreOpenCoordinatorTests {
         try StoreOpenHarness.with { harness in
             try harness.seed()
             let digest = QuiescentStoreReader.digest(at: harness.storeURL)
-            let state = StoreState(schemaMarker: SchemaMarker(appSchema: "SchemaV5", fileDigest: digest))
+            let state = StoreState(schemaMarker: SchemaMarker(appSchema: "SchemaV6", fileDigest: digest))
             try harness.saveState(state)
             harness.openBehavior = .fail
             let before = try StoreOpenFailureTests.storeBytes(of: harness.storeURL)

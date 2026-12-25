@@ -4,11 +4,12 @@ import SwiftData
 @testable import drinkpulse
 
 /// V4 to V5 (quick 261127-l7y): the lightweight stage drops the stored date of birth and
-/// keeps every other field, identity and clock, with no store recovery.
+/// keeps every other field, identity and clock, with no store recovery. V5 is a frozen snapshot now,
+/// so the store opens at the latest schema; the zone it gains there is `MigrationV5ToV6Tests`' subject.
 @MainActor
 struct MigrationV4ToV5Tests {
 
-    @Test func v4Store_migratesToV5_dropsDateOfBirth_keepsEverythingElse() throws {
+    @Test func v4Store_migratesThroughV5_dropsDateOfBirth_keepsEverythingElse() throws {
         let url = MigrationFixtures.makeTempStoreURL()
         defer { MigrationFixtures.removeStoreFiles(at: url) }
         let seeded = try MigrationFixtures.seedV4Store(at: url)

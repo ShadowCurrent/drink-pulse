@@ -80,46 +80,58 @@ extension MigrationFixtures {
         )
         let context = container.mainContext
 
-        // SchemaV5 points at the live classes today; Phase 17 retargets this seed to the
-        // frozen SchemaV5 snapshot types (init() + assignment, like seedV4Store).
+        let profile = SchemaV5.UserProfile()
         let p = exp.profile
-        let profile = UserProfile(
-            bodyWeightKg: p.bodyWeightKg, biologicalSex: p.biologicalSex,
-            guidelineChoice: p.guidelineChoice, weeklyGoalGrams: p.weeklyGoalGrams,
-            unitSystem: p.unitSystem, currency: p.currency,
-            abvPrecisionPermille: p.abvPrecisionPermille, alcoholUnit: p.alcoholUnit
-        )
+        profile.bodyWeightKg = p.bodyWeightKg
+        profile.biologicalSex = p.biologicalSex
+        profile.guidelineChoice = p.guidelineChoice
+        profile.weeklyGoalGrams = p.weeklyGoalGrams
+        profile.unitSystem = p.unitSystem
+        profile.currency = p.currency
+        profile.abvPrecisionPermille = p.abvPrecisionPermille
+        profile.alcoholUnit = p.alcoholUnit
         profile.modifiedDate = exp.profileModifiedDate
 
+        let template = SchemaV5.DrinkTemplate()
         let t = exp.template
-        let template = DrinkTemplate(
-            name: t.name, category: t.category, defaultVolumeMl: t.defaultVolumeMl, abv: t.abv,
-            icon: t.icon, colorHex: t.colorHex, isFavorite: t.isFavorite, isArchived: t.isArchived
-        )
         template.uuid = exp.templateUUID
+        template.name = t.name
+        template.category = t.category
+        template.defaultVolumeMl = t.defaultVolumeMl
+        template.abv = t.abv
+        template.icon = t.icon
+        template.colorHex = t.colorHex
+        template.isFavorite = t.isFavorite
+        template.isArchived = t.isArchived
         template.modifiedDate = exp.templateModifiedDate
+
+        func makeEvent(_ e: LegacyEventExpectation, linkedTo: SchemaV5.DrinkTemplate?,
+                       healthKitUUID: UUID?) -> SchemaV5.ConsumptionEvent {
+            let event = SchemaV5.ConsumptionEvent()
+            event.uuid = e.uuid
+            event.consumptionDate = e.consumptionDate
+            event.creationDate = e.creationDate
+            event.volumeMl = e.values.volumeMl
+            event.abv = e.values.abv
+            event.quantity = e.values.quantity
+            event.enteredUnit = e.values.enteredUnit
+            event.category = e.values.category
+            event.icon = e.values.icon
+            event.template = linkedTo
+            event.customName = e.values.customName
+            event.notes = e.values.notes
+            event.price = e.values.price
+            event.priceCurrency = e.values.priceCurrency
+            event.modifiedDate = e.modifiedDate
+            event.healthKitUUID = healthKitUUID
+            return event
+        }
 
         context.insert(profile)
         context.insert(template)
-        context.insert(v5Event(exp.linked, template: template, healthKitUUID: exp.linkedHealthKitUUID))
-        context.insert(v5Event(exp.plain, template: nil, healthKitUUID: nil))
+        context.insert(makeEvent(exp.linked, linkedTo: template, healthKitUUID: exp.linkedHealthKitUUID))
+        context.insert(makeEvent(exp.plain, linkedTo: nil, healthKitUUID: nil))
         try context.save()
         return exp
-    }
-
-    private static func v5Event(
-        _ e: LegacyEventExpectation, template: DrinkTemplate?, healthKitUUID: UUID?
-    ) -> ConsumptionEvent {
-        let v = e.values
-        let event = ConsumptionEvent(
-            consumptionDate: e.consumptionDate, volumeMl: v.volumeMl, abv: v.abv,
-            quantity: v.quantity, enteredUnit: v.enteredUnit, category: v.category, icon: v.icon,
-            template: template, customName: v.customName, notes: v.notes, price: v.price,
-            priceCurrency: v.priceCurrency, creationDate: e.creationDate
-        )
-        event.uuid = e.uuid
-        event.modifiedDate = e.modifiedDate
-        event.healthKitUUID = healthKitUUID
-        return event
     }
 }

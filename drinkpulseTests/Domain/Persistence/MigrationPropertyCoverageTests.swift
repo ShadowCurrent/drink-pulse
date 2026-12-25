@@ -3,16 +3,16 @@ import Foundation
 import SwiftData
 @testable import drinkpulse
 
-/// FOUND-04 / D-08: a code-seeded V5 store reopens under the production MigrationPlan
-/// without recovery, and every V5 stored property is registered, seeded with a
+/// FOUND-04 / D-08: a code-seeded V6 store reopens under the production MigrationPlan
+/// without recovery, and every V6 stored property is registered, seeded with a
 /// non-default value (or explicitly exempt) and asserted after migration.
 @MainActor
 struct MigrationPropertyCoverageTests {
 
-    @Test func v5Store_reopensUnderPlan_withEveryStoredPropertyAsserted() throws {
+    @Test func v6Store_reopensUnderPlan_withEveryStoredPropertyAsserted() throws {
         let url = MigrationFixtures.makeTempStoreURL()
         defer { MigrationFixtures.removeStoreFiles(at: url) }
-        let seeded = try MigrationFixtures.seedV5Store(at: url)
+        let seeded = try MigrationFixtures.seedV6Store(at: url)
 
         let liveSchema = MigrationFixtures.liveSchema()
         let container = try StoreBootstrap.openContainer(
@@ -34,17 +34,17 @@ struct MigrationPropertyCoverageTests {
         let linked = try #require(events.first { $0.uuid == seeded.linked.uuid })
         let plain = try #require(events.first { $0.uuid == seeded.plain.uuid })
         Self.assertEvent(linked, seeded.linked, healthKitUUID: seeded.linkedHealthKitUUID,
-                         templateUUID: seeded.templateUUID, &ledger)
-        Self.assertEvent(plain, seeded.plain, healthKitUUID: nil, templateUUID: nil, &ledger)
+                         templateUUID: seeded.templateUUID, timeZone: V6Seed.linkedTimeZone, &ledger)
+        Self.assertEvent(plain, seeded.plain, healthKitUUID: nil, templateUUID: nil, timeZone: nil, &ledger)
 
         let unasserted = MigrationPropertyCoverage.ledgerGaps(ledger, liveSchema: liveSchema)
         #expect(unasserted.isEmpty, "Live stored properties without an executed assertion: \(unasserted)")
 
-        let coverage = VersionCoverage.v5
+        let coverage = VersionCoverage.v6
         let gaps = MigrationPropertyCoverage.coverageGaps(for: coverage, schema: coverage.makeSchema())
-        #expect(gaps.isEmpty, "SchemaV5 registry gaps: \(gaps)")
+        #expect(gaps.isEmpty, "SchemaV6 registry gaps: \(gaps)")
         let defaults = MigrationPropertyCoverage.nonDefaultViolations(for: coverage, schema: coverage.makeSchema())
-        #expect(defaults.isEmpty, "SchemaV5 seeded values equal to their default: \(defaults)")
+        #expect(defaults.isEmpty, "SchemaV6 seeded values equal to their default: \(defaults)")
     }
 }
 
@@ -84,7 +84,7 @@ extension MigrationPropertyCoverageTests {
 
     static func assertEvent(
         _ live: ConsumptionEvent, _ expected: LegacyEventExpectation, healthKitUUID: UUID?,
-        templateUUID: UUID?, _ ledger: inout PropertyAssertionLedger
+        templateUUID: UUID?, timeZone: String?, _ ledger: inout PropertyAssertionLedger
     ) {
         let e = "ConsumptionEvent", v = expected.values
         ledger.check(e, "uuid") { #expect(live.uuid == expected.uuid) }
@@ -102,6 +102,7 @@ extension MigrationPropertyCoverageTests {
         ledger.check(e, "priceCurrency") { #expect(live.priceCurrency == v.priceCurrency) }
         ledger.check(e, "modifiedDate") { #expect(live.modifiedDate == expected.modifiedDate) }
         ledger.check(e, "healthKitUUID") { #expect(live.healthKitUUID == healthKitUUID) }
+        ledger.check(e, "timeZoneIdentifier") { #expect(live.timeZoneIdentifier == timeZone) }
         // Relationship: checked by linkage, not by value.
         ledger.check(e, "template") { #expect(live.template?.uuid == templateUUID) }
     }

@@ -6,11 +6,11 @@ private nonisolated let migrationLog = Logger(subsystem: "com.drinkpulse.app", c
 
 enum MigrationPlan: SchemaMigrationPlan {
     nonisolated static var schemas: [any VersionedSchema.Type] {
-        [SchemaV1.self, SchemaV2.self, SchemaV3.self, SchemaV4.self, SchemaV5.self]
+        [SchemaV1.self, SchemaV2.self, SchemaV3.self, SchemaV4.self, SchemaV5.self, SchemaV6.self]
     }
 
     nonisolated static var stages: [MigrationStage] {
-        [v1ToV2, v2ToV3, v3ToV4, v4ToV5]
+        [v1ToV2, v2ToV3, v3ToV4, v4ToV5, v5ToV6]
     }
 
     /// Whether the last stage is `.custom` (see `StoreOpenEnvironment.lastStageIsCustom`).
@@ -73,5 +73,13 @@ enum MigrationPlan: SchemaMigrationPlan {
     nonisolated static let v4ToV5 = MigrationStage.lightweight(
         fromVersion: SchemaV4.self,
         toVersion: SchemaV5.self
+    )
+
+    /// Adds the time zone of a drink (plan 0055). SwiftData fills existing rows with the default of the
+    /// property. Apple does not document that, so `MigrationV5ToV6Tests` pins it. Not a custom stage: a
+    /// process killed in its `didMigrate` would leave drinks without a zone that nothing fills (ADR 0021).
+    nonisolated static let v5ToV6 = MigrationStage.lightweight(
+        fromVersion: SchemaV5.self,
+        toVersion: SchemaV6.self
     )
 }

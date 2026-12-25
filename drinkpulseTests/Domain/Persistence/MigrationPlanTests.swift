@@ -92,7 +92,7 @@ struct MigrationPlanTests {
     }
 
     @Test func lastStageIsCustom_followsTheLastStageKind() {
-        #expect(!MigrationPlan.lastStageIsCustom) // v4ToV5 is lightweight
+        #expect(!MigrationPlan.lastStageIsCustom) // v5ToV6 is lightweight
         #expect(MigrationPlan.isCustom(ThrowingDidMigratePlan.stages.last))
         #expect(!MigrationPlan.isCustom(nil))
     }

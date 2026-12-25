@@ -29,6 +29,10 @@ final class ConsumptionEvent {
 
     var healthKitUUID: UUID?
 
+    /// The IANA zone the drink was logged in; nil when it is not known. The default is only for rows
+    /// from before `SchemaV6`: the migration fills them with it, and `init` always assigns a value.
+    var timeZoneIdentifier: String? = "Europe/Berlin"
+
     /// 0 for an amount that is not finite (stored by an import before `ImportValidation`): NaN in a
     /// chart scale traps.
     func alcoholGrams(density: Double) -> Double {
@@ -56,7 +60,8 @@ final class ConsumptionEvent {
         notes: String? = nil,
         price: Double? = nil,
         priceCurrency: String? = nil,
-        creationDate: Date? = nil
+        creationDate: Date? = nil,
+        timeZoneIdentifier: String? = Calendar.current.timeZone.identifier
     ) {
         self.uuid = UUID()
         self.consumptionDate = consumptionDate
@@ -73,6 +78,7 @@ final class ConsumptionEvent {
         self.price = price
         self.priceCurrency = priceCurrency
         self.modifiedDate = .now
+        self.timeZoneIdentifier = timeZoneIdentifier
     }
 
     func touch() {

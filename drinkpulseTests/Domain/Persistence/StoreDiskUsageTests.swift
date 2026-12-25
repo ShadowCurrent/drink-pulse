@@ -39,9 +39,11 @@ struct StoreDiskUsageTests {
         var finalFactor: Double { factor(meter.total()) }
     }
 
-    static func withRun(_ body: (Run) throws -> Void) throws {
+    static func withRun(
+        seed: (URL, Int) throws -> Void = { try seedLargeV4Store(at: $0, events: $1) }, _ body: (Run) throws -> Void
+    ) throws {
         try E2EStore.with { store in
-            try seedLargeV4Store(at: store.storeURL, events: eventCount)
+            try seed(store.storeURL, eventCount)
             let meter = DiskUsageMeter(
                 directory: store.directory,
                 excludedNames: [StoreStateFile.url(forStore: store.storeURL).lastPathComponent]
@@ -64,8 +66,9 @@ struct StoreDiskUsageTests {
         }
     }
 
+    /// Starts at V5, the source of the last stage: from V4 the stage before it already changes the store.
     @Test func unchangedFailedMigration_peakWithinBound_andKeepsOnlyTheBackup() throws {
-        try Self.withRun { run in
+        try Self.withRun(seed: { try Self.seedLargeV5Store(at: $0, events: $1) }) { run in
             let (result, peak) = run.launchFactor(plan: ThrowingWillMigratePlan.self, build: Self.builds[0])
             #expect(result.diagnosis == .cannotOpenWithThisVersion(.migrationFailed))
             #expect(peak <= Self.peakBound, "unchanged failed migration: peak extra above the REC-16 peak bound")
@@ -114,6 +117,27 @@ struct StoreDiskUsageTests {
         context.insert(SchemaV4.UserProfile())
         for index in 0..<events {
             let event = SchemaV4.ConsumptionEvent()
+            event.uuid = UUID()
+            event.consumptionDate = Date(timeIntervalSince1970: 1_900_000 + Double(index) * 60)
+            event.creationDate = event.consumptionDate
+            event.modifiedDate = event.consumptionDate
+            event.volumeMl = 500
+            event.abv = 0.05
+            event.quantity = 1
+            event.notes = "Synthetic disk-usage note \(index) " + String(repeating: "x", count: 200)
+            context.insert(event)
+        }
+        try context.save()
+    }
+
+    /// A V5 store with one profile and `events` synthetic events, one stage before the current schema.
+    static func seedLargeV5Store(at url: URL, events: Int) throws {
+        let schema = Schema(versionedSchema: SchemaV5.self)
+        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
+        let context = container.mainContext
+        context.insert(SchemaV5.UserProfile())
+        for index in 0..<events {
+            let event = SchemaV5.ConsumptionEvent()
             event.uuid = UUID()
             event.consumptionDate = Date(timeIntervalSince1970: 1_900_000 + Double(index) * 60)
             event.creationDate = event.consumptionDate

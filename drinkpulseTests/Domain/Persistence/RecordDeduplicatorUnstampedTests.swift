@@ -88,4 +88,24 @@ struct RecordDeduplicatorUnstampedTests {
         #expect(drink.uuid == uuid)
         #expect(drink.modifiedDate == Self.epoch)
     }
+
+    @Test(arguments: [true, false])
+    func sweep_keepsTheZoneOfTheNewestRecord(newestFirst: Bool) throws {
+        let context = try makeContext()
+        let shared = UUID()
+        let copies = [(2_000_000.0, "Asia/Tokyo"), (1_000_000.0, "Europe/Berlin")]
+        for (clock, zone) in newestFirst ? copies : copies.reversed() {
+            let event = ConsumptionEvent(
+                consumptionDate: Self.consumed, volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺", timeZoneIdentifier: zone
+            )
+            event.uuid = shared
+            event.modifiedDate = Date(timeIntervalSince1970: clock)
+            context.insert(event)
+        }
+
+        RecordDeduplicator.sweep(in: context)
+        try context.save()
+
+        #expect(try context.fetch(FetchDescriptor<ConsumptionEvent>()).map(\.timeZoneIdentifier) == ["Asia/Tokyo"])
+    }
 }

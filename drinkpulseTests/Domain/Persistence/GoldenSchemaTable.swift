@@ -7,10 +7,10 @@ import Foundation
 
 nonisolated enum GoldenSchemaTable {
 
-    // Phase 17 appends a SchemaV6 row in a new file without editing existing rows. These store
+    // A new schema version appends its row in a new file without editing existing rows. These store
     // digests are the candidate "known schemas" list for the Phase 14 classifier: production
     // stores always carry identifier 1.0.0, so only the hashes identify a version.
-    static let rows: [GoldenSchemaRow] = v1toV3 + v4toV5
+    static let rows: [GoldenSchemaRow] = v1toV3 + v4toV5 + v6
 
     static let v1toV3: [GoldenSchemaRow] = [
         GoldenSchemaRow(

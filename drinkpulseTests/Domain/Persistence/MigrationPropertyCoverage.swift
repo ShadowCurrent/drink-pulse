@@ -6,7 +6,7 @@ import SwiftData
 // its stored properties with a disposition, and its fixture seeds every attribute with
 // a value that differs from the schema default. The migration test wraps each
 // after-migration assertion in a PropertyAssertionLedger, so a stored property that
-// gains no assertion (for example a field added in SchemaV6) fails the test.
+// gains no assertion (for example a field added in SchemaV7) fails the test.
 //
 // The registry is keyed by the source version's stored property name. Every shipped
 // version from SchemaV1 to the latest has an entry in `MigrationPropertyCoverage.all`.
@@ -29,9 +29,9 @@ struct NonDefaultExemption: Equatable, Sendable {
 
 /// The coverage registry for one shipped schema version.
 struct VersionCoverage: Sendable {
-    /// For example "SchemaV5".
+    /// For example "SchemaV6".
     let name: String
-    /// The version identifier, for example "5.0.0".
+    /// The version identifier, for example "6.0.0".
     let identifier: String
     /// Builds the version's schema; a closure keeps the type Sendable.
     let makeSchema: @Sendable () -> Schema
@@ -40,6 +40,9 @@ struct VersionCoverage: Sendable {
     var nonDefaultExemptions: [NonDefaultExemption]
     /// entity -> attribute -> `describeUnwrapped` of the most-populated seeded record's value
     var seededDescriptions: [String: [String: String]]
+    /// entity -> property the version lacks -> `describeUnwrapped` of the default that a later stage
+    /// fills into its rows
+    var filledDescriptions: [String: [String: String]] = [:]
 }
 
 /// Records which stored properties had an after-migration assertion executed.
@@ -56,7 +59,7 @@ struct PropertyAssertionLedger {
 enum MigrationPropertyCoverage {
 
     /// Every shipped schema version with a registry, in MigrationPlan order.
-    static let all: [VersionCoverage] = [.v1, .v2, .v3, .v4, .v5]
+    static let all: [VersionCoverage] = [.v1, .v2, .v3, .v4, .v5, .v6]
 
     /// Both directions: a stored property of `schema` without a registry entry is
     /// "unregistered"; a registry entry naming a property `schema` does not have is
@@ -119,6 +122,24 @@ enum MigrationPropertyCoverage {
                     mismatches.append("dropped but still live: \(entity).\(name)")
                 default:
                     break
+                }
+            }
+        }
+        return mismatches.sorted()
+    }
+
+    /// A declared fill that cannot happen: the source version already has the property, or the live
+    /// schema lacks it or has another default. Sorted, one line per property.
+    static func fillMismatches(for coverage: VersionCoverage, liveSchema: Schema) -> [String] {
+        let stored = storedPropertyNames(coverage.makeSchema())
+        var mismatches: [String] = []
+        for (entity, entries) in coverage.filledDescriptions {
+            for (name, value) in entries {
+                let live = liveSchema.entitiesByName[entity]?.storedPropertiesByName[name] as? Schema.Attribute
+                if stored[entity]?.contains(name) == true {
+                    mismatches.append("filled but already stored: \(entity).\(name)")
+                } else if live.map({ describeUnwrapped($0.defaultValue) }) != value {
+                    mismatches.append("filled but not the live default: \(entity).\(name)")
                 }
             }
         }

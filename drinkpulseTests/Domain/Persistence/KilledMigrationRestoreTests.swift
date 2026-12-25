@@ -49,7 +49,7 @@ struct KilledMigrationRestoreTests {
             let state = try #require(image.loadState())
             #expect(state.journal == nil)
             #expect(state.failure == nil)
-            #expect(state.schemaMarker?.appSchema == "SchemaV5")
+            #expect(state.schemaMarker?.appSchema == "SchemaV6")
             #expect(try E2EStore.bytes(of: image.backupMain, includeShm: false) == backup, "the backup changed")
             #expect(image.folders(in: image.recoveryRoot).count == 1, "the half-migrated files are not kept")
         }

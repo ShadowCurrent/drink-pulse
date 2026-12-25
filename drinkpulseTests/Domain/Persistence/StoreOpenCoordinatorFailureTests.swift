@@ -197,7 +197,7 @@ struct StoreOpenCoordinatorFailureTests {
             #expect(try StoreOpenFailureTests.storeBytes(of: harness.storeURL) == before)
             // Final review I1: the marker now names the current schema, so the next launch does
             // not back up the migrated store over the pre-migration backup.
-            #expect(harness.loadState()?.schemaMarker?.appSchema == "SchemaV5")
+            #expect(harness.loadState()?.schemaMarker?.appSchema == "SchemaV6")
             harness.openBehavior = .real
             guard case .success = harness.launch() else { Issue.record("reopen failed"); return }
             #expect(!harness.exists(harness.backupRoot))

@@ -149,7 +149,7 @@ struct StoreFailureFixtureTests {
             #expect(!writable)
         case .unknownModelVersion:
             let identifiers = try StoreMetadataReader.read(at: store).identifiers
-            #expect(identifiers == ["5.0.0"])
+            #expect(identifiers == ["6.0.0"])
         case .storeNewerThanApp:
             let newer = try StoreMetadataReader.read(at: store).digest
             let current = try StoreFailureFixture.withTemporaryDirectory { directory in
@@ -157,7 +157,7 @@ struct StoreFailureFixtureTests {
                 try StoreFailureFixture.seedValidStore(at: url, events: 1)
                 return try StoreMetadataReader.read(at: url).digest
             }
-            #expect(newer != current, "a SchemaV99 store must not carry the V5 digest")
+            #expect(newer != current, "a SchemaV99 store must not carry the V6 digest")
         case .mainWithoutWal:
             let storeBytes = size(store)
             #expect((fixture.sourceWalBytes ?? 0) > 0, "the source -wal must hold data at copy time")

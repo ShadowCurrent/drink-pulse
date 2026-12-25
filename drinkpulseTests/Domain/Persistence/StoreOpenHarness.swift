@@ -74,7 +74,7 @@ final class StoreOpenHarness {
     func environment() -> StoreOpenEnvironment {
         StoreOpenEnvironment(
             storeURL: storeURL,
-            currentAppSchema: "SchemaV5",
+            currentAppSchema: "SchemaV6",
             build: build,
             backup: PreMigrationBackup(root: backupRoot, ops: ops, verifyCopy: verifyCopy),
             recoveryRoot: recoveryRoot,

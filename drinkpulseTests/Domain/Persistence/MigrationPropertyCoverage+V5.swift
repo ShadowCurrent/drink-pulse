@@ -2,9 +2,10 @@ import Foundation
 import SwiftData
 @testable import drinkpulse
 
-// V5 registry (D-08). SchemaV5 is the latest shipped version, so every stored property
-// is preserved as is. Seeded descriptions come from V5Seed (the linked event, the
-// template and the profile, i.e. the most-populated record of each entity).
+// V5 registry (D-08). v5ToV6 is lightweight: every stored property is preserved, and the
+// time zone, which a V5 source does not have, is filled with its default. Seeded
+// descriptions come from V5Seed (the linked event, the template and the profile, i.e. the
+// most-populated record of each entity).
 
 extension VersionCoverage {
     static let v5 = VersionCoverage(
@@ -40,7 +41,8 @@ extension VersionCoverage {
                 because: "default is a fresh random UUID per process"
             ),
         ],
-        seededDescriptions: v5SeededDescriptions()
+        seededDescriptions: v5SeededDescriptions(),
+        filledDescriptions: ["ConsumptionEvent": ["timeZoneIdentifier": "Europe/Berlin"]]
     )
 
     /// Marks every listed property `.preserved`.
@@ -48,7 +50,7 @@ extension VersionCoverage {
         Dictionary(uniqueKeysWithValues: names.map { ($0, PropertyDisposition.preserved) })
     }
 
-    private static func v5SeededDescriptions() -> [String: [String: String]] {
+    static func v5SeededDescriptions() -> [String: [String: String]] {
         let d = MigrationPropertyCoverage.describeUnwrapped
         let p = V5Seed.profile, t = V5Seed.template
         let e = V5Seed.linked, v = e.values

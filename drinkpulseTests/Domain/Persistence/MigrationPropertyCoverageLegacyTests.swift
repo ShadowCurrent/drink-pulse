@@ -4,7 +4,7 @@ import SwiftData
 @testable import drinkpulse
 
 /// FOUND-04 / D-06 / D-08 for the older shipped schemas: a code-seeded store from each
-/// of SchemaV1-V4 migrates to the latest version under the production MigrationPlan
+/// of SchemaV1-V5 migrates to the latest version under the production MigrationPlan
 /// without recovery. Every stored property of the source version has a disposition,
 /// every live stored property is asserted after migration, and every seeded attribute
 /// differs from its default (or is explicitly exempt).
@@ -70,6 +70,18 @@ struct MigrationPropertyCoverageLegacyTests {
         Self.expectComplete(ledger, .v4, liveSchema: MigrationFixtures.liveSchema())
     }
 
+    @Test func v5Store_migratesToLatest_withEveryStoredPropertyAccountedFor() throws {
+        let url = MigrationFixtures.makeTempStoreURL()
+        defer { MigrationFixtures.removeStoreFiles(at: url) }
+        let seeded = try MigrationFixtures.seedV5Store(at: url)
+
+        let container = try openUnderPlan(url)
+
+        #expect(FileManager.default.fileExists(atPath: url.path)) // opened in place, no move-aside
+        let ledger = try Self.assertMigratedStore(container.mainContext, .v5(seeded))
+        Self.expectComplete(ledger, .v5, liveSchema: MigrationFixtures.liveSchema())
+    }
+
     /// Ordering edge: the registries name exactly the plan's schemas, in plan order, and
     /// each registry builds the same schema as its plan entry.
     @Test func allShippedSchemas_haveACoverageRegistry() {
@@ -90,7 +102,7 @@ struct MigrationPropertyCoverageLegacyTests {
     }
 
     @Test func dispositionMismatches_reportsDispositionsTheLiveSchemaContradicts() {
-        var coverage = VersionCoverage.v5
+        var coverage = VersionCoverage.v6
         coverage.dispositions["UserProfile"]?["bodyWeightKg"] = .dropped
         coverage.dispositions["UserProfile"]?["currency"] = .renamed(to: "money")
         coverage.dispositions["UserProfile"]?["dateOfBirth"] = .preserved
@@ -149,6 +161,17 @@ extension MigratedStoreExpectation {
 
     /// V4 keeps every identity and clock; only the linked event has a healthKitUUID.
     static func v4(_ seeded: V4Expectation) -> MigratedStoreExpectation {
+        MigratedStoreExpectation(
+            profile: seeded.profile, profileModifiedDate: .exactly(seeded.profileModifiedDate),
+            template: seeded.template, templateUUID: seeded.templateUUID,
+            templateModifiedDate: .exactly(seeded.templateModifiedDate),
+            linked: .preserved(seeded.linked, healthKitUUID: seeded.linkedHealthKitUUID),
+            plain: .preserved(seeded.plain, healthKitUUID: nil)
+        )
+    }
+
+    /// V5 keeps every identity and clock, like V4.
+    static func v5(_ seeded: V5Expectation) -> MigratedStoreExpectation {
         MigratedStoreExpectation(
             profile: seeded.profile, profileModifiedDate: .exactly(seeded.profileModifiedDate),
             template: seeded.template, templateUUID: seeded.templateUUID,

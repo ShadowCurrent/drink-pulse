@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 @testable import drinkpulse
 
-/// TEST TARGET ONLY. A schema newer than any the app ships: the V5 shape plus exactly one extra
+/// TEST TARGET ONLY. A schema newer than any the app ships: the V6 shape plus exactly one extra
 /// stored property (`ConsumptionEvent.futureNote`) and version 99.0.0 (Phase 12 CONTEXT D-07).
 /// The `storeNewerThanApp` fixture writes a store with it, so tests can measure what the shipped
 /// `MigrationPlan` throws when it meets a store from a newer build.
@@ -11,7 +11,7 @@ import SwiftData
 /// real stores unreadable by the shipped build.
 ///
 /// CloudKit-safe shape like every shipped version: every property optional or defaulted, no
-/// unique attribute. Entity names match V5 (`DrinkTemplate`, `ConsumptionEvent`, `UserProfile`).
+/// unique attribute. Entity names match V6 (`DrinkTemplate`, `ConsumptionEvent`, `UserProfile`).
 enum SchemaV99: VersionedSchema {
     nonisolated static var versionIdentifier: Schema.Version {
         Schema.Version(99, 0, 0)
@@ -21,7 +21,7 @@ enum SchemaV99: VersionedSchema {
         [SchemaV99.DrinkTemplate.self, SchemaV99.ConsumptionEvent.self, SchemaV99.UserProfile.self]
     }
 
-    // MARK: - Models (V5 shape + futureNote)
+    // MARK: - Models (V6 shape + futureNote)
 
     @Model
     final class UserProfile {
@@ -69,7 +69,9 @@ enum SchemaV99: VersionedSchema {
 
         var healthKitUUID: UUID?
 
-        /// The one property V5 does not have.
+        var timeZoneIdentifier: String? = "Europe/Berlin"
+
+        /// The one property V6 does not have.
         var futureNote: String? = nil
 
         init() {}

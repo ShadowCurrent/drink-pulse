@@ -69,3 +69,34 @@ Append-only. Never edit or delete previous entries.
   `DashboardView` and `InsightsView`, and with the rebuild of the amounts removed, the matching UI tests failed; the code was then restored.
 - iPhone 18 Pro simulator, iOS 27.3: 69 results passed, 0 failed (seven unit test classes and `TimeZoneChangeUITests`). No build warning in a
   changed file; `HistorySegmentBarFitUITests.swift` has older actor isolation warnings.
+
+## 2026-12-25 — Task 3: SchemaV6 stores the time zone of a drink
+
+### Done
+- `SchemaV5` is a frozen snapshot of its unchanged shape. Its golden row matched before anything else changed, and the row was not edited.
+- `ConsumptionEvent.timeZoneIdentifier`, `SchemaV6` on the live classes, and the lightweight stage `v5ToV6`.
+- **The fill works in the app:** every drink of a V1, V2, V3, V4 and V5 store reads `Europe/Berlin` after the migration, and all other fields are
+  unchanged. No custom stage is needed.
+- From here **no build may reach a device without the owner's explicit approval**: an older build cannot open a V6 store.
+
+### Discoveries
+- This Mac is in `Europe/Berlin`, so `newDrink_getsThePhonesZone_notTheDefault` cannot fail here if `init` used the wrong zone. It was therefore
+  also run with the test process in `Asia/Tokyo` (`TEST_RUNNER_TZ`), where it can. `explicitZoneAndNil_surviveAReopen` proves in every zone
+  that `init` replaces the default.
+- A failing last stage no longer leaves a V4 store unchanged, because `v4ToV5` has already rewritten it. The rollback restores the backup as before.
+
+### Deviations from plan
+- `v5Copy_isReadWithBerlin` checks the scratch store that `RecoveredCopyReader` migrated, because `ExportRecord` gets its zone only in Task 4.
+- `StoreDiskUsageTests`: the test of an unchanged failed migration starts at V5 now; the other three still start at V4 and go through two stages.
+  No bound changed. The tests with throwing plans in `StoreOpenCoordinatorEndToEndTests` start at V5 for the same reason.
+- The coverage registry has a new field for properties that a stage fills (`filledDescriptions`), with a check against the live default and a
+  test of that check.
+- The two Tokyo runs used `xcodebuild`: Xcode MCP cannot pass an environment variable to a test run.
+
+### Open
+- `docs/architecture.md` still names `SchemaV5` as the live shape. The plan updates the living docs in its last task.
+
+### Verification
+- Red first: the property was missing (build error). Mutation with the process in `Asia/Tokyo`, no default and a fixed zone in `init`: all 7 tests
+  of `MigrationV5ToV6Tests` failed; the code was then restored.
+- iPhone 18 Pro simulator, iOS 27.3: 396 results passed, 0 failed (32 unit test classes). A clean build has no warning in a changed file.
