@@ -23,6 +23,8 @@ struct EditEventView: View {
     @State var count: Int
     @State private var lowAlcohol = LowAlcoholToggle()
     @State var date: Date
+    /// The calendar of the date picker, in the zone of the drink. The zone itself is never changed.
+    @State private var dateCalendar: Calendar
     @State var customNameText: String
     @State var priceText: String
     /// The stored currency, or the one picked on this form; nil falls back to the profile
@@ -45,6 +47,7 @@ struct EditEventView: View {
         _serving        = State(initialValue: EditDrinkServing(event: event))
         _count          = State(initialValue: start.count)
         _date           = State(initialValue: start.date)
+        _dateCalendar   = State(initialValue: Calendar.current.with(zone: event.timeZone(in: .current)))
         _customNameText = State(initialValue: start.customName)
         _priceText      = State(initialValue: start.priceText)
         _chosenCurrency = State(initialValue: start.currency)
@@ -150,6 +153,8 @@ struct EditEventView: View {
                         displayedComponents: [.date, .hourAndMinute]
                     )
                     .tint(Brand.selection)
+                    .environment(\.calendar, dateCalendar)
+                    .environment(\.timeZone, dateCalendar.timeZone)
                 }
 
                 EditNotesSection(notes: $notesText)

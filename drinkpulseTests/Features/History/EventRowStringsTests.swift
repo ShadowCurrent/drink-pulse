@@ -54,6 +54,24 @@ struct EventRowStringsTests {
         #expect(strings.accessibilityLabel.contains(strings.unitLabel))
     }
 
+    /// The phone is in Istanbul. The simulator may show 12 or 24 hours.
+    @Test(arguments: ["Europe/Warsaw", "Asia/Tokyo"])
+    func rowTime_isTheDrinksTime(zone: String) throws {
+        let event = ConsumptionEvent(consumptionDate: TestZone.date(zone, 2026, 12, 24, 23, 30), volumeMl: 500,
+                                     abv: 0.05, category: .beer, icon: "🍺", timeZoneIdentifier: zone)
+        let strings = EventRowStrings(event: event, unitContext: metricWho, calendar: TestZone.calendar("Europe/Istanbul"))
+        for text in [strings.subtitle, strings.accessibilityLabel] {
+            #expect(text.contains("11:30") || text.contains("23:30"), "got \(text)")
+        }
+    }
+
+    @Test func rowTime_withoutAZone_isThePhonesTime() throws {
+        let event = ConsumptionEvent(consumptionDate: TestZone.date("Asia/Tokyo", 2026, 12, 24, 23, 30), volumeMl: 500,
+                                     abv: 0.05, category: .beer, icon: "🍺", timeZoneIdentifier: nil)
+        let strings = EventRowStrings(event: event, unitContext: metricWho, calendar: TestZone.calendar("Asia/Tokyo"))
+        #expect(strings.subtitle.contains("11:30") || strings.subtitle.contains("23:30"), "got \(strings.subtitle)")
+    }
+
     @Test func changingOnlyTheUnitContext_changesEveryUnitDependentString() throws {
         let c = try makeContainer()
         let event = beer(in: c.mainContext)

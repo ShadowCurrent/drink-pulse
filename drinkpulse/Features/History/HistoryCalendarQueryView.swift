@@ -2,9 +2,10 @@ import SwiftUI
 import SwiftData
 
 /// Calendar mode data: events of the visible month (for the marks) and of the selected day
-/// (which may lie in another month after paging), in one query.
+/// (which may lie in another month after paging), in one query. The query goes by instant, so it is
+/// wider by `Calendar.zoneMargin`, and `HistoryViewModel.calendarEvents` picks the drinks by their own day.
 struct HistoryCalendarQueryView: View {
-    @Query private var events: [ConsumptionEvent]
+    @Query private var fetched: [ConsumptionEvent]
 
     private let vm: HistoryViewModel
     private let profile: UserProfile?
@@ -27,8 +28,10 @@ struct HistoryCalendarQueryView: View {
             ?? DateInterval(start: visibleMonth.wrappedValue, duration: 0)
         let day = calendar.dateInterval(of: .day, for: selectedDay.wrappedValue)
             ?? DateInterval(start: selectedDay.wrappedValue, duration: 0)
-        let monthStart = month.start, monthEnd = month.end, dayStart = day.start, dayEnd = day.end
-        _events = Query(
+        let margin = Calendar.zoneMargin
+        let monthStart = month.start - margin, monthEnd = month.end + margin
+        let dayStart = day.start - margin, dayEnd = day.end + margin
+        _fetched = Query(
             filter: #Predicate<ConsumptionEvent> {
                 ($0.consumptionDate >= monthStart && $0.consumptionDate < monthEnd)
                     || ($0.consumptionDate >= dayStart && $0.consumptionDate < dayEnd)
@@ -57,13 +60,15 @@ struct HistoryCalendarQueryView: View {
     }
 
     var body: some View {
-        HistoryCalendarList(
+        let events = HistoryViewModel.calendarEvents(fetched, month: visibleMonth, selectedDay: selectedDay,
+                                                     calendar: calendar)
+        return HistoryCalendarList(
             selectedDay: $selectedDay,
             visibleMonth: $visibleMonth,
             marks: HistoryCalendarMarks.levels(events: events, dailyLimitGrams: dailyLimit,
                                                density: unitContext.density, calendar: calendar),
             availableRange: availableRange,
-            dayEvents: events.filter { calendar.isDate($0.consumptionDate, inSameDayAs: selectedDay) },
+            dayEvents: events.filter { calendar.isDate($0.day(in: calendar), inSameDayAs: selectedDay) },
             dayTitle: vm.sectionTitle(
                 for: calendar.startOfDay(for: selectedDay),
                 todayStart: calendar.startOfDay(for: now),

@@ -96,6 +96,13 @@ extension UITestSeed {
                                         timeZoneIdentifier: "Pacific/Kiritimati"))
     }
 
+    /// Dataset `nozone`: one beer now without a stored zone, so its day and time follow the phone.
+    @MainActor
+    static func seedEventWithoutZone(into context: ModelContext) {
+        context.insert(ConsumptionEvent(consumptionDate: .now, volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺",
+                                        timeZoneIdentifier: nil))
+    }
+
     /// Datasets `usatlimit` (355 ml) and `usoverlimit` (356 ml): two 5 % beers logged now, meant
     /// for the US guideline with the seeded male profile (daily limit 28 g, standard drinks at
     /// density 0.789). 2 x 355 ml is 100.034 % of the limit (at it, not over); 2 x 356 ml is

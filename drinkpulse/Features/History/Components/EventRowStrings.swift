@@ -9,10 +9,13 @@ struct EventRowStrings: Equatable {
     let unitLabel: String
     let accessibilityLabel: String
 
-    init(event: ConsumptionEvent, unitContext: RowUnitContext) {
+    /// The time is the one of the drink's own zone; `calendar` is the one of the phone.
+    init(event: ConsumptionEvent, unitContext: RowUnitContext, calendar: Calendar = .current) {
         let name = event.displayName(in: unitContext.unitSystem)
         let volumeText = unitContext.unitSystem.formatVolume(event.volumeMl)
-        let timeText = event.consumptionDate.formatted(.dateTime.hour().minute())
+        let timeText = event.consumptionDate.formatted(
+            .dateTime.hour().minute().inZone(of: calendar.with(zone: event.timeZone(in: calendar)))
+        )
         let massGrams = event.alcoholGrams(density: unitContext.density)
         let amount = unitContext.alcoholUnit.formattedValue(massGrams, guideline: unitContext.guideline)
         let unitLabel = unitContext.alcoholUnit.unitLabel(for: unitContext.guideline)

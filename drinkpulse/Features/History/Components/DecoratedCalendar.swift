@@ -14,7 +14,8 @@ struct DecoratedCalendar: UIViewRepresentable {
     @Binding var visibleMonth: Date
     /// Start of day → risk level; days without alcohol are absent.
     let marks: [Date: RiskLevel]
-    /// Earliest event's month … now; the visible and the selected day must stay inside it.
+    /// Earliest drink's month … end of the last day that can be selected (exclusive); the visible and
+    /// the selected day must stay inside it.
     let availableRange: DateInterval
 
     private static var calendar: Calendar { .current }
@@ -40,6 +41,7 @@ struct DecoratedCalendar: UIViewRepresentable {
         context.coordinator.parent = self
         if view.availableDateRange != availableRange {
             view.availableDateRange = availableRange
+            view.selectionBehavior?.updateSelectableDates()
         }
 
         let changed = Set(oldMarks.keys).union(marks.keys).filter { oldMarks[$0] != marks[$0] }
@@ -70,9 +72,11 @@ struct DecoratedCalendar: UIViewRepresentable {
     }
 
     /// UIKit raises an exception for a visible or selected day outside of `availableDateRange`, and
-    /// the range gets shorter when the oldest drink is deleted.
-    private func clamped(_ date: Date) -> Date {
-        min(max(date, availableRange.start), availableRange.end)
+    /// the range gets shorter when the oldest drink or one dated tomorrow is deleted. The end is
+    /// exclusive and can lie in the next month, so a later date becomes the last day before it.
+    func clamped(_ date: Date) -> Date {
+        let lastDay = Self.calendar.startOfDay(for: availableRange.end - 1)
+        return max(min(date, lastDay), availableRange.start)
     }
 
     static func components(_ date: Date) -> DateComponents {
@@ -117,11 +121,11 @@ struct DecoratedCalendar: UIViewRepresentable {
             parent.selection = DecoratedCalendar.calendar.startOfDay(for: date)
         }
 
-        /// Future days are not selectable; nil (deselect) is refused so a day stays selected.
+        /// Days after the range are not selectable; nil (deselect) is refused so a day stays selected.
         func dateSelection(_ selection: UICalendarSelectionSingleDate,
                            canSelectDate dateComponents: DateComponents?) -> Bool {
             guard let dateComponents, let date = DecoratedCalendar.calendar.date(from: dateComponents) else { return false }
-            return date <= .now
+            return date < parent.availableRange.end
         }
     }
 }

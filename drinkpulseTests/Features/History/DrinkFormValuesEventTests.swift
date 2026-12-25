@@ -37,6 +37,16 @@ struct DrinkFormValuesEventTests {
         return event
     }
 
+    private func saved(zone: String?, _ change: (inout DrinkFormValues) -> Void) -> ConsumptionEvent {
+        let event = storedEvent()
+        event.timeZoneIdentifier = zone
+        let start = form(of: event)
+        var values = start
+        change(&values)
+        values.write(to: event, startingFrom: start, icon: event.icon)
+        return event
+    }
+
     // MARK: - Unchanged
 
     @Test func test_anUnchangedForm_storesEverythingAsItWas() {
@@ -62,6 +72,23 @@ struct DrinkFormValuesEventTests {
 
     @Test func test_aStrengthThatDiffersByNoise_keepsTheStoredOne() {
         #expect(saved { $0.abv = 0.0525 }.abv == 0.0525.nextUp)
+    }
+
+    // MARK: - Zone
+
+    @Test func write_withoutADateChange_keepsInstantAndZone() {
+        let event = saved(zone: "Pacific/Kiritimati") { $0.notes = "Edited" }
+        #expect(event.notes == "Edited")
+        #expect(event.consumptionDate == storedDate)
+        #expect(event.timeZoneIdentifier == "Pacific/Kiritimati")
+    }
+
+    @Test(arguments: ["Pacific/Kiritimati", nil])
+    func write_withADateChange_keepsTheZone(zone: String?) {
+        let picked = storedDate.addingTimeInterval(-86_400)
+        let event = saved(zone: zone) { $0.date = picked }
+        #expect(event.consumptionDate == picked)
+        #expect(event.timeZoneIdentifier == zone)
     }
 
     // MARK: - Changed

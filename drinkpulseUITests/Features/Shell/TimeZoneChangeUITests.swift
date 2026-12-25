@@ -1,7 +1,9 @@
 import XCTest
 
 /// The phone changes its time zone: `TZ` sets the zone at launch, and `-dp_uitest_switch_zone` switches it when the
-/// app comes back from the background. The seeded log is one beer of 500 ml and 5 % at launch (2.0 std).
+/// app comes back from the background. The seeded log is one beer of 500 ml and 5 % at launch (2.0 std). It has no
+/// stored zone, so its day and time follow the phone and show which zone a screen uses. `HistoryTimeZoneUITests` covers
+/// a drink that keeps its own zone.
 ///
 /// Honolulu (UTC-10) and Kiritimati (UTC+14) have no daylight saving time, so they always show the same clock time on
 /// two neighbouring days.
@@ -140,6 +142,7 @@ final class TimeZoneChangeUITests: XCTestCase {
             "-dp_onboarding_done", "YES",
             "-dp_uitest", "YES",
             "-dp_uitest_unit", "metric",
+            "-dp_uitest_dataset", "nozone",
         ]
         if let newZone { app.launchArguments += ["-dp_uitest_switch_zone", newZone] }
         app.launch()

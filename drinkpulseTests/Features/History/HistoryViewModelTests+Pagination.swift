@@ -5,7 +5,7 @@ import Foundation
 @MainActor
 extension HistoryViewModelTests {
 
-    func gregorian() -> Calendar { Calendar(identifier: .gregorian) }
+    func gregorian() -> Calendar { TestZone.calendar("Europe/Warsaw") }
 
     /// `count` events, newest first, `perDay` per day starting today at noon.
     private func newestFirst(count: Int, perDay: Int, calendar: Calendar) throws -> [ConsumptionEvent] {
@@ -13,7 +13,8 @@ extension HistoryViewModelTests {
         return try (0..<count).map { i in
             let day = try #require(calendar.date(byAdding: .day, value: -(i / perDay), to: noon))
             return ConsumptionEvent(consumptionDate: day.addingTimeInterval(-Double(i % perDay) * 60),
-                                    volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺")
+                                    volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺",
+                                    timeZoneIdentifier: "Europe/Warsaw")
         }
     }
 
@@ -43,10 +44,11 @@ extension HistoryViewModelTests {
 
     @Test func test_listPage_overLimit_hidesTheOldestPossiblyPartialDay() throws {
         let cal = gregorian()
-        // 11 fetched for a limit of 10, 3 per day: days 0-2 full (9), day 3 has 2 of 3 loaded.
+        // 11 fetched for a limit of 10, 3 per day: days 0-2 full (9), day 3 has 2 of 3 loaded. Noon of day 3 is
+        // already day 2 in UTC+14, so day 2 is held back too: a drink from there may still follow.
         let fetched = try newestFirst(count: 11, perDay: 3, calendar: cal)
         let page = vm.listPage(from: fetched, pageLimit: 10, calendar: cal)
-        #expect(page.events.map(\.uuid) == fetched.prefix(9).map(\.uuid))
+        #expect(page.events.map(\.uuid) == fetched.prefix(6).map(\.uuid))
         #expect(page.hasMore == true)
     }
 
@@ -85,15 +87,15 @@ extension HistoryViewModelTests {
         let cal = gregorian()
         let morning = try #require(cal.date(from: DateComponents(year: 2026, month: 11, day: 21, hour: 8)))
         let evening = try #require(cal.date(from: DateComponents(year: 2026, month: 11, day: 21, hour: 22)))
-        #expect(vm.calendarRange(earliest: nil, now: morning, calendar: cal)
-                == vm.calendarRange(earliest: nil, now: evening, calendar: cal))
+        #expect(vm.calendarRange(drinkDays: [], now: morning, calendar: cal)
+                == vm.calendarRange(drinkDays: [], now: evening, calendar: cal))
     }
 
     @Test func test_calendarRange_startsAtEarliestMonth_andEndsAfterToday() throws {
         let cal = gregorian()
         let now = try #require(cal.date(from: DateComponents(year: 2026, month: 11, day: 21, hour: 8)))
         let earliest = try #require(cal.date(from: DateComponents(year: 2026, month: 5, day: 4, hour: 12)))
-        let range = vm.calendarRange(earliest: earliest, now: now, calendar: cal)
+        let range = vm.calendarRange(drinkDays: [cal.startOfDay(for: earliest)], now: now, calendar: cal)
         #expect(range.start == cal.date(from: DateComponents(year: 2026, month: 5, day: 1)))
         #expect(range.end == cal.date(from: DateComponents(year: 2026, month: 11, day: 22)))
     }

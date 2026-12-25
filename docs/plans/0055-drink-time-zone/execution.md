@@ -199,3 +199,51 @@ Append-only. Never edit or delete previous entries.
   removed; the code was then restored. `InsightsNextPeriodUITests` was written with the code and was not seen failing.
 - iPhone 18 Pro simulator, iOS 27.3: 315 results passed, 0 failed (13 unit test classes, `InsightsNextPeriodUITests`, `InsightsNavigationUITests`);
   `InsightsLiveUpdateUITests` passed before the test edits. No build warning in a changed file.
+
+## 2026-12-25 — Task 7: History, the time in a row and Edit Drink use the zone of the drink
+
+### Done
+- List, search results, calendar marks and the selected day group by `day(in:)`. A row shows and speaks the time of the drink's zone.
+- The calendar ends after the later of today and the latest drink day (`Calendar.lastDay`); that day can be selected, later ones cannot. The range
+  comes from the own days of the 50 first and the 50 latest drinks. The query by instant is two days wider on both sides and is filtered by own day.
+- `HistoryCalendarPosition.isInside` decides when the calendar returns to today: the oldest drink or one dated tomorrow was deleted, or a flight west
+  went back over the start of the month. This closes the open point of Task 2 about missing marks.
+- `DecoratedCalendar` clamps to the last selectable day. The exclusive end of the range lies in the next month on the last day of a month.
+- Edit Drink reads the zone once, for its date picker, and never writes it.
+- `HistoryCalendarList.calendar` has no default any more.
+
+### Correction
+- The entry for Task 2 says that `DecoratedCalendar` shows the last month when the visible month lies after the range. Measured, it showed the
+  next one, because the clamp went to the exclusive end of the range.
+
+### Discoveries
+- Kiritimati is 13 hours ahead of Berlin in winter, so before 11:00 in Berlin both have the same date. A test that compares only dates cannot see
+  then that a new drink got the wrong zone. `test_drinkLoggedInTheApp_keepsItsDate_afterTheFlight` checks the time in the row too.
+- Two tests of `TimeZoneChangeUITests` were already red after Tasks 5 and 6 (`test_today_showsTheWeekOfTheNewZone`,
+  `test_insightsAllTime_showsTheDayOfTheNewZone`), because those tasks did not run this class. A run before the first change of this task showed it.
+
+### Deviations from plan
+- Paging holds back up to one day more, as planned: `test_listPage_overLimit_hidesTheOldestPossiblyPartialDay` shows 6 drinks instead of 9. The drinks
+  of these tests have the zone `Europe/Warsaw`, like the calendar.
+- `updateSelectableDates()` is called when the range changes, because the selectable days follow the range now.
+- Tests added beyond the brief: a live `UICalendarView` that loses the shown month, a delete while other drinks remain, and a row without a zone.
+
+### Existing tests changed (approved before the edit, no expected value changed)
+- `TimeZoneChangeUITests` seeds a drink without a zone (new Debug dataset `nozone`). The class tests which zone a screen uses, and only such a drink
+  follows the phone. Besides the two tests above, `test_historyCalendar_staysOnToday` needed it, because a row keeps the time of its zone now.
+
+### Open
+- Accepted: a run of `HistoryTimeZoneUITests` across midnight in Honolulu (10:00 UTC) can fail.
+- Accepted: when the safe days of a page are empty, the page still shows every day except the one of the oldest fetched drink. Such a day can lack a drink from
+  a zone further east until the next page loads.
+
+### Sources
+- UIKit `UICalendarView.availableDateRange`, `setVisibleDateComponents(_:animated:)` (the date must be in the range),
+  `UICalendarSelection.updateSelectableDates()` (call it after the selectable dates change) and `dateSelection(_:canSelectDate:)`.
+- SwiftUI `EnvironmentValues.calendar` and `timeZone` ("views should use when handling dates"), set on the `DatePicker`.
+
+### Verification
+- Red first on a skeleton: 14 of 81 unit results and all 4 UI tests failed. With a fixed `Europe/Berlin` in `init`, the test through the real Add Drink
+  sheet failed ("logged at 10:29 AM" instead of 11:29 PM); the code was then restored.
+- iPhone 18 Pro simulator, iOS 27.3: 89 unit results of 8 classes, `HistoryTimeZoneUITests`, `HistoryInteractionUITests`,
+  `DuplicateEditPersistenceUITests` and `TimeZoneChangeUITests` passed. No unit test class covers `UITestSeed`. No build warning in a changed file.

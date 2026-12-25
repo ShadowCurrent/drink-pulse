@@ -9,7 +9,10 @@ struct HistoryView: View {
     let state: HistoryHeaderState
 
     @Query private var profiles: [UserProfile]
+    /// The first and the latest drinks by instant. Several, because the own day of a drink can come
+    /// earlier or later than the day of its neighbours.
     @Query private var earliestEvents: [ConsumptionEvent]
+    @Query private var latestEvents: [ConsumptionEvent]
 
     @Environment(\.dateSource) private var dateSource
 
@@ -31,11 +34,16 @@ struct HistoryView: View {
         profileDescriptor.fetchLimit = 1
         _profiles = Query(profileDescriptor)
 
+        _earliestEvents = Query(Self.edgeDescriptor(.forward))
+        _latestEvents = Query(Self.edgeDescriptor(.reverse))
+    }
+
+    private static func edgeDescriptor(_ order: SortOrder) -> FetchDescriptor<ConsumptionEvent> {
         var descriptor = FetchDescriptor<ConsumptionEvent>(
-            sortBy: [SortDescriptor(\ConsumptionEvent.consumptionDate, order: .forward)]
+            sortBy: [SortDescriptor(\ConsumptionEvent.consumptionDate, order: order)]
         )
-        descriptor.fetchLimit = 1
-        _earliestEvents = Query(descriptor)
+        descriptor.fetchLimit = 50
+        return descriptor
     }
 
     private var earliestEvent: ConsumptionEvent? { earliestEvents.first }
@@ -91,7 +99,8 @@ struct HistoryView: View {
     }
 
     private var calendarContent: some View {
-        let range = vm.calendarRange(earliest: earliestEvent?.consumptionDate, now: now, calendar: calendar)
+        let drinkDays = (earliestEvents + latestEvents).map { $0.day(in: calendar) }
+        let range = vm.calendarRange(drinkDays: drinkDays, now: now, calendar: calendar)
         return HistoryCalendarQueryView(
             vm: vm,
             profile: profile,
@@ -101,9 +110,11 @@ struct HistoryView: View {
             now: now,
             calendar: calendar
         )
-        // Deleting the oldest drink can take the shown days out of the range.
-        .onChange(of: range.start, initial: true) { _, start in
-            if min(selectedDay, visibleMonth) < start { showToday() }
+        // Deleting the oldest drink or one dated tomorrow, or a flight west, can take the shown days
+        // out of the range.
+        .onChange(of: range, initial: true) { _, range in
+            let position = HistoryCalendarPosition(selectedDay: selectedDay, visibleMonth: visibleMonth)
+            if !position.isInside(range, calendar: calendar) { showToday() }
         }
     }
 

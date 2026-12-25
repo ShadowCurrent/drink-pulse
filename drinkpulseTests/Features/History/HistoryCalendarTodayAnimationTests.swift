@@ -20,7 +20,8 @@ import UIKit
         var body: some View {
             HistoryCalendarList(
                 selectedDay: $model.day, visibleMonth: $model.month, marks: [:],
-                availableRange: range, dayEvents: [], dayTitle: "Today", unitContext: RowUnitContext(nil)
+                availableRange: range, dayEvents: [], dayTitle: "Today", unitContext: RowUnitContext(nil),
+                calendar: .current
             )
         }
     }

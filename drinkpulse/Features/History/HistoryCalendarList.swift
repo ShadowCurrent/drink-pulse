@@ -13,7 +13,7 @@ struct HistoryCalendarList: View {
     let dayEvents: [ConsumptionEvent]
     let dayTitle: String
     let unitContext: RowUnitContext
-    var calendar = Calendar.current
+    let calendar: Calendar
 
     private var isAtToday: Bool {
         calendar.isDateInToday(selectedDay) && calendar.isDate(visibleMonth, equalTo: .now, toGranularity: .month)
@@ -89,7 +89,7 @@ struct HistoryCalendarList: View {
         HistoryCalendarList(
             selectedDay: $day, visibleMonth: $month, marks: marks,
             availableRange: DateInterval(start: start, end: .now),
-            dayEvents: [beer], dayTitle: "Today", unitContext: RowUnitContext(nil)
+            dayEvents: [beer], dayTitle: "Today", unitContext: RowUnitContext(nil), calendar: cal
         )
         .navigationTitle(Text(verbatim: "History"))
         .navigationBarTitleDisplayMode(.inline)

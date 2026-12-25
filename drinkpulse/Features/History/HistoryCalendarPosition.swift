@@ -17,4 +17,11 @@ struct HistoryCalendarPosition: Equatable {
             visibleMonth: isToday && showsCurrentMonth ? now : new.day(of: visibleMonth, in: old.timeZone)
         )
     }
+
+    /// Whether the calendar can show this position. The visible month counts as a whole, because a
+    /// date in it can lie after the last day of the range.
+    func isInside(_ range: DateInterval, calendar: Calendar) -> Bool {
+        let month = calendar.dateInterval(of: .month, for: visibleMonth)?.start ?? visibleMonth
+        return min(selectedDay, month) >= range.start && max(selectedDay, month) < range.end
+    }
 }

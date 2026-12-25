@@ -19,9 +19,11 @@ extension HistoryViewModel {
     func nextPageLimit(after pageLimit: Int) -> Int { pageLimit + Self.listPageSize }
 
     /// `fetched` is newest first, at most `listFetchLimit(pageLimit:)` long. When it is over the
-    /// limit, the oldest fetched day may be cut off, so it is held back until the next page and
-    /// every shown day header total is the whole day. A single day bigger than the page shows
-    /// the first `pageLimit` events rather than nothing.
+    /// limit, a day that a drink outside of it can belong to is held back until the next page, so
+    /// every shown day header total is the whole day. Such a drink is not newer than the oldest
+    /// fetched one, so its own day is at most the day of that instant in UTC+14, the easternmost
+    /// zone. When this holds back everything, only the day of the oldest fetched drink is hidden,
+    /// and a single day bigger than the page shows the first `pageLimit` events rather than nothing.
     func listPage(
         from fetched: [ConsumptionEvent],
         pageLimit: Int,
@@ -30,9 +32,15 @@ extension HistoryViewModel {
         guard fetched.count > pageLimit, let oldest = fetched.last else {
             return HistoryListPage(events: fetched, hasMore: false)
         }
-        let cutDay = calendar.startOfDay(for: oldest.consumptionDate)
-        let complete = fetched.filter { calendar.startOfDay(for: $0.consumptionDate) != cutDay }
-        let events = complete.isEmpty ? Array(fetched.prefix(pageLimit)) : complete
+        let easternmost = TimeZone(secondsFromGMT: 14 * 3600) ?? calendar.timeZone
+        let lastOpenDay = calendar.day(of: oldest.consumptionDate, in: easternmost)
+        var events = fetched.filter { $0.day(in: calendar) > lastOpenDay }
+        if events.isEmpty {
+            // Limit: a day shown here can lack a drink from a zone further east until the next page loads.
+            let cutDay = oldest.day(in: calendar)
+            events = fetched.filter { $0.day(in: calendar) != cutDay }
+        }
+        if events.isEmpty { events = Array(fetched.prefix(pageLimit)) }
         return HistoryListPage(events: events, hasMore: true)
     }
 }
