@@ -18,6 +18,10 @@ import Foundation
     }
     private var storedProfile: UserProfile?
     var now: Date = .now
+    /// The amounts are kept per start of day, which is another instant in another time zone.
+    var calendar: Calendar = .current {
+        didSet { if calendar != oldValue { rebuildGramsByDay() } }
+    }
     var period: InsightsPeriod = .week
 
     /// How this screen shows amounts, with or without a profile (15 D-17).
@@ -45,7 +49,7 @@ import Foundation
         dataRevision += 1
     }
 
-    /// Goes up with every new event list or profile; part of the Your Drinks cache key.
+    /// Goes up with every new event list, profile or calendar; part of the Your Drinks cache key.
     private(set) var dataRevision = 0
     @ObservationIgnored var yourDrinksCache = YourDrinksCache()
 
@@ -103,7 +107,7 @@ import Foundation
 
     // MARK: - Calendar
 
-    var cal: Calendar { Calendar.current }
+    var cal: Calendar { calendar }
 
     // MARK: - Active date range
 
@@ -122,7 +126,7 @@ import Foundation
 
     var rangeLabel: String {
         if isAllTime {
-            let style = Date.FormatStyle.dateTime.month(.abbreviated).day().year()
+            let style = Date.FormatStyle.dateTime.month(.abbreviated).day().year().inZone(of: cal)
             let r = activeDateRange
             return "\(r.lowerBound.formatted(style)) – \(r.upperBound.formatted(style))"
         }

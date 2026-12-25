@@ -56,7 +56,7 @@ struct HistoryView: View {
                 listPageLimit = HistoryViewModel.listPageSize
             }
         }
-        .onCurrentDateChange { now = $0 }
+        .onCurrentDateChange { date, _ in now = date }
         // The system may report a new day late, and the Today button already selects it.
         .onChange(of: selectedDay) { now = dateSource.now() }
         .dp_logViewLoad("History")

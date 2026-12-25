@@ -84,7 +84,7 @@ enum InsightsPeriod: String, CaseIterable, Hashable {
             case -1: return String(localized: "insights.nav.lastMonth")
             default:
                 let range = dateRange(offset: offset, now: now, calendar: calendar)
-                return range.lowerBound.formatted(.dateTime.month(.wide).year())
+                return range.lowerBound.formatted(.dateTime.month(.wide).year().inZone(of: calendar))
             }
         case .year:
             switch offset {
@@ -101,13 +101,13 @@ enum InsightsPeriod: String, CaseIterable, Hashable {
         let range = dateRange(offset: offset, now: now, calendar: calendar)
         switch self {
         case .week:
-            let s = range.lowerBound.formatted(.dateTime.month(.abbreviated).day())
-            let e = range.upperBound.formatted(.dateTime.month(.abbreviated).day().year())
+            let s = range.lowerBound.formatted(.dateTime.month(.abbreviated).day().inZone(of: calendar))
+            let e = range.upperBound.formatted(.dateTime.month(.abbreviated).day().year().inZone(of: calendar))
             return "\(s) – \(e)"
         case .month:
-            return range.lowerBound.formatted(.dateTime.month(.wide).year())
+            return range.lowerBound.formatted(.dateTime.month(.wide).year().inZone(of: calendar))
         case .year:
-            return range.lowerBound.formatted(.dateTime.year())
+            return range.lowerBound.formatted(.dateTime.year().inZone(of: calendar))
         case .allTime:
             return ""
         }

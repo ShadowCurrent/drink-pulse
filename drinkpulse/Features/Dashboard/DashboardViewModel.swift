@@ -107,6 +107,7 @@ struct WeekBarEntry: Identifiable {
     var weekBarData: [WeekBarEntry] {
         guard let interval = weekInterval else { return [] }
         let formatter = DateFormatter()
+        formatter.timeZone = calendar.timeZone
         formatter.setLocalizedDateFormatFromTemplate("EEE")
         let today = calendar.startOfDay(for: now)
 
@@ -169,7 +170,7 @@ struct WeekBarEntry: Identifiable {
 
     /// `date · guideline` (D0046-1); the date only without a profile.
     var subtitle: String {
-        let date = now.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        let date = now.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).inZone(of: calendar))
         return [date, guidelineDisplayName].compactMap(\.self).joined(separator: " · ")
     }
 

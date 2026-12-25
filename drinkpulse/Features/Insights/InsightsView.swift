@@ -39,6 +39,7 @@ struct InsightsView: View {
         }
         .onChange(of: allEvents, initial: true) {
             // A new drink is later than the old `now`, where All Time would end.
+            vm.calendar = dateSource.calendar()
             vm.now = dateSource.now()
             vm.events = allEvents
         }
@@ -50,7 +51,10 @@ struct InsightsView: View {
                 withMotion(reduceMotion: reduceMotion) { vm.profile = new.first }
             }
         }
-        .onCurrentDateChange { vm.now = $0 }
+        .onCurrentDateChange { now, calendar in
+            vm.calendar = calendar
+            vm.now = now
+        }
         .dp_logViewLoad("Insights")
     }
 

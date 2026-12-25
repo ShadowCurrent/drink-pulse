@@ -13,4 +13,20 @@ extension Calendar {
         }
         return result
     }
+
+    nonisolated func with(zone: TimeZone) -> Calendar {
+        var calendar = self
+        calendar.timeZone = zone
+        return calendar
+    }
+
+    /// The start of day in this calendar with the year, month and day that `instant` has in `zone`.
+    nonisolated func day(of instant: Date, in zone: TimeZone) -> Date {
+        // The same offset at that instant means the same day.
+        if zone.secondsFromGMT(for: instant) == timeZone.secondsFromGMT(for: instant) { return startOfDay(for: instant) }
+        var parts = with(zone: zone).dateComponents([.era, .year, .month, .day], from: instant)
+        // Noon exists on every day; where DST skips midnight, 00:00 does not.
+        parts.hour = 12
+        return date(from: parts).map(startOfDay(for:)) ?? startOfDay(for: instant)
+    }
 }

@@ -4,29 +4,35 @@ import Testing
 import UIKit
 @testable import drinkpulse
 
-/// Screens that keep the current date read it again when the day changes while the app is open.
+/// Screens that keep the current date read it again when the day or the time zone changes while the app is
+/// open.
 @MainActor
 @Suite(.serialized) struct CurrentDateRefreshTests {
     @MainActor private final class Clock {
         var now = Date(timeIntervalSince1970: 1_000_000)
+        var calendar = TestZone.calendar("Europe/Warsaw")
         private(set) var reads = 0
-        private(set) var received: [Date] = []
+        private(set) var calendarReads = 0
+        private(set) var received: [(date: Date, calendar: Calendar)] = []
 
         var source: DateSource {
-            DateSource {
+            DateSource(now: {
                 self.reads += 1
                 return self.now
-            }
+            }, calendar: {
+                self.calendarReads += 1
+                return self.calendar
+            })
         }
 
-        func receive(_ date: Date) { received.append(date) }
+        func receive(_ date: Date, _ calendar: Calendar) { received.append((date, calendar)) }
     }
 
     private struct Probe: View {
         let clock: Clock
         var body: some View {
             Text(verbatim: "Probe")
-                .onCurrentDateChange { clock.receive($0) }
+                .onCurrentDateChange { clock.receive($0, $1) }
                 .environment(\.dateSource, clock.source)
         }
     }
@@ -40,8 +46,8 @@ import UIKit
         return window
     }
 
-    private func postDayChange() async throws {
-        NotificationCenter.default.post(name: .NSCalendarDayChanged, object: nil)
+    private func post(_ name: Notification.Name) async throws {
+        NotificationCenter.default.post(name: name, object: nil)
         try await Task.sleep(for: .milliseconds(300))
     }
 
@@ -50,8 +56,19 @@ import UIKit
         let window = try await show(UIHostingController(rootView: Probe(clock: clock)))
         defer { window.isHidden = true }
         clock.now += 86_400
-        try await postDayChange()
-        #expect(clock.received.last == clock.now)
+        try await post(.NSCalendarDayChanged)
+        #expect(clock.received.last?.date == clock.now)
+    }
+
+    @Test func zoneChange_givesTheNewDateAndCalendar() async throws {
+        let clock = Clock()
+        let window = try await show(UIHostingController(rootView: Probe(clock: clock)))
+        defer { window.isHidden = true }
+        clock.now += 60
+        clock.calendar = TestZone.calendar("Europe/Istanbul")
+        try await post(.NSSystemTimeZoneDidChange)
+        #expect(clock.received.last?.date == clock.now)
+        #expect(clock.received.last?.calendar == clock.calendar)
     }
 
     /// The system does not promise the main thread for this notification.
@@ -64,7 +81,7 @@ import UIKit
             NotificationCenter.default.post(name: .NSCalendarDayChanged, object: nil)
         }.value
         try await Task.sleep(for: .milliseconds(300))
-        #expect(clock.received.last == clock.now)
+        #expect(clock.received.last?.date == clock.now)
     }
 
     @Test func dayChange_whileAnotherTabIsShown_givesTheNewDate() async throws {
@@ -76,10 +93,10 @@ import UIKit
         tabs.selectedIndex = 1
         try await Task.sleep(for: .milliseconds(500))
         clock.now += 86_400
-        try await postDayChange()
+        try await post(.NSCalendarDayChanged)
         tabs.selectedIndex = 0
         try await Task.sleep(for: .milliseconds(500))
-        #expect(clock.received.last == clock.now)
+        #expect(clock.received.last?.date == clock.now)
     }
 
     // MARK: - Screens
@@ -108,15 +125,17 @@ import UIKit
             .modelContainer(container))
     }
 
-    @Test(arguments: Screen.allCases)
-    private func screen_readsTheDateAgain_whenTheDayChanges(_ screen: Screen) async throws {
+    @Test(arguments: Screen.allCases, [Notification.Name.NSCalendarDayChanged, .NSSystemTimeZoneDidChange])
+    private func screen_readsTheDateAgain_whenTheDayChanges(_ screen: Screen, change: Notification.Name) async throws {
         let clock = Clock()
         clock.now = .now
         let window = try await show(host(screen, clock: clock))
         defer { window.isHidden = true }
         let before = clock.reads
-        try await postDayChange()
+        let calendarBefore = clock.calendarReads
+        try await post(change)
         #expect(clock.reads > before)
+        #expect(clock.calendarReads > calendarBefore)
     }
 
     /// The system may report the new day late; the title of a chosen day must be right before that.

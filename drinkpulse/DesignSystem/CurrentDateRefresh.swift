@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Where a screen reads the current date from; tests replace it.
+/// Where a screen reads the current date and the calendar of the phone from; tests replace it.
 struct DateSource {
     var now: @MainActor () -> Date = { .now }
+    var calendar: @MainActor () -> Calendar = { .current }
 }
 
 extension EnvironmentValues {
@@ -10,9 +11,10 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// Gives the current date when the app becomes active and when the calendar day changes while it
-    /// is open. A screen that keeps "now" in its state would otherwise stay on the old day.
-    func onCurrentDateChange(_ update: @escaping (Date) -> Void) -> some View {
+    /// Gives the current date and calendar when the app becomes active, and when the calendar day or
+    /// the time zone changes while it is open. A screen that keeps them in its state would otherwise
+    /// stay on the old day or in the old zone.
+    func onCurrentDateChange(_ update: @escaping (Date, Calendar) -> Void) -> some View {
         modifier(CurrentDateRefresh(update: update))
     }
 }
@@ -20,13 +22,18 @@ extension View {
 private struct CurrentDateRefresh: ViewModifier {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dateSource) private var dateSource
-    let update: (Date) -> Void
+    let update: (Date, Calendar) -> Void
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: scenePhase) { if scenePhase == .active { update(dateSource.now()) } }
+            .onChange(of: scenePhase) { if scenePhase == .active { refresh() } }
             .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
-                update(dateSource.now())
+                refresh()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
+                refresh()
             }
     }
+
+    private func refresh() { update(dateSource.now(), dateSource.calendar()) }
 }

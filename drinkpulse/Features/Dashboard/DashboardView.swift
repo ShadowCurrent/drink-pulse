@@ -60,6 +60,7 @@ struct DashboardView: View {
         .brandNavigationTitle("tab.home", subtitle: vm.subtitle)
         .toolbar { AddDrinkToolbarItem() }
         .onChange(of: allEvents, initial: true) {
+            vm.calendar = dateSource.calendar()
             vm.now = dateSource.now()
             vm.events = allEvents
         }
@@ -72,7 +73,10 @@ struct DashboardView: View {
                 withMotion(reduceMotion: reduceMotion) { vm.profile = new.first }
             }
         }
-        .onCurrentDateChange { vm.now = $0 }
+        .onCurrentDateChange { now, calendar in
+            vm.calendar = calendar
+            vm.now = now
+        }
         .dp_logViewLoad("Dashboard")
     }
 
