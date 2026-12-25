@@ -65,6 +65,38 @@ final class HistoryTimeZoneUITests: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground)
     }
 
+    /// Saving never moves the drink, neither with another field changed nor with a new time.
+    func test_editAndSave_keepTheDay_andTheZoneOfTheTime() throws {
+        // The time goes to minute 00 below, which is a change only after the first minute of an hour.
+        while calendar(Self.kiritimati).component(.minute, from: .now) == 0 { sleep(1) }
+        launchWithADrinkDatedTomorrow()
+        openHistory()
+        let day = dayTitle(of: .now, in: Self.kiritimati)
+        assertHeaders([day])
+        let time = try XCTUnwrap(rows.firstMatch.label.components(separatedBy: "logged at ").last)
+
+        openEditOfTheShownDrink()
+        let name = app.textFields["Custom Name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("Island Beer\n")
+        saveEdit()
+        assertHeaders([day])
+        XCTAssertTrue(rows.firstMatch.label.contains("Island Beer"), "Got '\(rows.firstMatch.label)'")
+        XCTAssertTrue(rows.firstMatch.label.hasSuffix("logged at \(time)"), "Expected \(time), got '\(rows.firstMatch.label)'")
+
+        openEditOfTheShownDrink()
+        setMinuteToZero()
+        saveEdit()
+        assertHeaders([day])
+        // "11:29 PM" becomes "11:00 PM"; the space can be a narrow one.
+        let minutes = try XCTUnwrap(time.range(of: ":[0-9]{2}", options: .regularExpression))
+        let newTime = time.replacingCharacters(in: minutes, with: ":00")
+        XCTAssertNotEqual(newTime, time)
+        XCTAssertTrue(rows.firstMatch.label.hasSuffix("logged at \(newTime)"),
+                      "Expected \(newTime), got '\(rows.firstMatch.label)'")
+    }
+
     /// A new drink gets the zone of the phone. The migration default is the zone of the Mac, so only a launch in another
     /// zone can show it. Before 11:00 in Berlin the date there is the one of Kiritimati, so the time is checked too.
     func test_drinkLoggedInTheApp_keepsItsDate_afterTheFlight() throws {
@@ -176,6 +208,30 @@ final class HistoryTimeZoneUITests: XCTestCase {
     private func openEditOfTheShownDrink() {
         rows.firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Edit Drink"].waitForExistence(timeout: 5))
+    }
+
+    private func saveEdit() {
+        let save = app.buttons["drinkForm.confirm"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        save.tap()
+        XCTAssertTrue(app.navigationBars["Edit Drink"].waitForNonExistence(timeout: 5), "Saving should go back")
+    }
+
+    /// The time is on the right of the picker, after the date. The query does not keep that order.
+    private func setMinuteToZero() {
+        let picker = app.datePickers.firstMatch
+        for _ in 0..<5 where !(picker.exists && picker.isHittable) { app.swipeUp() }
+        XCTAssertTrue(picker.waitForExistence(timeout: 5), "Edit Drink should show the date")
+        picker.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).tap()
+        // Only the time has wheels in a date picker: hour, minute, AM or PM from left to right.
+        let wheels = app.datePickers.pickerWheels
+        XCTAssertTrue(wheels.firstMatch.waitForExistence(timeout: 5), "The time should open its wheels")
+        XCTAssertEqual(wheels.count, 3)
+        let minute = wheels.allElementsBoundByIndex.sorted { $0.frame.minX < $1.frame.minX }[1]
+        minute.adjust(toPickerWheelValue: "00")
+        // A tap outside closes the wheels.
+        app.navigationBars["Edit Drink"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(wheels.firstMatch.waitForNonExistence(timeout: 5))
     }
 
     private func deleteInEdit() {

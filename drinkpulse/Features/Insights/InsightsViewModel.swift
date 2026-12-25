@@ -88,6 +88,7 @@ import Foundation
     private(set) var monthOffset: Int = 0
     private(set) var yearOffset: Int = 0
 
+    /// Only for `InsightsViewModel+Navigation`, which keeps the offset inside the allowed range.
     func setOffset(_ value: Int, for period: InsightsPeriod) {
         switch period {
         case .week:    weekOffset = value

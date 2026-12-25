@@ -11,6 +11,12 @@ import SwiftUI
 @MainActor
 enum LogFeedback {
 
+    /// Where the fetch of the drinks for `feedback` starts. Wider than today, because the own day of a drink
+    /// (plan 0055) can be today while its instant lies before the midnight of the phone.
+    static func fetchStart(now: Date, calendar: Calendar) -> Date {
+        calendar.startOfDay(for: now) - Calendar.zoneMargin
+    }
+
     /// - Parameter todayEvents: at least today's events, including `logged` when it is dated today. Events of
     ///   other days do not count.
     static func feedback(

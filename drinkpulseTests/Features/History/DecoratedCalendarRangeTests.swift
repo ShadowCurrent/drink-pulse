@@ -81,7 +81,7 @@ struct DecoratedCalendarRangeTests {
         window.rootViewController = UIHostingController(rootView: Page(model: model, start: day(10, 1)))
         window.makeKeyAndVisible()
         defer { window.isHidden = true }
-        try await Task.sleep(for: .seconds(1))
+        await waitUntil { calendarView(in: window)?.visibleDateComponents.month == 12 }
         let view = try #require(calendarView(in: window))
         let selection = try #require(view.selectionBehavior as? UICalendarSelectionSingleDate)
         #expect(view.visibleDateComponents.month == 12)
@@ -89,10 +89,19 @@ struct DecoratedCalendarRangeTests {
 
         model.end = day(12, 1)
         model.marks = [:]
-        try await Task.sleep(for: .seconds(1))
+        await waitUntil { view.visibleDateComponents.month == 11 && selection.selectedDate?.month == 11 }
         #expect(view.visibleDateComponents.month == 11)
         #expect(selection.selectedDate?.month == 11)
         #expect(selection.selectedDate?.day == 30)
+    }
+
+    /// The checks after it report the failure when the time is over.
+    private func waitUntil(_ condition: () -> Bool) async {
+        let deadline = ContinuousClock.now + .seconds(10)
+        while !condition(), ContinuousClock.now < deadline {
+            // A cancelled sleep only ends the wait earlier.
+            try? await Task.sleep(for: .milliseconds(50))
+        }
     }
 
     private func calendarView(in view: UIView) -> UICalendarView? {

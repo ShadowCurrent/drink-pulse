@@ -102,6 +102,8 @@ struct WeekBarEntry: Identifiable {
         calendar.dateInterval(of: .weekOfYear, for: calendar.startOfDay(for: now))
     }
 
+    /// Counts a drink dated tomorrow (plan 0055) at once when that day is in this week, unlike `weekBarData`,
+    /// whose bar stays empty until the day starts.
     var weeklyGrams: Double {
         guard let interval = weekInterval else { return 0 }
         // The end is the first day of the next week.

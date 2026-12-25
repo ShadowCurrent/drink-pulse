@@ -73,4 +73,12 @@ struct InsightsOwnDayTests {
         vm.navigatePrev()
         expectBeer(vm, on: TestZone.date(to, 2026, 12, 31, 0))
     }
+
+    /// A wrong date three days ahead is in the same year, but not in what Insights shows.
+    @Test func yearSpend_ignoresAWrongDateThreeDaysAhead_likeTheTotal() {
+        let zone = "Europe/Warsaw"
+        let vm = viewModel(phone: zone, drink: TestZone.date(zone, 2027, 1, 4), zone: zone)
+        vm.period = .year
+        expectEmpty(vm)
+    }
 }

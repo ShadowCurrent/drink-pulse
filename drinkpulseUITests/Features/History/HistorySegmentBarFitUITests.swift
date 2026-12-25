@@ -10,6 +10,9 @@ final class HistorySegmentBarFitUITests: XCTestCase {
 
     override func setUpWithError() throws {
         continueAfterFailure = false
+    }
+
+    private func launchHistory() {
         app = XCUIApplication.dpMake()
         app.launchArguments += [
             "-dp_onboarding_done", "YES",
@@ -24,12 +27,14 @@ final class HistorySegmentBarFitUITests: XCTestCase {
     }
 
     func test_segment_staysInsideNavigationBar_onList() throws {
+        launchHistory()
         XCTAssertTrue(app.historySearchField.waitForExistence(timeout: 10),
                       "The List with events shows the stacked search bar")
         assertSegmentInsideBar()
     }
 
     func test_segment_staysInsideNavigationBar_onCalendar() throws {
+        launchHistory()
         app.historySegmentButton("Calendar").tap()
         XCTAssertTrue(app.historyCalendar.waitForExistence(timeout: 10))
         assertSegmentInsideBar()

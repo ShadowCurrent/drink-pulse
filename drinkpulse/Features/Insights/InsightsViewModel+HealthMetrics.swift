@@ -36,9 +36,9 @@ extension InsightsViewModel {
     }
 
     var periodSpend: Double? {
-        // Resolve the range once: `activeDateRange` runs Calendar math, and calling it per event
+        // Resolve the range once: `effectiveDateRange` runs Calendar math, and calling it per event
         // froze the UI on rapid period navigation with a long history.
-        let range = activeDateRange
+        let range = effectiveDateRange
         let prices = pricesByDay.filter { range.contains($0.day) }.map(\.price)
         return prices.isEmpty ? nil : prices.reduce(0, +)
     }

@@ -182,8 +182,7 @@ struct RootShellView: View {
     private func playLogFeedback(for event: ConsumptionEvent) {
         let now = Date.now
         let calendar = Calendar.current
-        // Wider than today: `LogFeedback` picks the drinks whose own day is today (plan 0055).
-        let start = calendar.startOfDay(for: now) - Calendar.zoneMargin
+        let start = LogFeedback.fetchStart(now: now, calendar: calendar)
         let feedback: SensoryFeedback
         do {
             let recent = try modelContext.fetch(FetchDescriptor<ConsumptionEvent>(

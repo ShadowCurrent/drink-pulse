@@ -2,6 +2,7 @@ import XCTest
 
 /// One beer of 500 ml and 5 % (2.0 std) that is dated tomorrow: the phone is in Honolulu, the drink in Kiritimati,
 /// exactly 24 hours ahead. The week starts on that day, so the beer is in the next week on any weekday.
+/// A run across midnight in Honolulu (10:00 UTC) can fail.
 @MainActor
 final class InsightsNextPeriodUITests: XCTestCase {
     private var app: XCUIApplication!

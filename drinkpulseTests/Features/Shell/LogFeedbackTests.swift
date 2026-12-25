@@ -65,6 +65,22 @@ import Testing
         #expect(feedback == .success)
     }
 
+    /// Plan 0055: 02:00 on 25 December in Tokyo is 12:00 on the 24th in New York, before the midnight of the phone.
+    @Test func test_drinkOfTodayBeforeThePhonesMidnight_isFetched_andCrossesTheLimit() {
+        let newYork = TestZone.calendar("America/New_York")
+        let now = TestZone.date("America/New_York", 2026, 12, 25, 10)
+        let logged = ConsumptionEvent(
+            consumptionDate: TestZone.date("Asia/Tokyo", 2026, 12, 25, 2),
+            volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺", timeZoneIdentifier: "Asia/Tokyo"
+        )
+        #expect(logged.consumptionDate < newYork.startOfDay(for: now))
+        #expect(logged.consumptionDate >= LogFeedback.fetchStart(now: now, calendar: newYork))
+        let feedback = LogFeedback.feedback(
+            todayEvents: [logged], logged: logged, profile: femaleWHOGrams, now: now, calendar: newYork
+        )
+        #expect(feedback == .warning)
+    }
+
     /// No profile: there is no limit to cross (15 D-16), for one drink or for ten.
     @Test(arguments: [1, 10]) func test_feedback_isSuccess_withoutProfile(count: Int) {
         let drinks = (0..<count).map { _ in beer(ml: 500, abv: 0.05) }

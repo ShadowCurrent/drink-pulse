@@ -46,4 +46,33 @@ extension InsightsViewModelTests {
         }))
         #expect(vm.bingeEpisodes == 1)
     }
+
+    /// Sunday 3 January 2027 in New York; the drink is dated Monday, in the next week (plan 0055).
+    @Test func maxAllowedOffset_reportsChange_whenADrinkDatedTomorrowArrives() {
+        let vm = makeVM()
+        vm.calendar = TestZone.calendar("America/New_York")
+        vm.now = TestZone.date("America/New_York", 2027, 1, 3, 18)
+        vm.events = []
+        #expect(vm.maxAllowedOffset == 0)
+        #expect(reportsChange(of: { _ = vm.maxAllowedOffset }, when: {
+            vm.events = [ConsumptionEvent(
+                consumptionDate: TestZone.date("Europe/Istanbul", 2027, 1, 4, 2), volumeMl: 500, abv: 0.05,
+                category: .beer, icon: "🍺", timeZoneIdentifier: "Europe/Istanbul"
+            )]
+        }))
+        #expect(vm.maxAllowedOffset == 1)
+    }
+
+    /// Only the price changes, so the amounts per day stay equal.
+    @Test func periodSpend_reportsChange_whenOnlyThePriceIsEdited() {
+        let vm = makeVM()
+        let drink = beer()
+        drink.price = 5
+        vm.events = [drink]
+        #expect(reportsChange(of: { _ = vm.periodSpend }, when: {
+            drink.price = 7
+            vm.events = [drink]
+        }))
+        #expect(vm.periodSpend == 7)
+    }
 }
