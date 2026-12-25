@@ -9,14 +9,14 @@ struct InsightsTrendWindows {
 }
 
 extension InsightsViewModel {
-    /// The current side is the period start through today (the running period "so far"; a
-    /// completed period is whole). The previous side is always the whole previous period
+    /// The current side is the period start through today, or through a drink dated after today (the
+    /// running period "so far"; a completed period is whole). The previous side is always the whole previous period
     /// (owner decision 2026-12-06, which replaced the same-elapsed-days window of D-03).
     /// All Time has no trend, so both sides are empty.
     var trendWindows: InsightsTrendWindows {
         guard !isAllTime else { return InsightsTrendWindows(current: [], previous: []) }
-        let today = cal.startOfDay(for: now)
-        let current = activeDays.filter { $0 <= today }
+        let end = cal.startOfDay(for: lastDay)
+        let current = activeDays.filter { $0 <= end }
         let previousRange = period.dateRange(offset: activeOffset - 1, now: now, calendar: cal)
         return InsightsTrendWindows(current: current, previous: cal.days(in: previousRange))
     }

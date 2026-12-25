@@ -1,3 +1,4 @@
+import Accessibility
 import Foundation
 import Testing
 @testable import drinkpulse
@@ -13,7 +14,7 @@ struct InsightsZoneChangeTests {
         vm.period = period
         vm.profile = UserProfile(guidelineChoice: .who, alcoholUnit: .grams)
         vm.events = [ConsumptionEvent(consumptionDate: TestZone.date("Europe/Warsaw", 2026, 12, 23),
-                                      volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺")]
+                                      volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺", timeZoneIdentifier: nil)]
         return vm
     }
 
@@ -51,5 +52,23 @@ struct InsightsZoneChangeTests {
         let label = InsightsPeriod.month.friendlyLabel(offset: -2, now: TestZone.date("Europe/Warsaw", 2026, 12, 24),
                                                        calendar: TestZone.calendar("Pacific/Kiritimati"))
         #expect(label.contains("October"))
+    }
+
+    /// 1 December in Kiritimati starts on 30 November almost everywhere else.
+    @Test func monthText_usesTheCalendarsZone() {
+        let vm = viewModel(in: "Pacific/Kiritimati", period: .allTime)
+        let december = TestZone.date("Pacific/Kiritimati", 2026, 12, 1, 0)
+        #expect(vm.monthText(december, withYear: false).contains("December"))
+    }
+
+    @Test func chartTexts_useTheCalendarsZone() {
+        let calendar = TestZone.calendar("Pacific/Kiritimati")
+        let december = TestZone.date("Pacific/Kiritimati", 2026, 12, 1, 0)
+        #expect(AlcoholAreaChart.dateText(december, period: .month, calendar: calendar).contains("Dec"))
+        #expect(AlcoholAreaChart.dateText(december, period: .year, calendar: calendar).contains("December"))
+        let chart = AlcoholAreaChartAXDescriptor(
+            data: [ChartPoint(slot: 0, date: december, grams: 1)], unitDivisor: 1, valueAxisTitle: "g",
+            formattedValue: { "\($0)" }, calendar: calendar).makeChartDescriptor()
+        #expect((chart.xAxis as? AXCategoricalDataAxisDescriptor)?.categoryOrder.first?.contains("December") == true)
     }
 }

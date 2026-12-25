@@ -88,6 +88,14 @@ extension UITestSeed {
         ))
     }
 
+    /// Dataset `tomorrow` (plan 0055): one beer logged now in Kiritimati (UTC+14). On a phone in
+    /// Honolulu (UTC-10) its own day is always tomorrow.
+    @MainActor
+    static func seedTomorrowEvent(into context: ModelContext) {
+        context.insert(ConsumptionEvent(consumptionDate: .now, volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺",
+                                        timeZoneIdentifier: "Pacific/Kiritimati"))
+    }
+
     /// Datasets `usatlimit` (355 ml) and `usoverlimit` (356 ml): two 5 % beers logged now, meant
     /// for the US guideline with the seeded male profile (daily limit 28 g, standard drinks at
     /// density 0.789). 2 x 355 ml is 100.034 % of the limit (at it, not over); 2 x 356 ml is

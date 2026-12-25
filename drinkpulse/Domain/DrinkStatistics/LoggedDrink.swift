@@ -3,7 +3,7 @@ import Foundation
 /// A logged drink as the Your Drinks statistics see it (plan 0053). `init?` gives no snapshot for a
 /// drink without alcohol, so no figure about alcohol can count it; those have `alcoholFree` (plan 0054).
 nonisolated struct LoggedDrink: Equatable, Sendable {
-    /// Start of the local calendar day.
+    /// The own day of the drink, as a start of day in the calendar of the phone (plan 0055).
     let day: Date
     let date: Date
     /// Trimmed custom name, `nil` when the drink has none.
@@ -49,7 +49,7 @@ extension LoggedDrink {
     private init?(anyStrength event: ConsumptionEvent, calendar: Calendar) {
         guard event.volumeMl > 0, event.quantity > 0 else { return nil }
         let name = event.customName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        self.init(day: calendar.startOfDay(for: event.consumptionDate), date: event.consumptionDate,
+        self.init(day: event.day(in: calendar), date: event.consumptionDate,
                   name: name.isEmpty ? nil : name, category: event.category, icon: event.icon,
                   volumeMl: event.volumeMl, abv: max(0, event.abv), count: event.countedQuantity)
     }

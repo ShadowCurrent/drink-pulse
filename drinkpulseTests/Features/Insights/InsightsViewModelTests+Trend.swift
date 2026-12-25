@@ -55,7 +55,7 @@ extension InsightsViewModelTests {
         let prevStart = plusDays(-7, to: weekStart)
         let events = [
             logged(now, grams: 30, in: ctx),                                   // today: current side
-            logged(plusDays(1, to: now), grams: 50, in: ctx),                  // after today: excluded
+            logged(plusDays(3, to: now), grams: 50, in: ctx),                  // after the last day: excluded
             logged(prevStart, grams: 10, in: ctx),                             // previous week's first day
             logged(plusDays(6, to: prevStart), grams: 50, in: ctx),            // previous week's last day
         ]

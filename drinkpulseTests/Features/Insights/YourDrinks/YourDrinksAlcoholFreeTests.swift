@@ -10,10 +10,10 @@ struct YourDrinksAlcoholFreeTests {
     private let lagerZero: Fixture.Serving = ("Lager Zero", .beer, 500, 0)
     private let whiskeyZero: Fixture.Serving = ("Whiskey Zero", .whiskey, 40, 0)
 
-    /// 3 on the 3rd, 1 on the 8th, and 5 on the 20th, which is still to come on the 18th.
+    /// 3 on the 3rd, 1 on the 8th, and 5 on the 21st, a wrong date more than two days after the 18th.
     private var zeros: [ConsumptionEvent] {
         [Fixture.event(lagerZero, Fixture.date(2026, 12, 3), 2), Fixture.event(whiskeyZero, Fixture.date(2026, 12, 3, 20)),
-         Fixture.event(lagerZero, Fixture.date(2026, 12, 8)), Fixture.event(lagerZero, Fixture.date(2026, 12, 20), 5)]
+         Fixture.event(lagerZero, Fixture.date(2026, 12, 8)), Fixture.event(lagerZero, Fixture.date(2026, 12, 21), 5)]
     }
 
     // MARK: - Report

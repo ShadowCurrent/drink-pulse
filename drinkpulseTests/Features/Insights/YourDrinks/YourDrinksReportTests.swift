@@ -85,8 +85,8 @@ struct YourDrinksReportTests {
         #expect(report.alcoholFree?.free == 17)
     }
 
-    @Test func drinkDatedAfterToday_isIgnored() {
-        let future = Fixture.event(Fixture.lager, Fixture.date(2026, 12, 19), 5)
+    @Test func drinkDatedMoreThanTwoDaysAhead_isIgnored() {
+        let future = Fixture.event(Fixture.lager, Fixture.date(2026, 12, 21), 5)
         for period in InsightsPeriod.allCases {
             let report = Fixture.viewModel(Fixture.december + [future], period).yourDrinks
             #expect(!report.top.contains { $0.count > 5 })

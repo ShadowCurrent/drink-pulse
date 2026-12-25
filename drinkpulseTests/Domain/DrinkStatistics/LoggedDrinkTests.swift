@@ -9,7 +9,7 @@ struct LoggedDrinkTests {
     private func event(abv: Double = 0.05, quantity: Int = 1, name: String? = nil,
                        date: Date = Fixture.date(2026, 12, 5, 23, 59)) -> ConsumptionEvent {
         ConsumptionEvent(consumptionDate: date, volumeMl: 500, abv: abv, quantity: quantity, category: .beer,
-                         icon: "🍺", customName: name)
+                         icon: "🍺", customName: name, timeZoneIdentifier: "Europe/Warsaw")
     }
 
     @Test func event_withThreePortions_keepsTheCountAndTheVolumeOfOnePortion() throws {
@@ -35,6 +35,16 @@ struct LoggedDrinkTests {
             LoggedDrink(event(date: Fixture.date(2026, 12, 6, 0, 0)), calendar: Fixture.calendar))
         #expect(late.day == Fixture.day(2026, 12, 5))
         #expect(midnight.day == Fixture.day(2026, 12, 6))
+    }
+
+    /// 1 January 00:30 in Istanbul is still 31 December in Warsaw.
+    @Test(arguments: [0.05, 0])
+    func event_usesTheDayOfItsOwnZone(abv: Double) throws {
+        let event = ConsumptionEvent(consumptionDate: TestZone.date("Europe/Istanbul", 2027, 1, 1, 0, 30), volumeMl: 500,
+                                     abv: abv, category: .beer, icon: "🍺", timeZoneIdentifier: "Europe/Istanbul")
+        let drink = try #require(LoggedDrink(event, calendar: Fixture.calendar)
+            ?? LoggedDrink.alcoholFree(event, calendar: Fixture.calendar))
+        #expect(drink.day == Fixture.day(2027, 1, 1))
     }
 
     @Test func event_nameIsTrimmed_andBlankMeansUnnamed() {

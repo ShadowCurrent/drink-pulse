@@ -83,7 +83,7 @@ struct HealthMetricsCard: View {
         return MetricCell(title: String(localized: "insights.metric.heaviestDay"),
                           systemImage: "chart.line.uptrend.xyaxis", tint: MetricColor.highestDay,
                           value: day.map { vm.formattedValue($0.grams) } ?? "–",
-                          detail: day.map { $0.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()) })
+                          detail: day.map { $0.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().inZone(of: vm.cal)) })
     }
 
     private var spendCell: some View {

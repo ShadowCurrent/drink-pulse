@@ -29,7 +29,7 @@ extension InsightsViewModel {
 
     var weekdayAverages: [WeekdayBar] {
         let windowStart = cal.startOfDay(for: activeDateRange.lowerBound)
-        let windowEnd = min(activeDateRange.upperBound, now)
+        let windowEnd = min(activeDateRange.upperBound, lastDay)
         let days = windowStart <= windowEnd ? cal.days(in: windowStart...windowEnd) : []
         let firstDay = cal.firstWeekday
         var counts = [Int: Int]()

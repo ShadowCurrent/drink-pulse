@@ -11,13 +11,19 @@ struct AlcoholAreaChartAXDescriptor: AXChartDescriptorRepresentable {
     let valueAxisTitle: String
     /// Formats grams, as for the marks.
     let formattedValue: (Double) -> String
+    /// The calendar whose time zone the dates use.
+    var calendar: Calendar = .current
 
     private var safeDivisor: Double { unitDivisor > 0 ? unitDivisor : 1.0 }
+
+    private func dateText(_ date: Date) -> String {
+        date.formatted(.dateTime.year().month(.wide).day().inZone(of: calendar))
+    }
 
     func makeChartDescriptor() -> AXChartDescriptor {
         let xAxis = AXCategoricalDataAxisDescriptor(
             title: String(localized: "insights.chart.axis.date"),
-            categoryOrder: data.map { $0.date.formatted(.dateTime.year().month(.wide).day()) }
+            categoryOrder: data.map { dateText($0.date) }
         )
 
         let divisor = safeDivisor
@@ -32,7 +38,7 @@ struct AlcoholAreaChartAXDescriptor: AXChartDescriptorRepresentable {
             name: String(localized: "insights.section.areaChart"),
             isContinuous: true,
             dataPoints: data.map {
-                .init(x: $0.date.formatted(.dateTime.year().month(.wide).day()), y: $0.grams / divisor)
+                .init(x: dateText($0.date), y: $0.grams / divisor)
             }
         )
 

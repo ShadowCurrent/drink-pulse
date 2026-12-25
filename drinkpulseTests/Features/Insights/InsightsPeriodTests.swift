@@ -185,6 +185,11 @@ struct InsightsPeriodTests {
         #expect(label.contains("2"))
     }
 
+    @Test(arguments: [(InsightsPeriod.week, "Next week"), (.month, "Next month"), (.year, "Next year")])
+    func friendlyLabel_offsetPlus1_namesTheNextPeriod(period: InsightsPeriod, label: String) {
+        #expect(period.friendlyLabel(offset: 1, now: date("2026-05-20"), calendar: cal) == label)
+    }
+
     // MARK: - rangeLabel
 
     @Test func rangeLabel_weekContainsDash() {

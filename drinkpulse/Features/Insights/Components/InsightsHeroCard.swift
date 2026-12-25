@@ -31,7 +31,7 @@ struct InsightsHeroCard: View {
                         .monospacedDigit()
                         .contentTransition(.numericText(countsDown: countsDown))
                     if let selectedPoint {
-                        Text(AlcoholAreaChart.dateText(selectedPoint.date, period: vm.period))
+                        Text(AlcoholAreaChart.dateText(selectedPoint.date, period: vm.period, calendar: vm.cal))
                             .font(.subheadline)
                             .foregroundStyle(Color.dpSecondaryText)
                             .accessibilityIdentifier("insights.hero.selectedDate")
@@ -49,7 +49,8 @@ struct InsightsHeroCard: View {
                     limitCaption: vm.limitRuleCaption ?? "",
                     formattedValue: vm.formattedValue,
                     valueAxisTitle: vm.chartValueAxisTitle,
-                    now: vm.now
+                    now: vm.lastDay,
+                    calendar: vm.cal
                 )
             }
         } label: {

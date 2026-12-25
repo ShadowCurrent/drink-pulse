@@ -159,3 +159,43 @@ Append-only. Never edit or delete previous entries.
 ### Verification
 - Red first: 3 failures for the first commit, 14 for the second (19.725 where 0 is right, and the reverse).
 - iPhone 18 Pro simulator, iOS 27.3: 205 results passed, 0 failed (12 unit test classes and `DashboardUITests`). No build warning.
+
+## 2026-12-25 — Task 6: Insights and Your Drinks count by the drink's own day and reach the next period
+
+### Done
+- The amounts per day, the first day, the spend and Your Drinks use `day(in:)`. No gram, limit or calorie formula changed.
+- `InsightsViewModel.lastDay` is stored and refreshed with the events, `now` and the calendar. It ends All Time, Year, the weekday averages, the
+  current side of the trend (Q7), the Your Drinks window and the elapsed part of the chart. The alcohol-free rule keeps `now`, finished months
+  keep today.
+- The forward arrow reaches the next week, month or year when the last day lies there, and no further. At midnight, after a zone change and with
+  new drinks only a positive offset moves, so the shown next period stays on screen when it becomes the current one.
+- Dataset `tomorrow` for UI tests, and the strings "Next week", "Next month" and "Next year".
+
+### Existing tests changed (approved before the edit, no expected value changed)
+- Three tests or fixtures pinned the rule that the design replaces: every drink dated after today is ignored. A drink one or two days ahead counts
+  now, a wrong date further ahead does not, so their drinks moved to three days ahead: `trendWindows_partialWeek_comparesSoFarWithWholePreviousWeek`,
+  the fixture of `YourDrinksAlcoholFreeTests`, and `drinkDatedAfterToday_isIgnored`, now `drinkDatedMoreThanTwoDaysAhead_isIgnored`.
+- The fixture of `InsightsZoneChangeTests` has no zone, because `rangeLabel_usesTheCalendarsZone` expects the day of the phone.
+  `InsightsOwnDayTests.calendarChange_keepsTheOwnDay` covers a drink with its own zone while the calendar changes, in both directions.
+
+### Discoveries
+- Prices are stored with their own day in the same pass as the amounts, so no day is derived while a screen renders. One run each, before and
+  after: Insights with 1,000 drinks 0.022 and 0.024 s, Your Drinks with 10,000 drinks 0.313 and 0.344 s, its period switch 0.077 s in both.
+- `-AppleLocale en_US@fw=<weekday>` sets the first weekday on the simulator too.
+- The UI tests report the runtime issue "Invalid frame dimension". Runs before this task have it as well.
+
+### Deviations from plan
+- Labels named in the entry for Task 2 now use the zone of the calendar: the month names of Your Drinks, the highest day, the month letters of By
+  Month, and the spoken and selected dates of `AlcoholAreaChart`. The bins, the visible axis and the selection of that chart stay on the calendar of
+  the phone (accepted: in the app both are the same).
+- Tests added beyond the brief: midnight in every scope and on the current period, a zone change together with midnight, the trend, the cache of
+  Your Drinks, All Time from the own day, and the zones of the labels.
+
+### Sources
+- `Date.FormatStyle.timeZone` (Foundation), through `inZone(of:)` from Task 1. No new Apple API.
+
+### Verification
+- Red first on a skeleton: 23 of 87 results failed. `calendarChange_keepsTheOwnDay` failed in both directions with the rebuild of the amounts
+  removed; the code was then restored. `InsightsNextPeriodUITests` was written with the code and was not seen failing.
+- iPhone 18 Pro simulator, iOS 27.3: 315 results passed, 0 failed (13 unit test classes, `InsightsNextPeriodUITests`, `InsightsNavigationUITests`);
+  `InsightsLiveUpdateUITests` passed before the test edits. No build warning in a changed file.

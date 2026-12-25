@@ -1398,6 +1398,17 @@
         }
       }
     },
+    "insights.nav.nextMonth" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next month"
+          }
+        }
+      }
+    },
     "insights.nav.nextPeriod" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1405,6 +1416,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next period"
+          }
+        }
+      }
+    },
+    "insights.nav.nextWeek" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next week"
+          }
+        }
+      }
+    },
+    "insights.nav.nextYear" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next year"
           }
         }
       }

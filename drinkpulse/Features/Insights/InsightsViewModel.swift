@@ -4,6 +4,7 @@ import Foundation
     var events: [ConsumptionEvent] = [] {
         didSet {
             rebuildGramsByDay()
+            moveNextPeriods(from: cal.startOfDay(for: now))
             // Without drinks there is no past to show, and the next drink is logged today.
             if events.isEmpty { (weekOffset, monthOffset, yearOffset) = (0, 0, 0) }
         }
@@ -17,11 +18,24 @@ import Foundation
         }
     }
     private var storedProfile: UserProfile?
-    var now: Date = .now
+    var now: Date {
+        didSet {
+            guard now != oldValue else { return }
+            updateLastDay()
+            moveNextPeriods(from: cal.startOfDay(for: oldValue))
+        }
+    }
     /// The amounts are kept per start of day, which is another instant in another time zone.
     var calendar: Calendar = .current {
-        didSet { if calendar != oldValue { rebuildGramsByDay() } }
+        didSet {
+            guard calendar != oldValue else { return }
+            rebuildGramsByDay()
+            moveNextPeriods(from: calendar.day(of: now, in: oldValue.timeZone))
+        }
     }
+    /// The end of what Insights shows: `now`, or the day of a drink dated after today (plan 0055).
+    /// Stored, because deriving it for every value on screen is slow with a long history.
+    private(set) var lastDay: Date
     var period: InsightsPeriod = .week
 
     /// How this screen shows amounts, with or without a profile (15 D-17).
@@ -32,21 +46,38 @@ import Foundation
     /// Observed: the cards read only this map, not `events`, so it has to report its changes.
     private var gramsByDay: [Date: Double] = [:]
 
-    private var cachedOldestEventDate: Date?
+    /// The own day of the earliest drink, as a start of day.
+    private(set) var oldestEventDate: Date?
+
+    /// The prices with the own day of their drink.
+    private(set) var pricesByDay: [(day: Date, price: Double)] = []
+
+    init() {
+        let now = Date.now
+        self.now = now
+        lastDay = now
+    }
 
     private func rebuildGramsByDay() {
         let density = modeDensity
         var map: [Date: Double] = [:]
         map.reserveCapacity(events.count)
-        var oldest = Date.distantFuture
+        var prices: [(day: Date, price: Double)] = []
         for e in events {
-            map[cal.startOfDay(for: e.consumptionDate), default: 0] += e.alcoholGrams(density: density)
-            if e.consumptionDate < oldest { oldest = e.consumptionDate }
+            let day = e.day(in: cal)
+            map[day, default: 0] += e.alcoholGrams(density: density)
+            if let price = e.price { prices.append((day, price)) }
         }
         gramsByDay = map
-        cachedOldestEventDate = events.isEmpty ? nil : oldest
+        pricesByDay = prices
+        oldestEventDate = map.keys.min()
+        updateLastDay()
         cachedDaysRange = nil
         dataRevision += 1
+    }
+
+    private func updateLastDay() {
+        lastDay = cal.lastDay(now: now, drinkDays: gramsByDay.keys.filter { $0 > now })
     }
 
     /// Goes up with every new event list, profile or calendar; part of the Your Drinks cache key.
@@ -57,46 +88,7 @@ import Foundation
     private(set) var monthOffset: Int = 0
     private(set) var yearOffset: Int = 0
 
-    // MARK: - Navigation
-
-    var activeOffset: Int {
-        switch period {
-        case .week:    return weekOffset
-        case .month:   return monthOffset
-        case .year:    return yearOffset
-        case .allTime: return 0
-        }
-    }
-
-    var isAllTime: Bool { period == .allTime }
-
-    var isCurrentPeriod: Bool { activeOffset == 0 }
-
-    var oldestEventDate: Date? { cachedOldestEventDate }
-
-    var minAllowedOffset: Int {
-        guard let oldest = oldestEventDate else { return 0 }
-        return period.offset(for: oldest, relativeTo: now, calendar: cal)
-    }
-
-    func navigatePrev() {
-        guard !isAllTime else { return }
-        let next = activeOffset - 1
-        guard next >= minAllowedOffset else { return }
-        setOffset(next)
-    }
-
-    func navigateNext() {
-        guard !isAllTime, activeOffset < 0 else { return }
-        setOffset(activeOffset + 1)
-    }
-
-    func jumpToNow() {
-        guard !isAllTime else { return }
-        setOffset(0)
-    }
-
-    private func setOffset(_ value: Int) {
+    func setOffset(_ value: Int, for period: InsightsPeriod) {
         switch period {
         case .week:    weekOffset = value
         case .month:   monthOffset = value
@@ -113,8 +105,8 @@ import Foundation
 
     var activeDateRange: ClosedRange<Date> {
         if isAllTime {
-            let start = oldestEventDate.map { cal.startOfDay(for: $0) } ?? cal.startOfDay(for: now)
-            return start...max(start, now)
+            let start = oldestEventDate ?? cal.startOfDay(for: now)
+            return start...max(start, lastDay)
         }
         return period.dateRange(offset: activeOffset, now: now, calendar: cal)
     }
@@ -175,7 +167,7 @@ import Foundation
         case .week, .month:
             return range
         case .year, .allTime:
-            let end = min(range.upperBound, now)
+            let end = min(range.upperBound, lastDay)
             return range.lowerBound...max(range.lowerBound, end)
         }
     }

@@ -47,7 +47,7 @@ struct TypesByMonthChart: View {
                 // Twelve letters touch each other at accessibility sizes, so those show every third.
                 if !dynamicTypeSize.isAccessibilitySize || value.index.isMultiple(of: 3) {
                     AxisValueLabel(collisionResolution: .disabled) {
-                        Text(byMonth.months[value.index].start, format: .dateTime.month(.narrow))
+                        Text(byMonth.months[value.index].start, format: .dateTime.month(.narrow).inZone(of: vm.cal))
                             .foregroundStyle(Color.dpSecondaryText)
                     }
                 }

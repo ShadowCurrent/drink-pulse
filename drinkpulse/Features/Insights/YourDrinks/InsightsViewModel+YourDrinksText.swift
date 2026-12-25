@@ -81,7 +81,7 @@ extension InsightsViewModel {
     }
 
     func monthText(_ month: Date, withYear: Bool) -> String {
-        let style = Date.FormatStyle.dateTime.month(.wide)
+        let style = Date.FormatStyle.dateTime.month(.wide).inZone(of: cal)
         return month.formatted(withYear ? style.year() : style)
     }
 

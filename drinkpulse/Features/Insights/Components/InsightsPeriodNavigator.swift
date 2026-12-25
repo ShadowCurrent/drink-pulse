@@ -26,7 +26,7 @@ struct InsightsPeriodNavigator: View {
             .accessibilityElement(children: .combine)
             Spacer(minLength: 8)
             Button(String(localized: "insights.nav.nextPeriod"), systemImage: "chevron.right") { step(1) }
-                .disabled(vm.isCurrentPeriod)
+                .disabled(vm.activeOffset >= vm.maxAllowedOffset)
                 .accessibilityIdentifier("insights.nav.next")
         }
         .labelStyle(.iconOnly)

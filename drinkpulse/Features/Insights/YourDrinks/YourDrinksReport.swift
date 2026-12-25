@@ -27,7 +27,7 @@ struct YourDrinksReport: Equatable {
 
 extension YourDrinksReport {
     /// `window` holds the counted days of the period, `previous` the whole period before it (`nil` in
-    /// All Time). Drinks outside both, such as ones dated after today, are ignored. `alcoholFree` holds
+    /// All Time). Drinks outside both, such as ones with a wrong date far ahead, are ignored. `alcoholFree` holds
     /// the 0 % drinks, which `all` never has.
     init(drinks all: [LoggedDrink], alcoholFree zeroDrinks: [LoggedDrink], period: InsightsPeriod,
          window: ClosedRange<Date>?, previous: ClosedRange<Date>?, today: Date, rule: AlcoholFreeDayRule, density: Double, calendar: Calendar) {

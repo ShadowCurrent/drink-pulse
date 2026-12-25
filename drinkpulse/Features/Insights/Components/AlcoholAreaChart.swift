@@ -21,9 +21,10 @@ struct AlcoholAreaChart: View {
     var formattedValue: (Double) -> String
     /// Y-axis title naming the display unit (B3).
     var valueAxisTitle: String = String(localized: "insights.chart.axis.grams")
-    /// Reference time for hiding future slots from VoiceOver (B1); the view model refreshes it
-    /// when the scene becomes active.
+    /// Reference time for hiding future slots from VoiceOver (B1): the last day of the view model.
     var now: Date = .now
+    /// The calendar whose time zone the spoken dates use.
+    var calendar: Calendar = .current
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -32,10 +33,10 @@ struct AlcoholAreaChart: View {
     }
 
     /// Date of one mark: the same text the hero shows under the total while it is selected.
-    static func dateText(_ date: Date, period: InsightsPeriod) -> String {
+    static func dateText(_ date: Date, period: InsightsPeriod, calendar: Calendar) -> String {
         unit(for: period) == .day
-            ? date.formatted(.dateTime.weekday(.wide).day().month())
-            : date.formatted(.dateTime.month(.wide).year())
+            ? date.formatted(.dateTime.weekday(.wide).day().month().inZone(of: calendar))
+            : date.formatted(.dateTime.month(.wide).year().inZone(of: calendar))
     }
 
     private var unit: Calendar.Component { Self.unit(for: period) }
@@ -69,7 +70,7 @@ struct AlcoholAreaChart: View {
                              y: .value(valueAxisTitle, point.grams / divisor))
                         .interpolationMethod(.monotone)
                 }
-                .accessibilityLabel(Self.dateText(point.date, period: period))
+                .accessibilityLabel(Self.dateText(point.date, period: period, calendar: calendar))
                 .accessibilityValue(formattedValue(point.grams))
                 .accessibilityHidden(point.slot >= data.count
                                      || point.isFuture(relativeTo: now, unit: unit, calendar: .current))
@@ -111,7 +112,8 @@ struct AlcoholAreaChart: View {
             data: ChartPoint.spokenPoints(data, now: now, unit: unit, calendar: .current),
             unitDivisor: divisor,
             valueAxisTitle: valueAxisTitle,
-            formattedValue: formattedValue
+            formattedValue: formattedValue,
+            calendar: calendar
         ))
     }
 
