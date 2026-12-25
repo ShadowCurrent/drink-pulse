@@ -7968,3 +7968,20 @@ RecoveredData UI tests, which check only the prefix of the name, and the full su
 ## 2026-12-25 12:23 — Full suite skipped for the export file names
 
 **Key decisions:** The owner chose to skip the full test suite for the change of the export file names (`83ea9257`), as recommended.
+
+## 2026-12-25 12:31 — Text under an alcohol-free streak of 0
+
+**What changed and why:** The owner had a beer yesterday and nothing today, and Today said "0 days, Start one tomorrow", as if today were already lost.
+The 0 is right (today counts only when it is over, plan 0050), but the text was the same for every 0 (plan 0046). The new
+`DashboardViewModel.streakDetail` keeps "Start one tomorrow" for a day with alcohol. Without alcohol today, also with no drinks at all or only 0 %
+drinks, it says "Today counts once it's over".
+
+**Key decisions:** The owner chose this text. Rejected: "Start one today", because it does not explain the 0. The streak calculation and `Domain/` are
+unchanged. No Apple API change.
+
+**Verification:** Red first: three of the five new unit tests failed on the old text. After the fix `DashboardViewModelTests`,
+`DashboardTilePairHeightUITests` (now expects the new text on the real screen) and `DashboardDynamicTypeUITests` (AX5 audit) pass on the iPhone 18 Pro
+simulator, iOS 27.3. The AX5 audit uses a day with alcohol, so the new text at AX5 was checked in the `MetricTile` previews: it wraps to two lines and
+is not cut at the default size, at XXX Large (new preview) or at AX5.
+
+**Open:** Full suite not run; not recommended for this change (owner decides).

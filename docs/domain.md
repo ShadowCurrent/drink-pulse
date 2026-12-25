@@ -459,6 +459,8 @@ is the element, never a later time. Each day has one `AlcoholFreeDayStatus`:
 - **Today Alcohol-Free Streak**: 0 when today has alcohol; otherwise alcohol-free days in a
   row walking back from yesterday, ending at the first other day. The first log day bounds
   it (no fixed cap).
+  At 0 the tile says why: "Start one tomorrow" once today has alcohol, otherwise "Today counts
+  once it's over", because today can still become the first day.
 - **Alcohol-Free This Month**: `.alcoholFree` days of the current calendar month.
 - **Heavy day**: **≥ 60 g** of pure alcohol in the day — WHO "heavy episodic drinking"
   (60 g or more on at least one occasion). One threshold for everyone, not per guideline or

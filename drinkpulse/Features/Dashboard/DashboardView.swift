@@ -86,8 +86,7 @@ struct DashboardView: View {
             MetricTile(title: String(localized: "dashboard.streak.current"),
                        systemImage: "trophy.fill", tint: MetricColor.streak,
                        value: "^[\(streak) day](inflect: true)",
-                       detail: streak == 0
-                           ? String(localized: "dashboard.streak.zeroState") : nil,
+                       detail: vm.streakDetail,
                        celebrates: streak > 0,
                        identifier: "today.tile.streak")
         } second: {

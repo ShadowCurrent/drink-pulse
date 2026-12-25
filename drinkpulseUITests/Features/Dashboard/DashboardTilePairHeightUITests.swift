@@ -1,7 +1,7 @@
 import XCTest
 
 /// The two tiles of a side-by-side `TilePair` on Today must have the same height, even when only
-/// one of them shows a detail line (the alcohol-free streak at 0 shows "Start one tomorrow").
+/// one of them shows a detail line (the alcohol-free streak at 0 shows "Today counts once it's over").
 @MainActor
 final class DashboardTilePairHeightUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -18,9 +18,9 @@ final class DashboardTilePairHeightUITests: XCTestCase {
         scrollToFind(streak)
         XCTAssertTrue(streak.waitForExistence(timeout: 5), "Streak tile missing")
         XCTAssertTrue(month.waitForExistence(timeout: 5), "Month tile missing")
-        XCTAssertTrue(streak.label.contains("Start one tomorrow"),
+        XCTAssertTrue(streak.label.contains("Today counts once it's over"),
                       "Streak tile should show the extra detail line, got '\(streak.label)'")
-        XCTAssertFalse(month.label.contains("Start one tomorrow"),
+        XCTAssertFalse(month.label.contains("Today counts once it's over"),
                        "Month tile should have no detail line, got '\(month.label)'")
 
         assertEqualHeights(streak, month)

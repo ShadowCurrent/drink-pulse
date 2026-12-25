@@ -157,6 +157,15 @@ struct WeekBarEntry: Identifiable {
         return alcoholFreeDayRule.currentAlcoholFreeStreak { grams[$0] ?? 0 }
     }
 
+    /// Line under a streak of 0; nil once there is a streak. Today can still become the first day of a
+    /// streak until it has alcohol, so only then does the text point to tomorrow.
+    var streakDetail: String? {
+        guard currentStreakDays == 0 else { return nil }
+        return todayGrams > 0
+            ? String(localized: "dashboard.streak.zeroState")
+            : String(localized: "dashboard.streak.zeroState.todayOpen")
+    }
+
     /// Alcohol-free days of the current month so far: from the first log, finished days only.
     var soberDaysThisMonthDates: [Date] {
         guard let monthStart = calendar.dateInterval(of: .month, for: now)?.start else { return [] }

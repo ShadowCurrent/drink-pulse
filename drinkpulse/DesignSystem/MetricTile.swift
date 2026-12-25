@@ -76,7 +76,7 @@ struct MetricTile: View {
     ScrollView {
         TilePair {
             MetricTile(title: "Alcohol-Free Streak", systemImage: "trophy.fill", tint: MetricColor.streak,
-                       value: "^[0 day](inflect: true)", detail: "Start one tomorrow")
+                       value: "^[0 day](inflect: true)", detail: "Today counts once it's over")
         } second: {
             MetricTile(title: "Alcohol-Free This Month", systemImage: "moon.fill", tint: MetricColor.alcoholFree,
                        value: "^[12 day](inflect: true)")
@@ -87,11 +87,26 @@ struct MetricTile: View {
     .dynamicTypeSize(.accessibility5)
 }
 
+#Preview("Tiles · XXXL") {
+    ScrollView {
+        TilePair {
+            MetricTile(title: "Alcohol-Free Streak", systemImage: "trophy.fill", tint: MetricColor.streak,
+                       value: "^[0 day](inflect: true)", detail: "Today counts once it's over")
+        } second: {
+            MetricTile(title: "Alcohol-Free This Month", systemImage: "moon.fill", tint: MetricColor.alcoholFree,
+                       value: "^[12 day](inflect: true)")
+        }
+        .padding()
+    }
+    .brandBackground()
+    .dynamicTypeSize(.xxxLarge)
+}
+
 #Preview("Tiles · unequal content") {
     ScrollView {
         TilePair {
             MetricTile(title: "Alcohol-Free Streak", systemImage: "trophy.fill", tint: MetricColor.streak,
-                       value: "^[0 day](inflect: true)", detail: "Start one tomorrow")
+                       value: "^[0 day](inflect: true)", detail: "Today counts once it's over")
         } second: {
             MetricTile(title: "Alcohol-Free This Month", systemImage: "moon.fill", tint: MetricColor.alcoholFree,
                        value: "^[12 day](inflect: true)")

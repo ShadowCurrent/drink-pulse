@@ -617,6 +617,17 @@
         }
       }
     },
+    "dashboard.streak.zeroState.todayOpen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today counts once it's over"
+          }
+        }
+      }
+    },
     "editDrink.category" : {
       "extractionState" : "manual",
       "localizations" : {

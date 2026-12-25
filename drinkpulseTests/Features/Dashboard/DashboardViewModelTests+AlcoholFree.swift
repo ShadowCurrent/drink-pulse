@@ -29,6 +29,39 @@ extension DashboardViewModelTests {
         #expect(vm.currentStreakDays == 5)
     }
 
+    @Test func streakDetail_beerYesterdayNothingToday_saysTodayStillCounts() throws {
+        let c = try makeContainer()
+        let vm = pinnedVM()
+        vm.events = [event(daysAgo: 1, grams: 20, relativeTo: Self.nov26Morning, in: c.mainContext)]
+        #expect(vm.currentStreakDays == 0)
+        #expect(vm.streakDetail == "Today counts once it's over")
+    }
+
+    @Test func streakDetail_onlyZeroPercentToday_saysTodayStillCounts() throws {
+        let c = try makeContainer()
+        let vm = pinnedVM()
+        vm.events = [event(daysAgo: 0, grams: 0, relativeTo: Self.nov26Morning, in: c.mainContext)]
+        #expect(vm.streakDetail == "Today counts once it's over")
+    }
+
+    @Test func streakDetail_noDrinks_saysTodayStillCounts() {
+        #expect(pinnedVM().streakDetail == "Today counts once it's over")
+    }
+
+    @Test func streakDetail_alcoholToday_pointsToTomorrow() throws {
+        let c = try makeContainer()
+        let vm = pinnedVM()
+        vm.events = [event(daysAgo: 0, grams: 20, relativeTo: Self.nov26Morning, in: c.mainContext)]
+        #expect(vm.streakDetail == "Start one tomorrow")
+    }
+
+    @Test func streakDetail_runningStreak_isNil() throws {
+        let c = try makeContainer()
+        let vm = pinnedVM()
+        vm.events = [event(daysAgo: 3, grams: 20, relativeTo: Self.nov26Morning, in: c.mainContext)]
+        #expect(vm.streakDetail == nil)
+    }
+
     @Test func soberDaysThisMonth_excludesTodayWithoutAlcohol() throws {
         let c = try makeContainer()
         let vm = pinnedVM()
