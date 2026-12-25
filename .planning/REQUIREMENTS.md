@@ -55,7 +55,7 @@ Requirements for this milestone. Each maps to a roadmap phase.
 
 ### Schema index
 
-- [ ] **IDX-01**: `SchemaV6` with a new `MigrationStage` adds an index on `ConsumptionEvent.consumptionDate`; existing stores get the index (verified in the SQLite schema) with all data preserved
+- [ ] **IDX-01**: `SchemaV7` (`SchemaV6` is the time zone of a drink, plan 0055) with a new `MigrationStage` adds an index on `ConsumptionEvent.consumptionDate`; existing stores get the index (verified in the SQLite schema) with all data preserved
 - [ ] **IDX-02**: A fresh install and an upgraded install end up with the same schema and indexes
 
 ### Dashboard flash

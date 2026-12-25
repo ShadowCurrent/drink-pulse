@@ -299,8 +299,14 @@ fails; quick 261205-fjy)
   A start of day is an instant of one zone, so whatever keeps one has to work it out again: Insights
   rebuilds its amounts per day, and `HistoryCalendarPosition` moves the selected day and the visible month
   (today stays today, another day keeps its year, month and day). `DecoratedCalendar` gets a new identity
-  per zone. UI tests set the zone with `TZ` in the launch environment and switch it in the running app
-  with `-dp_uitest_switch_zone` (`UITestSeed+TimeZone`).
+  per zone. The zone of the phone is always the one of `Calendar.current` or of the passed calendar, never `TimeZone.current`.
+- **Zone in UI tests**: `TZ` in the launch environment sets the zone of the app, and `-dp_uitest_switch_zone <identifier>`
+  switches it in the running app when it comes back from the background (`UITestSeed+TimeZone`). Dataset `tomorrow` is a drink
+  logged in Kiritimati (dated tomorrow on a phone in Honolulu), `nozone` a drink without a stored zone.
+- **The day of a drink** (plan 0055, rules in `docs/domain.md`): group and filter drinks only by
+  `ConsumptionEvent.day(in:)`, never by `startOfDay(for: consumptionDate)`. A predicate can only compare instants, so a fetch
+  for some days is wider by `Calendar.zoneMargin` (two days) on each side and the result is filtered by `day(in:)` in memory: the History calendar, the
+  weekly summary and the logging haptic (`LogFeedback.fetchStart`). Format a day with `inZone(of:)`, and a time in the drink's zone.
 
 ## Navigation
 
@@ -489,9 +495,10 @@ fails; quick 261205-fjy)
   (`HistoryDayHeader`) shows the day title and "N drinks · total" (Σ `quantity`, display-unit
   mass) in an `AnyLayout`, stacked at accessibility sizes (13-13). The list pages by count: its `@Query`
   uses a `FetchDescriptor` with `fetchLimit` = page limit + 1 (newest first), and each sentinel
-  load grows the limit by `HistoryViewModel.listPageSize` (50). When more events exist, the oldest
-  fetched day is held back until the next page (`HistoryViewModel.listPage`), so no shown day is
-  partial. Rows (`HistoryEventRow`) are `Button`s that ask the UIKit navigator to push Edit, with
+  load grows the limit by `HistoryViewModel.listPageSize` (50). When more events exist, every day that an
+  unfetched drink can still belong to, in any zone, is held back until the next page (`HistoryViewModel.listPage`), so
+  no shown day is partial. Accepted exception: when that would hold back the whole page, only the day of the oldest fetched drink is
+  hidden, and a shown day can lack a drink from a zone further east until the next page loads. Rows (`HistoryEventRow`) are `Button`s that ask the UIKit navigator to push Edit, with
   `historyRowActions`: leading swipe Log Again (no full swipe), trailing swipe Delete (full swipe,
   no confirmation, removes the Health sample), context menu Log Again + confirmed Delete, and the
   same two VoiceOver actions. Log Again and Delete run through `EventActions` (shared with
@@ -502,7 +509,10 @@ fails; quick 261205-fjy)
   because SwiftUI's graphical `DatePicker` cannot mark dates), with `RiskLevel` decorations
   (`HistoryCalendarMarks`: small dot / medium dot / exclamation symbol) and the selected day's
   section below it. UIKit raises an exception for a day outside of `availableDateRange`, so `DecoratedCalendar` keeps the visible and the
-  selected day inside it, and `HistoryView` returns to today when the oldest drink of the shown days is deleted.
+  selected day inside it. The range ends after the last shown day (`HistoryViewModel.calendarRange`), and its last day is the last one that
+  can be selected. `HistoryView` returns to today when the range no longer holds the shown position
+  (`HistoryCalendarPosition.isInside`): after the oldest drink or a drink dated tomorrow was deleted, and after a flight west
+  back over the start of the month.
 - Modals: `.sheet(isPresented:)` for "create new" flows;
   `.sheet(item:)` for model-driven sheets.
 - Sheets own their dismiss via `@Environment(\.dismiss)`.
@@ -605,14 +615,15 @@ the test targets carried it).
 `Domain/Persistence/StoreBootstrap.swift` owns the `ModelContainer` creation:
 
 - **Versioned schema + migration plan**: the container is governed by an explicit
-  `MigrationPlan` (`SchemaMigrationPlan`, `schemas = [SchemaV1, SchemaV2, SchemaV3, SchemaV4, SchemaV5]`,
-  `stages = [v1ToV2, v2ToV3, v3ToV4, v4ToV5]`) under `Domain/Persistence/`.
-  **SchemaV1 to SchemaV4 are frozen self-contained snapshots**
+  `MigrationPlan` (`SchemaMigrationPlan`, `schemas = [SchemaV1, SchemaV2, SchemaV3, SchemaV4, SchemaV5, SchemaV6]`,
+  `stages = [v1ToV2, v2ToV3, v3ToV4, v4ToV5, v5ToV6]`) under `Domain/Persistence/`.
+  **SchemaV1 to SchemaV5 are frozen self-contained snapshots**
   (nested `@Model` copies): V1 = pre-0023 shape (`name`, `@Attribute(.unique)`,
   no `uuid`/`modifiedDate`); V2 = CloudKit-ready shape (identity + LWW, field
   `timestamp`, no `creationDate`); V3 = the shipped `consumptionDate` and
   `creationDate` shape; V4 = the shipped shape with `healthKitUUID` and the
-  date of birth (removed in V5). **`SchemaV5` is the live top-level-model shape.**
+  date of birth (removed in V5); V5 = the shape without the time zone of a drink.
+  **`SchemaV6` is the live top-level-model shape** (adds `ConsumptionEvent.timeZoneIdentifier`).
   `MigrationPlan.self` is passed to every `ModelContainer`
   construction path — `StoreBootstrap.makeContainer` and `UITestSeed`. See
   [ADR-0009](decisions/0009-versioned-schema-and-migration-plan.md) and
@@ -623,15 +634,17 @@ the test targets carried it).
   rename itself is handled by `@Attribute(originalName: "timestamp")`). `v3ToV4`
   is the lightweight stage from the frozen V3 snapshot to the frozen V4 shape
   (adds `healthKitUUID`). `v4ToV5` is lightweight and
-  removed the date-of-birth attribute (quick 261127-l7y).
+  removed the date-of-birth attribute (quick 261127-l7y). `v5ToV6` is lightweight too: SwiftData fills every existing drink with the
+  default of the property, `Europe/Berlin`. Apple does not document that, so `MigrationV5ToV6Tests` pins it
+  ([ADR-0022](decisions/0022-drinks-keep-their-time-zone.md)). It is one-way: an older build cannot open a V6 store.
 - **Snapshot-on-divergence rule** (ADR-0009): **a shape change must bump the
   version and freeze the prior shape — never edit a shipped `VersionedSchema` in
   place.** Doing so keeps the version number but changes the schema hash, so an
   already-migrated store reports "unknown model version". Before Phase 14 that
   store was moved aside; since Phase 14 the blocking screen reports it and nothing moves. This bit us once between the first V2 and the
   rename/`creationDate` change; the fix was to freeze the shipped V2 and add V3 +
-  `v2ToV3`. For the next divergence, freeze V5, add `SchemaV6`, and add a
-  `v5ToV6` `MigrationStage`; do not edit any shipped snapshot in place.
+  `v2ToV3`. For the next divergence, freeze V6, add `SchemaV7`, and add a
+  `v6ToV7` `MigrationStage`; do not edit any shipped snapshot in place.
 - **Store-open safety net**: `makeContainer` runs `StoreOpenCoordinator`; see "Store-open safety
   net (Phase 14)" below and [ADR-0017](decisions/0017-store-recovery-safety-net.md).
 - `clearRecoveredStores(root:)` and `clearPreMigrationBackups(root:)` are called by Delete Data only
@@ -823,7 +836,7 @@ identity and uniqueness moved into app code:
 ### Persistence test foundation (Phase 12)
 
 `drinkpulseTests/Domain/Persistence/` holds the test foundation that the store
-recovery (Phase 14) and SchemaV6 (Phase 17) work rely on. All of it lives in the
+recovery (Phase 14) and every new schema version rely on. All of it lives in the
 test target; no production file changed in Phase 12.
 
 - **Store-failure fixtures**: `StoreFailureFixture.with(_:_:)` builds a store for each
@@ -849,16 +862,17 @@ test target; no production file changed in Phase 12.
   store. A structural difference fails as "you AMENDED a shipped schema"; a hash-only
   difference with an unchanged structure fails as an OS/SwiftData hash change. Rows are
   Swift constants pasted by hand from a failure message. Never regenerate a row because
-  the structure changed: a structural change needs a new schema version. `SchemaV5` is
-  pinned against the live model classes until Phase 17 freezes it as a nested snapshot
-  and adds `SchemaV6`.
+  the structure changed: a structural change needs a new schema version. `SchemaV6` is
+  pinned against the live model classes until the next version (planned: `SchemaV7`, the index of
+  Phase 17) freezes it as a nested snapshot.
 - **Per-property migration coverage**: `MigrationPropertyCoverage` registers a
   disposition (preserved, renamed or dropped) for every stored property of every
-  shipped version. A seeded store from each of SchemaV1 to SchemaV5 migrates under the
+  shipped version, and names the properties that a stage fills with a default. A seeded store from each of
+  SchemaV1 to SchemaV6 migrates under the
   production `MigrationPlan`, and every live stored property is asserted. The guard
   fails on an unregistered property, a registry entry the schema lacks, a disposition
   the live schema contradicts, a seed equal to its default, or a property no test
-  checked. A new `SchemaV6` must add its own registry entry.
+  checked. A new `SchemaV7` must add its own registry entry.
 - **No Core Data (D-01)**: tests use only `SQLite3` and the public SwiftData `Schema`
   API, the same tools the Phase 14 classifier will use. No Core Data type is used in
   production or in tests.
@@ -870,6 +884,9 @@ test target; no production file changed in Phase 12.
 - `ExportBundle` — versioned container (`version: Int`). **v1**: events only.
   **v2**: events + optional `ProfileRecord`. Import must support both versions;
   future unknown versions throw `ImportError.unsupportedVersion`.
+- `ExportRecord` — one drink. Carries its time zone under the optional key `timeZone` (plan 0055). `importData`, `importCSV` and
+  `RestoreMerge.apply` have a last parameter `zone`, the zone of the phone by default, for records without one; the rules are in
+  `docs/domain.md` ("Version compatibility", "Restore rule").
 - `ProfileRecord` — `Codable` mirror of `UserProfile`'s stored fields (no SwiftData
   dependency). Deserialized and applied to the live profile via `apply(to:)`.
 - `BackupExport` — snapshot of events + optional profile. Mapping to value

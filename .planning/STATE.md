@@ -136,7 +136,7 @@ locked, 2 superseded/historical — ADR-0003, ADR-0005).
 
 Recent decisions affecting future work:
 
-- v1.5 phase order (owner, 2026-12-06): 12 test foundation → 13 UI-test stabilization (before any recovery UI) → 14 store recovery safety net → 15 restore and surfacing → 17 SchemaV6 index (hard dependency on 14 and 15) → 18 Dashboard flash (device-bound, last); 16 Apple Health can run in parallel with 14 and 15
+- v1.5 phase order (owner, 2026-12-06): 12 test foundation → 13 UI-test stabilization (before any recovery UI) → 14 store recovery safety net → 15 restore and surfacing → 17 SchemaV7 index (hard dependency on 14 and 15) → 18 Dashboard flash (device-bound, last); 16 Apple Health can run in parallel with 14 and 15
 - v1.5 owner decisions D1–D15 (research SUMMARY.md) are resolved per phase in discuss-phase; REC-01 settles D2 (always ask first), REC-04 settles D8 (no migration without a backup), HLTH-03 settles D14 (Health cleanup in v1.5)
 
 - v1.3 phase order follows research's risk-discovery-cost sequencing:
@@ -387,4 +387,4 @@ Resume file: None
 
 - Phase 15: the open points in `15-store-recovery-restore-and-surfacing/deferred-items.md`, "Before Phase 15 closes", then the closing steps
 - Full suite: recommended before the milestone closes (owner decides)
-- A3-1 (`#Index` on `consumptionDate`) is now Phase 17 as `SchemaV6` + `MigrationStage`, strictly after Phases 14 and 15
+- A3-1 (`#Index` on `consumptionDate`) is now Phase 17 as `SchemaV7` + `MigrationStage` (plan 0055 took `SchemaV6`), strictly after Phases 14 and 15

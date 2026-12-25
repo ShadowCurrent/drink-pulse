@@ -227,8 +227,8 @@ the Dashboard flash are diagnosed and fixed.
 - Failing and flaky UI tests (audit L3) diagnosed and fixed
 - Dashboard flash after Add Drink dismissal (audit L4, D1) diagnosed on a
   device and fixed
-- A3-1: `#Index` on `ConsumptionEvent.consumptionDate` as a new `SchemaV6`
-  plus `MigrationStage`, after the recovery hardening
+- A3-1: `#Index` on `ConsumptionEvent.consumptionDate` as a new `SchemaV7`
+  plus `MigrationStage`, after the recovery hardening (`SchemaV6` is the time zone of a drink, plan 0055)
 
 **Key context:** the owner's device store was already lost once ("Cannot use
 staged migration with an unknown model version" after an amended
@@ -377,8 +377,8 @@ Milestone v1.5 Reliability Hardening (scoped requirements in
 - [x] Failing and flaky UI tests (audit L3) — Phase 13 (UIT-01..03; 2026-12-11)
 - [ ] Dashboard flash after Add Drink dismissal (audit L4, D1)
 - [ ] A3-1 — `#Index` on `ConsumptionEvent.consumptionDate` as a new
-      `SchemaV6` + `MigrationStage` (`SchemaV5` is already used by quick
-      261127-l7y). Deferred out of Phase 07 by owner decision D-04.
+      `SchemaV7` + `MigrationStage` (`SchemaV5` is already used by quick
+      261127-l7y, `SchemaV6` by plan 0055). Deferred out of Phase 07 by owner decision D-04.
 
 ### Out of Scope
 
@@ -509,6 +509,7 @@ Milestone v1.5 Reliability Hardening (scoped requirements in
 | Phase 11 D11-33: accept unmeasured final-tree coverage and the 90.06% Domain shortfall as debt | No Domain file changed since the last measurement | ⚠️ Revisit — re-measure at the next milestone |
 | Quick 261129-0u3: UIKit tab bar with outline icons and a filled selected icon (exception to SwiftUI-only; HIG Tab bars deviation) | The stock bar fills every icon; the owner verified the flattened-bitmap mechanism on a device | ⚠️ Revisit — owner device check and AGENTS.md wording pending; ADR-0014 (branch `try/uikit-tab-lens`) |
 | Quick 261129-ggr: UIKit-owned History header (segmented control, native search with scope bar, push and pop) replaces the 350 ms segment-swap delay (exception to SwiftUI-only) | A SwiftUI toolbar control loses the thumb animation when the content swap changes the bar; the owner approved the UIKit prototype on a device | ⚠️ Revisit — owner device checks and AGENTS.md wording pending; ADR-0015 |
+| Plan 0055 (ADR-0022, Proposed): a drink keeps the time zone it was logged in; `SchemaV6` | The day of a drink must not change when the owner travels; the day is derived from the stored zone | ⏳ Built, not on a device — one-way, needs the owner's approval; the Phase 17 index becomes `SchemaV7` |
 
 ## Evolution
 

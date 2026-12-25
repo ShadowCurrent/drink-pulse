@@ -119,7 +119,8 @@ period with the previous one. It is derived at read time from the same per-day g
 total, chart and guideline comparisons are unchanged.
 
 - **Compared windows (owner decision 2026-12-06, replaces D-03).** The current side is the
-  shown period up to today: the running period (offset 0) of Week, Month and Year counts its
+  shown period up to the last shown day (today, or the day of a drink dated tomorrow; see "The
+  day of a drink"): the running period (offset 0) of Week, Month and Year counts its
   grams so far, a completed past period (offset below 0) counts all of its days. The previous
   side is always the **whole** previous period, and the total in the parentheses is that whole
   period. This is the intended definition, not a compromise: the trend reports actual intake so
@@ -149,6 +150,13 @@ BAC‰ = pureAlcoholGrams / (bodyWeightKg × r × 10)
 - `eliminationRate` ≈ 0.15 ‰/hour (configurable)
 - Display as **‰ (per mille)** in EU builds, **% BAC** in US builds — never mix.
 - Always label as an estimate; never present as medical advice.
+
+- **Time comes from `consumptionDate` only**, the absolute instant. Never use the day of a drink or a displayed time for
+  `hoursElapsed`: both follow the zone of the drink, so two drinks from different zones can be hours apart although they
+  show the same time.
+- Accepted by the owner (plan 0055): a time typed by hand for another zone than the phone's is stored as a wrong instant, because
+  the forms have no zone row. The day stays the typed one, but a BAC curve would be wrong by the difference of the zones. Settle
+  this before BAC is built.
 
 **Do not implement BAC without explicit confirmation.**
 
@@ -251,7 +259,11 @@ Additional fields:
 - `consumptionDate: Date` — when the drink was **consumed** (user may backdate).
   Renamed from `timestamp` (plan-0023); `@Attribute(originalName: "timestamp")`
   maps the old column so no data is lost, and the backup wire key stays
-  `"timestamp"`. This is the date all day/period aggregation keys off.
+  `"timestamp"`. An absolute instant; the day comes from it together with `timeZoneIdentifier`.
+- `timeZoneIdentifier: String?` — IANA identifier of the zone the drink was logged in (plan 0055, `SchemaV6`,
+  [ADR-0022](decisions/0022-drinks-keep-their-time-zone.md)). Every new drink, also from Log Again, gets the zone of the phone.
+  Edit Drink shows and edits the time in this zone and never changes the zone. Nil or unknown: the zone of the phone is used.
+  Drinks from before V6 got `Europe/Berlin` in the migration.
 - `creationDate: Date` — when the record was **created/logged** (non-optional).
   New inserts seed it from `consumptionDate`; the V1→V2 migration backfills
   existing rows from their `consumptionDate`. Metadata only — no calculation uses it.
@@ -280,6 +292,35 @@ Additional fields:
   device that created it; the durable cross-device key is the sample's
   `metadata["dp_event_uuid"] == uuid`. Never affects any calculation. See ADR-0011.
 
+### The day of a drink (domain rule, plan 0055)
+
+A drink belongs to the calendar day, and shows the time, of its own zone. "Today" is the current day in the phone's zone.
+
+- `ConsumptionEvent.day(in:)` is the one rule: the year, month and day of `consumptionDate` in the drink's zone, as the start of
+  that day in the phone's calendar. The day is never stored. Example: a beer at 23:30 on 24 December in Warsaw stays on the 24th
+  and at 23:30 on a phone in Istanbul, where that instant is 01:30 on the 25th.
+- Used by Today, the 7-day and 30-day amounts, Insights, Your Drinks, History (list, search, calendar, marks), the logging haptic and the
+  weekly summary. Only the date range of a recovered copy in Settings uses the phone's zone.
+- Rows of one day are ordered by instant, so the times of two zones can look unsorted.
+
+**A drink dated tomorrow.** After a flight west a drink can lie on a day that has not started on the phone: 02:00 on Wednesday in
+Istanbul, then New York, where it is still Tuesday evening.
+
+| Place | Rule |
+|-------|------|
+| Today and the logging haptic | count it when its day starts |
+| 7-day and 30-day amounts | count it at once |
+| Bars of This Week | the bar of that day stays empty until the day starts |
+| History | listed under its date; the calendar reaches that day, today stays the default |
+| Insights, Your Drinks | count it in the period of its day; the forward arrow reaches the next week, month or year when the drink lies there, and no further |
+| Alcohol-free days and streaks | the day is a future day until it starts |
+
+**The last shown day** (`Calendar.lastDay(now:drinkDays:)`) is today or the later day of a drink, at most **two days** ahead. The furthest real
+case is two: at 23:30 in Pago Pago it is 00:30 two dates later in Kiritimati. A day further ahead is a wrong date: it does not move
+the bound, so it cannot stretch an average. The bound ends the History calendar, Year, All Time, the weekday averages, the
+current side of the trend, Your Drinks and the spend of Year and All Time. Week and Month in Insights always show
+the whole period, so there a wrong date inside the period still counts in the total and the spend.
+
 ### Apple Health write-back mapping (domain rule, plan-0036)
 HealthKit has **no grams-based alcohol type**. Logged drinks are mirrored to
 `numberOfAlcoholicBeverages` as a **count = `pureAlcoholGrams / 14.0`** (Apple fixes
@@ -290,7 +331,7 @@ A 0 % drink is not mirrored: no sample with the count 0. An edit to 0 % deletes 
 higher strength writes one (plan 0054).
 The count is written at full `Double` precision (no rounding); grams are recoverable
 as `count × 14`. This is a derived output only — no stored value and no existing
-calculation changes.
+calculation changes. The time zone of the drink is not written (ADR-0022); the sample keeps the instant.
 
 ### UserProfile
 SwiftData singleton. `id = "singleton"` is **no longer** `@Attribute(.unique)` —
@@ -387,8 +428,8 @@ Streak" and "Heavy Days"; Today "Alcohol-Free Streak" and "Alcohol-Free This Mon
 screen keeps its own copy. Owner decisions 2026-11-26 (spec
 `docs/superpowers/specs/2026-11-26-alcohol-free-day-rule-design.md`).
 
-A day is a calendar day (`Calendar.startOfDay`); there is no session-across-midnight
-handling. Day lists come from `Calendar.days(in:)` (`Domain/Calendar+Days.swift`), which
+A day is a calendar day, and a drink counts on its own day ("The day of a drink" above); there is no
+session-across-midnight handling. Day lists come from `Calendar.days(in:)` (`Domain/Calendar+Days.swift`), which
 returns one start of day per calendar day, both ends inclusive. Where DST skips midnight
 (for example America/Santiago on 2026-09-06) that day starts at 01:00, and that first moment
 is the element, never a later time. Each day has one `AlcoholFreeDayStatus`:
@@ -397,7 +438,7 @@ is the element, never a later time. Each day has one `AlcoholFreeDayStatus`:
 |-----|--------|
 | No events at all | `.notCounted` (every day) |
 | Before the calendar day of the first logged event (any kind, 0 % ABV included) | `.notCounted` |
-| Future day | `.notCounted` |
+| Future day, also with a drink dated tomorrow | `.notCounted` |
 | Today with 0 g | `.notCounted` (counts once it is over) |
 | Today with > 0 g | `.drinking` |
 | Finished day (start day … yesterday) with 0 g | `.alcoholFree` |
@@ -498,7 +539,8 @@ The rule lives in one place, `AlcoholDisplay` (`Domain/AlcoholDisplay.swift`).
 ## Your Drinks statistics (domain rule, plan 0053)
 
 Types in `Domain/DrinkStatistics/`. Nothing is stored; every figure is computed from the logged drinks of the Insights
-period. The window runs from the first log of any kind to today. Drinks dated after today never count. Drinks without alcohol
+period. The window runs from the day of the first log of any kind to the last shown day ("The day of a drink"): a drink dated
+tomorrow counts, a wrong date further ahead does not. Drinks without alcohol
 (0 %) count only in Alcohol-Free Drinks (plan 0054), never in another figure. Amounts use the display density; calories (the walk) always use 0.789.
 
 | Figure | Rule | Hidden |
@@ -544,6 +586,15 @@ ExportBundle {
 Per-event `quantity` was added in plan-0025 as an **optional** field (the bundle is
 still version 2). Files written before it decode `quantity = 1`; older folded
 multi-drink rows keep their grams but show as a single large portion until corrected.
+
+Per-event `timeZone` (plan 0055) is the zone of the drink, also **optional** in version 2; older builds ignore it.
+
+| Import | Zone that is stored |
+|--------|---------------------|
+| New drink, record with a zone | the one of the record; an unknown identifier is kept and read as the phone's zone |
+| New drink, record without one (old backup) | the zone of the phone |
+| Newer record without one, drink already in the app | unchanged, so an old backup cannot move a drink to another day |
+| DrinkControl CSV | the zone of the phone, which also reads the times of the file |
 
 ### Import limits
 
@@ -600,6 +651,8 @@ A restore brings back a copy of the user's own data that an older version of the
   summary. The summary shows the numbers of the saved restore.
 - A drink the user deleted earlier is not in the app, so it counts as new.
 - A restored drink has no link to a template and no Apple Health sample.
+- A restored drink keeps the zone of the copy; a record without one gets the zone of the phone. A copy with an older store is
+  migrated for reading, so its drinks have `Europe/Berlin`. The zone is no part of the identity of a drink (ADR-0018, ADR-0022).
 - A second restore of the same copy adds nothing, with one exception. In a copy of the first schema a
   drink or template that matched only by its content has another `uuid` than the one in the app. When
   the user then changes the compared values in the app, it no longer matches and counts as new in

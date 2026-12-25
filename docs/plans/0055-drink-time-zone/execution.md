@@ -247,3 +247,43 @@ Append-only. Never edit or delete previous entries.
   sheet failed ("logged at 10:29 AM" instead of 11:29 PM); the code was then restored.
 - iPhone 18 Pro simulator, iOS 27.3: 89 unit results of 8 classes, `HistoryTimeZoneUITests`, `HistoryInteractionUITests`,
   `DuplicateEditPersistenceUITests` and `TimeZoneChangeUITests` passed. No unit test class covers `UITestSeed`. No build warning in a changed file.
+
+## 2026-12-25 — Task 8: findings of the reviews, ADR 0022 and living docs
+
+### Done
+- Commit `24fee6ab`, from the reviews:
+  - `LogFeedback.fetchStart` is the start of the fetch for the haptic, so it has a test now: a drink of 25 December 02:00 in Tokyo lies before the
+    midnight of a phone in New York, is fetched and gives the warning. This closes the open point of Task 5.
+  - `periodSpend` ends at the last shown day in Year and All Time, like the total. A priced drink with a wrong date three days ahead was counted.
+  - Tests that `maxAllowedOffset` and `periodSpend` report their changes, comments on `weeklyGrams`, `setOffset` and `InsightsNextPeriodUITests`.
+  - `HistoryTimeZoneUITests` saves Edit Drink twice for a drink from another zone: another field, then the time. Day header and zone stay.
+  - `DecoratedCalendarRangeTests` polls instead of sleeping. The actor isolation warnings of `HistorySegmentBarFitUITests` are gone: the launch
+    moved out of the nonisolated `setUpWithError`.
+- ADR 0022 (Proposed), `docs/domain.md`, `docs/architecture.md`, `README.md`, the planning files (the Phase 17 index becomes `SchemaV7`, Q5) and
+  the context files.
+
+### Discoveries
+- `element(boundBy: 1)` on the buttons of a compact `DatePicker` returned the date, although the hierarchy lists it first. The UI test taps by position.
+- The simulator run needs the minute of the drink to be above 0, so the new test waits for up to one minute at the full hour.
+- `docs/domain.md`, "Export regeneration", describes a content signature that no longer exists in the code. Older than this plan, not changed.
+
+### Checks
+- Clean build of the app and all test targets: no compiler warning; only `appintentsmetadataprocessor` reports that it skips the metadata extraction. No
+  Swift file is above 300 lines.
+- Search of the app: no `startOfDay(for:)` with `consumptionDate`, no `TimeZone.current`. `AppVersionInfo` uses `.current` for the build date only.
+- Coverage of the changed files was not measured in this task, because no test may run any more (see below).
+
+### Verification
+- Red first: the fetch start (25 December 05:00 UTC, after the drink at 24 December 17:00 UTC) and the spend (5.0 instead of nil). The two observation tests
+  were green at once; with `lastDay` and `pricesByDay` excluded from observation both failed. The new UI test failed with a `save()` that writes the
+  zone of the phone. The code was then restored.
+- iPhone 18 Pro simulator, iOS 27.3: `LogFeedbackTests`, `InsightsOwnDayTests`, `InsightsViewModelTests`, `DecoratedCalendarRangeTests` and
+  `HistorySegmentBarFitUITests`, 146 results passed, 0 failed.
+- **The owner stopped the broad UI run on 2026-12-25.** After `24fee6ab` these classes passed, one class per run (number of tests): `TimeZoneChangeUITests` 5,
+  `HistoryTimeZoneUITests` 5, `HistoryDaySectionsUITests` 4, `HistoryInteractionUITests` 18, `HistorySwipeActionsUITests` 6, `HistorySearchUITests` 11,
+  `EditDrinkPushUITests` 6, `UnsavedEditUITests` 4, `EditDeleteConfirmationUITests` 3, `DuplicateEditPersistenceUITests` 2,
+  `HistoryAccessibilityAuditUITests` 7, `EditDrinkAccessibilityAuditUITests` 3, `InsightsUITests` 7, `InsightsNavigationUITests` 6, `InsightsNextPeriodUITests` 1.
+- `InsightsLiveUpdateUITests` was stopped and has no result. Not run: `InsightsStreakUITests`, `InsightsTrendUITests`, `YourDrinksUITests`,
+  `DashboardUITests`, `DashboardAlcoholFreeUITests`, `TodayLimitToleranceUITests`, `UnusableStoredAmountUITests`, `AddDrinkFlowUITests`, `ExportUITests`,
+  `CSVImportUITests`, `RecoveredDataUITests`, `PolishLocaleUITests`.
+- Decision of the owner on the full suite: the unit tests (`drinkpulseTests`) at the end of the plan. The result follows in a later entry.

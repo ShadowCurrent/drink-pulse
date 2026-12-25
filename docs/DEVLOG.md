@@ -7860,3 +7860,47 @@ date and calendar together. In the History calendar today stays today, and any o
 - The date image of the Today button (iPhone Duo only) is not tested after a zone change.
 - The subtitle of Today is not in the accessibility tree; older than this work.
 - Full suite not run; to be proposed at the end of the plan (owner decides).
+
+## 2026-12-25 11:55 — Drinks keep the time zone they were logged in (plan 0055, Part 2)
+
+**What changed and why:** A drink stored only an instant, so a beer at 23:30 in Warsaw moved to the next day on a phone in Istanbul, with its day
+total, limit and alcohol-free streak. Each drink now stores its time zone (`ConsumptionEvent.timeZoneIdentifier`) and stays on the day and at the
+time of that zone, on Today, in Insights, Your Drinks, History, Edit Drink, the logging haptic and the weekly summary. Backups and restores carry the
+zone. A drink dated tomorrow after a flight west can be reached in History and Insights. No gram, limit or calorie formula changed.
+
+**`SchemaV6` is one-way: an older build cannot open the store any more. No build goes to a device without the owner's explicit approval. Before the update
+on the owner's iPhone a fresh backup export is needed.**
+
+**Key decisions** (rules in `docs/domain.md`, "The day of a drink"; reasons in ADR 0022, Proposed):
+- The IANA identifier is stored and the day is derived. Rejected: a UTC offset (wrong after an edit across a clock change), a stored day (has to be
+  corrected with every edit), old drinks without a zone (the old history would keep moving).
+- A lightweight stage fills existing drinks with `Europe/Berlin`. Rejected: a custom stage, because a kill inside it cannot be told from a finished
+  migration (ADR 0021), and a fill at launch, because an empty zone would have two meanings.
+- Defaults of the plan for its open questions, decided without the owner; each can still be changed:
+  - Q1: the zone is no part of the record identity (ADR 0018).
+  - Q2: a newer import without a zone leaves the zone of a drink that is already there.
+  - Q3: a drink more than two days ahead is a wrong date and does not move the last shown day.
+  - Q4: the bar of tomorrow in This Week stays empty until that day starts.
+  - **Q5: this plan takes `SchemaV6`, and the index of Phase 17 becomes `SchemaV7`.** The other way, the index inside V6, is open only until a
+    device has V6.
+  - Q6: the date range of a recovered copy stays in the zone of the phone.
+  - Q7: the trend counts a drink dated tomorrow, like the total.
+- Tests that pinned the old rule ("a drink dated after today never counts") use a date three days ahead now; no expected value changed.
+
+**Sources** (Xcode `DocumentationSearch`, iOS 27 SDK; the app's minimum is iOS 27.0): SwiftData `MigrationStage.lightweight(fromVersion:toVersion:)`;
+Foundation `Date.FormatStyle.timeZone`; SwiftUI `EnvironmentValues.calendar` and `timeZone`; UIKit `UICalendarView.availableDateRange`,
+`UICalendarSelection.updateSelectableDates()` and `dateSelection(_:canSelectDate:)`; HealthKit `HKMetadataKeyTimeZone` (optional, not used). That a default
+fills existing rows is measured, not documented; `MigrationV5ToV6Tests` pins it.
+
+**Verification:** TDD in every task, details and red runs in `docs/plans/0055-drink-time-zone/execution.md`. Clean build without a compiler warning. The owner stopped the broad UI run
+on 2026-12-25. After `24fee6ab` these UI classes passed on the iPhone 18 Pro simulator (iOS 27.3): TimeZoneChange, HistoryTimeZone, HistoryDaySections,
+HistoryInteraction, HistorySwipeActions, HistorySearch, EditDrinkPush, UnsavedEdit, EditDeleteConfirmation, DuplicateEditPersistence, HistoryAccessibilityAudit,
+EditDrinkAccessibilityAudit, Insights, InsightsNavigation and InsightsNextPeriod. InsightsLiveUpdate was stopped without a result. Not run: InsightsStreak, InsightsTrend,
+YourDrinks, Dashboard, DashboardAlcoholFree, TodayLimitTolerance, UnusableStoredAmount, AddDrinkFlow, Export, CSVImport, RecoveredData and PolishLocale.
+
+**Open:**
+- The owner chose the unit tests (`drinkpulseTests`) for the end of the plan; their result and the coverage are not in this entry.
+- Final review, `retrospective.md`, acceptance of ADR 0022, and the owner's check of the list of cases in `plan.md` by hand.
+- Before CloudKit sync: a synced record without the zone would read as Berlin (`.claude/context/open-questions.md`).
+- Accepted: a time typed by hand for another zone is stored wrong; History can miss a drink from a zone further east on a full page until the next page loads;
+  the two UI classes with Honolulu can fail across 10:00 UTC.

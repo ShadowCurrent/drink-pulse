@@ -2,12 +2,19 @@
 
 _Update this file at the end of every session._
 
-## Plan 0055 in progress: drinks keep their time zone (2026-12-25)
+## Plan 0055: built, waiting for the final review and the owner (2026-12-25)
 
-- **Part 1 is done (Tasks 1 and 2):** Today, Insights, History and the Today button follow a change of the phone's time zone. No schema
-  change, so it can ship alone. Local commits, not pushed.
-- **Next: Part 2, from Task 3:** each drink stores the zone it was logged in (`SchemaV6`, one-way). Progress in
-  `docs/plans/0055-drink-time-zone/execution.md`.
+Screens follow a change of the time zone, and each drink stays on the day and at the time of the zone it was logged in. All eight tasks are
+committed locally, not pushed. Rules in `docs/domain.md` ("The day of a drink"), decision in ADR 0022 (Proposed), log in
+`docs/plans/0055-drink-time-zone/execution.md`.
+
+- **`SchemaV6` is one-way: an older build cannot open the store any more. No build goes to a device without the owner's explicit approval.**
+- **Before the update on the owner's iPhone: export a fresh backup first** (Settings), and keep it outside the app.
+- Next: the final review, then `retrospective.md` and the status in the index. The owner accepts ADR 0022 and checks the list of cases in
+  `plan.md` ("Owner hand-check") by hand.
+- Tests: the owner stopped the broad UI run and chose the unit tests (`drinkpulseTests`) for the end of the plan. Which UI classes ran is in
+  `execution.md`.
+- The owner can still change that the Phase 17 index becomes `SchemaV7`.
 
 ## Insights refresh and calorie factor (2026-12-24)
 

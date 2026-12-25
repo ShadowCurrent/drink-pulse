@@ -66,7 +66,7 @@ Full detail: `.planning/milestones/v1.4-ROADMAP.md`
 
 **Milestone Goal:** No store-open or migration failure and no Health write ends in silent data loss or divergence; the known failing and flaky UI tests and the Dashboard flash are diagnosed and fixed.
 
-**Order (owner-approved 2026-12-06):** test foundation first; UI-test stabilization before any recovery UI work; store recovery in two phases (safety net, then restore and surfacing); Apple Health can run in parallel with the recovery phases; SchemaV6 strictly after both recovery phases (hard dependency); Dashboard flash last (device-bound).
+**Order (owner-approved 2026-12-06):** test foundation first; UI-test stabilization before any recovery UI work; store recovery in two phases (safety net, then restore and surfacing); Apple Health can run in parallel with the recovery phases; SchemaV7 (planned as SchemaV6 until plan 0055 took that version on 2026-12-25) strictly after both recovery phases (hard dependency); Dashboard flash last (device-bound).
 
 **Research:** `.planning/research/SUMMARY.md`. Owner decisions D1–D15 and contradictions C1–C15 are resolved in each phase's discuss-phase, not in this roadmap. Each phase below lists the decisions it must settle before planning.
 
@@ -76,13 +76,13 @@ Full detail: `.planning/milestones/v1.4-ROADMAP.md`
 - [ ] **Phase 15: Store recovery: restore and surfacing** - Recovery notice, snapshot preview, merge restore, export, OBS-C empty state, profile consistency, Delete All Data cleanup
 - [ ] **Phase 15.1: Automatic local backups** (INSERTED) - Rotating, verified JSON backups that the Phase 15 screens can restore
 - [ ] **Phase 16: Apple Health write reliability** - Save failures caught and logged by category, interleaved update/remove proven safe, explicit removal of all DrinkPulse samples
-- [ ] **Phase 17: SchemaV6 consumption-date index** - `SchemaV6` with a `MigrationStage` adds the `consumptionDate` index; fresh and upgraded installs match
+- [ ] **Phase 17: SchemaV7 consumption-date index** - `SchemaV7` with a `MigrationStage` adds the `consumptionDate` index; fresh and upgraded installs match
 - [ ] **Phase 18: Dashboard flash after Add Drink** - Flash cause measured on a device (or filed with Apple) and no visible flash on the owner's device
 
 ## Phase Details
 
 ### Phase 12: Test foundation and error characterization
-**Goal**: Every later recovery and schema decision rests on measured iOS 27.2 simulator error shapes and on tests that catch an in-place schema amendment, so the owner's earlier data loss cannot recur unnoticed. Runs first because the classifier (Phase 14) and the SchemaV6 work (Phase 17) both depend on its fixtures and hash guards.
+**Goal**: Every later recovery and schema decision rests on measured iOS 27.2 simulator error shapes and on tests that catch an in-place schema amendment, so the owner's earlier data loss cannot recur unnoticed. Runs first because the classifier (Phase 14) and the SchemaV7 work (Phase 17) both depend on its fixtures and hash guards.
 **Depends on**: Nothing
 **Requirements**: FOUND-01, FOUND-02, FOUND-03, FOUND-04
 **Success Criteria** (what must be TRUE):
@@ -248,15 +248,16 @@ Plans:
 **Plans**: TBD
 **UI hint**: yes
 
-### Phase 17: SchemaV6 consumption-date index
-**Goal**: History and Insights date queries are backed by an index on `ConsumptionEvent.consumptionDate`, delivered as a new `SchemaV6` and `MigrationStage` with all data preserved. Runs strictly after both recovery phases because the pre-migration backup, rollback and restore must ship before any device runs a new schema; uses the Phase 12 hash and migration guards.
+### Phase 17: SchemaV7 consumption-date index
+**Goal**: History and Insights date queries are backed by an index on `ConsumptionEvent.consumptionDate`, delivered as a new `SchemaV7` and `MigrationStage` with all data preserved. Runs strictly after both recovery phases because the pre-migration backup, rollback and restore must ship before any device runs a new schema; uses the Phase 12 hash and migration guards.
 **Depends on**: Phase 12, Phase 14, Phase 15, Phase 15.1
 **Requirements**: IDX-01, IDX-02
 **Success Criteria** (what must be TRUE):
-  1. A store from the previous schema version opens through the V6 plan without recovery, and the SQLite schema shows an index on the `consumptionDate` column with every row and sampled value unchanged.
+  1. A store from the previous schema version opens through the V7 plan without recovery, and the SQLite schema shows an index on the `consumptionDate` column with every row and sampled value unchanged.
   2. A fresh install and an upgraded install end up with the same schema and indexes.
-  3. The previous live shape is frozen as its own `SchemaV5` snapshot and the Phase 12 golden-hash and migration-plan tests pass with V6 added (no shipped version amended).
-**Owner decisions (discuss-phase)**: D13 (explicit approval before SchemaV6 reaches any device); C1 spike first (does `#Index` change the entity hash on the iOS 27.2 simulator; `hashModifier` needed); C10 (assert the indexed column, not the index name).
+  3. The previous live shape is frozen as its own `SchemaV6` snapshot and the Phase 12 golden-hash and migration-plan tests pass with V7 added (no shipped version amended).
+**Owner decisions (discuss-phase)**: D13 (explicit approval before SchemaV7 reaches any device); C1 spike first (does `#Index` change the entity hash on the iOS 27.2 simulator; `hashModifier` needed); C10 (assert the indexed column, not the index name).
+**Note**: `SchemaV6` is the time zone of a drink (plan 0055, ADR-0022). The files in `.planning/research/` still say V5 to V6 for the index; read them as V6 to V7.
 **Plans**: TBD
 
 ### Phase 18: Dashboard flash after Add Drink
@@ -283,7 +284,7 @@ Plans:
 | 15. Store recovery: restore and surfacing | v1.5 | 4/5 | In Progress | - |
 | 15.1. Automatic local backups | v1.5 | 0/TBD | Not started | - |
 | 16. Apple Health write reliability | v1.5 | 0/TBD | Not started | - |
-| 17. SchemaV6 consumption-date index | v1.5 | 0/TBD | Not started | - |
+| 17. SchemaV7 consumption-date index | v1.5 | 0/TBD | Not started | - |
 | 18. Dashboard flash after Add Drink | v1.5 | 0/TBD | Not started | - |
 
 **Full-suite runs:** propose (never start) at the end of Phases 14, 15 and 17, which touch shared Domain code (AGENTS.md); the owner decides.
