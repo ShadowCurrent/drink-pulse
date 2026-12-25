@@ -287,3 +287,40 @@ Append-only. Never edit or delete previous entries.
   `DashboardUITests`, `DashboardAlcoholFreeUITests`, `TodayLimitToleranceUITests`, `UnusableStoredAmountUITests`, `AddDrinkFlowUITests`, `ExportUITests`,
   `CSVImportUITests`, `RecoveredDataUITests`, `PolishLocaleUITests`.
 - Decision of the owner on the full suite: the unit tests (`drinkpulseTests`) at the end of the plan. The result follows in a later entry.
+
+## 2026-12-25 — Final review, its fix, and the end of the plan
+
+### Final review
+- The whole range of the plan was reviewed: no critical finding, one important one. The 7-day and 30-day amounts started 6 or 29 days before today and had
+  no end. With a drink dated tomorrow they covered 8 or 31 days, so Today could report the weekly limit as exceeded although no seven days exceed it.
+- The owner approved the change of this limit behaviour on 2026-12-25.
+
+### Done
+- Commit `63bfefed`: the window ends at `Calendar.lastDay(now:drinkDays:)` and starts 6 or 29 calendar days before it. A drink dated tomorrow still counts at
+  once. A date more than two days ahead is in neither amount any more. Without such drinks nothing changes. No gram, limit or calorie formula changed.
+- Only drinks with a recent instant are asked for their day to find the last day, so the days of old drinks are not derived.
+- `docs/domain.md` and ADR 0022 have the rule. They also record an accepted limit: Add Drink left open during a flight keeps its instant but gets the zone at
+  saving, so the drink can land on the next day.
+
+### Extra row for the owner's hand-check
+`plan.md` is frozen, so the row is here. Grams display, WHO, female (50 g a week). A drink is 250 ml at 5 %: 250 × 0.05 × 0.789 = 9.8625 g.
+
+| # | Drinks (local time, zone) | Phone | Expected |
+|---|---|---|---|
+| 12 | One drink each on 16, 18, 19, 20 and 21 Dec 2026 at 20:00 New York, and one on Wed 23 Dec 02:00 Istanbul | New York, Tue 22 Dec 18:00, and again on Wed 23 Dec 00:05 | 7 days 49.3 g both times (17 to 23 December), no "Over Weekly Limit" card. Before the fix it was 59.2 g with the card on Tuesday. 30 days 59.2 g |
+
+`TZ` sets only the zone of the app, not its clock. Rows 4 to 8, and this one, need the real date, or the unit tests stand in for them.
+
+### Verification
+- Red first: 5 of 15 results of `DashboardOwnDayTests` failed (60 g instead of 50 g with `.exceeded`; 30 days 59.175 g instead of 39.45 g; wrong dates counted).
+- After the fix, iPhone 18 Pro simulator, iOS 27.3: `DashboardOwnDayTests`, `DashboardViewModelTests`, `DashboardZoneChangeTests` and `LogFeedbackTests`,
+  117 tests (130 results) passed, 0 failed. No build warning. The owner limited this fix to these classes.
+- All unit tests (`drinkpulseTests`, the owner's choice): 2063 passed, 0 failed, on `24fee6ab`, **before** this fix.
+- Coverage from that run: `InsightsViewModel` 96 %, `Navigation`, `HealthMetrics` and `TrendWindows` 100 %, `DashboardViewModel` 99 %, `HistoryViewModel` 97 %,
+  `WeeklySummaryService` 97 %, `ConsumptionEvent+Day` 100 %, `Calendar+Days` 97 %, `DataImporter` 95 %, `DrinkControlImporter` 97 %.
+  `Calendar+Days` is below the target of 100 % for `Domain/`.
+- `InsightsLiveUpdateUITests`: 5 of 5 passed on `b61f0be2`, at the owner's request.
+- UI classes that were not run: `InsightsStreakUITests`, `InsightsTrendUITests`, `YourDrinksUITests`, `DashboardUITests`, `DashboardAlcoholFreeUITests`,
+  `TodayLimitToleranceUITests`, `UnusableStoredAmountUITests`, `AddDrinkFlowUITests`, `ExportUITests`, `CSVImportUITests`, `RecoveredDataUITests`,
+  `PolishLocaleUITests`. No UI test ran after the fix, and none covers it.
+- The full suite was not run (owner decision).

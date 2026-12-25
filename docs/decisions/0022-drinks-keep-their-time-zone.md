@@ -26,6 +26,8 @@ in the phone's zone.
 5. **The identity formula of ADR 0018 does not change.** The zone is no part of it. Otherwise drinks that were already restored from a copy of
    the first schema would look new.
 6. **No `HKMetadataKeyTimeZone` in Apple Health.** The key is optional there, and the sample keeps the instant.
+7. **The 7-day and 30-day amounts always cover exactly 7 and 30 days.** The window ends at the last shown day: today, or the day of a drink dated
+   tomorrow, at most two days ahead. Such a drink counts at once, and the oldest day leaves the window. The owner approved this on 2026-12-25.
 
 ### Evidence for the stage
 
@@ -44,6 +46,7 @@ in the phone's zone.
   iPhone needs a fresh backup export before the update.
 - After a flight west a drink can be dated tomorrow. The rules are in `docs/domain.md`, "The day of a drink".
 - A time typed by hand for another zone than the phone's is stored wrong (accepted by the owner; the forms have no zone row).
+- Add Drink left open during a flight keeps its instant but gets the zone at saving, so the drink can land on the next day (accepted).
 - The last stage stays lightweight, so ADR 0021 needs no change.
 - **Before CloudKit sync is enabled:** the default is also what a synced record without the field reads as, so such a drink would silently count as
   logged in Berlin. This has to be checked and decided first.
@@ -57,4 +60,6 @@ in the phone's zone.
 - **A custom stage that fills the zone in `didMigrate`:** after a kill the metadata already names V6 while the zones are empty, and ADR 0021 cannot
   tell this from a finished migration.
 - **A lightweight stage and a fill at launch:** needs a marker, and an empty zone would have two meanings.
+- **A 7-day window that starts from today and has no end:** with a drink dated tomorrow it covers eight days and can report a weekly limit as
+  exceeded that no seven days exceed.
 - **Counting a drink dated tomorrow today and again after midnight:** it would enter two daily limits.

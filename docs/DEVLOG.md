@@ -7904,3 +7904,25 @@ YourDrinks, Dashboard, DashboardAlcoholFree, TodayLimitTolerance, UnusableStored
 - Before CloudKit sync: a synced record without the zone would read as Berlin (`.claude/context/open-questions.md`).
 - Accepted: a time typed by hand for another zone is stored wrong; History can miss a drink from a zone further east on a full page until the next page loads;
   the two UI classes with Honolulu can fail across 10:00 UTC.
+
+## 2026-12-25 11:59 — The 7-day and 30-day amounts keep their length; plan 0055 completed
+
+**What changed and why:** The final review of plan 0055 had one important finding. The rolling amounts on Today started 6 or 29 days before today and had no
+end, so a drink dated tomorrow made them 8 or 31 days long, and the weekly limit could be reported as exceeded although no seven days exceed it. The window
+now ends at the last shown day and always has exactly 7 or 30 days. The owner approved this change of limit behaviour on 2026-12-25.
+
+**Key decisions:**
+- The window uses the same bound as History and Insights (`Calendar.lastDay`), so a date more than two days ahead does not count here any more.
+- A drink dated tomorrow still counts at once. Rejected: counting it only when its day starts, because the design wants the limit to show it immediately.
+- Accepted and documented, not fixed: Add Drink left open during a flight keeps its instant but gets the zone at saving, so the drink can land on the next day.
+- For the device update: one backup export before it and a second one right after it, because only the second has zones. The old one may be imported only
+  while the phone is on Polish or German time. `SchemaV6` is one-way.
+
+**Verification:** Red first. Four unit classes of Today and the logging haptic pass after the fix (117 tests, iPhone 18 Pro simulator, iOS 27.3).
+`drinkpulseTests`: 2063 passed, 0 failed on `24fee6ab`, before this fix. `InsightsLiveUpdateUITests` 5 of 5 on `b61f0be2`. Coverage from the unit run:
+`InsightsViewModel` 96 %, `Navigation`, `HealthMetrics` and `TrendWindows` 100 %, `DashboardViewModel` 99 %, `HistoryViewModel` 97 %, `WeeklySummaryService` 97 %,
+`ConsumptionEvent+Day` 100 %, `Calendar+Days` 97 %, `DataImporter` 95 %, `DrinkControlImporter` 97 %. The full suite was not run (owner decision). Still not
+run: InsightsStreak, InsightsTrend, YourDrinks, Dashboard, DashboardAlcoholFree, TodayLimitTolerance, UnusableStoredAmount, AddDrinkFlow, Export, CSVImport,
+RecoveredData and PolishLocale UI tests.
+
+**Open:** The owner accepts ADR 0022, checks the list of cases by hand (row 12 is in `execution.md`) and approves the first device build with `SchemaV6`.

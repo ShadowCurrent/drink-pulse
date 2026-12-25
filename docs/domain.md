@@ -309,7 +309,7 @@ Istanbul, then New York, where it is still Tuesday evening.
 | Place | Rule |
 |-------|------|
 | Today and the logging haptic | count it when its day starts |
-| 7-day and 30-day amounts | count it at once |
+| 7-day and 30-day amounts | count it at once; the window ends at that day and does not get longer (see below) |
 | Bars of This Week | the bar of that day stays empty until the day starts |
 | History | listed under its date; the calendar reaches that day, today stays the default |
 | Insights, Your Drinks | count it in the period of its day; the forward arrow reaches the next week, month or year when the drink lies there, and no further |
@@ -320,6 +320,14 @@ case is two: at 23:30 in Pago Pago it is 00:30 two dates later in Kiritimati. A 
 the bound, so it cannot stretch an average. The bound ends the History calendar, Year, All Time, the weekday averages, the
 current side of the trend, Your Drinks and the spend of Year and All Time. Week and Month in Insights always show
 the whole period, so there a wrong date inside the period still counts in the total and the spend.
+
+**The 7-day and 30-day window** ends at the last shown day and starts 6 or 29 calendar days before it, so it always has exactly 7 or
+30 days and fits the limit it is compared with. Without a drink dated tomorrow it ends today. Example: on Tuesday 22 December the seven
+days are 16 to 22 December; with a drink dated Wednesday the 23rd they are 17 to 23 December, before and after midnight. A date more
+than two days ahead is in neither amount.
+
+**Accepted limit: Add Drink left open during a flight.** The sheet keeps the instant it had, but the drink gets the phone's zone at the
+moment of saving. After a flight east it can therefore land on the next day.
 
 ### Apple Health write-back mapping (domain rule, plan-0036)
 HealthKit has **no grams-based alcohol type**. Logged drinks are mirrored to
