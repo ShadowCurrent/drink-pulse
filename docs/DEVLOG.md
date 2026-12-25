@@ -7964,3 +7964,7 @@ same function and get the time too. Files with the old names can still be import
 RecoveredData UI tests, which check only the prefix of the name, and the full suite.
 
 **Open:** None.
+
+## 2026-12-25 12:23 — Full suite skipped for the export file names
+
+**Key decisions:** The owner chose to skip the full test suite for the change of the export file names (`83ea9257`), as recommended.
