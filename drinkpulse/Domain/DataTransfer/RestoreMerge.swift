@@ -91,7 +91,8 @@ private extension ConsumptionEvent {
             category: category, icon: record.icon, customName: record.customName, notes: record.notes,
             price: record.hasUnusablePrice ? nil : record.price,
             priceCurrency: record.hasUnusablePrice ? nil : record.priceCurrency,
-            creationDate: record.creationDate
+            creationDate: record.creationDate,
+            timeZoneIdentifier: record.timeZoneIdentifier ?? Calendar.current.timeZone.identifier
         )
         if let uuid = record.uuid { self.uuid = uuid }
         modifiedDate = record.modifiedDate ?? record.consumptionDate

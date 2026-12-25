@@ -15,6 +15,8 @@ nonisolated struct ExportRecord: Codable {
     var price: Double?
     var priceCurrency: String?
     var modifiedDate: Date?
+    /// Nil in a file of a build that did not store the zone.
+    var timeZoneIdentifier: String?
 
     private enum CodingKeys: String, CodingKey {
         case uuid
@@ -22,6 +24,7 @@ nonisolated struct ExportRecord: Codable {
         case creationDate
         case volumeMl, abv, quantity, enteredUnit, category, icon
         case customName, notes, price, priceCurrency, modifiedDate
+        case timeZoneIdentifier = "timeZone"
     }
 
     init(from decoder: any Decoder) throws {
@@ -40,6 +43,7 @@ nonisolated struct ExportRecord: Codable {
         price       = try c.decodeIfPresent(Double.self, forKey: .price)
         priceCurrency = try c.decodeIfPresent(String.self, forKey: .priceCurrency)
         modifiedDate = try c.decodeIfPresent(Date.self, forKey: .modifiedDate)
+        timeZoneIdentifier = try c.decodeIfPresent(String.self, forKey: .timeZoneIdentifier)
     }
 }
 
@@ -71,5 +75,6 @@ extension ExportRecord {
         price      = event.price
         priceCurrency = event.priceCurrency
         modifiedDate = event.modifiedDate
+        timeZoneIdentifier = event.timeZoneIdentifier
     }
 }

@@ -100,3 +100,29 @@ Append-only. Never edit or delete previous entries.
 - Red first: the property was missing (build error). Mutation with the process in `Asia/Tokyo`, no default and a fixed zone in `init`: all 7 tests
   of `MigrationV5ToV6Tests` failed; the code was then restored.
 - iPhone 18 Pro simulator, iOS 27.3: 396 results passed, 0 failed (32 unit test classes). A clean build has no warning in a changed file.
+
+## 2026-12-25 — Task 4: own day, last day, and the zone in backup, import and restore
+
+### Done
+- `ConsumptionEvent.timeZone(in:)` and `day(in:)`, `Calendar.lastDay(now:drinkDays:)` and `Calendar.zoneMargin`. No screen uses them yet.
+- `ExportRecord` carries the zone under the key `timeZone`; the bundle version stays 2. A new drink without a zone gets the phone's zone, in an
+  import and in a restore. A newer record without a zone leaves the stored zone (Q2). The identity formula of ADR 0018 is unchanged (Q1).
+- `DrinkControlImporter` reads the wall times in one zone and stores the same zone.
+- From the review of Task 3: the restore test for a throwing `didMigrate` runs from V4 and V5 and compares the uuids of the drinks. **A V4 store
+  gets its data back** when `v4ToV5` committed and `v5ToV6` throws. `v5Copy_isReadWithBerlin` also checks the records the reader returns.
+
+### Discoveries
+- `lastDay` counts calendar days, not 48 hours, because two days are 47 or 49 hours when the clocks change.
+- The furthest real drink is two days ahead: at 23:30 in Pago Pago it is 00:30 two dates later in Kiritimati.
+
+### Deviations from plan
+- `importCSV` has a last parameter `zone` with the phone's zone as default, so a test can pass a zone that is not the one of the Mac.
+- Tests added beyond the brief: the furthest zones, the two-day bound, the clock change, `timeZone(in:)`, `zoneMargin`, a restore without a zone,
+  and `DrinkControl` with an explicit zone.
+
+### Verification
+- Red first: missing members, then 19 failures on a skeleton without behaviour. The first version of `TimeZoneTransferTests` used a future date
+  that the import rejects; with a valid date 7 of its 11 results still failed for the right reason.
+- iPhone 18 Pro simulator, iOS 27.3: 229 results passed, 0 failed (18 unit test classes).
+- This Mac is in `Europe/Berlin`, so five classes also ran with the process in `America/New_York` (`TEST_RUNNER_TZ` with `xcodebuild`, which
+  Xcode MCP cannot pass): with every fallback changed to Berlin 6 tests failed; with the real code all 44 passed.

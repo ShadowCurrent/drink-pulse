@@ -125,6 +125,19 @@ struct RecoveredRecordsTests {
         ])
     }
 
+    /// The record carries the zone, the frozen formula does not use it (plan 0055, Q1).
+    @Test func identity_doesNotDependOnTheZone() {
+        var tokyo = Self.goldenDrink
+        tokyo.timeZoneIdentifier = "Asia/Tokyo"
+        var none = Self.goldenDrink
+        none.timeZoneIdentifier = nil
+        let records = Self.derived([tokyo, none])
+        #expect(records.events.map(\.timeZoneIdentifier) == ["Asia/Tokyo", nil])
+        #expect(records.events.map(\.uuid?.uuidString) == [
+            "1AC705FF-76C7-FF06-6D36-C6180C1BC3C8", "22FD7656-9A4E-8037-6B36-E108C0E30F68"
+        ])
+    }
+
     @Test func identity_doesNotDependOnRecordOrder() {
         let drinks = (0..<20).map { index in
             var record = Self.goldenDrink

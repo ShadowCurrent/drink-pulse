@@ -9,8 +9,11 @@ struct DrinkControlImporter {
         return max(0, lines.count - 1)
     }
 
+    /// The file holds wall times without a zone: `zone` reads them and is stored with each drink.
     @MainActor
-    func importCSV(_ csvString: String, into context: ModelContext) -> ImportResult {
+    func importCSV(
+        _ csvString: String, into context: ModelContext, zone: TimeZone = Calendar.current.timeZone
+    ) -> ImportResult {
         let lines = csvString.components(separatedBy: .newlines)
             .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         guard lines.count > 1 else {
@@ -18,14 +21,14 @@ struct DrinkControlImporter {
         }
 
         let existing = (try? context.fetch(FetchDescriptor<ConsumptionEvent>())) ?? []
-        let formatter = Self.makeDateFormatter()
+        let formatter = Self.makeDateFormatter(zone: zone)
 
         var imported = 0, skipped = 0, failed = 0
         var errors: [String] = []
 
         for (idx, line) in lines.dropFirst().enumerated() {
             do {
-                let event = try parseLine(line, formatter: formatter)
+                let event = try parseLine(line, formatter: formatter, zone: zone)
                 if DataImporter.isDuplicate(event.consumptionDate, volumeMl: event.volumeMl,
                                             abv: event.abv, quantity: event.quantity, in: existing) {
                     skipped += 1
@@ -44,7 +47,7 @@ struct DrinkControlImporter {
 
     // MARK: - Parsing
 
-    private func parseLine(_ line: String, formatter: DateFormatter) throws -> ConsumptionEvent {
+    private func parseLine(_ line: String, formatter: DateFormatter, zone: TimeZone) throws -> ConsumptionEvent {
         let fields = line.components(separatedBy: ";")
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "\" ")) }
 
@@ -74,7 +77,8 @@ struct DrinkControlImporter {
             abv:       abv,
             quantity:  count,
             category:  category,
-            icon:      icon
+            icon:      icon,
+            timeZoneIdentifier: zone.identifier
         )
     }
 
@@ -96,10 +100,11 @@ struct DrinkControlImporter {
 
     // MARK: - Helpers
 
-    private static func makeDateFormatter() -> DateFormatter {
+    private static func makeDateFormatter(zone: TimeZone) -> DateFormatter {
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd HH:mm:ss"
         f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = zone
         return f
     }
 

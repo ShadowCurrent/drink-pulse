@@ -184,7 +184,7 @@ extension MigratedStoreExpectation {
 
 extension MigratedEventExpectation {
 
-    /// Every seeded value survives exactly (V2-V4 seeds; a V2 seed's creationDate is
+    /// Every seeded value survives exactly (V2-V5 seeds; a V2 seed's creationDate is
     /// already the consumptionDate v2ToV3 derives).
     static func preserved(_ e: LegacyEventExpectation, healthKitUUID: UUID?) -> MigratedEventExpectation {
         MigratedEventExpectation(

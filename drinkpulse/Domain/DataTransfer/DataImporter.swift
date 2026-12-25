@@ -74,7 +74,8 @@ struct DataImporter {
                 notes:      record.notes,
                 price:      record.hasUnusablePrice ? nil : record.price,
                 priceCurrency: record.hasUnusablePrice ? nil : record.priceCurrency,
-                creationDate: record.creationDate ?? record.consumptionDate
+                creationDate: record.creationDate ?? record.consumptionDate,
+                timeZoneIdentifier: record.timeZoneIdentifier ?? Calendar.current.timeZone.identifier
             )
             if let uuid = record.uuid { event.uuid = uuid }
             event.modifiedDate = record.modifiedDate ?? record.consumptionDate
@@ -121,6 +122,8 @@ struct DataImporter {
             event.price = record.price
             event.priceCurrency = record.priceCurrency
         }
+        // A file from before the zone was stored must not move a drink to another day.
+        if let zone = record.timeZoneIdentifier { event.timeZoneIdentifier = zone }
         event.modifiedDate = record.modifiedDate ?? record.consumptionDate
     }
 

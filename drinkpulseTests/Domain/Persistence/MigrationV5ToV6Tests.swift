@@ -127,7 +127,7 @@ struct MigrationV5ToV6Tests {
             let storeURL = try fixture.addCopy("copy", seed: .v5)
             var ops = StoreFileOps.live
             ops.remove = { _ in throw CocoaError(.fileWriteNoPermission) }
-            #expect(try fixture.read(storeURL, ops: ops).events.count == 2)
+            #expect(try fixture.read(storeURL, ops: ops).events.map(\.timeZoneIdentifier) == [Self.berlin, Self.berlin])
 
             let scratch = try #require(try fixture.names(in: fixture.scratchRoot).first)
             let migrated = fixture.scratchRoot.appendingPathComponent(scratch, isDirectory: true)

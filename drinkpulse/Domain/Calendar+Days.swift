@@ -29,4 +29,17 @@ extension Calendar {
         parts.hour = 12
         return date(from: parts).map(startOfDay(for:)) ?? startOfDay(for: instant)
     }
+
+    /// Widens a fetch by instant on both sides, so that it finds every drink of a day: the day of a
+    /// drink in its own zone is at most 26 hours away from the same day here (UTC-12 to UTC+14).
+    nonisolated static let zoneMargin: TimeInterval = 2 * 86_400
+
+    /// The end of what a screen shows: `now`, or the latest of `drinkDays` when it is after today.
+    /// `drinkDays` are starts of day in this calendar. A drink from a zone further east is at most two
+    /// days ahead; a later day is a wrong date and must not stretch averages.
+    nonisolated func lastDay(now: Date, drinkDays: some Sequence<Date>) -> Date {
+        let today = startOfDay(for: now)
+        guard let limit = date(byAdding: .day, value: 2, to: today).map(startOfDay(for:)) else { return now }
+        return drinkDays.filter { $0 > today && $0 <= limit }.max() ?? now
+    }
 }

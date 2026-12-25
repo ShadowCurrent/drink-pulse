@@ -59,9 +59,13 @@ struct StoreOpenCoordinatorEndToEndTests {
 
     // MARK: - Changed failed migration (REC-05, REC-06)
 
-    @Test func didMigrateThrows_changedStore_keepsEvidence_restoresBackup_blocksBuild_newBuildOpensAndPrunes() throws {
+    /// From V4, `v4ToV5` has already committed when `v5ToV6` throws; the backup is still the V4 store.
+    @Test(arguments: [RecoveredCopyFixture.Seed.v4, .v5])
+    func didMigrateThrows_changedStore_keepsEvidence_restoresBackup_blocksBuild_newBuildOpensAndPrunes(
+        seed: RecoveredCopyFixture.Seed
+    ) throws {
         try E2EStore.with { store in
-            _ = try MigrationFixtures.seedV5Store(at: store.storeURL)
+            try seed.write(to: store.storeURL)
             let before = try E2EStore.bytes(of: store.storeURL, includeShm: false)
 
             let first = store.launch(plan: ThrowingDidMigratePlan.self, build: Self.buildA)
@@ -84,8 +88,13 @@ struct StoreOpenCoordinatorEndToEndTests {
             #expect(blocked.diagnosis == .cannotOpenWithThisVersion(.migrationFailed))
             #expect(blocked.openCalls == 0)
 
+            var drinks: Set<UUID> = []
+            store.onOpened = { container in
+                drinks = Set(try container.mainContext.fetch(FetchDescriptor<ConsumptionEvent>()).map(\.uuid))
+            }
             let retried = store.launch(plan: MigrationPlan.self, build: Self.buildB)
             #expect(retried.eventCount == 2)
+            #expect(drinks == seed.drinkUUIDs)
             #expect(store.loadState()?.failure == nil)
             #expect(store.folders(in: store.recoveryRoot).isEmpty, "evidence from the failed build not pruned")
         }
