@@ -6,7 +6,7 @@ _Update this file at the end of every session._
 
 Screens follow a change of the time zone, and each drink stays on the day and at the time of the zone it was logged in. The final review is done
 and its finding is fixed: the 7-day and 30-day amounts always cover exactly 7 and 30 days. Local commits, not pushed. Rules in `docs/domain.md`
-("The day of a drink"), decision in ADR 0022 (Proposed), log and `retrospective.md` in `docs/plans/0055-drink-time-zone/`.
+("The day of a drink"), decision in ADR 0022 (Accepted), log and `retrospective.md` in `docs/plans/0055-drink-time-zone/`.
 
 - **`SchemaV6` is one-way: an older build cannot open the store any more. No build goes to a device without the owner's explicit approval.**
 - **Device update, in this order:**
@@ -14,10 +14,9 @@ and its finding is fixed: the 7-day and 30-day amounts always cover exactly 7 an
   2. Install the build and open the app.
   3. Right after it, export a second backup. Only this one has the zones of the drinks.
   4. Import the old backup only while the phone is on Polish or German time, because its drinks get the zone of the phone.
-- Next, for the owner: accept ADR 0022, and check the cases in `plan.md` ("Owner hand-check") and row 12 in `execution.md` by hand.
+- Next, for the owner: check the cases in `plan.md` ("Owner hand-check") and row 12 in `execution.md` by hand.
 - Tests: all unit tests passed before the last fix, and its four unit classes after it. The full suite was not run (owner decision); the UI classes
   that were not run are listed in `execution.md`.
-- The owner can still change that the Phase 17 index becomes `SchemaV7`, until a device has V6.
 
 ## Insights refresh and calorie factor (2026-12-24)
 

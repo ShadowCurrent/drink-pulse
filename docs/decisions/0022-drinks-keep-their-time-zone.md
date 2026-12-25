@@ -1,6 +1,6 @@
 # 0022 — Drinks keep the time zone they were logged in
 
-**Status**: Proposed  
+**Status**: Accepted  
 **Date**: 2026-12-25
 
 ## Context
@@ -48,8 +48,8 @@ in the phone's zone.
 - A time typed by hand for another zone than the phone's is stored wrong (accepted by the owner; the forms have no zone row).
 - Add Drink left open during a flight keeps its instant but gets the zone at saving, so the drink can land on the next day (accepted).
 - The last stage stays lightweight, so ADR 0021 needs no change.
-- **Before CloudKit sync is enabled:** the default is also what a synced record without the field reads as, so such a drink would silently count as
-  logged in Berlin. This has to be checked and decided first.
+- A synced record without the field would read as Berlin. This does not occur: before V6 the app was not released and never synced, and every
+  drink made since then has a zone.
 - The index of Phase 17 was planned as `SchemaV6` and becomes `SchemaV7`.
 
 ## Alternatives rejected

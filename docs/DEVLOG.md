@@ -7926,3 +7926,12 @@ run: InsightsStreak, InsightsTrend, YourDrinks, Dashboard, DashboardAlcoholFree,
 RecoveredData and PolishLocale UI tests.
 
 **Open:** The owner accepts ADR 0022, checks the list of cases by hand (row 12 is in `execution.md`) and approves the first device build with `SchemaV6`.
+
+## 2026-12-25 12:09 — ADR 0022 accepted
+
+**What changed and why:** The owner accepted ADR 0022 (drinks keep the time zone they were logged in). With it, the Phase 17 index becomes `SchemaV7`.
+
+**Key decisions:** The point about CloudKit records without a zone is now a note and no longer an open question. The case does not occur: before V6 the
+app was not released and never synced, and every drink made since then has a zone.
+
+**Open:** The owner's check of the list of cases by hand, the full suite, and the approval of the first device build with `SchemaV6`.

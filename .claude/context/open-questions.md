@@ -6,14 +6,9 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ## Drinks keep their time zone (plan 0055, 2026-12-25)
 
-1. **ADR 0022 is Proposed.** The owner accepts it or asks for changes.
-2. **First device build with `SchemaV6`:** needs the owner's approval, because it is one-way, and a backup export before and after the update (order in `current-focus.md`). Compare the
+1. **First device build with `SchemaV6`:** needs the owner's approval, because it is one-way, and a backup export before and after the update (order in `current-focus.md`). Compare the
    golden V6 digest with the device store then; it was measured on the simulator only.
-3. **Order of the schema versions:** this plan takes `SchemaV6`, the Phase 17 index becomes `SchemaV7`. The owner can still decide otherwise,
-   for example add the index to V6, as long as no device has V6.
-4. **Before CloudKit sync is enabled (Phase B):** a synced record without the zone field would read as `Europe/Berlin`, the default of the
-   property. Decide then how such a record is recognised. No effect while sync is off.
-5. The date image of the Today button exists only on iPhone Duo and was never checked after a zone change.
+2. The date image of the Today button exists only on iPhone Duo and was never checked after a zone change.
 
 ## Add Drink "Pure Alcohol" row in standard drinks (2026-12-21)
 
