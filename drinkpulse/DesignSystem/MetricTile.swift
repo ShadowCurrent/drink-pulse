@@ -43,6 +43,9 @@ struct MetricTile: View {
                 Image(systemName: systemImage)
                     .foregroundStyle(tint)
                     .symbolEffect(.bounce, value: hasAppeared)
+                    // Symbols differ in height. Without height, on the baseline of the title, the icon cannot
+                    // push the value down, so the values of two tiles in a row line up.
+                    .frame(height: 0, alignment: .centerFirstTextBaseline)
             }
             .font(.subheadline)
         }

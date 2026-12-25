@@ -7985,3 +7985,18 @@ simulator, iOS 27.3. The AX5 audit uses a day with alcohol, so the new text at A
 is not cut at the default size, at XXX Large (new preview) or at AX5.
 
 **Open:** Full suite not run; not recommended for this change (owner decides).
+
+## 2026-12-25 12:41 — Values of side-by-side tiles line up
+
+**What changed and why:** The owner saw that the values of Calories and Drinks on Today are not at the same height. The font is the same, but the wineglass is
+taller than the flame, made the title row taller and pushed the value down by about 1.3 pt. In `MetricTile` the icon now has no height of its own and
+sits on the baseline of the title, so only the text sets the height of the row. The earlier fix (`e327a80c`) made only the cards equal.
+
+**Key decisions:** `frame(height: 0, alignment: .centerFirstTextBaseline)` on the icon. Source: Apple documentation, `frame(width:height:alignment:)` (a
+view larger than its frame extends beyond it) and `Alignment.centerFirstTextBaseline`. Rejected: a fixed icon height, because it would have to follow Dynamic Type.
+Not solved: when the titles have a different number of lines (the alcohol-free pair at XXX Large), the values are still at different heights.
+
+**Verification:** Red first: the new `MetricTileTests` failed at Large, XXX Large and AX5 (up to 3.3 pt). After the fix it passes, with
+`DashboardTilePairHeightUITests` and `DashboardDynamicTypeUITests` (iPhone 18 Pro simulator, iOS 27.3). In the preview both values are on the same pixels.
+
+**Open:** Full suite not run; not recommended for this change (owner decides).
