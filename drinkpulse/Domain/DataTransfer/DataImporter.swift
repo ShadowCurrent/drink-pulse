@@ -11,8 +11,11 @@ struct DataImporter {
         return d
     }()
 
+    /// `zone` is stored with a new drink whose record has none.
     @MainActor
-    func importData(_ data: Data, into context: ModelContext) throws -> ImportResult {
+    func importData(
+        _ data: Data, into context: ModelContext, zone: TimeZone = Calendar.current.timeZone
+    ) throws -> ImportResult {
         let bundle: ExportBundle
         do {
             bundle = try Self.decoder.decode(ExportBundle.self, from: data)
@@ -75,7 +78,7 @@ struct DataImporter {
                 price:      record.hasUnusablePrice ? nil : record.price,
                 priceCurrency: record.hasUnusablePrice ? nil : record.priceCurrency,
                 creationDate: record.creationDate ?? record.consumptionDate,
-                timeZoneIdentifier: record.timeZoneIdentifier ?? Calendar.current.timeZone.identifier
+                timeZoneIdentifier: record.timeZoneIdentifier ?? zone.identifier
             )
             if let uuid = record.uuid { event.uuid = uuid }
             event.modifiedDate = record.modifiedDate ?? record.consumptionDate

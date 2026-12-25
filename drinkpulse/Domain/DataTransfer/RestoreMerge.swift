@@ -29,10 +29,12 @@ nonisolated enum RestoreError: String, Error, Equatable {
 enum RestoreMerge {
     private static let logger = Logger(subsystem: "com.drinkpulse.app", category: "RestoreMerge")
 
+    /// `zone` is stored with a drink whose record has none.
     static func apply(
         _ records: RecoveredRecords, in context: ModelContext,
         fetch: (ModelContext) throws -> CurrentData = CurrentData.fetch(from:),
-        save: (ModelContext) throws -> Void = { try $0.save() }
+        save: (ModelContext) throws -> Void = { try $0.save() },
+        zone: TimeZone = Calendar.current.timeZone
     ) throws(RestoreError) -> RestoreResult {
         do {
             // Saves the user's earlier edits, so that a rollback reverts only the restore. When
@@ -49,7 +51,7 @@ enum RestoreMerge {
             throw failure(.readFailed, cause: error)
         }
         do {
-            let drinks = insert(plan, into: context)
+            let drinks = insert(plan, into: context, zone: zone)
             try save(context)
             logger.notice("Restore done: \(drinks.count) added, \(plan.existingCount) skipped, \(plan.rejectedCount) rejected")
             return RestoreResult(
@@ -67,8 +69,8 @@ enum RestoreMerge {
         return failure
     }
 
-    private static func insert(_ plan: MergePlan, into context: ModelContext) -> [ConsumptionEvent] {
-        let drinks = plan.newDrinks.compactMap(ConsumptionEvent.init(restoring:))
+    private static func insert(_ plan: MergePlan, into context: ModelContext, zone: TimeZone) -> [ConsumptionEvent] {
+        let drinks = plan.newDrinks.compactMap { ConsumptionEvent(restoring: $0, zone: zone) }
         drinks.forEach(context.insert)
         plan.newTemplates.compactMap(DrinkTemplate.init(restoring:)).forEach(context.insert)
         if let record = plan.newProfile {
@@ -83,7 +85,7 @@ enum RestoreMerge {
 private extension ConsumptionEvent {
     /// The fields of a new drink in `DataImporter`. The link to a template is not restored (D-12),
     /// and a restored drink has no Apple Health sample until the user asks for one.
-    convenience init?(restoring record: ExportRecord) {
+    convenience init?(restoring record: ExportRecord, zone: TimeZone) {
         guard let category = DrinkCategory(rawValue: record.category) else { return nil }
         self.init(
             consumptionDate: record.consumptionDate, volumeMl: record.volumeMl, abv: record.abv,
@@ -92,7 +94,7 @@ private extension ConsumptionEvent {
             price: record.hasUnusablePrice ? nil : record.price,
             priceCurrency: record.hasUnusablePrice ? nil : record.priceCurrency,
             creationDate: record.creationDate,
-            timeZoneIdentifier: record.timeZoneIdentifier ?? Calendar.current.timeZone.identifier
+            timeZoneIdentifier: record.timeZoneIdentifier ?? zone.identifier
         )
         if let uuid = record.uuid { self.uuid = uuid }
         modifiedDate = record.modifiedDate ?? record.consumptionDate

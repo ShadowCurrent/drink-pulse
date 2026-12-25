@@ -69,6 +69,13 @@ struct TimeZoneTransferTests {
         #expect(try importedZones(fileWithoutZone(beer(zone: "Asia/Tokyo"))) == [Self.phone])
     }
 
+    @Test func file_withoutZone_getsTheGivenZone() throws {
+        let tokyo = try #require(TimeZone(identifier: "Asia/Tokyo"))
+        let data = try fileWithoutZone(beer(zone: "America/New_York"))
+        #expect(try DataImporter().importData(data, into: context, zone: tokyo).imported == 1)
+        #expect(try zones() == ["Asia/Tokyo"])
+    }
+
     @Test func file_withUnknownZone_keepsTheText() throws {
         #expect(try importedZones(file(beer(zone: "Nope/Zone"))) == ["Nope/Zone"])
     }
@@ -141,6 +148,13 @@ struct TimeZoneTransferTests {
 
     @Test func restore_withoutZone_getsThePhonesZone() throws {
         #expect(try restoredZones(ExportRecord(from: beer(zone: nil))) == [Self.phone])
+    }
+
+    @Test func restore_withoutZone_getsTheGivenZone() throws {
+        let tokyo = try #require(TimeZone(identifier: "Asia/Tokyo"))
+        let records = RecoveredRecordsTests.records(events: [ExportRecord(from: beer(zone: nil))])
+        #expect(try RestoreMerge.apply(records, in: context, zone: tokyo).added == 1)
+        #expect(try zones() == ["Asia/Tokyo"])
     }
 
     // MARK: - DrinkControl

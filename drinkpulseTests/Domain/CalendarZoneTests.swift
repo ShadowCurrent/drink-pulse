@@ -42,6 +42,11 @@ struct CalendarZoneTests {
         #expect(Self.newYork.lastDay(now: Self.now, drinkDays: days) == Self.now)
     }
 
+    @Test func lastDay_isNow_forATimeLaterToday() {
+        let tonight = TestZone.date("America/New_York", 2026, 12, 22, 23)
+        #expect(Self.newYork.lastDay(now: Self.now, drinkDays: [tonight]) == Self.now)
+    }
+
     @Test func lastDay_ignoresADrinkYearsAhead() {
         let wrong = Self.day(2030, 3, 1)
         let tomorrow = Self.day(2026, 12, 23)

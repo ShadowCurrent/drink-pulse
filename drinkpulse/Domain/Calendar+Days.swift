@@ -35,11 +35,11 @@ extension Calendar {
     nonisolated static let zoneMargin: TimeInterval = 2 * 86_400
 
     /// The end of what a screen shows: `now`, or the latest of `drinkDays` when it is after today.
-    /// `drinkDays` are starts of day in this calendar. A drink from a zone further east is at most two
-    /// days ahead; a later day is a wrong date and must not stretch averages.
+    /// `drinkDays` count as days of this calendar, whatever their time. A drink from a zone further
+    /// east is at most two days ahead; a later day is a wrong date and must not stretch averages.
     nonisolated func lastDay(now: Date, drinkDays: some Sequence<Date>) -> Date {
         let today = startOfDay(for: now)
         guard let limit = date(byAdding: .day, value: 2, to: today).map(startOfDay(for:)) else { return now }
-        return drinkDays.filter { $0 > today && $0 <= limit }.max() ?? now
+        return drinkDays.map(startOfDay(for:)).filter { $0 > today && $0 <= limit }.max() ?? now
     }
 }
