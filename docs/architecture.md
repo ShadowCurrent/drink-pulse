@@ -291,11 +291,16 @@ fails; quick 261205-fjy)
 - **Caches in a view model**: `@ObservationIgnored` is safe only for a value whose readers also read an
   observed property that changes with it. A card that reads nothing but an ignored cache is not drawn
   again (Insights total and guidelines, fixed 2026-12-24).
-- **Current date**: a screen that keeps "now" in its state takes it from `onCurrentDateChange`
-  (`DesignSystem/CurrentDateRefresh`: app active, or `NSCalendarDayChanged`). Today and Insights also
-  take a new one with every change of the drinks, the History calendar with every selected day. Tests
-  replace the clock of the modifier through `\.dateSource`. The History list, its search results and
-  `TodayToolbarItem` listen to `NSCalendarDayChanged` on their own.
+- **Current date and time zone**: a screen that keeps "now" in its state takes it, together with the
+  calendar of the phone, from `onCurrentDateChange` (`DesignSystem/CurrentDateRefresh`: app active,
+  `NSCalendarDayChanged` or `NSSystemTimeZoneDidChange`). Today, Insights, all of History and
+  `TodayToolbarItem` use it. Today and Insights also take new values with every change of the drinks, the
+  History calendar a new "now" with every selected day. Tests replace the source through `\.dateSource`.
+  A start of day is an instant of one zone, so whatever keeps one has to work it out again: Insights
+  rebuilds its amounts per day, and `HistoryCalendarPosition` moves the selected day and the visible month
+  (today stays today, another day keeps its year, month and day). `DecoratedCalendar` gets a new identity
+  per zone. UI tests set the zone with `TZ` in the launch environment and switch it in the running app
+  with `-dp_uitest_switch_zone` (`UITestSeed+TimeZone`).
 
 ## Navigation
 

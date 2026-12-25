@@ -99,6 +99,7 @@ struct RootShellView: View {
                 hasEnteredBackground = true
             }
             if phase == .active {
+                if hasEnteredBackground { UITestSeed.switchZoneIfRequested() }
                 deliverArmedWarmTapIfNeeded()
                 Task { await reminderService.scheduleIfEnabled() }
                 Task { await weeklySummaryService.scheduleIfEnabled(context: modelContext) }

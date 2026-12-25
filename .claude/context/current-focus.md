@@ -2,11 +2,18 @@
 
 _Update this file at the end of every session._
 
+## Plan 0055 in progress: drinks keep their time zone (2026-12-25)
+
+- **Part 1 is done (Tasks 1 and 2):** Today, Insights, History and the Today button follow a change of the phone's time zone. No schema
+  change, so it can ship alone. Local commits, not pushed.
+- **Next: Part 2, from Task 3:** each drink stores the zone it was logged in (`SchemaV6`, one-way). Progress in
+  `docs/plans/0055-drink-time-zone/execution.md`.
+
 ## Insights refresh and calorie factor (2026-12-24)
 
 Insights follows every change of the drinks at once; Today, Insights and the History calendar move to the new day at midnight;
-calories use 7 kcal/g everywhere. Details in `docs/DEVLOG.md`. Open: full suite (recommended, owner decides) and a possible stale
-Insights after a time zone change.
+calories use 7 kcal/g everywhere. Details in `docs/DEVLOG.md`. Open: full suite (recommended, owner decides). The stale Insights after
+a time zone change is fixed by plan 0055.
 
 ## Phase 15 in progress: restore and surfacing (2026-12-23)
 

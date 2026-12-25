@@ -40,4 +40,14 @@ extension HistoryViewModelTests {
         let title = vm.sectionTitle(for: day, todayStart: f.today, yesterdayStart: f.yesterday, calendar: f.cal)
         #expect(title == day.formatted(.dateTime.weekday(.wide).day().month(.abbreviated).year()))
     }
+
+    /// Midnight in Tokyo is the day before in Europe.
+    @Test(arguments: [2026, 2025])
+    func sectionTitle_usesTheCalendarsZone(year: Int) {
+        let title = vm.sectionTitle(for: TestZone.date("Asia/Tokyo", year, 11, 10, 0),
+                                    todayStart: TestZone.date("Asia/Tokyo", 2026, 11, 20, 0),
+                                    yesterdayStart: TestZone.date("Asia/Tokyo", 2026, 11, 19, 0),
+                                    calendar: TestZone.calendar("Asia/Tokyo"))
+        #expect(title.contains("10"), "\(title)")
+    }
 }

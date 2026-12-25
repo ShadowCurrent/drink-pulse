@@ -16,9 +16,13 @@ struct DashboardZoneChangeTests {
 
     @Test func today_followsTheNewCalendar() {
         let vm = viewModel(in: "Europe/Istanbul")
-        #expect(vm.weekBarData.first(where: \.isToday)?.day == TestZone.date("Europe/Istanbul", 2026, 12, 25, 0))
+        let before = vm.weekBarData.first(where: \.isToday)
+        #expect(before?.day == TestZone.date("Europe/Istanbul", 2026, 12, 25, 0))
+        #expect(abs((before?.grams ?? 0) - 19.725) < 1e-9)
         vm.calendar = TestZone.calendar("Europe/Warsaw")
-        #expect(vm.weekBarData.first(where: \.isToday)?.day == TestZone.date("Europe/Warsaw", 2026, 12, 24, 0))
+        let after = vm.weekBarData.first(where: \.isToday)
+        #expect(after?.day == TestZone.date("Europe/Warsaw", 2026, 12, 24, 0))
+        #expect(abs((after?.grams ?? 0) - 19.725) < 1e-9)
     }
 
     @Test func subtitleAndBarLabels_useTheCalendarsZone() {

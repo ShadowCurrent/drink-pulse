@@ -42,11 +42,9 @@ private struct TodayBarButton: View {
             Button(action: action) {
                 Label { Text(title) } icon: { dateIcon }
             }
-            .task {
-                // The button can stay on screen past midnight.
-                let dayChanges = NotificationCenter.default.notifications(named: .NSCalendarDayChanged).map { _ in }
-                for await _ in dayChanges { today = .now }
-            }
+            // The button can stay on screen past midnight or a change of the time zone. The image shows the
+            // date in the zone of the phone, so it only has to be drawn again.
+            .onCurrentDateChange { now, _ in today = now }
         }
     }
 

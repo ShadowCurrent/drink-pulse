@@ -12,6 +12,7 @@ struct HistoryCalendarQueryView: View {
     @Binding private var visibleMonth: Date
     private let availableRange: DateInterval
     private let now: Date
+    private let calendar: Calendar
 
     init(
         vm: HistoryViewModel,
@@ -19,12 +20,12 @@ struct HistoryCalendarQueryView: View {
         selectedDay: Binding<Date>,
         visibleMonth: Binding<Date>,
         availableRange: DateInterval,
-        now: Date
+        now: Date,
+        calendar: Calendar
     ) {
-        let cal = Calendar.current
-        let month = cal.dateInterval(of: .month, for: visibleMonth.wrappedValue)
+        let month = calendar.dateInterval(of: .month, for: visibleMonth.wrappedValue)
             ?? DateInterval(start: visibleMonth.wrappedValue, duration: 0)
-        let day = cal.dateInterval(of: .day, for: selectedDay.wrappedValue)
+        let day = calendar.dateInterval(of: .day, for: selectedDay.wrappedValue)
             ?? DateInterval(start: selectedDay.wrappedValue, duration: 0)
         let monthStart = month.start, monthEnd = month.end, dayStart = day.start, dayEnd = day.end
         _events = Query(
@@ -41,6 +42,7 @@ struct HistoryCalendarQueryView: View {
         _visibleMonth = visibleMonth
         self.availableRange = availableRange
         self.now = now
+        self.calendar = calendar
     }
 
     private var unitContext: RowUnitContext { RowUnitContext(profile) }
@@ -55,21 +57,21 @@ struct HistoryCalendarQueryView: View {
     }
 
     var body: some View {
-        let cal = Calendar.current
         HistoryCalendarList(
             selectedDay: $selectedDay,
             visibleMonth: $visibleMonth,
             marks: HistoryCalendarMarks.levels(events: events, dailyLimitGrams: dailyLimit,
-                                               density: unitContext.density, calendar: cal),
+                                               density: unitContext.density, calendar: calendar),
             availableRange: availableRange,
-            dayEvents: events.filter { cal.isDate($0.consumptionDate, inSameDayAs: selectedDay) },
+            dayEvents: events.filter { calendar.isDate($0.consumptionDate, inSameDayAs: selectedDay) },
             dayTitle: vm.sectionTitle(
-                for: cal.startOfDay(for: selectedDay),
-                todayStart: cal.startOfDay(for: now),
-                yesterdayStart: cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: now)),
-                calendar: cal
+                for: calendar.startOfDay(for: selectedDay),
+                todayStart: calendar.startOfDay(for: now),
+                yesterdayStart: calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)),
+                calendar: calendar
             ),
-            unitContext: unitContext
+            unitContext: unitContext,
+            calendar: calendar
         )
     }
 }

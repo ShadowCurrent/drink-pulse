@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct HistoryListQueryView: View {
-    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dateSource) private var dateSource
     @Query private var events: [ConsumptionEvent]
 
     @State private var sections: [DaySection] = []
@@ -71,18 +71,15 @@ struct HistoryListQueryView: View {
         // just the status bar.
         .scrollEdgeEffectStyle(.soft, for: .top)
         .accessibilityIdentifier(HistoryAccessibilityID.list)
-        .onChange(of: events.map(\.modifiedDate), initial: true) { _, _ in refreshSections() }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { refreshSections() }
+        .onChange(of: events.map(\.modifiedDate), initial: true) { _, _ in
+            refreshSections(now: dateSource.now(), calendar: dateSource.calendar())
         }
-        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
-            refreshSections()
-        }
+        .onCurrentDateChange { refreshSections(now: $0, calendar: $1) }
     }
 
-    private func refreshSections() {
-        let page = vm.listPage(from: events, pageLimit: pageLimit)
-        sections = vm.daySections(page.events)
+    private func refreshSections(now: Date, calendar: Calendar) {
+        let page = vm.listPage(from: events, pageLimit: pageLimit, calendar: calendar)
+        sections = vm.daySections(page.events, now: now, calendar: calendar)
         hasMore = page.hasMore
     }
 }

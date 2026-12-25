@@ -7,6 +7,7 @@ struct HistorySearchResultsQueryView: View {
     @Query private var events: [ConsumptionEvent]
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.dateSource) private var dateSource
     @State private var sections: [DaySection] = []
 
     private let filter: HistorySearchFilter
@@ -58,9 +59,7 @@ struct HistorySearchResultsQueryView: View {
         .accessibilityIdentifier("history.search.results")
         .onChange(of: matches.map(\.uuid), initial: true) { _, _ in refreshSections(matches) }
         .onChange(of: matches.map(\.modifiedDate)) { _, _ in refreshSections(matches) }
-        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
-            refreshSections(matches)
-        }
+        .onCurrentDateChange { refreshSections(matches, now: $0, calendar: $1) }
     }
 
     private var resultsList: some View {
@@ -122,7 +121,11 @@ struct HistorySearchResultsQueryView: View {
     }
 
     private func refreshSections(_ matches: [ConsumptionEvent]) {
-        sections = vm.daySections(matches)
+        refreshSections(matches, now: dateSource.now(), calendar: dateSource.calendar())
+    }
+
+    private func refreshSections(_ matches: [ConsumptionEvent], now: Date, calendar: Calendar) {
+        sections = vm.daySections(matches, now: now, calendar: calendar)
     }
 }
 

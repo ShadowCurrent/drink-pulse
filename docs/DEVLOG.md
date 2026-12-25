@@ -7833,3 +7833,30 @@ tests of Today, Insights, History and the changed domain types pass. One indepen
 - Time zone change while the app is in memory (from reading, not reproduced): `gramsByDay` is keyed by the old zone's days, so Insights could show 0
   until the drinks or the profile change. Needs its own task.
 - Full suite not run; recommended, because `Domain/` and three screens changed (owner decides). Physical device not checked.
+
+## 2026-12-25 09:30 — Screens follow a change of the time zone (plan 0055, Part 1)
+
+**What changed and why:** With the app in memory, a change of the phone's time zone broke screens: Insights showed 0, Today kept the old zone
+and the History calendar moved from today to yesterday after a flight west. Today, Insights, all of History and the Today button now take the new
+date and calendar together. In the History calendar today stays today, and any other day keeps its year, month and day. No schema change.
+
+**Key decisions:**
+- One modifier, `onCurrentDateChange`, for the app becoming active, a new day and a new zone. The own notification code of the History list, the
+  search results and the Today button is gone.
+- The rule for the selected day is a value type, `HistoryCalendarPosition`, so it is tested without a screen.
+- `DecoratedCalendar` gets `.id` with the zone. Rejected: changing calendar, range, selection and marks of the live `UICalendarView` one by one,
+  because UIKit raises an exception when the range and the shown day do not fit together for a moment.
+- UI tests change the zone of the running app with a Debug hook instead of the simulator's settings.
+
+**Sources:** Foundation `NSSystemTimeZoneDidChange`, `NSTimeZone.resetSystemTimeZone()` (clears the cached system zone) and
+`Date.FormatStyle.timeZone`; SwiftUI `View.id(_:)` (a new identity resets the state of the view); UIKit `UICalendarView.calendar` and
+`availableDateRange` (iOS 16.0). The app's minimum is iOS 27.0. `TZ` in the launch environment is measured, not documented.
+
+**Verification:** TDD, and the UI tests of Today and Insights also fail when the screen ignores the new calendar. iPhone 18 Pro simulator, iOS
+27.3: seven unit test classes and `TimeZoneChangeUITests` pass. Details in `docs/plans/0055-drink-time-zone/execution.md`.
+
+**Open:**
+- Part 2: a drink keeps the zone it was logged in (`SchemaV6`, one-way).
+- The date image of the Today button (iPhone Duo only) is not tested after a zone change.
+- The subtitle of Today is not in the accessibility tree; older than this work.
+- Full suite not run; to be proposed at the end of the plan (owner decides).

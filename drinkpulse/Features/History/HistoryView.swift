@@ -19,6 +19,8 @@ struct HistoryView: View {
     @State private var vm = HistoryViewModel()
     /// The calendar's title and range follow this date, so they change at midnight.
     @State private var now = Date.now
+    /// The calendar of the phone, also after a change of its time zone.
+    @State private var calendar = Calendar.current
 
     private var profile: UserProfile? { profiles.first.ifNotRemoved }
 
@@ -56,7 +58,14 @@ struct HistoryView: View {
                 listPageLimit = HistoryViewModel.listPageSize
             }
         }
-        .onCurrentDateChange { date, _ in now = date }
+        .onCurrentDateChange { newNow, newCalendar in
+            let position = HistoryCalendarPosition(selectedDay: selectedDay, visibleMonth: visibleMonth)
+                .moved(from: calendar, oldNow: now, to: newCalendar, now: newNow)
+            selectedDay = position.selectedDay
+            visibleMonth = position.visibleMonth
+            now = newNow
+            calendar = newCalendar
+        }
         // The system may report a new day late, and the Today button already selects it.
         .onChange(of: selectedDay) { now = dateSource.now() }
         .dp_logViewLoad("History")
@@ -82,14 +91,15 @@ struct HistoryView: View {
     }
 
     private var calendarContent: some View {
-        let range = vm.calendarRange(earliest: earliestEvent?.consumptionDate, now: now)
+        let range = vm.calendarRange(earliest: earliestEvent?.consumptionDate, now: now, calendar: calendar)
         return HistoryCalendarQueryView(
             vm: vm,
             profile: profile,
             selectedDay: $selectedDay,
             visibleMonth: $visibleMonth,
             availableRange: range,
-            now: now
+            now: now,
+            calendar: calendar
         )
         // Deleting the oldest drink can take the shown days out of the range.
         .onChange(of: range.start, initial: true) { _, start in
@@ -98,7 +108,7 @@ struct HistoryView: View {
     }
 
     private func showToday() {
-        selectedDay = Calendar.current.startOfDay(for: .now)
+        selectedDay = calendar.startOfDay(for: .now)
         visibleMonth = .now
     }
 

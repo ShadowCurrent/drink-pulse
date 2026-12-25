@@ -13,10 +13,10 @@ struct HistoryCalendarList: View {
     let dayEvents: [ConsumptionEvent]
     let dayTitle: String
     let unitContext: RowUnitContext
+    var calendar = Calendar.current
 
     private var isAtToday: Bool {
-        let cal = Calendar.current
-        return cal.isDateInToday(selectedDay) && cal.isDate(visibleMonth, equalTo: .now, toGranularity: .month)
+        calendar.isDateInToday(selectedDay) && calendar.isDate(visibleMonth, equalTo: .now, toGranularity: .month)
     }
 
     var body: some View {
@@ -25,6 +25,8 @@ struct HistoryCalendarList: View {
                 Section {
                     DecoratedCalendar(selection: $selectedDay, visibleMonth: $visibleMonth,
                                       marks: marks, availableRange: availableRange)
+                        // Range, selection and marks are instants of one zone, so a new zone needs a new view.
+                        .id(calendar.timeZone.identifier)
                 }
                 Section {
                     if dayEvents.isEmpty {
@@ -56,7 +58,7 @@ struct HistoryCalendarList: View {
             if !isAtToday {
                 TodayToolbarItem(title: String(localized: "history.calendar.today"),
                                  identifier: "history.calendar.today") {
-                    selectedDay = Calendar.current.startOfDay(for: .now)
+                    selectedDay = calendar.startOfDay(for: .now)
                     visibleMonth = .now
                 }
             }

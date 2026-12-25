@@ -44,7 +44,7 @@ struct DaySection: Identifiable, Equatable {
     func sectionTitle(for day: Date, todayStart: Date, yesterdayStart: Date?, calendar: Calendar) -> String {
         if day == todayStart { return String(localized: "history.today") }
         if let yesterdayStart, day == yesterdayStart { return String(localized: "history.yesterday") }
-        let style = Date.FormatStyle.dateTime.weekday(.wide).day().month(.abbreviated)
+        let style = Date.FormatStyle.dateTime.weekday(.wide).day().month(.abbreviated).inZone(of: calendar)
         if calendar.isDate(day, equalTo: todayStart, toGranularity: .year) {
             return day.formatted(style)
         }

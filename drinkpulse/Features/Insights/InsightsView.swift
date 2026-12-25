@@ -38,8 +38,8 @@ struct InsightsView: View {
             AddDrinkToolbarItem()
         }
         .onChange(of: allEvents, initial: true) {
-            // A new drink is later than the old `now`, where All Time would end.
             vm.calendar = dateSource.calendar()
+            // A new drink is later than the old `now`, where All Time would end.
             vm.now = dateSource.now()
             vm.events = allEvents
         }

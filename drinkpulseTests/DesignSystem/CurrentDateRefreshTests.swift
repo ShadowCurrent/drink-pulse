@@ -101,13 +101,18 @@ import UIKit
 
     // MARK: - Screens
 
-    private enum Screen: CaseIterable { case today, insights, historyCalendar }
+    private enum Screen: CaseIterable { case today, insights, historyCalendar, historyList, historySearch }
 
     @ViewBuilder private func view(_ screen: Screen) -> some View {
         switch screen {
         case .today: DashboardView()
         case .insights: InsightsView()
         case .historyCalendar: HistoryView(state: HistoryHeaderState(segment: .calendar))
+        case .historyList:
+            HistoryListQueryView(pageLimit: 50, vm: HistoryViewModel(), profile: nil, onLoadMore: {})
+        case .historySearch:
+            HistorySearchResultsQueryView(filter: HistorySearchFilter(text: "beer", scope: .all),
+                                          vm: HistoryViewModel(), profile: nil)
         }
     }
 
