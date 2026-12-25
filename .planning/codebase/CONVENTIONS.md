@@ -48,7 +48,7 @@ last_mapped_at: 2026-12-25
 
 **Compiler settings** (`drinkpulse.xcodeproj/project.pbxproj`):
 - `SWIFT_VERSION = 6.0`, `SWIFT_APPROACHABLE_CONCURRENCY = YES`, `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES` (import every module whose members a file uses).
-- `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` is set in two build configurations, and the app code depends on it: everything is main-actor isolated unless marked otherwise.
+- `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` is set for the app target (Debug and Release), not for the test targets. App code is main-actor isolated unless marked otherwise; test suites write `@MainActor` themselves.
 
 ## Concurrency
 
@@ -200,7 +200,6 @@ Self.logger.error("Profile save failed, \(step): \(String(describing: type(of: e
 |------|--------------------|-------|
 | `try?` only with a comment that says why | Several uses have no comment next to them. Two of them hide a failed save. | `drinkpulse/Services/HealthWriteHooks.swift`, `drinkpulse/Domain/DataTransfer/DataImporter.swift`, `drinkpulse/Domain/DataTransfer/DrinkControlImporter.swift`, `drinkpulse/Features/Settings/Components/HealthSection.swift`, `drinkpulse/Features/Settings/Components/DataSection.swift`, `drinkpulse/Domain/Persistence/StoreProbe.swift`, `drinkpulse/Domain/Persistence/RecoveryManifest.swift` |
 | Log error categories only | Some services log `error.localizedDescription`. It has no `.public` marker, so the system redacts it by default. | `drinkpulse/Services/HealthService.swift`, `drinkpulse/Services/ReminderService.swift`, `drinkpulse/Services/WeeklySummaryService.swift`, `drinkpulse/Features/Settings/Components/ReminderRows.swift` |
-| User-facing strings use `String(localized:)` | Import row errors are English literals. | `errors.append(...)` in `drinkpulse/Domain/DataTransfer/DataImporter.swift` and `DrinkControlImporter.swift` |
 | Every SwiftUI view has a preview | These files have a view, but neither a `#Preview` nor their own `+Previews.swift` file. | `drinkpulse/Features/Recovery/Components/RecoveredUnreadableView.swift`, `RecoveredDataForm.swift` in the same folder, `drinkpulse/Features/History/EditEventDestination.swift`, `HistoryListQueryView.swift`, `HistoryCalendarQueryView.swift`, `Header/HistoryPages.swift` |
 | UIKit UI in three areas only | UIKit is also imported for non-UI system APIs and dynamic colours. | `drinkpulse/Services/PasteboardService.swift`, `drinkpulse/Services/ProtectedDataService.swift`, `drinkpulse/DesignSystem/Color+Adaptive.swift` |
 
