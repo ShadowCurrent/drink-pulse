@@ -9,8 +9,10 @@ struct DashboardZoneChangeTests {
         let vm = DashboardViewModel()
         vm.calendar = TestZone.calendar(zone)
         vm.now = TestZone.date("Europe/Warsaw", 2026, 12, 24, 23, 45)
+        // Without a zone the drink follows the phone: this test is about the calendar of the view model.
         vm.events = [ConsumptionEvent(consumptionDate: TestZone.date("Europe/Warsaw", 2026, 12, 24, 23, 30),
-                                      volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺")]
+                                      volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺",
+                                      timeZoneIdentifier: nil)]
         return vm
     }
 

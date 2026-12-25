@@ -52,7 +52,8 @@ extension DashboardViewModelTests {
         vm.calendar = santiago
         vm.now = noon(9)
         vm.events = [noon(4), noon(7)].map { date in
-            let e = ConsumptionEvent(consumptionDate: date, volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺")
+            let e = ConsumptionEvent(consumptionDate: date, volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺",
+                                     timeZoneIdentifier: santiago.timeZone.identifier)
             c.mainContext.insert(e)
             return e
         }

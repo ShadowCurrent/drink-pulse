@@ -11,7 +11,8 @@ import SwiftUI
 @MainActor
 enum LogFeedback {
 
-    /// - Parameter todayEvents: today's events, including `logged` when it is dated today.
+    /// - Parameter todayEvents: at least today's events, including `logged` when it is dated today. Events of
+    ///   other days do not count.
     static func feedback(
         todayEvents: [ConsumptionEvent],
         logged: ConsumptionEvent,

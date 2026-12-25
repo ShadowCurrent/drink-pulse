@@ -52,6 +52,19 @@ import Testing
         #expect(feedback(today: [todayDrink], logged: yesterday, profile: femaleWHOGrams) == .success)
     }
 
+    /// Plan 0055: 02:00 on Wednesday in Istanbul, logged with the phone in New York on Tuesday evening.
+    @Test func test_feedback_isSuccess_whenLoggedDrinkIsDatedTomorrow() {
+        let logged = ConsumptionEvent(
+            consumptionDate: TestZone.date("Europe/Istanbul", 2026, 12, 23, 2),
+            volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺", timeZoneIdentifier: "Europe/Istanbul"
+        )
+        let feedback = LogFeedback.feedback(
+            todayEvents: [logged], logged: logged, profile: femaleWHOGrams,
+            now: TestZone.date("America/New_York", 2026, 12, 22, 18), calendar: TestZone.calendar("America/New_York")
+        )
+        #expect(feedback == .success)
+    }
+
     /// No profile: there is no limit to cross (15 D-16), for one drink or for ten.
     @Test(arguments: [1, 10]) func test_feedback_isSuccess_withoutProfile(count: Int) {
         let drinks = (0..<count).map { _ in beer(ml: 500, abv: 0.05) }

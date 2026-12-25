@@ -53,7 +53,8 @@ struct WeeklySummaryCompletedWeekTests {
             let range = InsightsPeriod.week.dateRange(offset: offset, now: reference, calendar: calendar)
             let placed = range.lowerBound.addingTimeInterval(12 * 3600)
             context.insert(ConsumptionEvent(
-                consumptionDate: placed, volumeMl: 500, abv: 0.05, quantity: count, category: .beer, icon: "🍺"
+                consumptionDate: placed, volumeMl: 500, abv: 0.05, quantity: count, category: .beer, icon: "🍺",
+                timeZoneIdentifier: calendar.timeZone.identifier
             ))
         }
     }
@@ -142,7 +143,8 @@ struct WeeklySummaryCompletedWeekTests {
         seed([-2: 2], reference: now, calendar: calendar, into: container.mainContext)
         container.mainContext.insert(ConsumptionEvent(
             consumptionDate: lastWeek.upperBound.addingTimeInterval(0.5),
-            volumeMl: 500, abv: 0.05, quantity: 1, category: .beer, icon: "🍺"
+            volumeMl: 500, abv: 0.05, quantity: 1, category: .beer, icon: "🍺",
+            timeZoneIdentifier: calendar.timeZone.identifier
         ))
 
         await service.scheduleIfEnabled(context: container.mainContext, now: now, calendar: calendar)
@@ -162,7 +164,8 @@ struct WeeklySummaryCompletedWeekTests {
         seed([-1: 1], reference: now, calendar: calendar, into: container.mainContext)
         container.mainContext.insert(ConsumptionEvent(
             consumptionDate: weekBeforeLast.upperBound.addingTimeInterval(0.5),
-            volumeMl: 500, abv: 0.05, quantity: 2, category: .beer, icon: "🍺"
+            volumeMl: 500, abv: 0.05, quantity: 2, category: .beer, icon: "🍺",
+            timeZoneIdentifier: calendar.timeZone.identifier
         ))
 
         await service.scheduleIfEnabled(context: container.mainContext, now: now, calendar: calendar)
@@ -175,10 +178,11 @@ struct WeeklySummaryCompletedWeekTests {
     // MARK: - Fetch failure
 
     // A failed read is not "no alcohol": the pending request must be left alone, neither cancelled nor
-    // replaced from partial data. The service reads three times (last week, the week before last, and
-    // whether any older data exists); each read is failed in turn so a swallowed error on any one of them
-    // is caught, not just the first.
-    @Test(arguments: [0, 1, 2])
+    // replaced from partial data. The service reads twice (the two weeks, and whether any older data
+    // exists); each read is failed in turn so a swallowed error on either is caught, not just the first.
+    // The store is empty, so nothing before last week is found and the second read happens; `callCount`
+    // proves that the failing read was reached.
+    @Test(arguments: [0, 1])
     func fetchFailure_leavesThePendingRequestUntouched(failingCallIndex: Int) async throws {
         struct FetchFailure: Error {}
         let fake = FakeNotificationCenter()

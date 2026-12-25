@@ -126,3 +126,36 @@ Append-only. Never edit or delete previous entries.
 - iPhone 18 Pro simulator, iOS 27.3: 229 results passed, 0 failed (18 unit test classes).
 - This Mac is in `Europe/Berlin`, so five classes also ran with the process in `America/New_York` (`TEST_RUNNER_TZ` with `xcodebuild`, which
   Xcode MCP cannot pass): with every fallback changed to Berlin 6 tests failed; with the real code all 44 passed.
+
+## 2026-12-25 — Task 5: Today, log haptic and weekly summary count by the drink's own day
+
+### Done
+- Commit `73509d2f`, from the review of Task 4: `DataImporter.importData` and `RestoreMerge.apply` have a last parameter `zone` with the phone's zone
+  as default, and `Calendar.lastDay` normalises its input days. A record without a zone still leaves the zone of an existing drink alone.
+- Today, the 7-day and 30-day amounts, the week, its bars and the alcohol-free days use `day(in:)`. The bar of a drink dated tomorrow stays
+  empty until that day starts (Q4). No gram, limit or calorie formula changed.
+- The log haptic fetches two days more, and only drinks whose own day is today count.
+- The weekly summary reads one window of two weeks, widened on both sides, and one older drink only when the window has none before last week.
+
+### Discoveries
+- Own days are starts of day, so the first day of a period has to be one too. When today starts at 01:00 (Santiago, 6 September), going back
+  6 or 29 days gives 01:00, and the whole first day was lost. The start is normalised now, with a test.
+- Speed of `test_dashboard_compute_1000events`: 0.030 s before, 0.048 s with a day derived for every drink. `TimeZone(identifier:)` is not the
+  cause (0.09 ms per 1000 drinks); reading the zone from the model (1.1 ms) and `startOfDay` (1.6 ms) are, in every pass. The instant is
+  now checked first, which rejects old drinks: 0.033 s. Rejected: stored own days, because an edit of a drink in place would not refresh them.
+
+### Deviations from plan
+- Two existing tests needed more than a fixed zone in the fixture; both edits were approved before they were made, and no expected value changed:
+  - `fetchFailure_leavesThePendingRequestUntouched` runs for two reads instead of three, because the service reads at most twice. The store is
+    empty, so the second read happens, and the call count proves that the failing read was reached.
+  - `today_followsTheNewCalendar` uses a drink without a zone. It expects the same drink on today in Istanbul and in Warsaw, on two different
+    dates, which no drink with a zone can do. The test is about the calendar of the view model.
+- Tests added beyond the brief: the old edge of 30 days and of the week, the Santiago edge, the first alcohol-free day, the bar of tomorrow, and
+  three more cases of the weekly summary.
+
+### Open
+- The widened fetch of the log haptic has no direct test, because it is private in `RootShellView`. `LogFeedbackTests` covers the filter by day.
+
+### Verification
+- Red first: 3 failures for the first commit, 14 for the second (19.725 where 0 is right, and the reverse).
+- iPhone 18 Pro simulator, iOS 27.3: 205 results passed, 0 failed (12 unit test classes and `DashboardUITests`). No build warning.

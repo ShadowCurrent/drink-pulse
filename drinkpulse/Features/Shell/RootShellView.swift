@@ -182,15 +182,16 @@ struct RootShellView: View {
     private func playLogFeedback(for event: ConsumptionEvent) {
         let now = Date.now
         let calendar = Calendar.current
-        let start = calendar.startOfDay(for: now)
+        // Wider than today: `LogFeedback` picks the drinks whose own day is today (plan 0055).
+        let start = calendar.startOfDay(for: now) - Calendar.zoneMargin
         let feedback: SensoryFeedback
         do {
-            let today = try modelContext.fetch(FetchDescriptor<ConsumptionEvent>(
+            let recent = try modelContext.fetch(FetchDescriptor<ConsumptionEvent>(
                 predicate: #Predicate { $0.consumptionDate >= start }
             ))
             let profile = try modelContext.fetch(FetchDescriptor<UserProfile>()).first
             feedback = LogFeedback.feedback(
-                todayEvents: today, logged: event, profile: profile, now: now, calendar: calendar
+                todayEvents: recent, logged: event, profile: profile, now: now, calendar: calendar
             )
         } catch {
             Self.logger.error("Log feedback fetch failed: \(String(describing: type(of: error)), privacy: .public)")

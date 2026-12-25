@@ -112,15 +112,26 @@ final class WeeklySummaryService {
     ) throws -> WeeklySummaryContent {
         // Half-open week intervals [start, nextStart): InsightsPeriod.dateRange ends a week at
         // 23:59:59, which would leave a sub-second gap between consecutive weeks.
-        let thisWeekStart = InsightsPeriod.week.dateRange(offset: 0, now: now, calendar: calendar).lowerBound
-        let lastWeekStart = InsightsPeriod.week.dateRange(offset: -1, now: now, calendar: calendar).lowerBound
-        let weekBeforeLastStart = InsightsPeriod.week.dateRange(offset: -2, now: now, calendar: calendar).lowerBound
+        func weekStart(_ offset: Int) -> Date {
+            calendar.startOfDay(for: InsightsPeriod.week.dateRange(offset: offset, now: now, calendar: calendar).lowerBound)
+        }
+        let thisWeekStart = weekStart(0)
+        let lastWeekStart = weekStart(-1)
+        let weekBeforeLastStart = weekStart(-2)
 
-        let lastWeekGrams = try fetchEvents(in: context, from: lastWeekStart, before: thisWeekStart)
-            .reduce(0) { $0 + $1.pureAlcoholGrams }
-        let weekBeforeLastGrams = try fetchEvents(in: context, from: weekBeforeLastStart, before: lastWeekStart)
-            .reduce(0) { $0 + $1.pureAlcoholGrams }
-        let hasAnyPriorWeekData = try hasEvents(in: context, before: lastWeekStart)
+        // One read of both weeks by instant, wide enough for every zone; the drink's own day decides
+        // (plan 0055).
+        let windowStart = weekBeforeLastStart - Calendar.zoneMargin
+        let drinks = try fetchEvents(in: context, from: windowStart, before: thisWeekStart + Calendar.zoneMargin)
+            .map { (day: $0.day(in: calendar), grams: $0.pureAlcoholGrams) }
+        let lastWeekGrams = drinks
+            .filter { $0.day >= lastWeekStart && $0.day < thisWeekStart }
+            .reduce(0) { $0 + $1.grams }
+        let weekBeforeLastGrams = drinks
+            .filter { $0.day >= weekBeforeLastStart && $0.day < lastWeekStart }
+            .reduce(0) { $0 + $1.grams }
+        let hasAnyPriorWeekData = try drinks.contains { $0.day < lastWeekStart }
+            || hasEvents(in: context, before: windowStart)
 
         return WeeklySummaryCalculator.content(
             currentWeekGrams: lastWeekGrams,

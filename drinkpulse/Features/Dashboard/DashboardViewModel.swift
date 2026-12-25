@@ -55,8 +55,27 @@ struct WeekBarEntry: Identifiable {
     // MARK: - Today
 
     var todayGrams: Double {
-        let start = calendar.startOfDay(for: now)
-        return events.filter { $0.consumptionDate >= start }.reduce(0) { $0 + $1.alcoholGrams(density: modeDensity) }
+        let today = calendar.startOfDay(for: now)
+        return grams(onDays: today...today)
+    }
+
+    /// The drinks whose own day (plan 0055) is in `days`. The instant is checked first, because it
+    /// rejects the many old drinks without deriving their day.
+    private func drinks(onDays days: ClosedRange<Date>) -> [ConsumptionEvent] {
+        let earliest = days.lowerBound - Calendar.zoneMargin
+        return events.filter { $0.consumptionDate >= earliest && days.contains($0.day(in: calendar)) }
+    }
+
+    private func grams(onDays days: ClosedRange<Date>) -> Double {
+        drinks(onDays: days).reduce(0) { $0 + $1.alcoholGrams(density: modeDensity) }
+    }
+
+    /// The last `count` days with today. A drink dated tomorrow counts at once, unlike in Today.
+    private func rollingGrams(days count: Int) -> Double {
+        let today = calendar.startOfDay(for: now)
+        // Where DST skips midnight, today starts at 01:00, and so would the first day.
+        guard let start = calendar.date(byAdding: .day, value: 1 - count, to: today).map(calendar.startOfDay(for:)) else { return 0 }
+        return grams(onDays: start...Date.distantFuture)
     }
 
     func physicalGrams(_ modeMass: Double) -> Double {
@@ -67,23 +86,17 @@ struct WeekBarEntry: Identifiable {
 
     /// Logs, not portions. A 0 % drink is not counted, as in Your Drinks (plan 0054, D0054-1).
     var todayDrinkCount: Int {
-        let start = calendar.startOfDay(for: now)
-        return events.filter { $0.consumptionDate >= start && LowAlcoholChoice(abv: $0.abv) != .zero }.count
+        let today = calendar.startOfDay(for: now)
+        return drinks(onDays: today...today).count { LowAlcoholChoice(abv: $0.abv) != .zero }
     }
 
     // MARK: - 30 days
 
-    var thirtyDayGrams: Double {
-        guard let start = calendar.date(byAdding: .day, value: -29, to: calendar.startOfDay(for: now)) else { return 0 }
-        return events.filter { $0.consumptionDate >= start }.reduce(0) { $0 + $1.alcoholGrams(density: modeDensity) }
-    }
+    var thirtyDayGrams: Double { rollingGrams(days: 30) }
 
     // MARK: - Weekly
 
-    var sevenDayGrams: Double {
-        guard let start = calendar.date(byAdding: .day, value: -6, to: calendar.startOfDay(for: now)) else { return 0 }
-        return events.filter { $0.consumptionDate >= start }.reduce(0) { $0 + $1.alcoholGrams(density: modeDensity) }
-    }
+    var sevenDayGrams: Double { rollingGrams(days: 7) }
 
     private var weekInterval: DateInterval? {
         calendar.dateInterval(of: .weekOfYear, for: calendar.startOfDay(for: now))
@@ -91,9 +104,8 @@ struct WeekBarEntry: Identifiable {
 
     var weeklyGrams: Double {
         guard let interval = weekInterval else { return 0 }
-        return events
-            .filter { $0.consumptionDate >= interval.start && $0.consumptionDate < interval.end }
-            .reduce(0) { $0 + $1.alcoholGrams(density: modeDensity) }
+        // The end is the first day of the next week.
+        return grams(onDays: interval.start...interval.end.addingTimeInterval(-1))
     }
 
     var weeklyPct: Double? {
@@ -110,17 +122,16 @@ struct WeekBarEntry: Identifiable {
         formatter.timeZone = calendar.timeZone
         formatter.setLocalizedDateFormatFromTemplate("EEE")
         let today = calendar.startOfDay(for: now)
+        let gramsByDay = gramsByDay
 
         return (0..<7).compactMap { offset -> WeekBarEntry? in
             guard let day = calendar.date(byAdding: .day, value: offset, to: interval.start) else { return nil }
             let dayStart = calendar.startOfDay(for: day)
-            guard let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) else { return nil }
 
             let isFuture = dayStart > today
             let isToday = calendar.isDate(dayStart, inSameDayAs: today)
-            let grams: Double = isFuture ? 0 : events
-                .filter { $0.consumptionDate >= dayStart && $0.consumptionDate < dayEnd }
-                .reduce(0) { $0 + $1.alcoholGrams(density: modeDensity) }
+            // A drink dated tomorrow shows when its day starts (plan 0055, Q4).
+            let grams = isFuture ? 0 : gramsByDay[dayStart] ?? 0
 
             return WeekBarEntry(day: dayStart, label: formatter.string(from: dayStart),
                                 grams: grams, isToday: isToday, isFuture: isFuture)
@@ -144,15 +155,15 @@ struct WeekBarEntry: Identifiable {
     }
 
     private var alcoholFreeDayRule: AlcoholFreeDayRule {
-        AlcoholFreeDayRule(firstEventDate: events.map(\.consumptionDate).min(), now: now, calendar: calendar)
+        AlcoholFreeDayRule(firstEventDate: events.map { $0.day(in: calendar) }.min(), now: now, calendar: calendar)
     }
 
-    /// Display-unit grams per start of day, built once per access.
+    /// Display-unit grams per own day of the drinks, built once per access.
     private var gramsByDay: [Date: Double] {
         let density = modeDensity
         var map: [Date: Double] = [:]
         for event in events {
-            map[calendar.startOfDay(for: event.consumptionDate), default: 0] += event.alcoholGrams(density: density)
+            map[event.day(in: calendar), default: 0] += event.alcoholGrams(density: density)
         }
         return map
     }
