@@ -8,12 +8,10 @@ Screens follow a change of the time zone, and each drink stays on the day and at
 and its finding is fixed: the 7-day and 30-day amounts always cover exactly 7 and 30 days. Local commits, not pushed. Rules in `docs/domain.md`
 ("The day of a drink"), decision in ADR 0022 (Accepted), log and `retrospective.md` in `docs/plans/0055-drink-time-zone/`.
 
-- **`SchemaV6` is one-way: an older build cannot open the store any more. No build goes to a device without the owner's explicit approval.**
-- **Device update, in this order:**
-  1. Before the update, export a backup (Settings) and keep it outside the app.
-  2. Install the build and open the app.
-  3. Right after it, export a second backup. Only this one has the zones of the drinks.
-  4. Import the old backup only while the phone is on Polish or German time, because its drinks get the zone of the phone.
+- **`SchemaV6` is on the owner's iPhone since 2026-12-25** (Debug build of `dc302027`, installed at the owner's request). The owner reports that the
+  app works after the update. V6 is now frozen: every change of the model needs `SchemaV7`. An older build cannot open the store any more.
+- A backup made before the update has no zones. Import it only while the phone is on Polish or German time, because its drinks get the zone of the
+  phone. The owner was asked to export a new one after the update; not confirmed.
 - Next, for the owner: check the cases in `plan.md` ("Owner hand-check") and row 12 in `execution.md` by hand.
 - Tests: all unit tests passed before the last fix, and its four unit classes after it. The full suite was not run (owner decision); the UI classes
   that were not run are listed in `execution.md`.

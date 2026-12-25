@@ -6,8 +6,7 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ## Drinks keep their time zone (plan 0055, 2026-12-25)
 
-1. **First device build with `SchemaV6`:** needs the owner's approval, because it is one-way, and a backup export before and after the update (order in `current-focus.md`). Compare the
-   golden V6 digest with the device store then; it was measured on the simulator only.
+1. The golden V6 digest was measured on the simulator only and not compared with the store on the owner's iPhone (V6 installed 2026-12-25, works).
 2. The date image of the Today button exists only on iPhone Duo and was never checked after a zone change.
 
 ## Add Drink "Pure Alcohol" row in standard drinks (2026-12-21)

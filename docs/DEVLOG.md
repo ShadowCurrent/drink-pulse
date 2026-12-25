@@ -7935,3 +7935,14 @@ RecoveredData and PolishLocale UI tests.
 app was not released and never synced, and every drink made since then has a zone.
 
 **Open:** The owner's check of the list of cases by hand, the full suite, and the approval of the first device build with `SchemaV6`.
+
+## 2026-12-25 12:14 — SchemaV6 on the owner's iPhone
+
+**What changed and why:** At the owner's request the Debug build of `dc302027` was installed over the existing app on the owner's iPhone (built with Xcode MCP,
+installed with `devicectl`, because the app was not to be launched). The owner had a backup, opened the app and reports that it works.
+
+**Key decisions:** V6 is now on a device, so it is frozen; the Phase 17 index is `SchemaV7`. The backup was asked about only after the install, before the
+first launch. Next time ask before the install.
+
+**Open:** The golden V6 digest was not compared with the store on the device. The export after the update is not confirmed. The owner's check of the list of
+cases by hand and the full suite are open.
