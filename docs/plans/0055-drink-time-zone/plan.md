@@ -2,9 +2,10 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task (decided: a fresh implementer per task, then a review). Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status**: draft
+**Status**: in-progress
 **Size**: large
 **Created**: 2026-12-25
+**Frozen**: 2026-12-25
 
 **Goal:** Screens stay right after a change of the phone's time zone, and every drink stays on the day and time of the zone it was logged in.
 
