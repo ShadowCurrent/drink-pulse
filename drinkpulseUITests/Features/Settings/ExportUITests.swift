@@ -27,13 +27,14 @@ final class ExportUITests: XCTestCase {
         XCTAssertTrue(filenameField.waitForExistence(timeout: 8),
                       "The fileExporter save panel should present after tapping Export")
         let proposedName = filenameField.value as? String ?? ""
-        XCTAssertTrue(proposedName.contains("drinkpulse-backup"),
-                      "Save panel should propose the backup file name, got '\(proposedName)'")
+        let pattern = #"drinkpulse-backup-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}"#
+        XCTAssertNotNil(proposedName.range(of: pattern, options: .regularExpression),
+                        "Save panel should propose a name with date and time, got '\(proposedName)'")
 
         tapSaveButton()
 
         let successAlert = app.alerts["Export complete"]
-        XCTAssertTrue(waitForSuccessConfirmingReplaceIfNeeded(successAlert),
+        XCTAssertTrue(successAlert.waitForExistence(timeout: 10),
                       "An 'Export complete' alert should appear after a successful save")
         // Plan 0043 review focus 2: modifiers on a Form Section must present once, not per row.
         XCTAssertEqual(app.alerts.count, 1, "Exactly one 'Export complete' alert should be presented")
@@ -41,6 +42,26 @@ final class ExportUITests: XCTestCase {
         successAlert.buttons.firstMatch.tap()
         XCTAssertTrue(successAlert.waitForNonExistence(timeout: 3),
                       "Dismissing the alert should leave no second copy behind")
+    }
+
+    /// Regression: the name held only the date, so a second backup on the same day asked to replace
+    /// the first. That system prompt would keep the success alert from appearing.
+    func test_export_twiceOnOneDay_savesBothWithoutAskingToReplace() throws {
+        launchApp()
+        openDataSection()
+
+        for attempt in 1...2 {
+            app.buttons["Export All Data"].tap()
+            XCTAssertTrue(app.textFields["DOCPicker.filenameTextField"].waitForExistence(timeout: 8),
+                          "The save panel should present for export \(attempt)")
+            tapSaveButton()
+
+            let successAlert = app.alerts["Export complete"]
+            XCTAssertTrue(successAlert.waitForExistence(timeout: 10),
+                          "Export \(attempt) should be saved without a question about replacing a file")
+            successAlert.buttons.firstMatch.tap()
+            XCTAssertTrue(successAlert.waitForNonExistence(timeout: 3), "OK should dismiss the alert")
+        }
     }
 
     /// Quick 261222-o0p: a drink with an infinite volume no longer blocks the backup.
@@ -53,7 +74,7 @@ final class ExportUITests: XCTestCase {
         tapSaveButton()
 
         let successAlert = app.alerts["Export complete"]
-        XCTAssertTrue(waitForSuccessConfirmingReplaceIfNeeded(successAlert), "The backup should be saved")
+        XCTAssertTrue(successAlert.waitForExistence(timeout: 10), "The backup should be saved")
         let message = successAlert.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Left out: 1'"))
         XCTAssertTrue(message.firstMatch.exists, "The alert should say that one drink was left out")
     }
@@ -177,18 +198,5 @@ final class ExportUITests: XCTestCase {
         let save = buttons.element(boundBy: buttons.count - 1)
         XCTAssertTrue(save.exists, "Save button should exist in the picker nav bar")
         save.tap()
-    }
-
-    private func waitForSuccessConfirmingReplaceIfNeeded(_ successAlert: XCUIElement) -> Bool {
-        let deadline = Date().addingTimeInterval(10)
-        while Date() < deadline {
-            if successAlert.exists { return true }
-            let systemAlert = app.alerts.firstMatch
-            if systemAlert.exists, !successAlert.exists, systemAlert.buttons.count > 1 {
-                systemAlert.buttons.element(boundBy: 0).tap()
-            }
-            usleep(300_000)
-        }
-        return successAlert.exists
     }
 }

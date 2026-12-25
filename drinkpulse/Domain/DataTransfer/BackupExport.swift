@@ -67,9 +67,17 @@ struct BackupExport: Transferable, Sendable {
         return url
     }
 
+    /// Has the time down to the second, so a second export on the same day does not replace the first.
+    /// Fixed calendar and 24-hour clock: the device settings must not change the format.
     static func fileName(for date: Date, prefix: String = backupPrefix) -> String {
-        let fmt = DateFormatter()
-        fmt.dateFormat = "yyyy-MM-dd"
-        return "\(prefix)\(fmt.string(from: date)).json"
+        let day: Date.FormatString = "\(year: .padded(4))-\(month: .twoDigits)-\(day: .twoDigits)"
+        let time: Date.FormatString = """
+            \(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased))-\(minute: .twoDigits)-\(second: .twoDigits)
+            """
+        let stamp = [day, time].map { format in
+            date.formatted(.verbatim(format, locale: Locale(identifier: "en_US_POSIX"), timeZone: .current,
+                                     calendar: Calendar(identifier: .gregorian)))
+        }
+        return "\(prefix)\(stamp.joined(separator: "_")).json"
     }
 }

@@ -7946,3 +7946,21 @@ first launch. Next time ask before the install.
 
 **Open:** The golden V6 digest was not compared with the store on the device. The export after the update is not confirmed. The owner's check of the list of
 cases by hand and the full suite are open.
+
+## 2026-12-25 12:20 — Export file names contain the time
+
+**What changed and why:** The owner reported that a second export on the same day tries to replace the first, because the name held only the date.
+`BackupExport.fileName` now gives `drinkpulse-backup-2026-12-25_14-05-09.json` (local time). Files of recovered copies (`drinkpulse-recovered-`) use the
+same function and get the time too. Files with the old names can still be imported, and Delete All Data still matches both by prefix.
+
+**Key decisions:**
+- Seconds are included. Rejected: hours and minutes only, because two exports in one minute would collide again. No colons, so the name is safe everywhere.
+- `Date.VerbatimFormatStyle` with a Gregorian calendar and a 24-hour clock replaces `DateFormatter` without a locale, so the calendar and the 12/24-hour setting
+  of the device cannot change the name. Source: Apple documentation, `verbatim(_:locale:timeZone:calendar:)`, meant for exact formats.
+- `ExportUITests` no longer confirms a "Replace" prompt: such a prompt is now a failure.
+
+**Verification:** Red first: three unit tests and the new UI test, which exports twice, failed on the old name. After the fix `DataBackupExportTests`,
+`DeleteAllDataTests` and `ExportUITests` pass (68 tests, iPhone 18 Pro simulator, iOS 27.3); build without warnings. Not run: PolishLocale and
+RecoveredData UI tests, which check only the prefix of the name, and the full suite.
+
+**Open:** None.

@@ -15,11 +15,23 @@ struct DataBackupExportTests {
 
     // MARK: - BackupExport (lazy share)
 
-    @Test func backupExport_fileName_containsDate() {
-        let date = Date(timeIntervalSince1970: 0)
-        let name = BackupExport.fileName(for: date)
-        #expect(name.hasPrefix("drinkpulse-backup-1970-01-01"))
-        #expect(name.hasSuffix(".json"))
+    /// 2026-03-07 in the device's time zone, which the file name uses.
+    private func localDate(hour: Int, minute: Int, second: Int) throws -> Date {
+        let parts = DateComponents(year: 2026, month: 3, day: 7, hour: hour, minute: minute, second: second)
+        return try #require(Calendar(identifier: .gregorian).date(from: parts))
+    }
+
+    @Test func backupExport_fileName_containsDateAndTime() throws {
+        let afternoon = try localDate(hour: 14, minute: 5, second: 9)
+        #expect(BackupExport.fileName(for: afternoon) == "drinkpulse-backup-2026-03-07_14-05-09.json")
+        let midnight = try localDate(hour: 0, minute: 0, second: 0)
+        #expect(BackupExport.fileName(for: midnight) == "drinkpulse-backup-2026-03-07_00-00-00.json")
+    }
+
+    /// Regression: a second backup on the same day had the same name and asked to replace the first.
+    @Test func backupExport_fileName_differs_whenExportedTwiceOnOneDay() throws {
+        let first = try localDate(hour: 14, minute: 5, second: 9)
+        #expect(BackupExport.fileName(for: first) != BackupExport.fileName(for: first.addingTimeInterval(1)))
     }
 
     @Test func backupExport_snapshotsRecordsUpFront() {
@@ -112,9 +124,9 @@ struct DataBackupExportTests {
         #expect(try context.fetch(FetchDescriptor<UserProfile>()).map(\.bodyWeightKg) == [61])
     }
 
-    @Test func recoveredExport_hasItsOwnFileName() {
-        let export = BackupExport(records: MergePlanTests.records(), date: Date(timeIntervalSince1970: 43_200))
-        #expect(export.fileName == "drinkpulse-recovered-1970-01-01.json")
+    @Test func recoveredExport_hasItsOwnFileName() throws {
+        let export = BackupExport(records: MergePlanTests.records(), date: try localDate(hour: 14, minute: 5, second: 9))
+        #expect(export.fileName == "drinkpulse-recovered-2026-03-07_14-05-09.json")
     }
 
     @Test func recoveredExport_countsDrinksJSONCannotHold() throws {
