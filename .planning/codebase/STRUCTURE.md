@@ -1,190 +1,200 @@
 ---
-last_mapped_commit: e8c676a0e51bc7398fe339dec5c2a73cb865fe92
-last_mapped_at: 2026-12-22
+last_mapped_commit: a0527f75b958c60e50f06b7512ea32a703991bc7
+last_mapped_at: 2026-12-25
 ---
 # Codebase Structure
 
-**Analysis Date:** 2026-12-22
+**Analysis Date:** 2026-12-25
 
 ## Directory Layout
 
 ```
-drinkpulse/                         # repo root
-├── drinkpulse/                     # app target (file-system synchronized group)
-│   ├── drinkpulseApp.swift         # @main
-│   ├── UITestSeed*.swift           # UI-test hooks and fixtures
-│   ├── Domain/                     # models, calculations, pure types
-│   │   ├── DrinkStatistics/        # figures for Your Drinks
-│   │   ├── DataTransfer/           # JSON backup, DrinkControl CSV import
-│   │   └── Persistence/            # store open, recovery, dedup, migration
-│   │       └── Schemas/            # SchemaV1...SchemaV5
+drinkpulse/                          # repository root
+├── drinkpulse/                      # app target
+│   ├── drinkpulseApp.swift          # @main
+│   ├── UITestSeed*.swift            # UI-test hooks (Debug only, stub in Release)
+│   ├── Domain/                      # models, calculations, shared rules
+│   │   ├── DataTransfer/            # export, import, restore values and merge
+│   │   ├── DrinkStatistics/         # figures of the Your Drinks screen
+│   │   └── Persistence/             # store open, backup, rollback, diagnosis
+│   │       ├── Recovery/            # listing and reading recovered copies
+│   │       └── Schemas/             # SchemaV1 to SchemaV6
 │   ├── Features/
-│   │   ├── Shell/                  # tabs, launch gate, error screen
-│   │   │   └── Components/         # shared toolbar items
-│   │   ├── Dashboard/              # Today tab
-│   │   │   └── Components/
-│   │   ├── Insights/               # Insights tab
-│   │   │   ├── Components/
-│   │   │   └── YourDrinks/
-│   │   ├── History/                # History tab and Edit Drink
-│   │   │   ├── Components/
-│   │   │   └── Header/             # UIKit-owned bar, search, push/pop
-│   │   ├── AddDrink/               # log-a-drink sheet
-│   │   │   └── Components/
-│   │   ├── Settings/
-│   │   │   └── Components/
-│   │   └── Onboarding/
-│   │       └── Components/
-│   ├── Services/                   # framework wrappers behind protocols
-│   ├── DesignSystem/               # tokens, shared views, modifiers
-│   ├── Diagnostics/                # Debug instrumentation
-│   ├── Assets.xcassets             # colour sets and assets
-│   ├── AppIcon.icon                # app icon
-│   ├── Localizable.xcstrings       # all strings (en)
-│   ├── Info.plist
-│   ├── PrivacyInfo.xcprivacy
-│   └── drinkpulse.entitlements     # HealthKit only
-├── drinkpulseTests/                # unit tests, mirrors the app tree
-├── drinkpulseUITests/Features/     # UI tests per feature
-├── drinkpulse.xcodeproj/           # shared scheme `drinkpulse`
-├── docs/                           # architecture, domain, ADRs, plans, DEVLOG
-├── .planning/                      # GSD project, roadmap, codebase maps
-├── build/                          # derived data (ignored)
-└── graphify-out/                   # generated graph (ignored)
+│   │   ├── Shell/                   # tabs, container loader, startup error screen
+│   │   ├── Dashboard/               # Today tab
+│   │   ├── Insights/                # trends tab; YourDrinks/ statistics screen
+│   │   ├── History/                 # list, calendar, search, edit; Header/ in UIKit
+│   │   ├── AddDrink/                # two-step sheet
+│   │   ├── Onboarding/              # first run
+│   │   ├── ProfileSetup/            # prompt and sheet when no profile exists
+│   │   ├── Recovery/                # screens and model of recovered copies
+│   │   └── Settings/                # form sections, Delete Data
+│   ├── Services/                    # system capabilities behind protocols
+│   ├── DesignSystem/                # tokens, shared views, modifiers
+│   ├── Diagnostics/                 # view-load timing
+│   ├── Assets.xcassets, AppIcon.icon
+│   ├── Localizable.xcstrings        # string catalog
+│   ├── Info.plist, PrivacyInfo.xcprivacy, drinkpulse.entitlements
+├── drinkpulseTests/                 # unit tests, mirror the app tree
+├── drinkpulseUITests/               # UI tests by feature
+├── drinkpulse.xcodeproj/            # one project, shared scheme `drinkpulse`
+├── docs/                            # architecture, domain rules, ADRs, plans, DEVLOG
+├── .planning/                       # GSD roadmap, phases, this codebase map
+├── .claude/                         # agent context and settings
+├── AGENTS.md                        # project rules (imported by CLAUDE.md)
+└── README.md
 ```
 
 ## Directory Purposes
 
 **`drinkpulse/Domain/`:**
-- Contains: `@Model` classes, enums with `+Aspect` extensions, calculators
-- Key files: `ConsumptionEvent.swift`, `UserProfile.swift`, `DrinkTemplate.swift`, `AlcoholUnit.swift`, `GuidelineChoice+Limits.swift`, `RiskLevel.swift`, `AlcoholFreeDayRule.swift`, `LowAlcoholChoice.swift`, `AlcoholStrength.swift`, `SearchTextMatcher.swift`, `WeeklySummaryCalculator.swift`, `Calendar+Days.swift`, `UnitSystem+Volume.swift`
-
-**`drinkpulse/Domain/DrinkStatistics/`:**
-- Contains: one `nonisolated` value type per figure
-- Key files: `LoggedDrink.swift` (input snapshot), `DrinkRanking.swift`, `DrinkTypeSplit.swift`, `DrinkTypesByMonth.swift`, `DrinkingHabits.swift`, `WeekendShare.swift`, `ConsumptionChange.swift`, `AlcoholFreeTime.swift`, `AlcoholFreeDrinks.swift`, `MonthExtremes.swift`, `WalkEquivalent.swift`, `GlassContents.swift`
+- Purpose: SwiftData models and rules without UI
+- Contains: `@Model` classes, enums, value types, `Type+Topic.swift` extensions
+- Key files: `ConsumptionEvent.swift`, `ConsumptionEvent+Day.swift`, `Calendar+Days.swift`, `UserProfile.swift`, `DrinkTemplate.swift`, `AlcoholUnit.swift`, `AlcoholDisplay.swift`, `GuidelineChoice+Limits.swift`, `RiskLevel.swift`
 
 **`drinkpulse/Domain/Persistence/`:**
-- Key files: `StoreBootstrap.swift`, `StoreOpenCoordinator.swift` (+`Preflight`, +`Failure`), `StoreOpenEnvironment.swift`, `PreMigrationBackup.swift`, `StoreRollback.swift`, `StoreDiagnosis.swift`, `StoreProbe.swift`, `StoreState.swift`, `StoreStateFile.swift`, `MigrationPlan.swift`, `RecordDeduplicator.swift`, `UserProfileStore.swift`, `StartupError.swift`, `StartupDiagnostics.swift`
+- Purpose: open the store safely and keep the data when that fails
+- Key files: `StoreBootstrap.swift`, `StoreOpenCoordinator.swift` with `+Preflight`, `+Failure` and `+Killed`, `StoreOpenEnvironment.swift`, `StoreState.swift`, `StoreStateFile.swift`, `MigrationPlan.swift`, `PreMigrationBackup.swift`, `StoreRollback.swift`, `StoreDiagnosis.swift`, `StartupError.swift`, `RecoveryRetention.swift`, `RecordDeduplicator.swift`
+
+**`drinkpulse/Domain/Persistence/Recovery/`:**
+- Purpose: list and read recovered copies without touching the originals
+- Key files: `RecoveredCopyCatalog.swift`, `RecoveredCopyLoader.swift`, `RecoveredCopyReader.swift`, `RecoveredReadMarker.swift`, `RecoveredScratch.swift`
 
 **`drinkpulse/Domain/DataTransfer/`:**
-- Key files: `ExportBundle.swift`, `ExportRecord.swift`, `ProfileRecord.swift`, `TemplateRecord.swift`, `BackupExport.swift`, `BackupDocument.swift`, `DataImporter.swift`, `DrinkControlImporter.swift`
+- Purpose: plain records, JSON and CSV import, export, restore
+- Key files: `ExportBundle.swift`, `ExportRecord.swift`, `DataImporter.swift`, `DrinkControlImporter.swift`, `BackupExport.swift`, `RecoveredRecords.swift`, `CurrentData.swift`, `MergePlan.swift`, `RestoreMerge.swift`, `ImportValidation.swift`
 
 **`drinkpulse/Features/Shell/`:**
-- Key files: `RootShellView.swift`, `UIKitTabShell.swift`, `ShellTabBarController.swift`, `TabBarVisibility.swift`, `TabReselect.swift`, `TabReselectScroller.swift`, `TabSymbolImage.swift`, `ShellEnvironment.swift`, `ContainerLoader.swift`, `StartupErrorView.swift`, `StartupErrorScreenModel.swift`, `LogFeedback.swift`, `AddDrinkAction.swift`, `DrinkLoggedAction.swift`
-- `Components/`: `AddDrinkToolbarItem.swift`, `TodayToolbarItem.swift`
+- Purpose: everything around the tabs
+- Key files: `ContainerLoader.swift`, `RootShellView.swift`, `ShellEnvironment.swift`, `ShellStartup.swift`, `UIKitTabShell.swift`, `ShellTabBarController.swift`, `StartupErrorView.swift`, `StartupErrorScreenModel.swift`
 
-**`drinkpulse/Features/AddDrink/`:**
-- Key files: `AddDrinkView.swift`, `DrinkTypeListView.swift`, `DrinkDetailInputView.swift` (+`Logic`), `AddDrinkDraft.swift`, `AddDrinkRoute.swift`, `DrinkFormValues.swift`, `DrinkTypePreset.swift` (+`FermentedPresets`, +`SpiritPresets`, +`MixedPresets`), `DrinkServingOptions.swift`, `RecentDrinks.swift`, `HistoryDrinkMatches.swift`, `LowAlcoholToggle.swift`
-- `Components/`: `DrinkServingSection.swift`, `DrinkTypeSections.swift`, `HistoryMatchesSection.swift`, `ServingOptionRow.swift`, `ServingOptionList.swift`, `LowAlcoholRow.swift`, `PureAlcoholRow.swift`
+**`drinkpulse/Features/Recovery/`:**
+- Purpose: show, restore, export, dismiss and delete a recovered copy
+- Key files: `RecoveredDataModel.swift` with `+Actions`, `+Files`, `+Health`, `+Live` and `+Environment`, `RecoveredDataView.swift`, `RecoveredDataListView.swift`, `RecoveredDataCard.swift`, `RecoveredDataRoute.swift`, `RecoveredCopyState.swift`, `RecoveredPreview.swift`, `RecoveredDataText.swift`
+
+**`drinkpulse/Features/ProfileSetup/`:**
+- Purpose: create a profile when drinks exist without one
+- Key files: `ProfilePromptCard.swift`, `ProfileSetupSheet.swift`, `ProfileSetupViewModel.swift`, `Components/ProfileSetupChoices.swift`
 
 **`drinkpulse/Features/History/`:**
-- Key files: `HistoryView.swift`, `HistoryViewModel.swift` (+`Pagination`), `HistoryListQueryView.swift`, `HistoryCalendarQueryView.swift`, `HistoryCalendarList.swift`, `HistorySearchResultsQueryView.swift`, `HistorySearchFilter.swift`, `EditEventView.swift` (+`Actions`), `EditEventDestination.swift`, `EditDrinkServing.swift`, `UnsavedEditGuard.swift`, `EventActions.swift`
-- `Components/`: rows (`HistoryEventRow.swift`, `EventRow.swift`, `HistoryRowActions.swift`, `HistoryDayHeader.swift`), `DecoratedCalendar.swift`, form sections shared with Add Drink (`CustomNameSuggestionSection.swift`, `EditNotesSection.swift`, `PriceCurrencySection.swift`)
-- `Header/`: `HistoryHeader.swift`, `HistoryHostingController.swift` (+`Search`), `HistoryHeaderState.swift`, `HistoryNavigation.swift`, `HistoryPages.swift`, `HistorySearchResultsPage.swift`, `HistoryAccessibilityID.swift`
+- Purpose: past drinks as list and calendar, search, Edit Drink
+- Key files: `HistoryView.swift`, `HistoryViewModel.swift`, `HistoryListQueryView.swift`, `HistoryCalendarQueryView.swift`, `EditEventView.swift`, `EventActions.swift`, `Header/HistoryHostingController.swift`, `Components/DecoratedCalendar.swift`
+
+**`drinkpulse/Features/AddDrink/`:**
+- Purpose: log a drink; also holds form parts and presets used by Edit Drink
+- Key files: `AddDrinkView.swift`, `DrinkTypeListView.swift`, `DrinkDetailInputView.swift`, `DrinkFormValues.swift`, `DrinkTypePreset.swift`
 
 **`drinkpulse/Features/Insights/`:**
-- Key files: `InsightsView.swift`, `InsightsViewModel.swift` (+`Charts`, +`Formatting`, +`HealthMetrics`, +`TrendWindows`, +`Announcement`), `InsightsPeriod.swift`, `InsightsTrend.swift`, `InsightsChartModels.swift`
-- `YourDrinks/`: `YourDrinksReport.swift`, `InsightsViewModel+YourDrinks.swift` (+`Text`, +`Comparison`), `YourDrinksCard.swift`, `YourDrinksView.swift`, section views (`WhatYouDrinkSection.swift`, `HowYouDrinkSection.swift`, `HowItsGoingSection.swift`, `FunFactsSection.swift`), charts (`TypesByMonthChart.swift`, `ChangeByTypeChart.swift`, `DrinksPerDayChart.swift`), `YourDrinksParts.swift`, `GlassView.swift`
+- Purpose: charts and statistics
+- Key files: `InsightsView.swift`, `InsightsViewModel.swift` and its extensions, `InsightsPeriod.swift`, `YourDrinks/YourDrinksView.swift`, `YourDrinks/YourDrinksReport.swift`
 
 **`drinkpulse/Features/Settings/`:**
-- Key files: `SettingsView.swift`, `DeleteAllData.swift`, `AppVersionInfo.swift`; one `Components/*Section.swift` per Form section
-
-**`drinkpulse/DesignSystem/`:**
-- Style: `Brand.swift`, `BrandBackground.swift`, `BrandCardStyle.swift`, `BrandTypography.swift`, `DPSemanticColors.swift`
-- Components: `NavigationCard.swift`, `MetricTile.swift`, `TilePair.swift`, `LimitGaugeRow.swift`, `DPArcProgress.swift`, `NoDrinksYetView.swift`
-- Behaviour: `DPMotion.swift`, `WithMotion.swift`, `FirstRunReveal.swift`, `DPAdaptiveStack.swift`, `KeyboardDismissButton.swift`
-- Shared values: `AppStorageKeys.swift`, `DPPercent.swift`, `RiskLevel+Tone.swift`, `RiskLevel+Status.swift`
+- Purpose: one `Form`, one file per section in `Components/`
+- Key files: `SettingsView.swift`, `DeleteAllData.swift`, `Components/DataSection.swift`, `Components/RecoveredDataSection.swift`
 
 **`drinkpulse/Services/`:**
-- Health: `HealthService.swift`, `HealthWriting.swift`, `HealthKitAdapter.swift`, `HealthWriteHooks.swift`, `HealthBulkRemoval.swift`, `HealthServiceEnvironment.swift`
-- Notifications: `ReminderService.swift`, `WeeklySummaryService.swift`, `NotificationScheduling.swift`, `NotificationActionHandler.swift`
-- System: `ProtectedDataService.swift`, `StorageCapacityService.swift`, `PasteboardService.swift`
-- Test stubs: `UITestHealthStore.swift`, `UITestNotificationCenter.swift`
+- Purpose: adapters for HealthKit, notifications, protected data, disk space, pasteboard
+- Key files: `HealthService.swift`, `HealthWriting.swift`, `HealthWriteHooks.swift`, `ReminderService.swift`, `WeeklySummaryService.swift`, `NotificationActionHandler.swift`
+
+**`drinkpulseTests/`:**
+- Purpose: unit tests in the same tree as the app
+- Contains: test files, helpers and fakes next to the tests that use them
+- Key files: `TestZone.swift`, `Domain/Persistence/StoreOpenHarness.swift`, `Domain/Persistence/MigrationFixtures.swift`, `Features/Recovery/RecoveredDataHarness.swift`, `Services/FakeHealthStore.swift`
+
+**`drinkpulseUITests/`:**
+- Purpose: real user flows and accessibility audits
+- Contains: one folder per feature under `Features/`; shared helpers in `Features/Shell/`
+- Key files: `Features/Shell/UITestLaunch.swift`, `Features/Shell/UITestCalendar.swift`, `Features/Recovery/RecoveryUITestCase.swift`
+
+**`docs/`:**
+- Purpose: living docs, decisions and plans
+- Key files: `docs/architecture.md`, `docs/domain.md`, `docs/DEVLOG.md`, `docs/decisions/` (ADR 0001 to 0022), `docs/plans/INDEX.md`
 
 ## Key File Locations
 
 **Entry Points:**
-- `drinkpulse/drinkpulseApp.swift`: app scene
-- `drinkpulse/Features/Shell/RootShellView.swift`: main UI root
+- `drinkpulse/drinkpulseApp.swift`: process start and load gate
+- `drinkpulse/Features/Shell/RootShellView.swift`: root of the UI
+- `drinkpulse/Services/NotificationActionHandler.swift`: notification taps
 
 **Configuration:**
-- `drinkpulse.xcodeproj/project.pbxproj`: build settings (change through Xcode tooling)
-- `drinkpulse.xcodeproj/xcshareddata/xcschemes/drinkpulse.xcscheme`: shared scheme
-- `drinkpulse/Info.plist`, `drinkpulse/drinkpulse.entitlements`, `drinkpulse/PrivacyInfo.xcprivacy`
-- `drinkpulse/DesignSystem/AppStorageKeys.swift`: every `UserDefaults` key
+- `drinkpulse.xcodeproj/project.pbxproj`: targets and build settings
+- `drinkpulse/Info.plist`, `drinkpulse/drinkpulse.entitlements` (HealthKit), `drinkpulse/PrivacyInfo.xcprivacy`
+- `drinkpulse/DesignSystem/AppStorageKeys.swift`: all `UserDefaults` keys of the app settings
+- `.mcp.json`, `.claude/settings.json`: agent tools
 
 **Core Logic:**
-- `drinkpulse/Domain/`: calculations and rules
-- `drinkpulse/Features/*/…ViewModel*.swift`: screen aggregates
+- `drinkpulse/Domain/ConsumptionEvent.swift`: drink and mass formula
+- `drinkpulse/Domain/ConsumptionEvent+Day.swift`, `drinkpulse/Domain/Calendar+Days.swift`: day of a drink
+- `drinkpulse/Domain/GuidelineChoice+Limits.swift`: limits
+- `drinkpulse/Domain/Persistence/StoreOpenCoordinator.swift`: store open
+- `drinkpulse/Domain/DataTransfer/MergePlan.swift`: restore rule
 
 **Testing:**
-- `drinkpulseTests/Domain/`, `drinkpulseTests/Features/`, `drinkpulseTests/Services/`, `drinkpulseTests/DesignSystem/`, `drinkpulseTests/Diagnostics/`, `drinkpulseTests/Performance/`
-- `drinkpulseTests/Domain/Persistence/`: migration, golden schema and store-failure fixtures
-- `drinkpulseTests/Services/Fake*.swift`: service fakes
-- `drinkpulseUITests/Features/Shell/UITestLaunch.swift`: launch helper; audit helpers are beside it
+- `drinkpulseTests/`: unit tests
+- `drinkpulseUITests/Features/`: UI tests
+- `drinkpulseTests/Domain/DataTransfer/Fixtures/`: sanitized JSON backups
+- `drinkpulse/UITestSeed+*.swift`: launch arguments and datasets for UI tests
 
 ## Naming Conventions
 
 **Files:**
-- One type per file, named after it: `DrinkRanking.swift`
-- Extensions: `Type+Aspect.swift`: `InsightsViewModel+Charts.swift`
-- Views: `*View`, `*Section`, `*Card`, `*Row`, `*Step`, `*Chart`
-- Query-owning views: `*QueryView`
-- Models and logic: `*ViewModel`, `*Calculator`, `*Filter`, `*Service`, `*Store`
-- Previews: inline, or `Type+Previews.swift` when long
-- Tests: `TypeTests.swift`, split as `TypeTests+Aspect.swift`; UI tests `*UITests.swift`
-
-**Prefixes:**
-- `Brand*` and `DP*` for design system types
-- `dp_` for defaults keys and launch arguments; `dp.` for notification identifiers
-- "Dashboard" is the code name of the Today tab; "Event" is the code name of a logged drink (`EditEventView` is Edit Drink)
+- One main type per file, named after it: `MergePlan.swift`
+- Extensions by topic: `InsightsViewModel+Charts.swift`, `RecoveredDataModel+Health.swift`
+- Long previews: `DashboardView+Previews.swift`
+- Screens end in `View`, view models in `ViewModel`, settings sections in `Section`, cards in `Card`
+- The Today tab keeps the type prefix `Dashboard`
+- Unit tests: `<Type>Tests.swift`, split as `<Type>Tests+<Topic>.swift`; UI tests: `<Area>UITests.swift`
+- Fakes: `Fake<Capability>.swift`
+- Schemas: `SchemaV<N>.swift`; migration tests: `MigrationV<N>ToV<N+1>Tests.swift`
 
 **Directories:**
-- PascalCase; one folder per feature; `Components/` for feature-local subviews
+- UpperCamelCase by feature or concern: `ProfileSetup/`, `DataTransfer/`
+- `Components/` for subviews of one feature
+- Plans: `docs/plans/NNNN-kebab-title/`; ADRs: `docs/decisions/NNNN-kebab-title.md`
 
 ## Where to Add New Code
 
 **New Feature:**
-- Primary code: `drinkpulse/Features/<Name>/` with `<Name>View.swift`, optional `<Name>ViewModel.swift`, `Components/`
+- Primary code: `drinkpulse/Features/<Name>/` with `<Name>View.swift`, `<Name>ViewModel.swift` if it has logic, and `Components/`
 - Tests: `drinkpulseTests/Features/<Name>/` and `drinkpulseUITests/Features/<Name>/`
+- New tab: `drinkpulse/Features/Shell/AppTab.swift` and `RootShellView.swift`
 
-**New screen in an existing tab:**
-- Today, Insights, Settings: push with `NavigationLink` (cards use `NavigationCard`)
-- History: add a case to `HistoryDestination` and handle it in `HistoryHostingController.push`
+**New Component/Module:**
+- Used by one feature: `drinkpulse/Features/<Name>/Components/`
+- Used by several features: `drinkpulse/DesignSystem/`
+- New Settings section: `drinkpulse/Features/Settings/Components/`, then add it to `SettingsView.swift`
 
 **New calculation or rule:**
-- `drinkpulse/Domain/`; test in `drinkpulseTests/Domain/` (100% coverage)
+- Implementation: `drinkpulse/Domain/`; statistics in `drinkpulse/Domain/DrinkStatistics/`
+- Tests: the same path under `drinkpulseTests/Domain/`
+- Calculation changes need the owner's approval (`AGENTS.md`)
 
-**New Your Drinks figure:**
-- Value type in `Domain/DrinkStatistics/`, property in `YourDrinksReport.swift`, wording in `InsightsViewModel+YourDrinksText.swift`, view in the matching section file
+**New stored property or model change:**
+- Freeze the live shape in `drinkpulse/Domain/Persistence/Schemas/SchemaV6.swift`, add `SchemaV7.swift`, extend `MigrationPlan.swift`
+- Update `ExportRecord`, `TemplateRecord` or `ProfileRecord`, plus `DataImporter` and `RestoreMerge`, so backups keep the value
+- Tests: `drinkpulseTests/Domain/Persistence/` (migration, property coverage, golden schema table) and `drinkpulseTests/Domain/DataTransfer/`
 
-**New drink type or serving:**
-- `Domain/DrinkCategory.swift`, `Domain/DrinkTypeGroup.swift`, `Features/AddDrink/DrinkTypePreset+*Presets.swift`, `DrinkTypeGroup+Presets.swift`
+**New system capability:**
+- Protocol and adapter: `drinkpulse/Services/`
+- Fake and tests: `drinkpulseTests/Services/`
 
-**New form field on a drink:**
-- `DrinkFormValues.swift`, `AddDrinkDraft.swift`, `DrinkDetailInputView.swift`, `History/EditEventView.swift`, `History/DrinkFormValues+Event.swift`; a model change also needs a schema version and `DataTransfer/ExportRecord.swift`
+**New action or value for tab content:**
+- `@Entry` next to its type, and add it to `drinkpulse/Features/Shell/ShellEnvironment.swift`
 
-**New platform capability:**
-- Protocol and adapter in `drinkpulse/Services/`; fake in `drinkpulseTests/Services/`
+**New UI-test dataset or launch flag:**
+- `drinkpulse/UITestSeed+<Topic>.swift`, with a matching stub for Release where production code calls it
 
-**New shared view or token:**
-- `drinkpulse/DesignSystem/`
+**Utilities:**
+- Shared helpers without UI: `drinkpulse/Domain/`
+- Shared view helpers: `drinkpulse/DesignSystem/`
 
-**New environment value read by tabs:**
-- `@Entry` next to its type, then `Features/Shell/ShellEnvironment.swift`
-
-**Schema change:**
-- Freeze the current shape as a snapshot, add `Domain/Persistence/Schemas/SchemaV6.swift`, add a stage in `MigrationPlan.swift`, extend the golden and property-coverage tests
+All three targets are file-system-synchronized: a new file in the right folder needs no edit of `project.pbxproj`. Keep Swift files at or under 300 lines.
 
 ## Special Directories
 
-**`drinkpulse/`, `drinkpulseTests/`, `drinkpulseUITests/`:**
-- Purpose: synchronized root groups; a new file joins its target with no project edit
-- Generated: No
-- Committed: Yes
-
 **`build/`:**
-- Purpose: derived data
+- Purpose: local derived data
 - Generated: Yes
 - Committed: No
 
@@ -193,11 +203,25 @@ drinkpulse/                         # repo root
 - Generated: Yes
 - Committed: No
 
-**Repo-root data files (`drinkcontrol.csv`, `drinkpulse-backup-*.json`):**
-- Purpose: personal health data; never read, quote or commit
-- Generated: No
+**`.gsd/`:**
+- Purpose: local GSD runtime state
+- Generated: Yes
 - Committed: No
+
+**`.planning/`:**
+- Purpose: roadmap, phases, milestones, codebase map
+- Generated: Partly, by GSD commands
+- Committed: Yes, except files listed in `.gitignore` (for example `.planning/config.json`)
+
+**Personal data files in the root:**
+- Purpose: `drinkcontrol.csv` and `drinkpulse-backup-*.json` hold a real consumption history. Never read, quote or commit them; use the sanitized fixtures.
+- Generated: Yes, by exports
+- Committed: No (`.gitignore`)
+
+**On the device, in Application Support (not in the repository):**
+- `RecoveredStores/`: recovered copies and evidence of failed migrations
+- `PreMigrationBackups/`: normally one verified backup from before a migration
 
 ---
 
-*Structure analysis: 2026-12-22*
+*Structure analysis: 2026-12-25*

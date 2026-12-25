@@ -1,106 +1,123 @@
 ---
-last_mapped_commit: e8c676a0e51bc7398fe339dec5c2a73cb865fe92
-last_mapped_at: 2026-12-22
+last_mapped_commit: a0527f75b958c60e50f06b7512ea32a703991bc7
+last_mapped_at: 2026-12-25
 ---
 # Technology Stack
 
-**Analysis Date:** 2026-12-22
+**Analysis Date:** 2026-12-25
 
 ## Languages
 
 **Primary:**
-- Swift 6 language mode (`SWIFT_VERSION = 6.0`); local toolchain Apple Swift 6.4.4 - app (`drinkpulse/`), unit tests (`drinkpulseTests/`), UI tests (`drinkpulseUITests/`)
+- Swift, language mode 6.0 (`SWIFT_VERSION = 6.0` on all three targets in `drinkpulse.xcodeproj/project.pbxproj`) - all app and test code. File counts: `drinkpulse/` 377, `drinkpulseTests/` 286, `drinkpulseUITests/` 132.
 
 **Secondary:**
-- POSIX shell - "Embed Git Commit (Debug)" build phase in `drinkpulse.xcodeproj/project.pbxproj`; `.claude/hooks/check-xcode.sh`
-- String Catalog JSON - `drinkpulse/Localizable.xcstrings`
-- SQLite C API (from Swift, `import SQLite3`) - store inspection in `drinkpulse/Domain/Persistence/StoreProbe.swift`, `StoreMetadataReader.swift`, `QuiescentStoreReader.swift`
+- POSIX shell - the "Embed Git Commit (Debug)" build phase in `drinkpulse.xcodeproj/project.pbxproj` and the developer hook `.claude/hooks/check-xcode.sh`.
+- SQL - two read-only inspections of the store file through the SQLite C API, see `drinkpulse/Domain/Persistence/StoreMetadataReader.swift`.
+
+There is no Objective-C, C or C++ source.
 
 ## Runtime
 
 **Environment:**
-- iOS 27.0 minimum (`IPHONEOS_DEPLOYMENT_TARGET = 27.0`, all targets)
-- `TARGETED_DEVICE_FAMILY = "1,2"` (iPhone and iPad) for the app and UI test targets
-- Portrait only on iPhone; all four orientations on iPad; multiple scenes allowed (`drinkpulse/Info.plist`)
-
-**Toolchain:**
-- Xcode 27.3 (27C47), project `objectVersion = 77`
+- iOS 27.0 minimum (`IPHONEOS_DEPLOYMENT_TARGET = 27.0`, project and all targets).
+- Device families iPhone and iPad (`TARGETED_DEVICE_FAMILY = "1,2"`). iPhone is portrait only; iPad supports all four orientations (`drinkpulse/Info.plist`).
+- Newer APIs are gated with `#available(iOS 27.1, *)` in `drinkpulse/Features/Shell/TabBarVisibility.swift` and `drinkpulse/Features/Shell/Components/TodayToolbarItem.swift`.
 
 **Package Manager:**
-- None. No Swift Package references, no `Package.resolved`, empty Frameworks build phases
-- Lockfile: not applicable
+- None. The project has no Swift package references, CocoaPods or Carthage.
+- Lockfile: not applicable (no `Package.resolved`).
 
 ## Frameworks
 
-All are Apple system frameworks. No third-party dependencies.
+**Core (Apple SDK only):**
 
-**Core:**
-- SwiftUI - UI, `App` entry point (`drinkpulse/drinkpulseApp.swift`)
-- SwiftData - persistence and schema migration (`drinkpulse/Domain/Persistence/`)
-- Observation - `@Observable` view models
-- Foundation
-- Swift Charts - charts in `drinkpulse/Features/Insights/`
-- UIKit - bounded use only:
-  - Tab shell: `drinkpulse/Features/Shell/` (`UIKitTabShell.swift`, `ShellTabBarController.swift`, `TabSymbolImage.swift`, `TabReselect*.swift`, `TabBarVisibility.swift`; ADR-0014)
-  - History header: `drinkpulse/Features/History/Header/` (ADR-0015)
-  - Calendar: `drinkpulse/Features/History/Components/DecoratedCalendar.swift`
-  - API adapters behind protocols: `drinkpulse/Services/ProtectedDataService.swift`, `drinkpulse/Services/PasteboardService.swift`
+| Framework | Purpose | Where |
+|-----------|---------|-------|
+| SwiftUI | Main UI | `drinkpulse/Features/`, `drinkpulse/DesignSystem/` |
+| SwiftData | Persistence, versioned schemas | `drinkpulse/Domain/`, `drinkpulse/Domain/Persistence/` |
+| Observation | `@Observable` state | view models in `drinkpulse/Features/` |
+| Swift Charts | Charts | `drinkpulse/Features/Insights/`, `drinkpulse/Features/Dashboard/Components/ThisWeekCard.swift` |
+| UIKit | Three ADR-approved UI areas, plus non-UI adapters | see below |
+| HealthKit | Alcohol samples | `drinkpulse/Services/HealthKitAdapter.swift` (only import) |
+| UserNotifications | Local reminders | `drinkpulse/Services/` |
+| OSLog | Logging | subsystem `com.drinkpulse.app` |
+| UniformTypeIdentifiers, CoreTransferable | Import and export files | `drinkpulse/Domain/DataTransfer/`, `drinkpulse/Domain/Persistence/StoreCopyExport.swift` |
+| SQLite3 | Store file checks before SwiftData opens it | `StoreProbe.swift`, `StoreMetadataReader.swift`, `QuiescentStoreReader.swift` in `drinkpulse/Domain/Persistence/` |
+| CryptoKit | `SHA256` for stable identity of recovered records | `drinkpulse/Domain/DataTransfer/RecoveredRecords+Identity.swift` |
+| Synchronization | `Mutex` | `drinkpulse/Domain/SearchTextMatcher.swift`, `drinkpulse/Domain/Persistence/Recovery/RecoveredReadMarker.swift` |
+| Accessibility | Chart descriptors, announcements | `*+Accessibility.swift` in `drinkpulse/Features/Insights/Components/`, `drinkpulse/Features/Recovery/RecoveredDataModel+Actions.swift` |
 
-**Platform capabilities:**
-- HealthKit - `drinkpulse/Services/HealthKitAdapter.swift` (only file that imports it)
-- UserNotifications - `drinkpulse/Services/ReminderService.swift`, `WeeklySummaryService.swift`, `NotificationActionHandler.swift`
-- UniformTypeIdentifiers, CoreTransferable - backup export/import (`drinkpulse/Domain/DataTransfer/`)
-- OSLog - `Logger`, subsystem `com.drinkpulse.app`
-- Accessibility - chart descriptors (`drinkpulse/Features/Insights/Components/*+Accessibility.swift`)
-- Synchronization - `Mutex` in `drinkpulse/Domain/SearchTextMatcher.swift`
+**Where UIKit is imported:**
+- UI areas: `drinkpulse/Features/Shell/`, `drinkpulse/Features/History/Header/`, `drinkpulse/Features/History/Components/DecoratedCalendar.swift` (ADR-0014, ADR-0015, ADR-0016 in `docs/decisions/`).
+- Non-UI use: `drinkpulse/Services/ProtectedDataService.swift`, `drinkpulse/Services/PasteboardService.swift`, `drinkpulse/DesignSystem/Color+Adaptive.swift`.
+- Do not add UIKit elsewhere without owner approval.
 
 **Testing:**
-- Swift Testing (`import Testing`) - default for new tests
-- XCTest / XCUIAutomation - older unit tests and UI tests that launch the app
+- Swift Testing - unit tests: 248 files in `drinkpulseTests/` import it. Use it for new unit tests.
+- XCTest / XCUITest - all UI tests in `drinkpulseUITests/`, and 2 files in `drinkpulseTests/`. No UI test file imports Swift Testing.
 
 **Build/Dev:**
-- Xcode build system; shared scheme `drinkpulse.xcodeproj/xcshareddata/xcschemes/drinkpulse.xcscheme` (auto-created test plan; unit test target not parallelized)
-- Xcode MCP via `xcrun mcpbridge` (`.mcp.json`)
-- No linter or formatter config (no `.swiftlint.yml`, `.swift-format`)
+- Xcode 27.3 (27C47) with Swift 6.4.4 is the toolchain installed on the analysis machine. The project does not pin it. The project file was last upgraded with Xcode 26.5 (`LastUpgradeCheck = 2650`), `objectVersion = 77`.
+- Xcode MCP bridge (`xcrun mcpbridge`), configured in `.mcp.json`.
+- No SwiftLint, SwiftFormat or other lint configuration.
 
 ## Key Dependencies
 
 **Critical:**
-- Not applicable (no external packages). Keep it that way; see privacy rules in `AGENTS.md`.
+- SwiftData - the only store of user data. Schema history is `SchemaV1` to `SchemaV6` in `drinkpulse/Domain/Persistence/Schemas/`, wired in `drinkpulse/Domain/Persistence/MigrationPlan.swift`. V1 to V2 and V2 to V3 are custom stages; the later three are lightweight.
 
 **Infrastructure:**
-- Not applicable
+- No third-party dependencies. Do not add one without owner approval.
 
 ## Configuration
 
 **Environment:**
-- No `.env` files, API keys or remote configuration
-- User preferences in `UserDefaults` / `@AppStorage`, keys in `drinkpulse/DesignSystem/AppStorageKeys.swift`
-- Debug/test hooks via launch arguments (`-dp_uitest...`) in `drinkpulse/UITestSeed*.swift`; they swap in `UITestHealthStore` and `UITestNotificationCenter`
+- The app reads no environment variables and has no `.env` file or secrets.
+- User preferences are `UserDefaults` keys declared in `drinkpulse/DesignSystem/AppStorageKeys.swift` (prefix `dp_`). Add new keys there.
+- UI tests configure the app with launch arguments: `-dp_uitest` and related `-dp_uitest_*` flags parsed in `drinkpulse/UITestSeed.swift` and its `UITestSeed+*.swift` extensions. The hooks compile in Debug only; Release gets a stub with the same API.
+
+**Swift concurrency settings (app target):**
+- `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`: unannotated app code is main-actor isolated. Mark code that runs off the main actor `nonisolated`, as the persistence helpers do.
+- `SWIFT_APPROACHABLE_CONCURRENCY = YES`.
+- `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES`: import every framework whose members a file uses.
+- The two test targets set none of these three, so their default isolation differs from the app target.
 
 **Build:**
-- All settings live in `drinkpulse.xcodeproj/project.pbxproj` (no `.xcconfig`); change them through Xcode MCP tools
-- `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, `SWIFT_APPROACHABLE_CONCURRENCY = YES`, `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES` (app target). Mark off-main code `nonisolated`
-- The test targets do not set those three settings
-- `STRING_CATALOG_GENERATE_SYMBOLS = YES`, `SWIFT_EMIT_LOC_STRINGS = YES`; only `en` (412 keys)
-- `ENABLE_USER_SCRIPT_SANDBOXING = NO` on the app target (the git-commit script reads the repo)
-- Debug builds write `GitCommit.txt` into the bundle; Release removes it
-- `MARKETING_VERSION = 1.0`, `CURRENT_PROJECT_VERSION = 1`, `CODE_SIGN_STYLE = Automatic`
-- App bundle ID `com.haniewicz.drinkpulse`
-- App files: `drinkpulse/Info.plist` (manual, not generated), `drinkpulse/drinkpulse.entitlements`, `drinkpulse/PrivacyInfo.xcprivacy`, `drinkpulse/AppIcon.icon` (Icon Composer), `drinkpulse/Assets.xcassets`
-- All three targets use file-system-synchronized groups: a new file on disk joins its target without project edits
+- `drinkpulse.xcodeproj/project.pbxproj` - all settings; there are no `.xcconfig` files.
+- `drinkpulse.xcodeproj/xcshareddata/xcschemes/drinkpulse.xcscheme` - the one shared scheme. It runs both test targets and autocreates its test plan; no `.xctestplan` is committed.
+- All three source folders are file-system-synchronized groups, so new files need no project edit. `drinkpulse/Info.plist` is the only membership exception.
+- `drinkpulse/Info.plist` is hand-maintained (`GENERATE_INFOPLIST_FILE = NO`); the test targets generate theirs.
+- `drinkpulse/drinkpulse.entitlements` - HealthKit only.
+- `drinkpulse/PrivacyInfo.xcprivacy` - privacy manifest.
+- The build phase "Embed Git Commit (Debug)" writes `GitCommit.txt` into Debug builds and removes it in Release. `drinkpulse/Features/Settings/AppVersionInfo.swift` reads it. The app target sets `ENABLE_USER_SCRIPT_SANDBOXING = NO`.
+
+**Identifiers and version:**
+
+| Item | Value |
+|------|-------|
+| App bundle id | `com.haniewicz.drinkpulse` |
+| Unit test bundle id | `com.drinkpulse.drinkpulseTests` |
+| UI test bundle id | `com.haniewicz.drinkpulseUITests` |
+| Log subsystem | `com.drinkpulse.app` (differs from the bundle id) |
+| Marketing version / build | 1.0 / 1 |
+
+**Localization:**
+- String catalog `drinkpulse/Localizable.xcstrings`: source language `en`, 505 keys, English only. `LOCALIZATION_PREFERS_STRING_CATALOGS` and `STRING_CATALOG_GENERATE_SYMBOLS` are on.
+
+**Assets:**
+- `drinkpulse/Assets.xcassets` (colors, launch image) and the Icon Composer icon `drinkpulse/AppIcon.icon`.
 
 ## Platform Requirements
 
 **Development:**
-- Xcode 27.x, macOS Tahoe 26.6 or later (`README.md`)
-- A local iOS 27 simulator (see `AGENTS.md`, "Local iOS 27 simulator destination")
+- A Mac with an Xcode that includes the iOS 27 SDK, and an iOS 27 simulator. `Synchronization` and the iOS 27.1 checks need a matching SDK.
+- Automatic signing (`CODE_SIGN_STYLE = Automatic`).
 
 **Production:**
-- App Store distribution target; no server side
-- Not release-ready values: support e-mail is the placeholder `support@example.invalid` and `appStoreID` is `nil` (`drinkpulse/Features/Shell/SupportLinks.swift`)
-- No CI configuration and no fastlane
+- iPhone and iPad, iOS 27.0 or later. `README.md` states the app is not yet released on the App Store.
+- Release uses whole-module compilation and `dwarf-with-dsym`.
 
 ---
 
-*Stack analysis: 2026-12-22*
+*Stack analysis: 2026-12-25*

@@ -1,124 +1,137 @@
 ---
-last_mapped_commit: e8c676a0e51bc7398fe339dec5c2a73cb865fe92
-last_mapped_at: 2026-12-22
+last_mapped_commit: a0527f75b958c60e50f06b7512ea32a703991bc7
+last_mapped_at: 2026-12-25
 ---
 # External Integrations
 
-**Analysis Date:** 2026-12-22
+**Analysis Date:** 2026-12-25
+
+The app has no backend and makes no network request: `drinkpulse/` contains no `URLSession`, `Network` or CloudKit code. All integrations are Apple system frameworks on the device.
 
 ## APIs & External Services
 
-**Network services:**
-- None. No `URLSession`, sockets or third-party SDKs in `drinkpulse/`.
+**Apple Health (HealthKit):**
+- Writes logged drinks as `numberOfAlcoholicBeverages` samples. Reads only to find the app's own samples.
+  - Client: `drinkpulse/Services/HealthKitAdapter.swift`, the only file that imports HealthKit, behind the `HealthWriting` protocol (`drinkpulse/Services/HealthWriting.swift`).
+  - Orchestration: `drinkpulse/Services/HealthService.swift`, injected through `\.healthService` (`drinkpulse/Services/HealthServiceEnvironment.swift`).
+  - Auth: system permission sheet for share and read of that one type; entitlement `com.apple.developer.healthkit` in `drinkpulse/drinkpulse.entitlements`; usage texts in `drinkpulse/Info.plist`.
+- Value: `pureAlcoholGrams / 14.0` as a count. The divisor is fixed and does not follow the user's guideline or display unit.
+- Identity: each sample carries metadata `dp_event_uuid`. Before a write, update or removal, the service looks the sample up by this key. `ConsumptionEvent.healthKitUUID` is a device-local cache and only a fallback; it is not exported.
+- Ordering: operations are serialized per event uuid (`runSerial`). An update deletes the old sample and writes a new one. A 0 % drink gets no sample.
+- Failure policy: single writes are best-effort; errors are logged and never block the log entry. The bulk removal in Delete All Data reports failures to the user (`HealthBulkRemoval`).
+- Call sites: use `HealthWriteHooks.write/update/remove` (`drinkpulse/Services/HealthWriteHooks.swift`), which respects the `dp_health_write_enabled` setting. Current callers:
+  - `drinkpulse/Features/AddDrink/DrinkDetailInputView+Logic.swift`
+  - `drinkpulse/Features/History/EditEventView+Actions.swift`
+  - `drinkpulse/Features/History/EventActions.swift`
+- Bulk paths: backfill from `drinkpulse/Features/Settings/Components/HealthSection.swift` and `drinkpulse/Features/Recovery/RecoveredDataModel+Health.swift`; removal of all samples from `drinkpulse/Features/Settings/DeleteAllData.swift`, which suspends writes first.
 
-**Hand-offs to other apps (user-initiated, `openURL` / `Link`):**
-- Mail - `mailto:` URL with subject and body from the startup error screen (`drinkpulse/Features/Shell/SupportLinks.swift`, `StartupErrorView.swift`). Address is a placeholder that never delivers
-- App Store - `https://apps.apple.com/app/id<ID>`; inactive because `appStoreID` is `nil`
-- Settings app - `UIApplication.openSettingsURLString` (`drinkpulse/Features/Settings/Components/OpenSettingsRow.swift`, `PrivacySection.swift`)
-- Share sheet - `ShareLink` for startup diagnostics text (`StartupErrorView.swift`)
-- Pasteboard - write-only "Copy address" (`drinkpulse/Services/PasteboardService.swift`)
+**Local notifications (UserNotifications):**
+- No push notifications: there is no APNs entitlement or registration.
+- Protocol: `NotificationScheduling` in `drinkpulse/Services/NotificationScheduling.swift`, which `UNUserNotificationCenter` conforms to.
 
-## Apple Health (HealthKit) - ENABLED, opt-in
+| Notification | Service | Identifier | Schedule |
+|--------------|---------|------------|----------|
+| Log reminder | `drinkpulse/Services/ReminderService.swift` | `dp.daily.log.reminder`, or with suffix `.1` to `.7` per weekday | User-set time, default 21:00 |
+| Weekly summary | `drinkpulse/Services/WeeklySummaryService.swift` | `dp.weekly.summary` | First weekday of the calendar, 09:00 |
 
-- Entitlement: `com.apple.developer.healthkit` (empty `healthkit.access` array) in `drinkpulse/drinkpulse.entitlements`
-- Usage strings: `NSHealthShareUsageDescription`, `NSHealthUpdateUsageDescription` in `drinkpulse/Info.plist`
-- User toggle: `AppStorageKeys.healthWriteEnabled`, off by default (`Features/Settings/Components/HealthSection.swift`, `Features/Onboarding/Components/HealthStep.swift`)
-- Type: `numberOfAlcoholicBeverages` (share and read). Value = grams / 14.0, unit count (`drinkpulse/Services/HealthKitAdapter.swift`)
-- Read use: only to find the app's own sample by metadata key (`HealthSampleMetadata.eventUUIDKey`) for dedup, update and delete
-- Layers: `HealthWriting` protocol (`Services/HealthWriting.swift`) -> `HealthKitAdapter` -> `HealthService` (per-event serialization, best effort) -> `HealthWriteHooks` (gated by the toggle)
-- Injection: `EnvironmentValues.healthService` (`Services/HealthServiceEnvironment.swift`)
-- Bulk removal on Delete All Data: `HealthService.removeAllSamples(of:)`, runs even when the toggle is off
-- `ConsumptionEvent.healthKitUUID` is device-local and not part of the export records
+- Both are repeating calendar triggers and request `.alert` and `.sound`. `drinkpulse/Features/Shell/RootShellView.swift` reschedules both when the app becomes active.
+- Use `ReminderService.shared`: its race check compares counters of one instance.
+- Keep notification text free of health data. The weekly body is one neutral text because it can appear on the lock screen.
 
-**Use this pattern:** call `HealthWriteHooks.write/update/remove` after a SwiftData mutation. Do not import HealthKit outside `HealthKitAdapter.swift`.
+**Hand-offs to other apps (`openURL`):**
+- `drinkpulse/Features/Shell/SupportLinks.swift` builds a `mailto:` URL and an App Store link for the startup error screen (`drinkpulse/Features/Shell/StartupErrorView.swift`).
+- Both are unfinished for release: the support address is the placeholder `support@example.invalid`, and `appStoreID` is `nil`, so `updateURL` is `nil`.
+
+**Pasteboard and share sheet:**
+- `drinkpulse/Services/PasteboardService.swift` writes text to `UIPasteboard.general`.
+- `StartupErrorView` shares the diagnostics text with `ShareLink`. Both need a user action.
 
 ## Data Storage
 
 **Databases:**
-- SwiftData, local on-device store (default location in the app container)
-  - Models: `DrinkTemplate`, `ConsumptionEvent`, `UserProfile`
-  - Configuration: `StoreBootstrap.productionConfiguration` (`drinkpulse/Domain/Persistence/StoreBootstrap.swift`)
-  - Migrations: `SchemaV1`-`SchemaV5` in `Domain/Persistence/Schemas/`, `MigrationPlan.swift`
-  - Open pipeline: `StoreOpenCoordinator*.swift` with pre-migration backup (`PreMigrationBackup.swift`), rollback (`StoreRollback.swift`), recovered stores in `Application Support/RecoveredStores` (ADR-0017)
-  - Deduplication: `RecordDeduplicator.swift`
-  - In-memory containers for previews and UI tests (`drinkpulse/UITestSeed.swift`)
+- SwiftData on a local SQLite store, at the default `ModelConfiguration` location.
+  - Models: `drinkpulse/Domain/ConsumptionEvent.swift`, `drinkpulse/Domain/DrinkTemplate.swift`, `drinkpulse/Domain/UserProfile.swift`. The current schema is `SchemaV6`.
+  - Open path: `drinkpulse/drinkpulseApp.swift` calls `StoreBootstrap.makeContainer`, which runs `StoreOpenCoordinator` (`drinkpulse/Domain/Persistence/`). It backs up the store before a pending migration and handles a failed open. Always open the production store this way.
+  - Failure: the open throws only `StartupError`, shown by `StartupErrorView`.
 
-**CloudKit / iCloud sync - NOT ENABLED:**
-- No iCloud, CloudKit, push or background-mode keys in the entitlements or `Info.plist`
-- `productionConfiguration` does not pass `cloudKitDatabase`, so it stays at the default (`.automatic`). Sync is off only because there is no CloudKit entitlement. Adding one turns sync on without a code change
-- The scratch store in `CurrentSchemaDigest.swift` sets `cloudKitDatabase: .none`
-- `StoreBootstrap.cloudKitContainerID = "iCloud.com.drinkpulse.app"` is declared and referenced nowhere; it does not match the bundle ID prefix `com.haniewicz`
-- Keep the schema CloudKit-safe (`AGENTS.md`, ADR-0010). Enabling sync needs owner approval
+**CloudKit sync: off.**
+- `drinkpulse/drinkpulse.entitlements` has no iCloud entitlement.
+- `StoreBootstrap.cloudKitContainerID` (`iCloud.com.drinkpulse.app`) is declared but not referenced anywhere.
+- Caution: `StoreBootstrap.productionConfiguration` does not pass `cloudKitDatabase`, so the default `.automatic` applies. Per Apple's SwiftData documentation, `.automatic` syncs with the first container in the app's entitlements. Adding an iCloud container entitlement would therefore turn sync on with no code change. Treat that entitlement as the switch, and ask the owner first.
+- Scratch and recovery stores pass `.none` explicitly (`CurrentSchemaDigest.swift`, `Recovery/RecoveredCopyReader.swift`). Do the same for any new secondary store.
+- Schema readiness: there is no unique attribute, and stored properties have defaults or are optional. `DrinkTemplate.events` is a non-optional to-many relationship, while Apple's documentation says CloudKit requires all relationships to be optional. Check this before enabling sync.
 
 **File Storage:**
-- Local filesystem only
-  - Backup export: JSON `ExportBundle` version 2 via `.fileExporter` (`Domain/DataTransfer/BackupExport.swift`, `BackupDocument.swift`, `Features/Settings/Components/DataSection.swift`)
-  - Backup import: JSON via `.fileImporter` with security-scoped access (`DataImporter.swift`)
-  - DrinkControl CSV import, `;`-separated (`DrinkControlImporter.swift`)
-  - Raw store copy export from the startup error screen (`Domain/Persistence/StoreCopyExport.swift`)
-- File protection class is carried over to copies (`Domain/Persistence/FileProtection.swift`)
+- Local files in the app container only.
 
-**Caching:**
-- None beyond in-memory
+| Data | Location | Code |
+|------|----------|------|
+| Backups before a migration | Application Support, `PreMigrationBackups/` | `drinkpulse/Domain/Persistence/PreMigrationBackup.swift` |
+| Stores set aside after a failed migration | Application Support, `RecoveredStores/` | `drinkpulse/Domain/Persistence/StoreBootstrap.swift` |
+| Store state journal | File named after the store with `.state.json` | `drinkpulse/Domain/Persistence/StoreStateFile.swift` |
+
+- `drinkpulse/Domain/Persistence/FileProtection.swift` copies the live store's data-protection class to copied files. Use it for every new copy of the store.
+- `drinkpulse/Services/ProtectedDataService.swift` reports whether protected data is readable (device unlocked).
+- `drinkpulse/Services/StorageCapacityService.swift` reports free space.
+
+**File import and export (user-started, system file panels):**
+- DrinkPulse JSON backup: `drinkpulse/Domain/DataTransfer/BackupExport.swift` and `DataImporter.swift`. Writes format version 2 and reads versions 1 and 2. Dates are ISO 8601.
+- DrinkControl CSV import, semicolon-separated: `drinkpulse/Domain/DataTransfer/DrinkControlImporter.swift`.
+- Raw store copy: `drinkpulse/Domain/Persistence/StoreCopyExport.swift`.
+- Panels: `fileImporter` and `fileExporter` in `drinkpulse/Features/Settings/Components/DataSection.swift`, `drinkpulse/Features/Recovery/RecoveredDataView.swift` and `StartupErrorView.swift`.
 
 **Preferences:**
-- `UserDefaults` / `@AppStorage`; declared in `PrivacyInfo.xcprivacy` (reason CA92.1; file timestamp DDA9.1)
+- `UserDefaults.standard`, keys in `drinkpulse/DesignSystem/AppStorageKeys.swift`. No app group.
+
+**Caching:**
+- None beyond in-memory caches.
 
 ## Authentication & Identity
 
 **Auth Provider:**
-- None. No accounts, no biometric lock.
-
-## Other System Integrations
-
-**Local notifications (UserNotifications):**
-- Daily log reminder, per-weekday capable (`drinkpulse/Services/ReminderService.swift`, ids `dp.daily.log.reminder[.1-7]`)
-- Weekly summary with a neutral body, no health data (`WeeklySummaryService.swift`, id `dp.weekly.summary`)
-- Delegate assigned synchronously in `drinkpulseApp.init()`; tap routing in `NotificationActionHandler.swift`
-- Protocol seam: `NotificationScheduling.swift`
-- Both features are opt-in toggles
-
-**Protected data and storage capacity:**
-- `Services/ProtectedDataService.swift` (protected-data availability)
-- `Services/StorageCapacityService.swift` (free space before store operations)
-
-**Not used:**
-- WidgetKit, App Intents, BackgroundTasks, StoreKit, MetricKit, WatchKit
+- None. The app has no accounts, sign-in, Keychain use or biometric lock.
 
 ## Monitoring & Observability
 
 **Error Tracking:**
-- None
+- None. Analytics, crash reporters and attribution SDKs are not allowed. `drinkpulse/PrivacyInfo.xcprivacy` declares no tracking and no collected data. It lists two required-reason APIs: UserDefaults (`CA92.1`) and file timestamps (`DDA9.1`). Update it when code starts to use another required-reason API.
 
 **Logs:**
-- `os.Logger` with subsystem `com.drinkpulse.app` and a per-area category (for example `persistence`, `migration`, `startup`, `Shell`, `HealthService`). Never log health data
-- Performance logging: `drinkpulse/Diagnostics/ViewLoadLogger.swift`
-- User-shared startup diagnostics: `Domain/Persistence/StartupDiagnostics*.swift`
+- `os.Logger`, subsystem `com.drinkpulse.app`, one category per area (for example `persistence`, `migration`, `HealthService`).
+- `drinkpulse/Diagnostics/ViewLoadLogger.swift` logs view load times; its logger is Debug only.
+- Users can send startup diagnostics themselves; the text is built in `drinkpulse/Domain/Persistence/StartupDiagnostics+Text.swift`.
 
 ## CI/CD & Deployment
 
 **Hosting:**
-- Not applicable
+- Not applicable (on-device app). Not yet released on the App Store according to `README.md`.
 
 **CI Pipeline:**
-- None
+- None in the repo: no `.github/` folder or other CI configuration was found. Builds and tests run locally through Xcode or `xcodebuild`.
 
 ## Environment Configuration
 
 **Required env vars:**
-- None for the app. `LOCAL_IOS_27_UDID` for command-line builds (`AGENTS.md`)
+- None for the app. The CLI commands in `AGENTS.md` use a local `LOCAL_IOS_27_UDID` shell variable to select a simulator.
 
 **Secrets location:**
-- Not applicable
+- None needed. Personal export files (`drinkcontrol.csv`, `drinkpulse-backup-*.json`) can be present in the repo root; `.gitignore` excludes them. Never read them into docs or commit them.
 
 ## Webhooks & Callbacks
 
 **Incoming:**
-- None (no URL schemes, universal links or push). Only local notification responses
+- No webhooks, URL schemes, universal links, widgets or App Intents.
+- Notification taps arrive in `drinkpulse/Services/NotificationActionHandler.swift`. It sets a pending flag in `UserDefaults` for a cold launch and posts an in-app `Notification` for a running app. The reminder opens Add Drink; the weekly summary opens Insights. `drinkpulse/drinkpulseApp.swift` assigns the delegate in `init()`; keep it there so a cold-launch tap is not lost.
 
 **Outgoing:**
-- None
+- None.
+
+## Test Doubles for Integrations
+
+- With `-dp_uitest`, the app uses `drinkpulse/Services/UITestHealthStore.swift`, `drinkpulse/Services/UITestNotificationCenter.swift` and an in-memory store instead of the system services.
+- Unit tests use fakes in `drinkpulseTests/Services/`: `FakeHealthStore.swift`, `SlowHealthStore.swift`, `SlowNotificationCenter.swift`, `FakePasteboard.swift`, `FakeProtectedData.swift`, `FakeStorageCapacity.swift`.
+- For a new system capability, add a protocol and adapter in `drinkpulse/Services/` and a fake in `drinkpulseTests/Services/`.
 
 ---
 
-*Integration audit: 2026-12-22*
+*Integration audit: 2026-12-25*
