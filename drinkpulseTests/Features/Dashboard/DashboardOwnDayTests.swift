@@ -114,6 +114,56 @@ struct DashboardOwnDayTests {
         #expect(isEqual(vm.thirtyDayGrams, Self.beerGrams))
     }
 
+    // MARK: - The rolling periods end at the last day and never get longer
+
+    /// Volume at 5 % with exactly 10 g in grams mode, the daily limit of WHO female.
+    private static let tenGramsMl = 10 / (0.05 * 0.789)
+
+    /// Six drinks of 10 g on 16 to 23 December are eight days; the limit is 50 g in seven.
+    @Test func sevenDays_dropTheOldestDay_whenADrinkIsDatedTomorrow() {
+        let earlier = [16, 18, 19, 20, 21].map { drink("America/New_York", 12, $0, 20, ml: Self.tenGramsMl) }
+        let vm = viewModel(phone: "America/New_York", now: Self.tuesdayEvening, earlier)
+        #expect(vm.weeklyLimitGrams == 50)
+        #expect(isEqual(vm.sevenDayGrams, 50))
+        vm.events.append(drink("Europe/Istanbul", 12, 23, 2, ml: Self.tenGramsMl))
+        for now in [Self.tuesdayEvening, TestZone.date("America/New_York", 2026, 12, 23, 0, 5)] {
+            vm.now = now
+            #expect(isEqual(vm.sevenDayGrams, 50))
+            #expect(isEqual(vm.weeklyPct, 1))
+            #expect(vm.riskLevel == .caution)
+        }
+    }
+
+    /// 24 November to 23 December are 30 days, so 23 November is out before and after midnight.
+    @Test func thirtyDays_dropTheOldestDay_whenADrinkIsDatedTomorrow() {
+        let first = drink("America/New_York", 11, 23, 20)
+        let second = drink("America/New_York", 11, 24, 20)
+        let vm = viewModel(phone: "America/New_York", now: Self.tuesdayEvening, [first, second])
+        #expect(isEqual(vm.thirtyDayGrams, 2 * Self.beerGrams))
+        vm.events.append(tomorrowsDrink)
+        for now in [Self.tuesdayEvening, TestZone.date("America/New_York", 2026, 12, 23, 0, 5)] {
+            vm.now = now
+            #expect(isEqual(vm.thirtyDayGrams, 2 * Self.beerGrams))
+        }
+    }
+
+    /// Three days ahead is a wrong date: it does not count and does not move the period.
+    @Test(arguments: [25, 29]) func aWrongDateAhead_isInNeitherPeriod(day: Int) {
+        let oldest = [drink("America/New_York", 12, 16, 20), drink("America/New_York", 11, 23, 20)]
+        let vm = viewModel(phone: "America/New_York", now: Self.tuesdayEvening,
+                           oldest + [drink("America/New_York", 12, day, 12)])
+        #expect(isEqual(vm.sevenDayGrams, Self.beerGrams))
+        #expect(isEqual(vm.thirtyDayGrams, 2 * Self.beerGrams))
+    }
+
+    /// The last day is 6 September, which has no midnight in Santiago; 31 August is the first of the seven days.
+    @Test func periods_keepTheirFirstDay_whenTomorrowHasNoMidnight() {
+        let vm = viewModel(phone: "America/Santiago", now: TestZone.date("America/Santiago", 2026, 9, 5, 18),
+                           [drink("Asia/Tokyo", 9, 6, 6), drink("America/Santiago", 8, 31, 0, 30),
+                            drink("America/Santiago", 8, 30, 20)])
+        #expect(isEqual(vm.sevenDayGrams, 2 * Self.beerGrams))
+    }
+
     /// The first log is on 20 December in its zone and on the 21st here: 20 and 21 are alcohol-free.
     @Test func alcoholFreeDays_startOnTheOwnDayOfTheFirstDrink() {
         let vm = viewModel(phone: "Europe/Istanbul", now: TestZone.date("Europe/Istanbul", 2026, 12, 22, 12),

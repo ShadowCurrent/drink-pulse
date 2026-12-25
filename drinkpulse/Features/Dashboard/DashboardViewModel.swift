@@ -70,12 +70,20 @@ struct WeekBarEntry: Identifiable {
         drinks(onDays: days).reduce(0) { $0 + $1.alcoholGrams(density: modeDensity) }
     }
 
-    /// The last `count` days with today. A drink dated tomorrow counts at once, unlike in Today.
+    /// Exactly `count` days that end at the last day: today, or the day of a drink dated tomorrow, which
+    /// counts at once, unlike in Today.
     private func rollingGrams(days count: Int) -> Double {
-        let today = calendar.startOfDay(for: now)
-        // Where DST skips midnight, today starts at 01:00, and so would the first day.
-        guard let start = calendar.date(byAdding: .day, value: 1 - count, to: today).map(calendar.startOfDay(for:)) else { return 0 }
-        return grams(onDays: start...Date.distantFuture)
+        let end = lastDay
+        // Where DST skips midnight, the last day starts at 01:00, and so would the first day.
+        guard let start = calendar.date(byAdding: .day, value: 1 - count, to: end).map(calendar.startOfDay(for:)) else { return 0 }
+        return grams(onDays: start...end)
+    }
+
+    /// The start of the last day. Only recent drinks can move it, so the days of old ones are not derived.
+    private var lastDay: Date {
+        let earliest = calendar.startOfDay(for: now) - Calendar.zoneMargin
+        let recentDays = events.filter { $0.consumptionDate >= earliest }.map { $0.day(in: calendar) }
+        return calendar.startOfDay(for: calendar.lastDay(now: now, drinkDays: recentDays))
     }
 
     func physicalGrams(_ modeMass: Double) -> Double {
