@@ -64,4 +64,34 @@ import Testing
         #expect(SearchTextMatcher.matches("Köstritzer", query: "koest"))
         #expect(!SearchTextMatcher.matches("Köln", query: "e"))
     }
+
+    // MARK: - The whole name
+
+    @Test(arguments: [
+        ("Żywiec", "zywiec"),
+        ("Zywiec", "ŻYWIEC"),
+        ("Köstritzer", "koestritzer"),
+        ("Köstritzer", "kostritzer"),
+        ("Koestritzer", "köstritzer"),
+        ("Weißbier", "weissbier"),
+        ("Łomża", "lomza"),
+        ("Ko\u{308}stritzer", "koestritzer"),          // decomposed umlaut in the text
+    ])
+    func isWholeMatch_isTrue_forTheSameName(text: String, query: String) {
+        #expect(SearchTextMatcher.isWholeMatch(text, query: query))
+        #expect(SearchTextMatcher.matches(text, query: query))
+    }
+
+    @Test(arguments: [
+        ("Żywiec Porter", "Żywiec"),
+        ("Żywiec", "Żywiec Porter"),
+        ("Weiß", "Weis"),                              // the search matches half of the "ß"
+        ("Löwenbräu", "loewenbra"),
+        ("Tyskie", ""),
+        ("", "tys"),
+        ("", ""),
+    ])
+    func isWholeMatch_isFalse_forAPartOrNothing(text: String, query: String) {
+        #expect(!SearchTextMatcher.isWholeMatch(text, query: query))
+    }
 }

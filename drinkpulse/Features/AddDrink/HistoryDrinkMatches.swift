@@ -9,9 +9,10 @@ enum HistoryDrinkMatches {
     }
 
     /// One row per category, trimmed name (ignoring case) and exact strength.
-    /// `events` must be sorted newest first; rows keep that order. The volume is the most
-    /// frequent one among the row's events, the most recently used one on a tie.
-    static func make(from events: [ConsumptionEvent], limit: Int = 10) -> [RecentDrink] {
+    /// `events` must be sorted newest first; rows keep that order, but names that are exactly `query`
+    /// come before the others, so the limit cannot hide them. The volume is the most frequent one
+    /// among the row's events, the most recently used one on a tie.
+    static func make(from events: [ConsumptionEvent], query: String = "", limit: Int = 10) -> [RecentDrink] {
         var order: [Key] = []
         var groups: [Key: [ConsumptionEvent]] = [:]
         for event in events {
@@ -24,7 +25,7 @@ enum HistoryDrinkMatches {
             if groups[key] == nil { order.append(key) }
             groups[key, default: []].append(event)
         }
-        return order.prefix(limit).compactMap { key in
+        return exactNamesFirst(order, query: query).prefix(limit).compactMap { key in
             guard let group = groups[key], let newest = group.first else { return nil }
             return RecentDrink(
                 category: newest.category,
@@ -34,6 +35,13 @@ enum HistoryDrinkMatches {
                 customName: RecentDrinks.trimmedName(newest.customName)
             )
         }
+    }
+
+    private static func exactNamesFirst(_ keys: [Key], query: String) -> [Key] {
+        guard let query = RecentDrinks.trimmedName(query) else { return keys }
+        // A set, so a name with several strengths is matched once.
+        let exactNames = Set(keys.map(\.name)).filter { SearchTextMatcher.isWholeMatch($0, query: query) }
+        return keys.filter { exactNames.contains($0.name) } + keys.filter { !exactNames.contains($0.name) }
     }
 
     private static func mostFrequentVolume(in events: [ConsumptionEvent]) -> Double? {

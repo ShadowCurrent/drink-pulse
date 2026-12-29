@@ -137,6 +137,41 @@ struct HistoryDrinkMatchesTests {
         #expect(drinks.map(\.volumeMl) == [500])
     }
 
+    // MARK: - Exact names first
+
+    @Test func test_make_exactNames_comeFirst_eachPartNewestFirst() {
+        let drinks = HistoryDrinkMatches.make(from: [
+            event("Tyskie Klasyczne", daysAgo: 1),
+            event("Tyskie", 500, 0.051, daysAgo: 2),
+            event("Tyskie Gronie", daysAgo: 3),
+            event("tyskie", 500, 0.05, daysAgo: 4),
+        ], query: "tyskie")
+        #expect(drinks.map(\.customName) == ["Tyskie", "tyskie", "Tyskie Klasyczne", "Tyskie Gronie"])
+    }
+
+    @Test func test_make_anExactNamePastTheLimit_isListedFirst() {
+        let events = (1...12).map { event("Tyskie \($0)", daysAgo: Double($0)) } + [event("Tyskie", daysAgo: 13)]
+        let drinks = HistoryDrinkMatches.make(from: events, query: "tyskie")
+        #expect(drinks.map(\.customName) == ["Tyskie"] + (1...9).map { "Tyskie \($0)" })
+    }
+
+    @Test func test_make_withoutAnExactName_staysNewestFirst() {
+        let drinks = HistoryDrinkMatches.make(from: [
+            event("Tyskie Klasyczne", daysAgo: 1),
+            event("Tyskie", daysAgo: 2),
+            event("Tyskie Gronie", daysAgo: 3),
+        ], query: "tys")
+        #expect(drinks.map(\.customName) == ["Tyskie Klasyczne", "Tyskie", "Tyskie Gronie"])
+    }
+
+    @Test func test_make_whitespaceAroundTheQueryAndTheName_isIgnored() {
+        let drinks = HistoryDrinkMatches.make(from: [
+            event("Żywiec Porter", daysAgo: 1),
+            event(" Żywiec ", daysAgo: 2),
+        ], query: " zywiec\n")
+        #expect(drinks.map(\.customName) == ["Żywiec", "Żywiec Porter"])
+    }
+
     // MARK: - Nothing to offer
 
     @Test func test_make_blankAndMissingNames_areSkipped() {

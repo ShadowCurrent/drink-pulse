@@ -33,6 +33,18 @@ nonisolated enum SearchTextMatcher {
         range(of: query, in: text) != nil
     }
 
+    /// Whether `text` as a whole is `query` by the rules of `range(of:in:)`. Used as given: callers
+    /// trim both. Not "the range covers the text": a range may end inside a folded character, so
+    /// "Weis" would cover "Weiß".
+    static func isWholeMatch(_ text: String, query: String) -> Bool {
+        guard !query.isEmpty, !text.isEmpty else { return false }
+        return isSame(text, query) || isSame(fold(text), fold(query))
+    }
+
+    private static func isSame(_ first: String, _ second: String) -> Bool {
+        first.compare(second, options: [.caseInsensitive, .diacriticInsensitive], locale: .current) == .orderedSame
+    }
+
     private static let transform = StringTransform("de-ASCII")
 
     /// ASCII needs no transform; anything else goes through ICU. `applyTransform` leaves the
