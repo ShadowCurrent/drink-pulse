@@ -68,16 +68,16 @@ final class UnsavedChangesUITests: XCTestCase {
         openAddDrink()
         openType("Beer")
         app.typeCustomName(drinkName)
-        swipeDown(on: "Beer")
+        app.swipeSheetDown(on: "Beer")
         assertStays(on: "Beer")
 
         goBack(from: "Beer")
-        swipeDown(on: "Add Drink")
+        app.swipeSheetDown(on: "Add Drink")
         assertStays(on: "Add Drink")
 
         openType("Beer")
         app.clearCustomName(drinkName)
-        swipeDown(on: "Beer")
+        app.swipeSheetDown(on: "Beer")
         XCTAssertTrue(app.navigationBars["Beer"].waitForNonExistence(timeout: 5),
                       "Without changes the same swipe closes the sheet")
     }
@@ -115,14 +115,6 @@ final class UnsavedChangesUITests: XCTestCase {
         app.navigationBars[type].buttons["BackButton"].tapWhenHittable()
         XCTAssertTrue(app.navigationBars[type].waitForNonExistence(timeout: 5))
         XCTAssertTrue(listBar.waitForExistence(timeout: 5))
-    }
-
-    /// Drags the sheet by its bar, past the point where it would close.
-    private func swipeDown(on bar: String) {
-        let start = app.navigationBars[bar].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0))
-            .withOffset(CGVector(dx: 0, dy: 20))
-        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 600)),
-                    withVelocity: .fast, thenHoldForDuration: 0)
     }
 
     private func assertStays(on bar: String) {

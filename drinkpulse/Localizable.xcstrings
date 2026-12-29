@@ -105,6 +105,17 @@
         }
       }
     },
+    "addDrink.addNamed %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add “%@”…"
+          }
+        }
+      }
+    },
     "addDrink.amount" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -145,6 +156,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "From your history"
+          }
+        }
+      }
+    },
+    "addDrink.logAs %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log “%@” as"
           }
         }
       }
@@ -310,6 +332,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add Drink"
+          }
+        }
+      }
+    },
+    "addDrink.typeChoice.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drink Type"
           }
         }
       }

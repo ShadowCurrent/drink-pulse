@@ -1,10 +1,15 @@
 import Foundation
 
-/// What Add Drink step 1 pushes: a preset with its defaults, or a past drink from Recent (D0047-4)
-/// or from the history search.
+/// What the Add Drink sheet pushes.
 enum AddDrinkRoute: Hashable {
+    /// Step 2 for a type with its defaults.
     case preset(DrinkCategory)
+    /// Step 2 for a past drink from Recent (D0047-4) or from the history search.
     case recent(RecentDrink)
+    /// Step 2 for a type, with the searched phrase as the name.
+    case searchedName(DrinkCategory, name: String)
+    /// The types to log the searched phrase as.
+    case typeChoice(name: String)
 }
 
 /// The serving, strength and name a past drink pre-fills on step 2. Count, date, notes and

@@ -13,6 +13,20 @@ extension XCUIApplication {
         navigationBars["Add Drink"].buttons.element(boundBy: 0)
     }
 
+    /// Types into the search field of step 1.
+    func searchDrinks(for text: String) {
+        let field = searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "Step 1 should offer a search field")
+        field.tap()
+        field.typeText(text)
+    }
+
+    /// Deletes the phrase character by character: the field's clear button has a system label.
+    func clearDrinkSearch(_ text: String) {
+        searchDrinks(for: String(repeating: XCUIKeyboardKey.delete.rawValue, count: text.count))
+        XCTAssertNotEqual(searchFields.firstMatch.value as? String, text)
+    }
+
     /// Waits up to `timeout` for the sheet grabber: a button horizontally centred in the window
     /// (within 2 pt) whose centre lies above `bar`'s top edge (probe: grabber 151,58 100x24;
     /// bar top 78). A bounded condition wait: `XCTWaiter` re-evaluates the predicate until it

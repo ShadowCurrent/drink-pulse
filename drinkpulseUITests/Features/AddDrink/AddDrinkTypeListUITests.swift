@@ -43,23 +43,36 @@ final class AddDrinkTypeListUITests: XCTestCase {
     func test_search_cog_showsBrandyAndCognac_only() throws {
         launch()
         openAddDrink()
-        search(for: "cog")
+        app.searchDrinks(for: "cog")
         XCTAssertTrue(app.buttons["Brandy & Cognac"].waitForExistence(timeout: 5),
                       "Searching 'cog' should find the Brandy & Cognac row")
         XCTAssertFalse(app.buttons["addDrink.type.beer"].exists,
                        "Searching 'cog' should hide Beer")
     }
 
-    func test_search_noMatch_showsSearchEmptyState() throws {
+    func test_search_noMatch_offersAllTypes() throws {
         launch()
         openAddDrink()
-        search(for: "zzz")
+        app.searchDrinks(for: "zzz")
+        XCTAssertTrue(sectionHeader("logAs").waitForExistence(timeout: 5),
+                      "A phrase without a match can be logged as any type")
+        XCTAssertTrue(app.buttons["addDrink.type.beer"].exists)
+
+        // The list is lazy, so the rows are collected page by page.
+        let expected = [
+            "beer", "cider", "wine", "champagne", "fortifiedWine", "vodka", "whiskey", "tequila",
+            "brandy", "spirits", "liqueur", "shot", "cocktail", "alcopop", "hotDrink", "custom",
+        ].map { "addDrink.type.\($0)" }
         let typeRows = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "addDrink.type."))
-        XCTAssertTrue(typeRows.firstMatch.waitForNonExistence(timeout: 5),
-                      "No drink type should match 'zzz'")
-        XCTAssertTrue(app.descendants(matching: .any)["addDrink.searchEmpty"].exists,
-                      "The search empty state should be shown")
+        var listed: [String] = []
+        for _ in 0..<6 where listed.count < expected.count {
+            for id in typeRows.allElementsBoundByIndex.map(\.identifier) where !listed.contains(id) {
+                listed.append(id)
+            }
+            app.swipeUp()
+        }
+        XCTAssertEqual(listed, expected, "All types in the order of the normal list")
     }
 
     func test_searchField_isVisible_withoutASwipe() throws {
@@ -75,7 +88,7 @@ final class AddDrinkTypeListUITests: XCTestCase {
     func test_search_tys_listsPastDrinks_newestFirst() throws {
         launch(extraArguments: ["-dp_uitest_dataset", "historysearch"])
         openAddDrink()
-        search(for: "tys")
+        app.searchDrinks(for: "tys")
         XCTAssertTrue(sectionHeader("history").waitForExistence(timeout: 5),
                       "Matching past drinks should be listed")
         let expected = [
@@ -89,27 +102,27 @@ final class AddDrinkTypeListUITests: XCTestCase {
             }
         }
         XCTAssertFalse(sectionHeader("recent").exists, "Recent is hidden while searching")
-        XCTAssertFalse(app.descendants(matching: .any)["addDrink.searchEmpty"].exists,
+        XCTAssertFalse(sectionHeader("logAs").exists,
                        "A history match is a result, also when no type matches")
     }
 
     /// Spelled-out umlauts match (SearchTextMatcher). No type matches "koest", so this also pins
-    /// that the no-results overlay stays away while the history has a match.
-    func test_search_spelledOutUmlaut_listsPastDrink_withoutEmptyState() throws {
+    /// that the type choice stays away while the history has a match.
+    func test_search_spelledOutUmlaut_listsPastDrink_withoutTheTypeChoice() throws {
         launch(extraArguments: ["-dp_uitest_dataset", "historysearch"])
         openAddDrink()
-        search(for: "koest")
+        app.searchDrinks(for: "koest")
         let row = historyRows.matching(NSPredicate(format: "label CONTAINS %@", "Köstritzer")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5), "'koest' should list the past Köstritzer")
         XCTAssertEqual(historyRows.count, 1, "Only Köstritzer should match 'koest'")
-        XCTAssertFalse(app.descendants(matching: .any)["addDrink.searchEmpty"].exists,
-                       "A history match is a result: no empty state")
+        XCTAssertFalse(sectionHeader("logAs").exists,
+                       "A history match is a result: no type choice")
     }
 
     func test_historyRow_opensStep2_withNameServingAndStrength() throws {
         launch(extraArguments: ["-dp_uitest_dataset", "historysearch"])
         openAddDrink()
-        search(for: "tys")
+        app.searchDrinks(for: "tys")
         let row = historyRows.matching(NSPredicate(format: "label CONTAINS %@", "5.1%")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5), "Tyskie 5.1% should be listed")
         row.tap()
@@ -126,7 +139,7 @@ final class AddDrinkTypeListUITests: XCTestCase {
     func test_historyRow_showsTheFullStrength_andPreselectsIt() throws {
         launch(extraArguments: ["-dp_uitest_dataset", "historysearch"])
         openAddDrink()
-        search(for: "pils")
+        app.searchDrinks(for: "pils")
         let row = historyRows.matching(NSPredicate(format: "label CONTAINS %@", "5.25%")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5), "Pils should be listed with its full 5.25%")
         row.tap()
@@ -205,13 +218,6 @@ final class AddDrinkTypeListUITests: XCTestCase {
         row.tap()
         XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5),
                       "\(title) step 2 should appear")
-    }
-
-    private func search(for text: String) {
-        let field = app.searchFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "Step 1 should offer a search field")
-        field.tap()
-        field.typeText(text)
     }
 
     private func typeCustomName(_ text: String) {

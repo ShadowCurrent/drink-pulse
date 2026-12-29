@@ -24,6 +24,14 @@ extension XCUIApplication {
         XCTAssertNotEqual(customNameField.value as? String, name)
     }
 
+    /// Drags the sheet by its bar, past the point where it would close.
+    func swipeSheetDown(on bar: String) {
+        let start = navigationBars[bar].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0))
+            .withOffset(CGVector(dx: 0, dy: 20))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 600)),
+                    withVelocity: .fast, thenHoldForDuration: 0)
+    }
+
     func cancelDiscardByTappingOutside() {
         coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.62)).tap()
         XCTAssertTrue(discardChangesButton.waitForNonExistence(timeout: 5), "A tap outside cancels")

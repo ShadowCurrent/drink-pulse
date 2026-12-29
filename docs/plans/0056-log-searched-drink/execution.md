@@ -68,3 +68,49 @@ Append-only. Never edit or delete previous entries.
 - iPhone 18 Pro simulator, iOS 27.3: 139 passed, 0 failed (`AddDrinkDraftSearchedNameTests`, `DrinkFormStartTests`, `AddDrinkDraftTests`,
   `AddDrinkDraftLowAlcoholTests`, `DrinkFormValuesTests`, `DrinkServingOptionsTests`); `UnsavedChangesUITests` alone: 5 passed; 0 build warnings.
 - Line coverage: `AddDrinkDraft`, `DrinkFormSource` and `DrinkFormValues+Start` 100 %.
+
+---
+
+## 2026-12-29 — Task 3: the search offers the phrase
+
+### Done
+- `AddDrinkSearchResults` is the list while searching: history rows, matching types, then the offer. One `@Query` feeds the rows and the offer. It
+  replaces `HistoryMatchesSection` and `HistoryNoMatchOverlay`; the "No Results" overlay is gone.
+- No match: `LogAsTypeSection` lists all 16 types under `Log “…” as`. Partial match: `AddSearchedNameRow` opens `DrinkTypeChoiceView` ("Drink Type")
+  with the same section. New routes: `.searchedName` and `.typeChoice`.
+- Autocorrection is off in the search field, because its text can become a drink's name.
+- The previews of `DrinkTypeListView` moved to `DrinkTypeListView+Previews.swift`, with new ones for no match, partial match, dark and AX5.
+
+### Decisions
+- `.autocorrectionDisabled()` sits after `searchable` and before `navigationDestination`, so that it does not reach step 2. Read with the debugger on
+  the simulator: the focused search field has `autocorrectionType` 1 (no), the Notes field on step 2 has 0 (default).
+- `DrinkTypeChoiceView` has `blocksSwipeToClose` as planned, but the swipe test also passes without it: the modifier on the list below still counts.
+  Step 2 has it in the same way.
+
+### Found
+- While the search is active, also after coming back from step 2, the system shows its own close button instead of the sheet's. The first tap ends
+  the search, the second closes the sheet. This is `searchable` behaviour and is not new. `test_closingAfterAnUntouchedPhrase_doesNotAsk` taps both.
+
+### Sources
+- Xcode documentation. It shows no version numbers for these APIs; they build for iOS 27.0 without availability or deprecation warnings.
+- `navigationDestination(for:destination:)`: not inside a lazy container such as `List`, so it stays outside. `NavigationLink(value:label:)` and
+  "Understanding the navigation stack": one destination per value type also serves links on a pushed screen, so the type choice needs none of its own.
+- `Section(content:header:)` and `Label`, as in the existing rows.
+- `Text(_:tableName:bundle:comment:)`: a string variable is shown without localization, so Markdown in the phrase stays literal.
+- `autocorrectionDisabled(_:)`: meant for proper names. The page does not mention `searchable`, hence the check on the simulator.
+- "Filtering and sorting persistent data", "Update a query dynamically": the query is rebuilt in the view's initializer, as before.
+
+### Deviations from plan
+- One UI test added: a swipe down on the type screen is blocked only with changes. Its swipe helper moved to `UnsavedChangesQueries.swift`, and the
+  search helper to `AddDrinkSheetQueries.swift`.
+- `test_search_spelledOutUmlaut_listsPastDrink_withoutEmptyState` is now `…_withoutTheTypeChoice`, because the empty state is gone.
+- The debugger was attached with `lldb` from the command line: Xcode MCP cannot attach to an app started with launch arguments.
+
+### Verification
+- Red: `AddDrinkTextTests` failed on empty texts; 5 of 7 tests in `AddDrinkSearchedNameUITests` and `test_search_noMatch_offersAllTypes` failed
+  because the offer did not exist. The exact match and blank search tests describe an absence and passed. They failed when the finished code offered
+  the row for every search.
+- iPhone 18 Pro simulator, iOS 27.3: 239 unit tests of `Features/AddDrink` passed. One run each: `AddDrinkSearchedNameUITests` 8,
+  `AddDrinkTypeListUITests` 10, `AddDrinkFlowUITests` 9, `UnsavedChangesUITests` 5, all passed. 0 build warnings.
+- Previews in light, dark and AX5: same rows, headers and margins as the normal list; long phrases wrap in the header and the row.
+- Not run: the accessibility audits.

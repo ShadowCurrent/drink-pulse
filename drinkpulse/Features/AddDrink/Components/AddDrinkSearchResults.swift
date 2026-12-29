@@ -1,10 +1,11 @@
 import SwiftUI
 import SwiftData
 
-/// The "From your history" rows for a non-empty Add Drink search.
-struct HistoryMatchesSection: View {
-    let query: String
-    let unitSystem: UnitSystem
+/// The content of the Add Drink list while searching: matching past drinks from the whole history,
+/// matching types, then the way to log the phrase itself when nothing is exactly the phrase.
+struct AddDrinkSearchResults: View {
+    private let query: String
+    private let unitSystem: UnitSystem
     private let filter: HistorySearchFilter
     @Query private var events: [ConsumptionEvent]
 
@@ -21,7 +22,29 @@ struct HistoryMatchesSection: View {
     }
 
     var body: some View {
-        let drinks = HistoryDrinkMatches.make(from: filter.apply(to: events))
+        // Rows and offer use the same events: the offer also knows the names beyond the listed rows.
+        let matches = filter.apply(to: events)
+        historySection(HistoryDrinkMatches.make(from: matches, query: query))
+        DrinkTypeSections(query: query) { preset in
+            NavigationLink(value: AddDrinkRoute.preset(preset.category)) {
+                DrinkTypeLabel(preset: preset, searchQuery: query)
+            }
+            .accessibilityIdentifier("addDrink.type.\(preset.category.rawValue)")
+        }
+        switch offer(for: matches) {
+        case .nothing: EmptyView()
+        case .addRow(let name): AddSearchedNameRow(name: name)
+        case .typeChoice(let name): LogAsTypeSection(name: name)
+        }
+    }
+
+    private func offer(for matches: [ConsumptionEvent]) -> AddDrinkSearchOffer {
+        let types = DrinkTypeGroup.allCases.flatMap { $0.presets(matching: query) }
+        return .make(query: query, matchingNames: matches.compactMap(\.customName) + types.map(\.name))
+    }
+
+    @ViewBuilder
+    private func historySection(_ drinks: [RecentDrink]) -> some View {
         if !drinks.isEmpty {
             Section {
                 ForEach(drinks) { drink in
@@ -39,29 +62,6 @@ struct HistoryMatchesSection: View {
     }
 }
 
-/// The no-results state, shown only when the history has no match either. The text match runs
-/// in memory (`HistorySearchFilter.apply(to:)`, each distinct name once), so the fetch takes every
-/// named event, not just one.
-struct HistoryNoMatchOverlay: View {
-    let query: String
-    private let filter: HistorySearchFilter
-    @Query private var events: [ConsumptionEvent]
-
-    init(query: String) {
-        self.query = query
-        let filter = HistorySearchFilter(text: query, scope: .named)
-        self.filter = filter
-        _events = Query(filter: filter.predicate)
-    }
-
-    var body: some View {
-        if filter.apply(to: events).isEmpty {
-            ContentUnavailableView.search(text: query)
-                .accessibilityIdentifier("addDrink.searchEmpty")
-        }
-    }
-}
-
 #Preview {
     let container = try! ModelContainer(
         for: ConsumptionEvent.self, DrinkTemplate.self, UserProfile.self,
@@ -70,7 +70,7 @@ struct HistoryNoMatchOverlay: View {
     container.mainContext.insert(ConsumptionEvent(
         volumeMl: 500, abv: 0.051, category: .beer, icon: "🍺", customName: "Tyskie"))
     return NavigationStack {
-        List { HistoryMatchesSection(query: "tys", unitSystem: .metric).brandRowBackground() }
+        List { AddDrinkSearchResults(query: "tys", unitSystem: .metric).brandRowBackground() }
             .brandListBackground()
     }
     .modelContainer(container)

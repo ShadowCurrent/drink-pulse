@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 
 /// Add Drink step 1 (plan 0047): Recent drinks, then the types in family sections. The
-/// search also lists matching past drinks from the whole history.
+/// search also lists matching past drinks from the whole history and offers to log its phrase as a
+/// new drink (plan 0056).
 struct DrinkTypeListView: View {
     let dismissSheet: DismissAction
 
@@ -24,9 +25,6 @@ struct DrinkTypeListView: View {
     private var unitSystem: UnitSystem { profiles.first.ifNotRemoved?.unitSystem ?? .metric }
     private var isSearching: Bool { !search.trimmingCharacters(in: .whitespaces).isEmpty }
     private var recent: [RecentDrink] { isSearching ? [] : RecentDrinks.make(from: recentEvents) }
-    private var hasNoMatch: Bool {
-        isSearching && DrinkTypeGroup.allCases.allSatisfy { $0.presets(matching: search).isEmpty }
-    }
 
     var body: some View {
         List {
@@ -46,21 +44,17 @@ struct DrinkTypeListView: View {
                     }
                 }
                 if isSearching {
-                    HistoryMatchesSection(query: search, unitSystem: unitSystem)
-                }
-                DrinkTypeSections(query: search) { preset in
-                    NavigationLink(value: AddDrinkRoute.preset(preset.category)) {
-                        DrinkTypeLabel(preset: preset, searchQuery: search)
+                    AddDrinkSearchResults(query: search, unitSystem: unitSystem)
+                } else {
+                    DrinkTypeSections(query: "") { preset in
+                        NavigationLink(value: AddDrinkRoute.preset(preset.category)) {
+                            DrinkTypeLabel(preset: preset)
+                        }
+                        .accessibilityIdentifier("addDrink.type.\(preset.category.rawValue)")
                     }
-                    .accessibilityIdentifier("addDrink.type.\(preset.category.rawValue)")
                 }
             }
             .brandRowBackground()
-        }
-        .overlay {
-            if hasNoMatch {
-                HistoryNoMatchOverlay(query: search)
-            }
         }
         .brandListBackground()
         .navigationTitle(String(localized: "addDrink.title"))
@@ -70,6 +64,9 @@ struct DrinkTypeListView: View {
             placement: .navigationBarDrawer(displayMode: .always),
             prompt: String(localized: "addDrink.searchPrompt")
         )
+        // The phrase can become a drink's name. Before `navigationDestination`, so that it does not
+        // reach the fields of step 2.
+        .autocorrectionDisabled()
         .navigationDestination(for: AddDrinkRoute.self) { route in
             switch route {
             case .preset(let category):
@@ -80,6 +77,11 @@ struct DrinkTypeListView: View {
                     source: .pastDrink(DrinkPrefill(drink)),
                     dismissSheet: dismissSheet
                 )
+            case .searchedName(let category, let name):
+                DrinkDetailInputView(
+                    preset: .preset(for: category), source: .searchedName(name), dismissSheet: dismissSheet)
+            case .typeChoice(let name):
+                DrinkTypeChoiceView(name: name)
             }
         }
         .toolbar {
@@ -100,47 +102,3 @@ struct DrinkTypeListView: View {
         }
     }
 }
-
-private struct ListPreviewHost: View {
-    @Environment(\.dismiss) private var dismiss
-    var search = ""
-
-    var body: some View {
-        NavigationStack { DrinkTypeListView(dismissSheet: dismiss, search: search) }
-    }
-}
-
-@MainActor private func previewContainer(withHistory: Bool) -> ModelContainer {
-    let container = try! ModelContainer(
-        for: ConsumptionEvent.self, DrinkTemplate.self, UserProfile.self,
-        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-    )
-    if withHistory {
-        container.mainContext.insert(ConsumptionEvent(
-            volumeMl: 660, abv: 0.055, category: .beer, icon: "🍺", customName: "Hazy IPA"))
-        container.mainContext.insert(ConsumptionEvent(
-            consumptionDate: .now.addingTimeInterval(-3600),
-            volumeMl: 175, abv: 0.13, category: .wine, icon: "🍷"))
-    }
-    return container
-}
-
-#Preview("Light") { ListPreviewHost().modelContainer(previewContainer(withHistory: true)) }
-#Preview("Dark") {
-    ListPreviewHost().modelContainer(previewContainer(withHistory: true)).preferredColorScheme(.dark)
-}
-#Preview("AX5") {
-    ListPreviewHost().modelContainer(previewContainer(withHistory: true))
-        .dynamicTypeSize(.accessibility5)
-}
-#Preview("Search") {
-    ListPreviewHost(search: "w").modelContainer(previewContainer(withHistory: true))
-}
-#if DEBUG // The seed compiles in Debug only.
-#Preview("History Search") {
-    let container = previewContainer(withHistory: false)
-    UITestSeed.seedHistorySearch(into: container.mainContext)
-    return ListPreviewHost(search: "tys").modelContainer(container)
-}
-#endif
-#Preview("No Recent") { ListPreviewHost().modelContainer(previewContainer(withHistory: false)) }
