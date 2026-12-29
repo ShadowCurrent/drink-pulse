@@ -20,7 +20,6 @@ final class AddDrinkSearchedNameUITests: XCTestCase {
         app.searchDrinks(for: phrase)
         XCTAssertTrue(logAsHeader.waitForExistence(timeout: 5), "All types are offered for the phrase")
         XCTAssertEqual(logAsHeader.label, "Log “\(phrase)” as")
-        XCTAssertFalse(app.descendants(matching: .any)["addDrink.searchEmpty"].exists)
 
         openType("beer", title: "Beer")
         XCTAssertEqual(customName, phrase)

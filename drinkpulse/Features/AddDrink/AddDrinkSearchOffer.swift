@@ -14,7 +14,8 @@ enum AddDrinkSearchOffer: Equatable {
         let name = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return .nothing }
         guard !matchingNames.isEmpty else { return .typeChoice(name: name) }
-        let isKnown = matchingNames.contains {
+        // A set, so a name with many events is compared once.
+        let isKnown = Set(matchingNames).contains {
             SearchTextMatcher.isWholeMatch($0.trimmingCharacters(in: .whitespacesAndNewlines), query: name)
         }
         return isKnown ? .nothing : .addRow(name: name)

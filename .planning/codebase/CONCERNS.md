@@ -170,7 +170,7 @@ None of these is measured on a device.
 
 **Name search runs in memory on every keystroke [Confirmed]:**
 - Problem: Add Drink fetches all named drinks and matches them in memory. Edit Drink loads every named drink for its suggestions.
-- Files: `drinkpulse/Features/AddDrink/Components/AddDrinkSearchResults.swift:13-24`, `:26-29`; `drinkpulse/Features/History/HistorySearchResultsQueryView.swift:36-62`; `drinkpulse/Features/History/Components/CustomNameSuggestionSection.swift:7-16`
+- Files: `drinkpulse/Features/AddDrink/Components/AddDrinkSearchResults.swift:12-22`, `:26-27`, `:41-44`; `drinkpulse/Features/History/HistorySearchResultsQueryView.swift:36-62`; `drinkpulse/Features/History/Components/CustomNameSuggestionSection.swift:7-16`
 - Improvement path: Measure on an iPhone with a large history. If it stutters, cache the folded names.
 
 **Chart data is recomputed while scrubbing [Confirmed]:**

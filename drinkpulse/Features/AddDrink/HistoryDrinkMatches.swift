@@ -12,7 +12,7 @@ enum HistoryDrinkMatches {
     /// `events` must be sorted newest first; rows keep that order, but names that are exactly `query`
     /// come before the others, so the limit cannot hide them. The volume is the most frequent one
     /// among the row's events, the most recently used one on a tie.
-    static func make(from events: [ConsumptionEvent], query: String = "", limit: Int = 10) -> [RecentDrink] {
+    static func make(from events: [ConsumptionEvent], query: String, limit: Int = 10) -> [RecentDrink] {
         var order: [Key] = []
         var groups: [Key: [ConsumptionEvent]] = [:]
         for event in events {

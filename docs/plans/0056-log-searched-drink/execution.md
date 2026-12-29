@@ -154,3 +154,27 @@ Append-only. Never edit or delete previous entries.
   98.1 % (the fallback that cannot be reached); the views of Task 3 96 to 100 %.
 - Clean Debug build of the app and the tests with `xcodebuild`, because Xcode MCP has no clean build: no compiler warnings, only the
   `appintentsmetadataprocessor` notice of Xcode. No Swift file has more than 300 lines.
+
+---
+
+## 2026-12-29 — Fixes after the final review
+
+### Done
+- `AddDrinkSearchOffer.make` compares each distinct name once and stops at the first exact one. Before, it compared the name of every matching event on
+  each keystroke; the review measured 17 to 25 ms for 3000 events in Debug, against 0.2 to 0.6 ms over distinct names. Same results, so no new test. The
+  change was not measured again.
+- `HistoryDrinkMatches.make` has no default for `query` any more: a caller that forgot it would silently lose "exact names first". The older tests pass
+  an empty query.
+- Two UI test assertions that could never fail are gone: the absence of `addDrink.searchEmpty`, an identifier that no view sets, and the element type
+  of the Add row, which is already looked up among the buttons.
+- Docs: `README.md` says that an exact type name also hides the offer, `architecture.md` that the names of types and of past drinks both count, and
+  `CONCERNS.md` has the current lines of `AddDrinkSearchResults.swift`.
+
+### Deviations from plan
+- None.
+
+### Verification
+- iPhone 18 Pro simulator, iOS 27.3: 138 unit test results in seven classes passed. One run each: `AddDrinkSearchedNameUITests` 8,
+  `AddDrinkTypeListUITests` 10, `AddDrinkSearchedNameAuditUITests` 11, all passed.
+- Incremental build of the app and the tests with Xcode MCP, which compiled the changed files: the build log has no warning entries, only the
+  `appintentsmetadataprocessor` notice of Xcode in the raw text.

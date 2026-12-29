@@ -433,7 +433,8 @@ fails; quick 261205-fjy)
   call the matcher, so `HistorySearchFilter.predicate` narrows by scope only (a text query fetches
   named events) and `HistorySearchFilter.apply(to:)` matches the text in memory.
 - Log a drink under a searched name (plan 0056): `AddDrinkSearchOffer.make` decides from the trimmed phrase and
-  all matching names what comes after the results. Nothing matches: `LogAsTypeSection`, all types under "Log “…” as".
+  all matching names, of types and of past drinks, what comes after the results. Nothing matches:
+  `LogAsTypeSection`, all types under "Log “…” as".
   Something matches, but nothing exactly: `AddSearchedNameRow`, "Add “…”…", which pushes `DrinkTypeChoiceView`
   with the same section. An exact match or a blank search: no offer. Exact means that the whole name is the phrase
   by the rules of the name search (`SearchTextMatcher.isWholeMatch`: "zywiec" is "Żywiec", "Weis" is not "Weiß"). One

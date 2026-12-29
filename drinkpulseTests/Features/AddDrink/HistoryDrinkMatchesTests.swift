@@ -30,7 +30,7 @@ struct HistoryDrinkMatchesTests {
             event(" Tyskie", daysAgo: 1),
             event("tyskie ", daysAgo: 2),
             event("TYSKIE\n", daysAgo: 3),
-        ])
+        ], query: "")
         #expect(drinks.map(\.customName) == ["Tyskie"])
     }
 
@@ -38,7 +38,7 @@ struct HistoryDrinkMatchesTests {
         let drinks = HistoryDrinkMatches.make(from: [
             event("Tyskie", 500, 0.051, daysAgo: 1),
             event("Tyskie", 500, 0.050, daysAgo: 2),
-        ])
+        ], query: "")
         #expect(drinks.map(\.abv) == [0.051, 0.050])
     }
 
@@ -46,7 +46,7 @@ struct HistoryDrinkMatchesTests {
         let drinks = HistoryDrinkMatches.make(from: [
             event("Tyskie", 500, 0.0525, daysAgo: 1),
             event("Tyskie", 500, 0.053, daysAgo: 2),
-        ])
+        ], query: "")
         #expect(drinks.map(\.abv) == [0.0525, 0.053])
     }
 
@@ -54,7 +54,7 @@ struct HistoryDrinkMatchesTests {
         let drinks = HistoryDrinkMatches.make(from: [
             event("Tyskie", 500, 0.0525, daysAgo: 1),
             event("Tyskie", 500, 0.0525.nextUp, daysAgo: 2),
-        ])
+        ], query: "")
         #expect(drinks.map(\.abv) == [0.0525])
     }
 
@@ -62,7 +62,7 @@ struct HistoryDrinkMatchesTests {
         let drinks = HistoryDrinkMatches.make(from: [
             event("House", category: .cider, daysAgo: 1),
             event("House", category: .beer, daysAgo: 2),
-        ])
+        ], query: "")
         #expect(drinks.map(\.category) == [.cider, .beer])
         #expect(drinks.map(\.icon) == [DrinkTypePreset.cider.icon, DrinkTypePreset.beer.icon])
     }
@@ -72,7 +72,7 @@ struct HistoryDrinkMatchesTests {
             event("Tyskie", quantity: 1, notes: "pub", price: 12, daysAgo: 1),
             event("Tyskie", quantity: 4, notes: "home", price: 5, daysAgo: 2),
             event("Tyskie", daysAgo: 3),
-        ])
+        ], query: "")
         #expect(drinks.count == 1)
     }
 
@@ -83,7 +83,7 @@ struct HistoryDrinkMatchesTests {
             event("Tyskie", 330, daysAgo: 1),
             event("Tyskie", 500, daysAgo: 2),
             event("Tyskie", 500, daysAgo: 3),
-        ])
+        ], query: "")
         #expect(drinks.map(\.volumeMl) == [500])
     }
 
@@ -92,7 +92,7 @@ struct HistoryDrinkMatchesTests {
             event("Tyskie", 330, quantity: 6, daysAgo: 1),
             event("Tyskie", 500, daysAgo: 2),
             event("Tyskie", 500, daysAgo: 3),
-        ])
+        ], query: "")
         #expect(drinks.map(\.volumeMl) == [500])
     }
 
@@ -103,7 +103,7 @@ struct HistoryDrinkMatchesTests {
             event("Tyskie", 500, daysAgo: 3),
             event("Tyskie", 330, daysAgo: 4),
             event("Tyskie", 500, daysAgo: 5),
-        ])
+        ], query: "")
         #expect(drinks.map(\.volumeMl) == [330])
     }
 
@@ -116,13 +116,13 @@ struct HistoryDrinkMatchesTests {
             event("C", daysAgo: 3),
             event("A", daysAgo: 4),
             event("A", daysAgo: 5),
-        ])
+        ], query: "")
         #expect(drinks.map(\.customName) == ["B", "A", "C"])
     }
 
     @Test func test_make_defaultLimit_keepsTheTenNewest() {
         let events = (1...12).map { event("Beer \($0)", daysAgo: Double($0)) }
-        let drinks = HistoryDrinkMatches.make(from: events)
+        let drinks = HistoryDrinkMatches.make(from: events, query: "")
         #expect(drinks.map(\.customName) == (1...10).map { "Beer \($0)" })
     }
 
@@ -132,7 +132,7 @@ struct HistoryDrinkMatchesTests {
             event("B", daysAgo: 2),
             event("A", 500, daysAgo: 3),
             event("A", 500, daysAgo: 4),
-        ], limit: 1)
+        ], query: "", limit: 1)
         #expect(drinks.map(\.customName) == ["A"])
         #expect(drinks.map(\.volumeMl) == [500])
     }
@@ -180,11 +180,11 @@ struct HistoryDrinkMatchesTests {
             event("", daysAgo: 2),
             event(" \n", daysAgo: 3),
             event("Tyskie", daysAgo: 4),
-        ])
+        ], query: "")
         #expect(drinks.map(\.customName) == ["Tyskie"])
     }
 
     @Test func test_make_noEvents_isEmpty() {
-        #expect(HistoryDrinkMatches.make(from: []).isEmpty)
+        #expect(HistoryDrinkMatches.make(from: [], query: "").isEmpty)
     }
 }

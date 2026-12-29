@@ -102,7 +102,6 @@ final class AddDrinkSearchedNameAuditUITests: XCTestCase {
         guard openAddDrink(contentSizeCategory: nil) else { return }
         app.searchDrinks(for: "Tysk")
         guard scrollToAddRow() else { return }
-        XCTAssertEqual(addRow.elementType, .button)
         XCTAssertEqual(addRow.label, "Add “Tysk”…", "The row is read as its text, without the plus sign")
     }
 
