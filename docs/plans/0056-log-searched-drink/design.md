@@ -1,6 +1,6 @@
 # Log a drink under a searched name — design
 
-**Status**: waiting for the owner's approval. The approaches (1A, 2A) and rules 1 to 4 were approved in chat on 2026-12-29.
+**Status**: approved by the owner in chat on 2026-12-29, together with the approaches (1A, 2A) and rules 1 to 4.
 
 ## Why
 
