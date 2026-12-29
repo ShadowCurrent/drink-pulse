@@ -190,3 +190,12 @@ Append-only. Never edit or delete previous entries.
 - Last run on `216fe59d`, iPhone 18 Pro simulator, iOS 27.3: 289 unit test results in 16 classes and `AddDrinkSearchedNameUITests` (8) passed, no
   warnings in the build log.
 - Full suite: not run, proposed to the owner; the choice is not made yet.
+
+---
+
+## 2026-12-29 — Test decision and follow-up fixes
+
+- The owner chose all unit tests plus the UI classes of the changed area instead of the full suite. 2128 unit test results,
+  `UnsavedChangesUITests` (8), `LowAlcoholUITests` (3) and `AddDrinkSearchedNameUITests` (8) passed.
+- The open points of the retrospective are fixed outside this plan: the Release build, and values picked on a type that were lost after an edit
+  on a past drink. Details in `docs/DEVLOG.md`.

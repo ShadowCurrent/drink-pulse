@@ -33,10 +33,17 @@ final class AddDrinkDraft {
 
     /// The user's own values; `nil` for a field the user did not change.
     private struct Picks {
-        struct NamePick {
-            /// What the form started from on which the name was typed.
+        struct Sourced<Value> {
+            /// What the form started from on which the user picked the value.
             let source: DrinkFormSource
-            let name: String
+            let value: Value
+        }
+
+        struct Strength {
+            let abv: Double
+            /// What a second tap on a "Low or No Alcohol" capsule brings back. It belongs to the
+            /// strength and ends with it.
+            let lastNormalABV: Double?
         }
 
         struct DatePick {
@@ -46,11 +53,11 @@ final class AddDrinkDraft {
             let start: Date
         }
 
-        var volumeMl: Double?
-        var abv: Double?
-        var lastNormalABV: Double?
+        /// The newest last, at most one for all types and phrases and one per entry.
+        var volumes: [Sourced<Double>] = []
+        var strengths: [Sourced<Strength>] = []
         /// The newest last, at most one for all types, one per phrase and one per entry.
-        var names: [NamePick] = []
+        var names: [Sourced<String>] = []
         var count: Int?
         var date: DatePick?
         var notes: String?
@@ -68,8 +75,8 @@ final class AddDrinkDraft {
         guard let visit else { return false }
         guard visit.values.isUnchanged(from: visit.baseline) else { return true }
         let picks = foldedPicks()
-        return picks.volumeMl != nil || picks.abv != nil
-            || picks.names.contains { RecentDrinks.trimmedName($0.name) != nil }
+        return !picks.volumes.isEmpty || !picks.strengths.isEmpty
+            || picks.names.contains { RecentDrinks.trimmedName($0.value) != nil }
     }
 
     /// Starts a visit with the form's own starting values and returns the values to show.
@@ -107,15 +114,15 @@ final class AddDrinkDraft {
         values.priceText = picks.priceText ?? start.priceText
         values.currency = picks.currency ?? start.currency
         if source.prefill == nil {
-            values.volumeMl = picks.volumeMl ?? start.volumeMl
-            values.abv = picks.abv ?? start.abv
-            values.lastNormalABV = picks.lastNormalABV
+            values.volumeMl = picks.volumes.last?.value ?? start.volumeMl
+            values.abv = picks.strengths.last?.value.abv ?? start.abv
+            values.lastNormalABV = picks.strengths.last?.value.lastNormalABV
         }
         switch source {
         case .type:
-            values.customName = picks.names.last?.name ?? start.customName
+            values.customName = picks.names.last?.value ?? start.customName
         case .searchedName:
-            values.customName = picks.names.last { $0.source == source }?.name ?? start.customName
+            values.customName = picks.names.last { $0.source == source }?.value ?? start.customName
         case .pastDrink:
             break
         }
@@ -135,17 +142,12 @@ final class AddDrinkDraft {
         ) {
             if value != opened { picks[keyPath: pick] = isBaseline ? nil : value }
         }
-        func isBaselineStrength(_ abv: Double) -> Bool {
-            AlcoholStrength.comparisonKey(abv) == AlcoholStrength.comparisonKey(baseline.abv)
-        }
 
-        fold(\.volumeMl, values.volumeMl, opened: opened.volumeMl,
-             isBaseline: values.volumeMl == baseline.volumeMl)
-        fold(\.abv, values.abv, opened: opened.abv, isBaseline: isBaselineStrength(values.abv))
-        fold(\.lastNormalABV, values.lastNormalABV, opened: opened.lastNormalABV,
-             isBaseline: isBaselineStrength(values.lastNormalABV ?? baseline.abv))
-        // The remembered strength belongs to a strength pick and ends with it.
-        if picks.abv == nil { picks.lastNormalABV = nil }
+        if values.volumeMl != opened.volumeMl {
+            Self.replaceServing(
+                &picks.volumes, of: visit.source, with: values.volumeMl == baseline.volumeMl ? nil : values.volumeMl)
+        }
+        Self.foldStrength(of: visit, into: &picks)
         if values.savedName != opened.savedName { Self.foldName(of: visit, into: &picks) }
         fold(\.count, values.count, opened: opened.count, isBaseline: values.count == baseline.count)
         fold(\.notes, values.notes, opened: opened.notes, isBaseline: values.notes == baseline.notes)
@@ -160,6 +162,32 @@ final class AddDrinkDraft {
         return picks
     }
 
+    private static func foldStrength(of visit: Visit, into picks: inout Picks) {
+        let (values, opened, baseline) = (visit.values, visit.opened, visit.baseline)
+        func isBaseline(_ abv: Double) -> Bool {
+            AlcoholStrength.comparisonKey(abv) == AlcoholStrength.comparisonKey(baseline.abv)
+        }
+        let isPutBack = isBaseline(values.abv)
+        // A strength turned away and back is no change, but it leaves a new remembered one behind.
+        let isRememberedChanged = values.lastNormalABV != opened.lastNormalABV
+        guard values.abv != opened.abv || (isRememberedChanged && !isPutBack) else { return }
+        // The form's own strength is not the user's, so other types bring back theirs instead.
+        let isOwn = isRememberedChanged && values.lastNormalABV.map(isBaseline) == true
+        replaceServing(
+            &picks.strengths, of: visit.source,
+            with: isPutBack ? nil : .init(abv: values.abv, lastNormalABV: isOwn ? nil : values.lastNormalABV))
+    }
+
+    /// Replaces the volume or strength pick of a form; `nil` when it was put back. Types and
+    /// phrases show the newest pick, also one from an entry, so a change there replaces all. An
+    /// entry does not show the others, so they stay.
+    private static func replaceServing<Value>(
+        _ picks: inout [Picks.Sourced<Value>], of source: DrinkFormSource, with value: Value?
+    ) {
+        picks.removeAll { source.prefill == nil || $0.source == source }
+        if let value { picks.append(.init(source: source, value: value)) }
+    }
+
     /// Replaces the name pick of the visit's form. Call only when the name to save has changed: a
     /// space more or less is no change.
     private static func foldName(of visit: Visit, into picks: inout Picks) {
@@ -170,13 +198,13 @@ final class AddDrinkDraft {
             picks.names.removeAll { $0.source == .type || $0.source.prefill != nil }
             // A cleared name is kept as an empty one, so that an older correction does not show up
             // on the next type.
-            picks.names.append(.init(source: .type, name: isBaseline ? "" : visit.values.customName))
+            picks.names.append(.init(source: .type, value: isBaseline ? "" : visit.values.customName))
         case .searchedName, .pastDrink:
             // The names of other forms are not shown here, so they stay.
             picks.names.removeAll { $0.source == visit.source }
             // A cleared name is no name, so other types show the phrase or the name typed before.
             if !isBaseline, visit.values.savedName != nil {
-                picks.names.append(.init(source: visit.source, name: visit.values.customName))
+                picks.names.append(.init(source: visit.source, value: visit.values.customName))
             }
         }
     }

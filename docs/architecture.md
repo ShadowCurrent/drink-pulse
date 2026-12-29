@@ -461,8 +461,10 @@ fails; quick 261205-fjy)
   the newest, and a name changed there replaces those of the types and rows. A row's name put back, cleared or given only a space leaves
   the names typed elsewhere. The form of a searched name shows the phrase, or the name the user corrected it to for that phrase; a name typed
   elsewhere stays in the draft and still asks. An untouched phrase is no change: it does not follow to a plain type, and the sheet
-  closes without a question. Known gap: volume and strength have one pick each for all forms, so one picked on a type is lost without
-  a question when it is changed on a row and put back there on the next visit.
+  closes without a question.
+- Volume and strength in the draft: at most one pick each for all types and searched names and one per row, newest last. A type or
+  searched name shows the newest, and a change there replaces all. One put back on a row brings back the pick from before. The strength
+  that a second tap on a "Low or No Alcohol" capsule restores belongs to its strength pick.
 - Guards: with changes, Add's close button (`DrinkTypeListView`) and Edit's Back button (`UnsavedEditGuard`) show an anchored
   `confirmationDialog` with the one action "Discard Changes"; a tap outside cancels. The swipe down (`blocksSwipeToClose`,
   `interactiveDismissDisabled`) and the swipes back (`navigationBarBackButtonHidden`) are blocked without a question. The HIG

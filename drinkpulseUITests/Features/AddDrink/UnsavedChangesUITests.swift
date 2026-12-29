@@ -95,6 +95,29 @@ final class UnsavedChangesUITests: XCTestCase {
         XCTAssertEqual(app.textFields["Custom Name"].value as? String, drinkName)
     }
 
+    /// The same for the volume and the strength; the seeded beer has 500 ml and 5 %.
+    func test_addDrink_changedServingOfARecentRowPutBack_bringsBackThePickedServing() throws {
+        openAddDrink()
+        openType("Beer")
+        pickServing("Can · 330 ml", "6.5%")
+        goBack(from: "Beer")
+
+        openRecentRow()
+        pickServing("Big can · 440 ml", "5.5%")
+        goBack(from: "Beer")
+        openRecentRow()
+        pickServing("Bottle · 500 ml", "5.0%")
+        goBack(from: "Beer")
+
+        app.addDrinkCancelButton.tapWhenHittable()
+        XCTAssertTrue(app.discardChangesButton.waitForExistence(timeout: 5), "The serving picked for Beer is not lost")
+        app.cancelDiscardByTappingOutside()
+
+        openType("Beer")
+        XCTAssertEqual(volumeWheel.value as? String, "Can · 330 ml")
+        XCTAssertEqual(strengthWheel.value as? String, "6.5%")
+    }
+
     // MARK: - Swipe down
 
     func test_addDrink_swipeDown_isBlockedOnlyWithChanges() throws {
@@ -142,6 +165,17 @@ final class UnsavedChangesUITests: XCTestCase {
         app.buttons[type].tapWhenHittable()
         XCTAssertTrue(app.navigationBars[type].waitForExistence(timeout: 5))
         XCTAssertTrue(app.textFields["Custom Name"].waitForExistence(timeout: 5))
+    }
+
+    private var volumeWheel: XCUIElement { app.pickerWheels.element(boundBy: 0) }
+    private var strengthWheel: XCUIElement { app.pickerWheels.element(boundBy: 1) }
+
+    private func pickServing(_ volume: String, _ strength: String) {
+        XCTAssertTrue(strengthWheel.waitForExistence(timeout: 5))
+        volumeWheel.adjust(toPickerWheelValue: volume)
+        strengthWheel.adjust(toPickerWheelValue: strength)
+        XCTAssertEqual(volumeWheel.value as? String, volume)
+        XCTAssertEqual(strengthWheel.value as? String, strength)
     }
 
     /// Opens the seeded beer, which has no name.

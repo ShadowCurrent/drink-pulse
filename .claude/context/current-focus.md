@@ -8,10 +8,8 @@ The Add Drink search offers its phrase as the name of a new drink: all types whe
 but nothing exactly. The final review is done and its findings are fixed. Rules in `docs/architecture.md`, log in
 `docs/plans/0056-log-searched-drink/execution.md`. Local commits, not pushed.
 
-- The full suite was not run; recommended, owner decides.
-- Fixed after the plan: a name typed on a type is no longer lost when the user then edits the name of a past drink.
-- Open, older than this plan: a volume or strength picked on a type is still lost without a question when the user changes it on a past
-  drink and puts it back there on the next visit (owner decides).
+- Full suite: the owner chose unit tests plus the UI classes of the changed area (2026-12-29); all 2128 unit test results passed.
+- Fixed after the plan: a name, volume or strength picked on a type is no longer lost when the user then edits that of a past drink.
 - Fixed after the plan: the Release build, broken since `b6bae987` (2026-12-23), compiles again.
 
 ## Plan 0055 completed: drinks keep their time zone (2026-12-25)

@@ -61,6 +61,36 @@ struct AddDrinkDraftLowAlcoholTests {
         #expect(values.abv == 0.13)
     }
 
+    /// The wheel remembers the strength it left, also when the user turns it back in one visit.
+    @Test(arguments: [false, true])
+    func test_anEntrysStrengthPutBack_keepsTheUsersOwnStrength(onTheNextVisit: Bool) {
+        let entry = DrinkPrefill(volumeMl: 440, abv: 0.053, customName: "Tyskie")
+        draft.visit(.beer) {
+            $0.lastNormalABV = $0.abv
+            $0.abv = 0.065
+            tapZero(&$0)
+        }
+        draft.visit(.beer, entry: entry) {
+            $0.lastNormalABV = $0.abv
+            $0.abv = 0.09
+            if !onTheNextVisit { $0.lastNormalABV = 0.09; $0.abv = 0.053 }
+        }
+        if onTheNextVisit {
+            draft.visit(.beer, entry: entry) { $0.lastNormalABV = 0.09; $0.abv = 0.053 }
+        }
+        var values = draft.visit(.wine)
+        #expect(values.abv == 0)
+        tapZero(&values)
+        #expect(values.abv == 0.065)
+    }
+
+    /// 12.5 % is the default of Wine, so there the remembered strength looks like no pick.
+    @Test func test_anotherLowStrength_keepsTheRememberedStrength() {
+        draft.visit(.beer) { $0.lastNormalABV = 0.125; $0.abv = 0 }
+        draft.visit(.wine) { $0.abv = 0.005 }
+        #expect(draft.visit(.beer).lastNormalABV == 0.125)
+    }
+
     /// Putting the strength back ends the pick, and the remembered strength with it.
     @Test func test_afterTheStrengthIsPutBack_nothingIsRemembered() {
         draft.visit(.beer) {

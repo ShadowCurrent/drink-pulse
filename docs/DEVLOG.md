@@ -8079,3 +8079,22 @@ classes, `UnsavedChangesUITests` (7) and `AddDrinkSearchedNameUITests` (8) passe
 
 **Open:** Volume and strength have a similar gap: one picked on a type is lost without a question when it is changed on a past drink and put back there on the
 next visit (confirmed for the strength; the volume uses the same code). Not changed, the owner decides. The full suite was not run.
+
+## 2026-12-29 19:54 — A volume or strength picked on a type is no longer lost on a past drink
+
+**What changed and why:** The gap left open in the previous entry. In the open Add Drink sheet, a volume or strength picked on a type disappeared without a
+question when the user changed it on a past drink and put it back there on the next visit, because `AddDrinkDraft` kept one pick of each for all forms. Now types
+and searched names share one pick, and each past drink has its own.
+
+**Also fixed:** The strength that a second tap on a "Low or No Alcohol" capsule restores was kept apart from the strength it belongs to. Turning the
+strength of a past drink away and back overwrote it, so a beer at 0 % came back at the past drink's passing strength. Both are now one pick.
+
+**Decisions:**
+- A type or searched name still shows the newest pick, and a change there replaces all, as before.
+- Rejected: a separate pick per searched name, as for names. A volume or strength is meant to follow to another searched name (plan 0056).
+
+**Verification:** Test first: six new draft tests, both cases of the capsule test and the new UI test failed before the fix. On the final code, iPhone 18 Pro
+simulator, iOS 27.3: all unit tests (2128 results), `UnsavedChangesUITests` (8), `LowAlcoholUITests` (3) and `AddDrinkSearchedNameUITests` (8) passed. `AddDrinkDraft`
+has 100 % line coverage; no compiler warnings. The tests ran with `xcodebuild`, because Xcode MCP cannot run a whole test target. No Apple API changed.
+
+**Full suite:** The owner chose the unit tests plus the UI classes of the changed area.
