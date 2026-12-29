@@ -59,4 +59,4 @@ Next number: **0057**
 | [0053](0053-your-drinks/) | Your Drinks: Insights card and screen with drink statistics computed from the log; Guideline Comparison on the weekly limit with six guidelines | completed | large | 2026-12-18 |
 | [0054](0054-alcohol-free-drinks/) | Alcohol-free drinks: strength from 0 %, "Low or No Alcohol" capsules in Add / Edit Drink, marker in History, no Apple Health sample at 0 %, sentence and card in Your Drinks | completed | medium | 2026-12-19 |
 | [0055](0055-drink-time-zone/) | Drinks keep their time zone: screens follow a zone change; each drink stays on the day and time of the zone it was logged in (`SchemaV6`); a drink dated tomorrow in Insights and History | completed | large | 2026-12-25 |
-| [0056](0056-log-searched-drink/) | Add Drink step 1: log a drink under a searched name that does not exist yet (type section on no match, “Add” row on a partial match) | in-progress | medium | 2026-12-29 |
+| [0056](0056-log-searched-drink/) | Add Drink step 1: log a drink under a searched name that does not exist yet (type section on no match, “Add” row on a partial match) | completed | medium | 2026-12-29 |

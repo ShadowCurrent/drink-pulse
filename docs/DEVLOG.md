@@ -8035,3 +8035,15 @@ exemption; each new test failed on views broken on purpose. Clean Debug build of
 - Not part of this plan, not fixed: the Release build fails since `b6bae987` (2026-12-23), because `DashboardView+Previews.swift` uses preview samples that
   exist only in Debug.
 - The final review of the plan is next.
+
+## 2026-12-29 11:09 — Plan 0056 completed
+
+**What changed and why:** The final review of "Log a drink under a searched name" found nothing critical or important. Its small findings are fixed: the
+search compares each distinct name once per keystroke instead of once per event, two UI test assertions that could never fail are gone, and three docs are
+more exact.
+
+**Verification:** 289 unit test results in 16 classes and `AddDrinkSearchedNameUITests` (8) passed on the final code (iPhone 18 Pro simulator, iOS 27.3), no build
+warnings. `AddDrinkTypeListUITests` (10) and `AddDrinkSearchedNameAuditUITests` (11) passed with the same code before.
+
+**Open:** The full suite was not run and is recommended, because `Domain/` and more than three test classes changed (owner decides). The lost name on a past drink and
+the failing Release build from the previous entry are still open.

@@ -178,3 +178,15 @@ Append-only. Never edit or delete previous entries.
   `AddDrinkTypeListUITests` 10, `AddDrinkSearchedNameAuditUITests` 11, all passed.
 - Incremental build of the app and the tests with Xcode MCP, which compiled the changed files: the build log has no warning entries, only the
   `appintentsmetadataprocessor` notice of Xcode in the raw text.
+
+---
+
+## 2026-12-29 — Plan completed
+
+### Done
+- The review of the fixes confirmed all seven and found nothing new. `retrospective.md` is written.
+
+### Verification
+- Last run on `216fe59d`, iPhone 18 Pro simulator, iOS 27.3: 289 unit test results in 16 classes and `AddDrinkSearchedNameUITests` (8) passed, no
+  warnings in the build log.
+- Full suite: not run, proposed to the owner; the choice is not made yet.
