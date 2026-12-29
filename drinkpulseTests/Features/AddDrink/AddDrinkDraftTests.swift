@@ -3,7 +3,8 @@ import Testing
 @testable import drinkpulse
 
 /// What the open Add Drink sheet remembers between visits to step 2. The strength memory of the
-/// "Low or No Alcohol" capsules is covered in `AddDrinkDraftLowAlcoholTests`.
+/// "Low or No Alcohol" capsules is covered in `AddDrinkDraftLowAlcoholTests`, a searched name in
+/// `AddDrinkDraftSearchedNameTests`.
 @MainActor
 struct AddDrinkDraftTests {
 
@@ -184,6 +185,13 @@ struct AddDrinkDraftTests {
         #expect(!draft.hasChanges)
     }
 
+    @Test func test_anEntrysNamePutBackOnTheNextVisit_isNoPick() {
+        draft.visit(.beer, entry: entry) { $0.customName = "Hazy" }
+        draft.visit(.beer, entry: entry) { $0.customName = "Tyskie" }
+        #expect(!draft.hasChanges)
+        #expect(draft.visit(.wine).customName.isEmpty)
+    }
+
     /// A blank name is what a plain type starts with, so it is not worth a question there.
     @Test func test_anEntrysNameClearedByTheUser_isNoChangeOnAType() {
         draft.visit(.beer, entry: entry) { $0.customName = "" }
@@ -214,7 +222,8 @@ enum DraftVisit {
     static let noon = Date(timeIntervalSinceReferenceDate: 800_020_800)
 
     static func start(
-        _ category: DrinkCategory, entry: DrinkPrefill? = nil, at seconds: TimeInterval = 0
+        _ category: DrinkCategory, entry: DrinkPrefill? = nil, phrase: String? = nil,
+        at seconds: TimeInterval = 0
     ) -> DrinkFormValues {
         let preset = DrinkTypePreset.preset(for: category)
         return DrinkFormValues(
@@ -222,20 +231,24 @@ enum DraftVisit {
             volumeMl: entry?.volumeMl ?? preset.defaultVolumeMl,
             abv: entry?.abv ?? preset.defaultABV,
             lastNormalABV: nil, count: 1, date: noon.addingTimeInterval(seconds),
-            customName: entry?.customName ?? "", notes: "", priceText: "", currency: nil,
+            customName: phrase ?? entry?.customName ?? "", notes: "", priceText: "", currency: nil,
             profileCurrency: "EUR"
         )
     }
 }
 
 extension AddDrinkDraft {
+    /// Opens a past drink (`entry`), a type for a searched name (`phrase`) or a type from the list.
     /// Returns the values the form shows when the user leaves it.
     @discardableResult
     func visit(
-        _ category: DrinkCategory, entry: DrinkPrefill? = nil, at seconds: TimeInterval = 0,
+        _ category: DrinkCategory, entry: DrinkPrefill? = nil, phrase: String? = nil,
+        at seconds: TimeInterval = 0,
         change: (inout DrinkFormValues) -> Void = { _ in }
     ) -> DrinkFormValues {
-        var values = open(DraftVisit.start(category, entry: entry, at: seconds), prefill: entry)
+        let source: DrinkFormSource = entry.map { .pastDrink($0) } ?? phrase.map { .searchedName($0) } ?? .type
+        var values = open(
+            DraftVisit.start(category, entry: entry, phrase: phrase, at: seconds), source: source)
         change(&values)
         update(values)
         return values

@@ -32,3 +32,39 @@ Append-only. Never edit or delete previous entries.
   `CustomNameSuggestionFilterTests`, `AttributedStringSearchMatchTests`); 0 build warnings.
 - Line coverage: `SearchTextMatcher` and `AddDrinkSearchOffer` 100 %, `HistoryDrinkMatches` 98.1 % (the missing line is an older fallback that
   cannot be reached).
+
+---
+
+## 2026-12-29 — Task 2: where a form starts from, and the draft
+
+### Done
+- `DrinkFormSource`: a type, a type for a searched name, or a past drink. It replaces the optional `prefill` of `DrinkDetailInputView` and of
+  `AddDrinkDraft.open`. `DrinkFormValues.start` builds the starting values that `openForm()` built before.
+- `AddDrinkDraft` keeps its name picks in a list, newest last: at most one per searched phrase and one for all forms without a phrase. A type shows
+  the newest, a searched name only the one typed for its phrase, a past drink none.
+- No screen opens a form for a searched name yet: `DrinkTypeListView` passes `.type` and `.pastDrink`, so the app behaves as before.
+
+### Decisions
+- A list instead of two fields (newest pick, corrections per phrase). When a correction is put back or cleared on the phrase's form, the name typed
+  before the search is still there for a type. With one field for the newest pick it would be lost without a question.
+- A correction cleared on a plain type stays away from the next types, but its phrase keeps it, so closing still asks.
+- A name cleared on a phrase's form is no pick at all. The same type with the same phrase still shows the empty name, because that form comes back
+  from the visit and not from the picks.
+
+### Sources
+- No Apple API change: only the standard library, and `State(initialValue:)` as before.
+
+### Deviations from plan
+- Tests added beyond the plan: a correction put back, or a name cleared, leaves the name typed before; a correction cleared or replaced on a plain
+  type; a cleared correction is forgotten; the remembered strength follows to a searched name; a past drink's name put back on the next visit; a type
+  and an unnamed past drink start without a name.
+
+### Verification
+- Red on skeletons: with a searched name treated as a plain type and empty starting values, 24 of 42 results failed; with it treated as a past drink,
+  9 of 27 failed, among them the tests for following fields that had passed on the first skeleton. All failures were on values.
+- Five draft tests passed on both skeletons. Each of them failed when its rule was broken in the finished code: an untouched or restored phrase
+  counted as a pick, the same form not recognised, or a type ignoring corrections. The two tests for a start without a name and the one for a past
+  drink's name put back describe behaviour that did not change; they were only seen passing.
+- iPhone 18 Pro simulator, iOS 27.3: 139 passed, 0 failed (`AddDrinkDraftSearchedNameTests`, `DrinkFormStartTests`, `AddDrinkDraftTests`,
+  `AddDrinkDraftLowAlcoholTests`, `DrinkFormValuesTests`, `DrinkServingOptionsTests`); `UnsavedChangesUITests` alone: 5 passed; 0 build warnings.
+- Line coverage: `AddDrinkDraft`, `DrinkFormSource` and `DrinkFormValues+Start` 100 %.

@@ -5,13 +5,17 @@ import Observation
 /// closes, so going back from step 2 to the list loses nothing.
 ///
 /// A visit is one opened form. The fields the user changed become `picks`:
-/// - The same type or the same entry (a Recent or history row) again shows the last visit as it was.
+/// - The same type, the same type with the same searched name, or the same entry (a Recent or
+///   history row) again shows the last visit as it was.
 /// - Another type takes its own defaults plus every pick.
+/// - A type for a searched name does the same, but shows the searched phrase or the name the user
+///   corrected that phrase to. A name typed anywhere else stays in the draft and is not shown.
 /// - Another entry wins with its volume, strength and name; the other picks stay.
 ///
 /// An entry wins only on its own form. Beer at 12 %, then an entry, then Beer shows 12 % again,
 /// and a strength changed on the entry is the newest pick and follows to other types. That is why
-/// an untouched entry form can still have changes: a pick it does not show would be lost.
+/// an untouched entry form can still have changes: a pick it does not show would be lost. The same
+/// holds for a name on the form of a searched phrase.
 @Observable @MainActor
 final class AddDrinkDraft {
     private struct Visit {
@@ -19,16 +23,22 @@ final class AddDrinkDraft {
         let baseline: DrinkFormValues
         /// What the form showed first: the starting values with the picks in them.
         let opened: DrinkFormValues
-        let prefill: DrinkPrefill?
+        let source: DrinkFormSource
         var values: DrinkFormValues
 
-        func isSameSource(_ category: DrinkCategory, _ prefill: DrinkPrefill?) -> Bool {
-            baseline.category == category && self.prefill == prefill
+        func isSameForm(_ category: DrinkCategory, _ source: DrinkFormSource) -> Bool {
+            baseline.category == category && self.source == source
         }
     }
 
     /// The user's own values; `nil` for a field the user did not change.
     private struct Picks {
+        struct NamePick {
+            /// The searched phrase of the form the name was typed on; `nil` for a type or an entry.
+            let phrase: String?
+            let name: String
+        }
+
         struct DatePick {
             let date: Date
             /// The starting date of the form the date was picked on. Putting it back is no change,
@@ -39,7 +49,8 @@ final class AddDrinkDraft {
         var volumeMl: Double?
         var abv: Double?
         var lastNormalABV: Double?
-        var customName: String?
+        /// The newest last, at most one per phrase and one for all forms without a phrase.
+        var names: [NamePick] = []
         var count: Int?
         var date: DatePick?
         var notes: String?
@@ -57,21 +68,22 @@ final class AddDrinkDraft {
         guard let visit else { return false }
         guard visit.values.isUnchanged(from: visit.baseline) else { return true }
         let picks = foldedPicks()
-        return picks.volumeMl != nil || picks.abv != nil || RecentDrinks.trimmedName(picks.customName) != nil
+        return picks.volumeMl != nil || picks.abv != nil
+            || picks.names.contains { RecentDrinks.trimmedName($0.name) != nil }
     }
 
     /// Starts a visit with the form's own starting values and returns the values to show.
-    func open(_ start: DrinkFormValues, prefill: DrinkPrefill?) -> DrinkFormValues {
+    func open(_ start: DrinkFormValues, source: DrinkFormSource) -> DrinkFormValues {
         picks = foldedPicks()
         let values: DrinkFormValues
-        if let visit, visit.isSameSource(start.category, prefill) {
+        if let visit, visit.isSameForm(start.category, source) {
             values = Self.values(of: visit, startingFrom: start)
         } else {
-            values = applyPicks(to: start, isPlainType: prefill == nil)
+            values = applyPicks(to: start, source: source)
         }
         var baseline = start
         if let date = picks.date { baseline.date = date.start }
-        visit = Visit(baseline: baseline, opened: values, prefill: prefill, values: values)
+        visit = Visit(baseline: baseline, opened: values, source: source, values: values)
         return values
     }
 
@@ -87,18 +99,25 @@ final class AddDrinkDraft {
         return values
     }
 
-    private func applyPicks(to start: DrinkFormValues, isPlainType: Bool) -> DrinkFormValues {
+    private func applyPicks(to start: DrinkFormValues, source: DrinkFormSource) -> DrinkFormValues {
         var values = start
         values.count = picks.count ?? start.count
         values.date = picks.date?.date ?? start.date
         values.notes = picks.notes ?? start.notes
         values.priceText = picks.priceText ?? start.priceText
         values.currency = picks.currency ?? start.currency
-        if isPlainType {
+        if source.prefill == nil {
             values.volumeMl = picks.volumeMl ?? start.volumeMl
             values.abv = picks.abv ?? start.abv
             values.lastNormalABV = picks.lastNormalABV
-            values.customName = picks.customName ?? start.customName
+        }
+        switch source {
+        case .type:
+            values.customName = picks.names.last?.name ?? start.customName
+        case .searchedName(let phrase):
+            values.customName = picks.names.last { $0.phrase == phrase }?.name ?? start.customName
+        case .pastDrink:
+            break
         }
         return values
     }
@@ -127,8 +146,7 @@ final class AddDrinkDraft {
              isBaseline: isBaselineStrength(values.lastNormalABV ?? baseline.abv))
         // The remembered strength belongs to a strength pick and ends with it.
         if picks.abv == nil { picks.lastNormalABV = nil }
-        fold(\.customName, values.customName, opened: opened.customName,
-             isBaseline: values.savedName == baseline.savedName)
+        if values.customName != opened.customName { Self.foldName(of: visit, into: &picks) }
         fold(\.count, values.count, opened: opened.count, isBaseline: values.count == baseline.count)
         fold(\.notes, values.notes, opened: opened.notes, isBaseline: values.notes == baseline.notes)
         fold(\.priceText, values.priceText, opened: opened.priceText,
@@ -140,5 +158,27 @@ final class AddDrinkDraft {
                 ? nil : .init(date: values.date, start: baseline.date)
         }
         return picks
+    }
+
+    /// Replaces the name pick of the visit's phrase, or the one of all forms without a phrase.
+    private static func foldName(of visit: Visit, into picks: inout Picks) {
+        let name = visit.values.customName
+        let isBaseline = visit.values.savedName == visit.baseline.savedName
+        switch visit.source {
+        case .type:
+            picks.names.removeAll { $0.phrase == nil }
+            // A cleared name is kept as an empty one, so that an older correction does not show up
+            // on the next type.
+            picks.names.append(.init(phrase: nil, name: isBaseline ? "" : name))
+        case .searchedName(let phrase):
+            picks.names.removeAll { $0.phrase == phrase }
+            // A cleared name is no name for the phrase, so other types show the phrase again.
+            if !isBaseline, visit.values.savedName != nil {
+                picks.names.append(.init(phrase: phrase, name: name))
+            }
+        case .pastDrink:
+            picks.names.removeAll { $0.phrase == nil }
+            if !isBaseline { picks.names.append(.init(phrase: nil, name: name)) }
+        }
     }
 }

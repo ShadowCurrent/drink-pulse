@@ -73,11 +73,11 @@ struct DrinkTypeListView: View {
         .navigationDestination(for: AddDrinkRoute.self) { route in
             switch route {
             case .preset(let category):
-                DrinkDetailInputView(preset: .preset(for: category), dismissSheet: dismissSheet)
+                DrinkDetailInputView(preset: .preset(for: category), source: .type, dismissSheet: dismissSheet)
             case .recent(let drink):
                 DrinkDetailInputView(
                     preset: .preset(for: drink.category),
-                    prefill: DrinkPrefill(drink),
+                    source: .pastDrink(DrinkPrefill(drink)),
                     dismissSheet: dismissSheet
                 )
             }

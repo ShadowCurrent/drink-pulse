@@ -32,6 +32,18 @@ struct AddDrinkDraftLowAlcoholTests {
         #expect(values.abv == 0.065)
     }
 
+    @Test func test_theUsersOwnStrength_comesBackOnASearchedName() {
+        draft.visit(.beer) {
+            $0.lastNormalABV = $0.abv
+            $0.abv = 0.065
+            tapZero(&$0)
+        }
+        var values = draft.visit(.wine, phrase: "Żywiec")
+        #expect(values.abv == 0)
+        tapZero(&values)
+        #expect(values.abv == 0.065)
+    }
+
     @Test func test_theDefaultOfTheFirstType_doesNotFollowToAnotherType() {
         draft.visit(.beer, change: tapZero)
         var values = draft.visit(.wine)

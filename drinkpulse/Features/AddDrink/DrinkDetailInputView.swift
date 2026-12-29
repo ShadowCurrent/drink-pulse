@@ -1,11 +1,12 @@
 import SwiftUI
 import SwiftData
 
-/// Add Drink step 2: serving, name, time, notes and price for one preset, optionally pre-filled
-/// from a past drink: a Recent row (plan 0047, D0047-4) or a history match.
+/// Add Drink step 2: serving, name, time, notes and price for one preset. It starts from the type
+/// alone, from a searched name, or from a past drink: a Recent row (plan 0047, D0047-4) or a
+/// history match.
 struct DrinkDetailInputView: View {
     let preset: DrinkTypePreset
-    let prefill: DrinkPrefill?
+    let source: DrinkFormSource
     let dismissSheet: DismissAction
 
     @Environment(\.modelContext) var modelContext
@@ -38,28 +39,29 @@ struct DrinkDetailInputView: View {
     /// sizes); the form is filled only on the first appearance, so that never overwrites a choice.
     @State private var didAppear = false
 
-    init(preset: DrinkTypePreset, prefill: DrinkPrefill? = nil, dismissSheet: DismissAction) {
+    init(preset: DrinkTypePreset, source: DrinkFormSource = .type, dismissSheet: DismissAction) {
         self.preset = preset
-        self.prefill = prefill
+        self.source = source
         self.dismissSheet = dismissSheet
-        _volumeMl = State(initialValue: prefill?.volumeMl ?? preset.defaultVolumeMl)
+        _volumeMl = State(initialValue: source.prefill?.volumeMl ?? preset.defaultVolumeMl)
         // The profile is not loaded yet, so this is the default 0.5 % grid; `onAppear` applies
         // the user's precision.
         _abvValue = State(initialValue: DrinkServingOptions.startingStrength(
-            prefill: prefill?.abv, for: preset, stepPermille: 5))
+            prefill: source.prefill?.abv, for: preset, stepPermille: 5))
         _abvValues = State(initialValue: DrinkServingOptions.abvValues(
-            for: preset, stepPermille: 5, keeping: prefill?.abv))
-        _customNameText = State(initialValue: prefill?.customName ?? "")
+            for: preset, stepPermille: 5, keeping: source.prefill?.abv))
+        _customNameText = State(initialValue: source.startingName)
     }
 
     var abvStepPermille: Int { profiles.first.ifNotRemoved?.abvStepPermille ?? 5 }
     var unitSystem: UnitSystem { profiles.first.ifNotRemoved?.unitSystem ?? .metric }
 
     var volumeOptions: [DrinkTypePreset.VolumeOption] {
-        DrinkServingOptions.volumeOptions(for: preset, in: unitSystem, keeping: prefill?.volumeMl ?? openedVolumeMl)
+        DrinkServingOptions.volumeOptions(
+            for: preset, in: unitSystem, keeping: source.prefill?.volumeMl ?? openedVolumeMl)
     }
 
-    var keptABV: Double? { prefill?.abv ?? openedABV }
+    var keptABV: Double? { source.prefill?.abv ?? openedABV }
 
     var selectedVolumeMl: Double { volumeMl }
     var selectedABV: Double { abvValue }
@@ -83,25 +85,20 @@ struct DrinkDetailInputView: View {
         )
     }
 
-    /// Fills the form on its first appearance: the defaults for the user's settings or the past
-    /// drink, with what the draft remembers.
+    /// Fills the form on its first appearance: the values of its source, with what the draft
+    /// remembers.
     private func openForm() {
-        let start = DrinkFormValues(
-            category: preset.category,
-            volumeMl: prefill?.volumeMl ?? preset.defaultVolumeMl(for: unitSystem),
-            abv: DrinkServingOptions.startingStrength(
-                prefill: prefill?.abv, for: preset, stepPermille: abvStepPermille),
-            lastNormalABV: nil, count: 1, date: .now,
-            customName: prefill?.customName ?? "", notes: "", priceText: "",
-            currency: nil, profileCurrency: profileCurrency
+        let start = DrinkFormValues.start(
+            preset: preset, source: source, unitSystem: unitSystem,
+            abvStepPermille: abvStepPermille, profileCurrency: profileCurrency, now: .now
         )
-        let values = draft?.open(start, prefill: prefill) ?? start
+        let values = draft?.open(start, source: source) ?? start
         openedVolumeMl = values.volumeMl
         openedABV = values.abv
         volumeMl = values.volumeMl
         abvValue = values.abv
         abvValues = DrinkServingOptions.abvValues(
-            for: preset, stepPermille: abvStepPermille, keeping: prefill?.abv ?? values.abv)
+            for: preset, stepPermille: abvStepPermille, keeping: source.prefill?.abv ?? values.abv)
         lowAlcohol = LowAlcoholToggle(lastNormalABV: values.lastNormalABV)
         count = values.count
         date = values.date
@@ -181,7 +178,7 @@ struct DrinkDetailInputView: View {
 }
 
 #Preview("Recent prefill · AX5") {
-    DetailPreviewHost(prefill: DrinkPrefill(volumeMl: 345, abv: 0.0537, customName: "House Red"))
+    DetailPreviewHost(source: .pastDrink(.init(volumeMl: 345, abv: 0.0537, customName: "House Red")))
         .dynamicTypeSize(.accessibility5)
         .modelContainer(
             for: [ConsumptionEvent.self, DrinkTemplate.self, UserProfile.self],
@@ -191,11 +188,11 @@ struct DrinkDetailInputView: View {
 
 private struct DetailPreviewHost: View {
     @Environment(\.dismiss) private var dismiss
-    var prefill: DrinkPrefill?
+    var source = DrinkFormSource.type
 
     var body: some View {
         NavigationStack {
-            DrinkDetailInputView(preset: .wine, prefill: prefill, dismissSheet: dismiss)
+            DrinkDetailInputView(preset: .wine, source: source, dismissSheet: dismiss)
         }
     }
 }
