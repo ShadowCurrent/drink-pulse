@@ -8047,3 +8047,17 @@ warnings. `AddDrinkTypeListUITests` (10) and `AddDrinkSearchedNameAuditUITests` 
 
 **Open:** The full suite was not run and is recommended, because `Domain/` and more than three test classes changed (owner decides). The lost name on a past drink and
 the failing Release build from the previous entry are still open.
+
+## 2026-12-29 14:40 — The Release build compiles again
+
+**What changed and why:** The Release build failed since `b6bae987` (2026-12-23). The "Recovered copy" previews in `DashboardView+Previews.swift` use samples that
+compile only in Debug, but the previews themselves were not limited to Debug. They are now inside `#if DEBUG`, like those in `RecoveredDataCard.swift` and
+`HistoryView+Previews.swift`. Nothing in the app itself changed.
+
+**Decision:** Rejected: compiling the samples in Release too, which would put preview data into the shipped app.
+
+**Verification:** The Release build failed before the change with errors only in this file. After it, clean Release builds for the simulator and for a device
+(unsigned) succeed without compiler warnings, which also covers plan 0056. `xcodebuild` was used because Xcode MCP cannot choose the configuration. The Debug
+build succeeds and the "Recovered copy" preview renders. No tests were run, because only previews changed.
+
+**Open:** Scoped tests build Debug only, so nothing notices a broken Release build before the next one is made. The full suite is still proposed for plan 0056.

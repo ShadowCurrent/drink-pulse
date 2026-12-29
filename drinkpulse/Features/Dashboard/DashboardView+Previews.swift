@@ -137,6 +137,7 @@ private struct OneBeerPreview: View {
 
 #Preview("No profile · AX5") { OneBeerPreview().dynamicTypeSize(.accessibility5) }
 
+#if DEBUG // The recovered samples compile in Debug only.
 /// A recovered copy waits for the user (REC-07): the card is first, the hero stays the focal point.
 @MainActor
 private func recovered(_ copies: [RecoveredCopyState]) -> some View {
@@ -152,6 +153,7 @@ private func recovered(_ copies: [RecoveredCopyState]) -> some View {
 #Preview("Several recovered copies") { recovered([.sample("a"), .sample("b"), .unreadableSample()]) }
 
 #Preview("Unreadable recovered copy") { recovered([.unreadableSample()]) }
+#endif
 
 /// First run (plan 0048, D0048-12 / D0048-13): Today starts hidden, as under the onboarding
 /// cover; "Reveal" plays the entrance (cards rise in order, the arc track draws).

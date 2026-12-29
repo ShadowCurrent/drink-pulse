@@ -11,8 +11,7 @@ but nothing exactly. The final review is done and its findings are fixed. Rules 
 - The full suite was not run; recommended, owner decides.
 - Open, older than this plan: a name typed on a type is lost without a question when the user then opens a past drink and only adds
   a space to its name, or changes it and puts it back on the next visit.
-- Open, found here: the Release build fails since `b6bae987` (2026-12-23), because `DashboardView+Previews.swift` uses preview samples that exist only
-  in Debug.
+- Fixed after the plan: the Release build, broken since `b6bae987` (2026-12-23), compiles again.
 
 ## Plan 0055 completed: drinks keep their time zone (2026-12-25)
 
