@@ -169,9 +169,9 @@ None of these is measured on a device.
 - Improvement path: Group the stored drinks by second once.
 
 **Name search runs in memory on every keystroke [Confirmed]:**
-- Problem: Add Drink fetches and matches the named drinks twice, for the rows and for the empty state. Edit Drink loads every named drink for its suggestions.
-- Files: `drinkpulse/Features/AddDrink/Components/HistoryMatchesSection.swift:9-24`, `:48-58`; `drinkpulse/Features/History/HistorySearchResultsQueryView.swift:36-62`; `drinkpulse/Features/History/Components/CustomNameSuggestionSection.swift:7-16`
-- Improvement path: Measure on an iPhone with a large history. If it stutters, cache the folded names and share one result.
+- Problem: Add Drink fetches all named drinks and matches them in memory. Edit Drink loads every named drink for its suggestions.
+- Files: `drinkpulse/Features/AddDrink/Components/AddDrinkSearchResults.swift:13-24`, `:26-29`; `drinkpulse/Features/History/HistorySearchResultsQueryView.swift:36-62`; `drinkpulse/Features/History/Components/CustomNameSuggestionSection.swift:7-16`
+- Improvement path: Measure on an iPhone with a large history. If it stutters, cache the folded names.
 
 **Chart data is recomputed while scrubbing [Confirmed]:**
 - Problem: `seriesData` is built again for each lookup. For Year and All Time it walks every day of the range.

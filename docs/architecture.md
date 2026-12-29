@@ -407,19 +407,21 @@ fails; quick 261205-fjy)
   (`HistoryDestination`: `.editEvent(EditEventRoute)` for a row, `.typeList` for Edit's type list).
   The tab bar hides while any screen is pushed (see Shell, `TabBarVisibility`).
   Value-based `NavigationLink(value:)` + `.navigationDestination(for:)` is used by the AddDrink
-  flow (`AddDrinkRoute`: `.preset` / `.recent`, list → serving step).
+  flow (`AddDrinkRoute`: `.preset`, `.recent` and `.searchedName` open step 2, `.typeChoice` opens the
+  type choice of a searched name).
   Today and Settings use it for recovered copies (`RecoveredDataRoute`).
 - Add Drink (plan 0047): step 1 `DrinkTypeListView` is a `List` with Recent (newest 50 events,
   `RecentDrinks.make`, at most 3 distinct drinks, hidden while searching) and the four family
   sections of `DrinkTypeSections` (`DrinkTypeGroup`; one explicit `Section` per group, never a
   `ForEach` of sections), and a `Button(role: .cancel)`. The search field is always visible:
   `.searchable(.navigationBarDrawer(displayMode: .always))` with an inline title (with a large title
-  it opens collapsed on iOS 27.3). A search filters the types and adds "From your history"
-  (`HistoryMatchesSection`): past drinks whose own name matches, from the whole history
-  (`HistorySearchFilter`, scope `.named`). `HistoryDrinkMatches.make` groups them by category, trimmed
+  it opens collapsed on iOS 27.3), without autocorrection, because its text can become a drink's name.
+  While searching, `AddDrinkSearchResults` is the content of the list: "From your history", the matching
+  types, then the offer below. "From your history" lists past drinks whose own name matches, from the whole
+  history (`HistorySearchFilter`, scope `.named`). `HistoryDrinkMatches.make` groups them by category, trimmed
   name ignoring case, and exact strength; a row shows its most frequent volume (the most recently
-  used one on a tie); newest first, at most 10. `ContentUnavailableView.search` shows only when neither
-  the types nor the history match (`HistoryNoMatchOverlay`). In every search result row (types, "From your
+  used one on a tie). Rows named exactly like the phrase come first, then the others, each part newest
+  first, at most 10 in all. In every search result row (types, "From your
   history", History List search) the first match in the name is bold: `AttributedString(_:emphasizing:)`
   (`DesignSystem/`). Every name search (types, "From your history", History List search, the
   custom-name suggestions in Edit Drink) and the bold part use one match, `SearchTextMatcher`
@@ -429,11 +431,18 @@ fails; quick 261205-fjy)
   ("lomza" finds "Łomża"). The bold range maps back to the name's own spelling; a folded hit must
   start at a character's start ("e" does not match the "oe" of "ö"). A SwiftData predicate cannot
   call the matcher, so `HistorySearchFilter.predicate` narrows by scope only (a text query fetches
-  named events) and `HistorySearchFilter.apply(to:)` matches the text in memory. Step 2
-  `DrinkDetailInputView(preset:prefill:dismissSheet:)` takes an optional `DrinkPrefill` (volume,
-  strength, name) from a Recent or history row.
+  named events) and `HistorySearchFilter.apply(to:)` matches the text in memory.
+- Log a drink under a searched name (plan 0056): `AddDrinkSearchOffer.make` decides from the trimmed phrase and
+  all matching names what comes after the results. Nothing matches: `LogAsTypeSection`, all types under "Log “…” as".
+  Something matches, but nothing exactly: `AddSearchedNameRow`, "Add “…”…", which pushes `DrinkTypeChoiceView`
+  with the same section. An exact match or a blank search: no offer. Exact means that the whole name is the phrase
+  by the rules of the name search (`SearchTextMatcher.isWholeMatch`: "zywiec" is "Żywiec", "Weis" is not "Weiß"). One
+  `@Query` feeds the rows and the offer, so the offer also knows the names past the 10 listed rows.
+- Step 2 is `DrinkDetailInputView(preset:source:dismissSheet:)`. `DrinkFormSource` says what the form starts from:
+  `.type` (the type's defaults), `.searchedName` (the same defaults with the phrase as the name) or `.pastDrink` (volume,
+  strength and name of a Recent or history row, `DrinkPrefill`). `DrinkFormValues.start` builds the starting values.
 - Stored strength (owner decision 2026-12-18): the stored ABV is the truth and is never rounded; the
-  precision setting only decides which other values the wheels offer. On step 2 (with a prefill) and in
+  precision setting only decides which other values the wheels offer. On step 2 (from a past drink) and in
   Edit Drink the exact starting value is selected and stays an option until save or leave, also after
   another pick or a precision change (`DrinkServingOptions.abvValues(keeping:)`). `AlcoholStrength`
   (`Domain/`) is the only formatter (full value, at least one decimal, at most six, which drops
@@ -443,10 +452,15 @@ fails; quick 261205-fjy)
   price, the date by minute, the strength by `AlcoholStrength.comparisonKey`. A change that is put back is no change. Both forms
   save through the same `saved…` values, so the comparison and Save cannot drift apart.
 - Add Drink draft: `AddDrinkView` owns `AddDrinkDraft` (`@Observable`, in memory only) until the sheet closes; the list and step 2
-  read it from the environment. Going back to the list never asks and loses nothing. The same type or the same Recent / history row
-  again shows everything as it was; another type takes its own defaults plus every field the user changed; a row wins with its
-  volume, strength and name, but only on its own form: Beer at 12 %, then a row, then Beer shows 12 % again. While the draft
-  remembers any change, also one the open form does not show, the close button asks.
+  read it from the environment. Going back to the list never asks. The same type, the same type with the same searched name, or the
+  same Recent / history row again shows everything as it was; another type takes its own defaults plus every field the user changed;
+  a row wins with its volume, strength and name, but only on its own form: Beer at 12 %, then a row, then Beer shows 12 % again.
+  While the draft remembers any change, also one the open form does not show, the close button asks.
+- Names in the draft: at most one per searched phrase and one for all forms without a phrase, newest last. A plain type shows the
+  newest. The form of a searched name shows the phrase, or the name the user corrected it to for that phrase; a name typed
+  elsewhere stays in the draft and still asks. An untouched phrase is no change: it does not follow to a plain type, and the sheet
+  closes without a question. Known gap: a name typed on a type is lost without a question when a past drink is opened next and
+  its name only gets a space, or is changed and put back on the next visit.
 - Guards: with changes, Add's close button (`DrinkTypeListView`) and Edit's Back button (`UnsavedEditGuard`) show an anchored
   `confirmationDialog` with the one action "Discard Changes"; a tap outside cancels. The swipe down (`blocksSwipeToClose`,
   `interactiveDismissDisabled`) and the swipes back (`navigationBarBackButtonHidden`) are blocked without a question. The HIG

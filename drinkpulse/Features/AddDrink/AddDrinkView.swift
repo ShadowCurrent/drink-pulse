@@ -7,7 +7,7 @@ struct AddDrinkView: View {
 
     var body: some View {
         NavigationStack {
-            DrinkTypeListView(dismissSheet: dismissSheet)
+            DrinkTypeListView(dismissSheet: dismissSheet, search: UITestSeed.addDrinkSearch)
                 .blocksSwipeToClose(draft)
                 // Presented from RootShellView. With these modifiers on the NavigationStack, closing and
                 // quickly reopening the sheet sometimes lost the grabber (seen on a physical device).

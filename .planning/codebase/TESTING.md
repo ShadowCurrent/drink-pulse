@@ -241,6 +241,7 @@ With `-dp_uitest`:
 | `-dp_force_onboarding` | `YES` | Shows onboarding and seeds nothing |
 | `-dp_uitest_dataset` | see below | Chooses the seeded drinks. Default: one beer now. |
 | `-dp_uitest_unit` | `UnitSystem` raw value | Default metric |
+| `-dp_uitest_add_drink_search` | phrase | Add Drink opens with the phrase in its search field, without an active search |
 | `-dp_uitest_guideline` | `GuidelineChoice` raw value | Default WHO |
 | `-dp_uitest_no_profile` | `YES` | Drinks without a profile |
 | `-dp_uitest_delete_profile_midsession` | `YES` | Deletes the profile after the shell appears |
@@ -273,6 +274,7 @@ Most hooks check `UITestSeed.isActive`. `-dp_force_onboarding` and `-dp_uitest_p
 ### Accessibility audits
 
 - Per-screen classes (`<Screen>AccessibilityAuditUITests`, `<Screen>DynamicTypeUITests`) call `assertNoAuditIssues(...)` or `assertNoAuditIssuesWhileScrolling(...)` from `AccessibilityAuditSupport.swift`. The AX5 variants pass `AuditLaunch.ax5Category`.
+- While a SwiftUI `searchable` search is active, the audit reports nothing about the list (seen on iOS 27.3 in Add Drink, also without the keyboard), so the test passes whatever the rows look like. Audit such rows with `-dp_uitest_add_drink_search`.
 - Call `pinAppearance(_:)` for light and dark variants. It restores the simulator's setting.
 - Exemptions are narrow owner decisions with an ID, passed per call and recorded as warnings (`SettingsAuditExemptions.swift`, `OnboardingAuditExemptions.swift`, `HistoryAuditSystemControls.swift`, `AccessibilityAuditBarControls.swift`). Do not add one without the owner.
 - `AccessibilityAuditUITests` (all screens) is skipped unless `DP_RUN_A11Y_AUDIT=1` is set.

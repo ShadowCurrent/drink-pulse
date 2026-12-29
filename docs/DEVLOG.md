@@ -8000,3 +8000,38 @@ Not solved: when the titles have a different number of lines (the alcohol-free p
 `DashboardTilePairHeightUITests` and `DashboardDynamicTypeUITests` (iPhone 18 Pro simulator, iOS 27.3). In the preview both values are on the same pixels.
 
 **Open:** Full suite not run; not recommended for this change (owner decides).
+
+## 2026-12-29 10:40 — Log a drink under a searched name (plan 0056)
+
+**What changed and why:** A search in Add Drink that did not find the drink was a dead end: clear it, pick a type, type the name again. Now the
+search offers its phrase as the name of a new drink. When nothing matches, all types are listed under `Log “…” as`. When something matches, but
+nothing exactly, an `Add “…”…` row opens a "Drink Type" screen with the same section. A type opens step 2 with the name filled in and its normal volume
+and strength. Exact matches come first in "From your history". No schema or calculation change. Rules in `docs/architecture.md`, details in
+`docs/plans/0056-log-searched-drink/`.
+
+**Key decisions:**
+- The type choice is a pushed screen. Rejected: expanding in place (the results jump, no clear way back) and a menu (16 items, poor at AX5).
+- An enum, `DrinkFormSource`, says what the form starts from. Rejected: a `searchedName` next to `prefill` (allows both at once) and optional fields
+  in `DrinkPrefill` (a name alone would count as a past drink).
+- A name belongs to its phrase: a new phrase wins over older names, a correction follows only with the same phrase, and an untouched phrase is no change.
+- "Exact" follows the name search, so "Bock" and "Böck" count as one name; the second one is typed by hand.
+- No autocorrection in the search field, because its text can become a name.
+- The accessibility audit reports nothing about the list while the search is active, not even text without contrast. The audits of the two search
+  states therefore open the sheet with the phrase already in the field (`-dp_uitest_add_drink_search`, Debug only). Rejected: audits during the real
+  search (they pass whatever the rows look like) and a new exemption (it would not help).
+
+**Sources:** Apple documentation in Xcode, no versions shown there; everything builds for iOS 27.0 without availability or deprecation warnings:
+`navigationDestination(for:destination:)`, "Understanding the navigation stack", `Section`, `autocorrectionDisabled(_:)`,
+`compare(_:options:range:locale:)`, `performAccessibilityAudit(for:_:)`, "Performing accessibility audits for your app".
+
+**Verification:** iPhone 18 Pro simulator, iOS 27.3. One run each, all passed: `AddDrinkSearchedNameAuditUITests` (11, new), `AddDrinkAccessibilityAuditUITests` (6),
+`AddDrinkDynamicTypeUITests` (2), `AddDrinkSearchedNameUITests` (8), and 175 unit test results of the feature. The audits needed no change of the views and no new
+exemption; each new test failed on views broken on purpose. Clean Debug build of the app and the tests without compiler warnings.
+
+**Open:**
+- The full test suite was not run; the owner decides.
+- Older than this plan, not fixed: a name typed on a type is lost without a question when the user then opens a past drink and only adds a space to its
+  name, or changes it and puts it back on the next visit.
+- Not part of this plan, not fixed: the Release build fails since `b6bae987` (2026-12-23), because `DashboardView+Previews.swift` uses preview samples that
+  exist only in Debug.
+- The final review of the plan is next.

@@ -2,6 +2,19 @@
 
 _Update this file at the end of every session._
 
+## Plan 0056 in progress: log a drink under a searched name (2026-12-29)
+
+The Add Drink search offers its phrase as the name of a new drink: all types when nothing matches, an "Add" row when something matches
+but nothing exactly. The implementation, its accessibility audits and the docs are done. Rules in `docs/architecture.md`, log in
+`docs/plans/0056-log-searched-drink/execution.md`. Local commits, not pushed.
+
+- **Next: the final review of the whole change**, then its fixes, `retrospective.md` and the plan status.
+- The full suite was not run (owner decides).
+- Open, older than this plan: a name typed on a type is lost without a question when the user then opens a past drink and only adds
+  a space to its name, or changes it and puts it back on the next visit.
+- Open, found here: the Release build fails since `b6bae987` (2026-12-23), because `DashboardView+Previews.swift` uses preview samples that exist only
+  in Debug.
+
 ## Plan 0055 completed: drinks keep their time zone (2026-12-25)
 
 Screens follow a change of the time zone, and each drink stays on the day and at the time of the zone it was logged in. The final review is done
