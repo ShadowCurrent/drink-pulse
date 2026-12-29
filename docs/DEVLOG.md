@@ -8061,3 +8061,21 @@ compile only in Debug, but the previews themselves were not limited to Debug. Th
 build succeeds and the "Recovered copy" preview renders. No tests were run, because only previews changed.
 
 **Open:** Scoped tests build Debug only, so nothing notices a broken Release build before the next one is made. The full suite is still proposed for plan 0056.
+
+## 2026-12-29 19:04 — A name typed on a type is no longer lost on a past drink
+
+**What changed and why:** In the open Add Drink sheet, a name typed on a type disappeared without a question when the user then opened a past drink and gave its
+name only a space, cleared it, or changed it and put it back on the next visit. Types and past drinks shared one place for a name in `AddDrinkDraft`, and a past
+drink emptied it before checking whether its own name had changed. Now each past drink has its own place, and a space more or less is no change of a name.
+
+**Decisions:**
+- A name pick remembers its `DrinkFormSource`. Rejected: only skipping the removal when the name equals the past drink's own; a changed name could then
+  never be put back.
+- A name cleared on a past drink is no name, as for a searched phrase, so a type shows the name typed before again.
+- A type still shows the newest name, and a name changed there replaces those of the types and past drinks, as before.
+
+**Verification:** iPhone 18 Pro simulator, iOS 27.3. Six new unit tests and both new UI tests failed before the fix. After it: 112 unit test results in six
+classes, `UnsavedChangesUITests` (7) and `AddDrinkSearchedNameUITests` (8) passed. `AddDrinkDraft` has 100 % line coverage; no build warnings. No Apple API changed.
+
+**Open:** Volume and strength have a similar gap: one picked on a type is lost without a question when it is changed on a past drink and put back there on the
+next visit (confirmed for the strength; the volume uses the same code). Not changed, the owner decides. The full suite was not run.

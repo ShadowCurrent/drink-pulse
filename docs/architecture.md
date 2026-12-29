@@ -457,11 +457,12 @@ fails; quick 261205-fjy)
   same Recent / history row again shows everything as it was; another type takes its own defaults plus every field the user changed;
   a row wins with its volume, strength and name, but only on its own form: Beer at 12 %, then a row, then Beer shows 12 % again.
   While the draft remembers any change, also one the open form does not show, the close button asks.
-- Names in the draft: at most one per searched phrase and one for all forms without a phrase, newest last. A plain type shows the
-  newest. The form of a searched name shows the phrase, or the name the user corrected it to for that phrase; a name typed
+- Names in the draft: at most one for all plain types, one per searched phrase and one per Recent / history row, newest last. A plain type shows
+  the newest, and a name changed there replaces those of the types and rows. A row's name put back, cleared or given only a space leaves
+  the names typed elsewhere. The form of a searched name shows the phrase, or the name the user corrected it to for that phrase; a name typed
   elsewhere stays in the draft and still asks. An untouched phrase is no change: it does not follow to a plain type, and the sheet
-  closes without a question. Known gap: a name typed on a type is lost without a question when a past drink is opened next and
-  its name only gets a space, or is changed and put back on the next visit.
+  closes without a question. Known gap: volume and strength have one pick each for all forms, so one picked on a type is lost without
+  a question when it is changed on a row and put back there on the next visit.
 - Guards: with changes, Add's close button (`DrinkTypeListView`) and Edit's Back button (`UnsavedEditGuard`) show an anchored
   `confirmationDialog` with the one action "Discard Changes"; a tap outside cancels. The swipe down (`blocksSwipeToClose`,
   `interactiveDismissDisabled`) and the swipes back (`navigationBarBackButtonHidden`) are blocked without a question. The HIG

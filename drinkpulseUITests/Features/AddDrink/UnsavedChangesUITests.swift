@@ -62,6 +62,39 @@ final class UnsavedChangesUITests: XCTestCase {
                       "The draft still remembers the name")
     }
 
+    /// A space is no new name for the Recent row, so the name typed for Beer has to stay.
+    func test_addDrink_closeAfterASpaceOnARecentRow_stillAsks() throws {
+        openAddDrink()
+        openType("Beer")
+        app.typeCustomName(drinkName)
+        goBack(from: "Beer")
+
+        openRecentRow()
+        app.textFields["Custom Name"].tap()
+        app.textFields["Custom Name"].typeText(" \n")
+        goBack(from: "Beer")
+
+        app.addDrinkCancelButton.tapWhenHittable()
+        XCTAssertTrue(app.discardChangesButton.waitForExistence(timeout: 5), "The name typed for Beer is not lost")
+    }
+
+    func test_addDrink_renamedRecentRowPutBack_bringsBackTheTypedName() throws {
+        openAddDrink()
+        openType("Beer")
+        app.typeCustomName(drinkName)
+        goBack(from: "Beer")
+
+        openRecentRow()
+        app.typeCustomName("Stout")
+        goBack(from: "Beer")
+        openRecentRow()
+        app.clearCustomName("Stout")
+        goBack(from: "Beer")
+
+        openType("Wine")
+        XCTAssertEqual(app.textFields["Custom Name"].value as? String, drinkName)
+    }
+
     // MARK: - Swipe down
 
     func test_addDrink_swipeDown_isBlockedOnlyWithChanges() throws {
@@ -108,6 +141,13 @@ final class UnsavedChangesUITests: XCTestCase {
     private func openType(_ type: String) {
         app.buttons[type].tapWhenHittable()
         XCTAssertTrue(app.navigationBars[type].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["Custom Name"].waitForExistence(timeout: 5))
+    }
+
+    /// Opens the seeded beer, which has no name.
+    private func openRecentRow() {
+        app.buttons["addDrink.recentRow"].firstMatch.tapWhenHittable()
+        XCTAssertTrue(app.navigationBars["Beer"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.textFields["Custom Name"].waitForExistence(timeout: 5))
     }
 

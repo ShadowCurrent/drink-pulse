@@ -34,8 +34,8 @@ final class AddDrinkDraft {
     /// The user's own values; `nil` for a field the user did not change.
     private struct Picks {
         struct NamePick {
-            /// The searched phrase of the form the name was typed on; `nil` for a type or an entry.
-            let phrase: String?
+            /// What the form started from on which the name was typed.
+            let source: DrinkFormSource
             let name: String
         }
 
@@ -49,7 +49,7 @@ final class AddDrinkDraft {
         var volumeMl: Double?
         var abv: Double?
         var lastNormalABV: Double?
-        /// The newest last, at most one per phrase and one for all forms without a phrase.
+        /// The newest last, at most one for all types, one per phrase and one per entry.
         var names: [NamePick] = []
         var count: Int?
         var date: DatePick?
@@ -114,8 +114,8 @@ final class AddDrinkDraft {
         switch source {
         case .type:
             values.customName = picks.names.last?.name ?? start.customName
-        case .searchedName(let phrase):
-            values.customName = picks.names.last { $0.phrase == phrase }?.name ?? start.customName
+        case .searchedName:
+            values.customName = picks.names.last { $0.source == source }?.name ?? start.customName
         case .pastDrink:
             break
         }
@@ -146,7 +146,7 @@ final class AddDrinkDraft {
              isBaseline: isBaselineStrength(values.lastNormalABV ?? baseline.abv))
         // The remembered strength belongs to a strength pick and ends with it.
         if picks.abv == nil { picks.lastNormalABV = nil }
-        if values.customName != opened.customName { Self.foldName(of: visit, into: &picks) }
+        if values.savedName != opened.savedName { Self.foldName(of: visit, into: &picks) }
         fold(\.count, values.count, opened: opened.count, isBaseline: values.count == baseline.count)
         fold(\.notes, values.notes, opened: opened.notes, isBaseline: values.notes == baseline.notes)
         fold(\.priceText, values.priceText, opened: opened.priceText,
@@ -160,25 +160,24 @@ final class AddDrinkDraft {
         return picks
     }
 
-    /// Replaces the name pick of the visit's phrase, or the one of all forms without a phrase.
+    /// Replaces the name pick of the visit's form. Call only when the name to save has changed: a
+    /// space more or less is no change.
     private static func foldName(of visit: Visit, into picks: inout Picks) {
-        let name = visit.values.customName
         let isBaseline = visit.values.savedName == visit.baseline.savedName
         switch visit.source {
         case .type:
-            picks.names.removeAll { $0.phrase == nil }
+            // A type shows the newest name, also one typed on an entry, so a change here replaces both.
+            picks.names.removeAll { $0.source == .type || $0.source.prefill != nil }
             // A cleared name is kept as an empty one, so that an older correction does not show up
             // on the next type.
-            picks.names.append(.init(phrase: nil, name: isBaseline ? "" : name))
-        case .searchedName(let phrase):
-            picks.names.removeAll { $0.phrase == phrase }
-            // A cleared name is no name for the phrase, so other types show the phrase again.
+            picks.names.append(.init(source: .type, name: isBaseline ? "" : visit.values.customName))
+        case .searchedName, .pastDrink:
+            // The names of other forms are not shown here, so they stay.
+            picks.names.removeAll { $0.source == visit.source }
+            // A cleared name is no name, so other types show the phrase or the name typed before.
             if !isBaseline, visit.values.savedName != nil {
-                picks.names.append(.init(phrase: phrase, name: name))
+                picks.names.append(.init(source: visit.source, name: visit.values.customName))
             }
-        case .pastDrink:
-            picks.names.removeAll { $0.phrase == nil }
-            if !isBaseline { picks.names.append(.init(phrase: nil, name: name)) }
         }
     }
 }
