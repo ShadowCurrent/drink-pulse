@@ -53,4 +53,37 @@ private struct ListPreviewHost: View {
     return ListPreviewHost(search: search).modelContainer(container)
 }
 #endif
+#Preview("Templates") { templatePreview() }
+#Preview("Templates · Dark") { templatePreview().preferredColorScheme(.dark) }
+#Preview("Templates · AX5") { templatePreview().dynamicTypeSize(.accessibility5) }
+#Preview("By Category") { templatePreview(layout: .byCategory) }
+#Preview("By Category · Dark") { templatePreview(layout: .byCategory).preferredColorScheme(.dark) }
+#Preview("By Category · AX5") { templatePreview(layout: .byCategory).dynamicTypeSize(.accessibility5) }
+#Preview("Templates · Search") { templatePreview(search: "er") }
+#Preview("All Hidden") { allHiddenPreview() }
+#Preview("All Hidden · Dark") { allHiddenPreview().preferredColorScheme(.dark) }
+#Preview("All Hidden · AX5") { allHiddenPreview().dynamicTypeSize(.accessibility5) }
+
+@MainActor private func templatePreview(layout: TemplateLayout = .ownSection, search: String = "") -> some View {
+    let container = previewContainer(withHistory: true)
+    let profile = UserProfile()
+    profile.templateLayout = layout
+    container.mainContext.insert(profile)
+    container.mainContext.insert(DrinkTemplate(
+        name: "House Lager", category: .beer, defaultVolumeMl: 500, abv: 0.05, icon: "🍺"))
+    container.mainContext.insert(DrinkTemplate(
+        name: "Cellar Red", category: .wine, defaultVolumeMl: 175, abv: 0.135, icon: "🍷"))
+    container.mainContext.insert(DrinkTemplate(
+        name: "Winter Porter", category: .beer, defaultVolumeMl: 330, abv: 0.09, icon: "🍺", isArchived: true))
+    return ListPreviewHost(search: search).modelContainer(container)
+}
+
+@MainActor private func allHiddenPreview() -> some View {
+    let container = previewContainer(withHistory: true)
+    let profile = UserProfile()
+    for type in DrinkCategory.allCases { profile.setHidden(true, type: type) }
+    container.mainContext.insert(profile)
+    return ListPreviewHost().modelContainer(container)
+}
+
 #Preview("No Recent") { ListPreviewHost().modelContainer(previewContainer(withHistory: false)) }

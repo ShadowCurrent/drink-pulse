@@ -17,9 +17,12 @@ struct RecentDrink: Hashable, Identifiable {
 
 enum RecentDrinks {
     /// The newest distinct drinks in `events`, which must be sorted newest first. Two events are
-    /// the same drink when their `DrinkIdentity` is equal; the count is ignored.
-    static func make(from events: [ConsumptionEvent], limit: Int = 3) -> [RecentDrink] {
-        var seen = Set<DrinkIdentity>()
+    /// the same drink when their `DrinkIdentity` is equal; the count is ignored. `excluded` drinks do
+    /// not use up the limit.
+    static func make(
+        from events: [ConsumptionEvent], limit: Int = 3, excluding excluded: Set<DrinkIdentity> = []
+    ) -> [RecentDrink] {
+        var seen = excluded
         var result: [RecentDrink] = []
         for event in events {
             guard result.count < limit else { break }
