@@ -59,4 +59,12 @@ struct DrinkListContent: Equatable {
         let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
         return TemplateValues.sorted(templates.filter { SearchTextMatcher.matches($0.displayName, query: query) })
     }
+
+    /// The past drinks for a search, without those equal to one of `templates`, the templates it lists.
+    /// A hidden one counts too: its row is in the results.
+    static func pastDrinks(
+        from matches: [ConsumptionEvent], query: String, besides templates: [TemplateValues]
+    ) -> [RecentDrink] {
+        HistoryDrinkMatches.make(from: matches, query: query, excluding: Set(templates.map(\.identity)))
+    }
 }

@@ -30,14 +30,8 @@ struct AddDrinkSearchResults: View {
         let matches = filter.apply(to: events)
         let templates = DrinkListContent.templates(templates, matching: query)
         TemplateRowsSection(templates: templates, unitSystem: unitSystem, searchQuery: query)
-        historySection(HistoryDrinkMatches.make(
-            from: matches, query: query, excluding: Set(templates.map(\.identity))))
-        DrinkTypeSections(query: query) { preset in
-            NavigationLink(value: AddDrinkRoute.preset(preset.category)) {
-                DrinkTypeLabel(preset: preset, searchQuery: query)
-            }
-            .accessibilityIdentifier("addDrink.type.\(preset.category.rawValue)")
-        }
+        historySection(DrinkListContent.pastDrinks(from: matches, query: query, besides: templates))
+        DrinkTypeSections(query: query) { DrinkTypeRow(preset: $0, searchQuery: query) }
         switch offer(for: matches, templates: templates) {
         case .nothing: EmptyView()
         case .addRow(let name): AddSearchedNameRow(name: name)
@@ -63,9 +57,7 @@ struct AddDrinkSearchResults: View {
                     .accessibilityIdentifier("addDrink.historyRow")
                 }
             } header: {
-                Text(String(localized: "addDrink.fromHistory"))
-                    .foregroundStyle(Color.dpSecondaryText)
-                    .accessibilityIdentifier("addDrink.section.history")
+                AddDrinkSectionHeader(title: String(localized: "addDrink.fromHistory"), id: "history")
             }
         }
     }

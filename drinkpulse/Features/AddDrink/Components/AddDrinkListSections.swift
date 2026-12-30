@@ -2,9 +2,6 @@ import SwiftUI
 
 /// The Add Drink list without a search: Recent, My Templates, then the types in their family sections,
 /// with the templates among them in the layout `byCategory`. A section without rows is not shown.
-///
-/// The type sections are written out: a `ForEach` over `Section`s crashed the List (see
-/// `DrinkTypeSections`).
 struct AddDrinkListSections: View {
     let content: DrinkListContent
     let unitSystem: UnitSystem
@@ -13,10 +10,12 @@ struct AddDrinkListSections: View {
         recentSection
         TemplateRowsSection(templates: content.templates, unitSystem: unitSystem)
         if content.showsHint { AllHiddenHint() }
-        section(.beerCider, id: "beerCider")
-        section(.wine, id: "wine")
-        section(.spirits, id: "spirits")
-        section(.mixed, id: "mixed")
+        DrinkTypeGroupSections(items: content.rows(in:)) { row in
+            switch row {
+            case .type(let preset): DrinkTypeRow(preset: preset)
+            case .template(let template): TemplateRow(template: template, unitSystem: unitSystem)
+            }
+        }
     }
 
     @ViewBuilder
@@ -30,33 +29,7 @@ struct AddDrinkListSections: View {
                     .accessibilityIdentifier("addDrink.recentRow")
                 }
             } header: {
-                Text(String(localized: "addDrink.recent"))
-                    .foregroundStyle(Color.dpSecondaryText)
-                    .accessibilityIdentifier("addDrink.section.recent")
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func section(_ group: DrinkTypeGroup, id: String) -> some View {
-        let rows = content.rows(in: group)
-        if !rows.isEmpty {
-            Section {
-                ForEach(rows) { row in
-                    switch row {
-                    case .type(let preset):
-                        NavigationLink(value: AddDrinkRoute.preset(preset.category)) {
-                            DrinkTypeLabel(preset: preset)
-                        }
-                        .accessibilityIdentifier("addDrink.type.\(preset.category.rawValue)")
-                    case .template(let template):
-                        TemplateRow(template: template, unitSystem: unitSystem)
-                    }
-                }
-            } header: {
-                Text(group.title)
-                    .foregroundStyle(Color.dpSecondaryText)
-                    .accessibilityIdentifier("addDrink.section.\(id)")
+                AddDrinkSectionHeader(title: String(localized: "addDrink.recent"), id: "recent")
             }
         }
     }
@@ -75,9 +48,7 @@ struct TemplateRowsSection: View {
                     TemplateRow(template: template, unitSystem: unitSystem, searchQuery: searchQuery)
                 }
             } header: {
-                Text(TemplateText.section)
-                    .foregroundStyle(Color.dpSecondaryText)
-                    .accessibilityIdentifier("addDrink.section.templates")
+                AddDrinkSectionHeader(title: TemplateText.section, id: "templates")
             }
         }
     }

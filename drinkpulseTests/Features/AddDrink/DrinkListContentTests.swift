@@ -190,4 +190,15 @@ struct DrinkListContentTests {
         let templates = [template(" ", .wine), template("Ale")]
         #expect(DrinkListContent.templates(templates, matching: "win").map(\.displayName) == ["Wine"])
     }
+
+    @Test(arguments: [false, true])
+    func search_leavesOutAPastDrinkEqualToAListedTemplate_alsoAHiddenOne(isHidden: Bool) {
+        let listed = DrinkListContent.templates(
+            [template("Zubr", .beer, 330, 0.06, isHidden: isHidden)], matching: "zubr")
+        let events = [
+            event(.beer, 330, 0.06, name: "zubr ", minutesAgo: 1), event(.beer, 500, 0.05, name: "Zubr", minutesAgo: 2),
+        ]
+        let drinks = DrinkListContent.pastDrinks(from: events, query: "zubr", besides: listed)
+        #expect(drinks.map(\.volumeMl) == [500])
+    }
 }

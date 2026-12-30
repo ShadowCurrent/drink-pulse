@@ -112,6 +112,41 @@ final class DrinkListStep1UITests: XCTestCase {
         assertNoOffer()
     }
 
+    func test_search_listsTemplatesFirst_thenPastDrinksAndTypes_thenTheAddRow() throws {
+        // House Lager in another volume is a past drink of its own, so that the history has a row too.
+        openAddDrink()
+        templateRows.matching(labelContains("House Lager")).firstMatch.tapWhenHittable()
+        let volume = app.pickerWheels.element(boundBy: 0)
+        XCTAssertTrue(volume.waitForExistence(timeout: 5))
+        volume.adjust(toPickerWheelValue: "Can · 330 ml")
+        app.buttons["drinkForm.confirm"].tapWhenHittable()
+        XCTAssertTrue(app.buttons["drinkForm.confirm"].waitForNonExistence(timeout: 5))
+
+        app.buttons["Add Drink"].tapWhenHittable(timeout: 10)
+        app.searchDrinks(for: "er")
+        XCTAssertTrue(header("history").waitForExistence(timeout: 5))
+        XCTAssertTrue(header("templates").exists)
+        XCTAssertTrue(header("beerCider").exists)
+        XCTAssertLessThan(header("templates").frame.minY, header("history").frame.minY)
+        XCTAssertLessThan(header("history").frame.minY, header("beerCider").frame.minY)
+
+        let addRow = app.buttons["addDrink.addNamed"]
+        for _ in 0..<4 where !addRow.exists { app.swipeUp() }
+        XCTAssertTrue(addRow.exists, "Nothing is exactly the phrase")
+        XCTAssertLessThan(typeRow("cider").frame.minY, addRow.frame.minY)
+    }
+
+    /// Only the hidden template matches "zub", so this shows that templates count as results.
+    func test_search_partOfATemplateName_offersTheAddRow_notTheTypes() throws {
+        openAddDrink()
+        app.searchDrinks(for: "zub")
+        XCTAssertTrue(templateRows.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertEqual(templateRows.count, 1)
+        XCTAssertEqual(typeAndTemplateRows.count, 1, "No type matches")
+        XCTAssertTrue(app.buttons["addDrink.addNamed"].waitForExistence(timeout: 5))
+        XCTAssertFalse(header("logAs").exists, "The type choice is for a phrase without a result")
+    }
+
     // MARK: - Helpers
 
     private var templateRows: XCUIElementQuery { app.buttons.matching(identifier: "addDrink.templateRow") }

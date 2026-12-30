@@ -7,7 +7,8 @@ import SwiftData
 struct DrinkTypeListView: View {
     let dismissSheet: DismissAction
 
-    /// The 50 newest events are enough to find three distinct recent drinks (D0047-4).
+    /// How far back Recent looks for its three drinks (D0047-4). When most of the 50 newest events equal
+    /// a visible template, which Recent leaves out, it shows fewer or none.
     static var recentDescriptor: FetchDescriptor<ConsumptionEvent> {
         var descriptor = FetchDescriptor<ConsumptionEvent>(
             sortBy: [SortDescriptor(\.consumptionDate, order: .reverse)]
