@@ -60,6 +60,20 @@ struct DataBackupExportTests {
         #expect(export.leftOutCount == 1)
     }
 
+    /// Such a price failed the whole file, too. The drink itself is fine.
+    @Test(arguments: [Double.infinity, .nan])
+    func backupExport_priceJSONCannotHold_isDropped_theDrinkStays(price: Double) throws {
+        let drink = ConsumptionEvent(
+            volumeMl: 330, abv: 0.05, category: .beer, icon: "🍺", price: price, priceCurrency: "EUR"
+        )
+        let export = BackupExport(events: [drink], profile: nil)
+        #expect(export.events.map(\.volumeMl) == [330])
+        #expect(export.events.first?.price == nil)
+        #expect(export.events.first?.priceCurrency == nil)
+        #expect(export.leftOutCount == 0)
+        #expect(throws: Never.self) { try export.encoded() }
+    }
+
     @Test func backupExport_hugeFiniteVolume_isExported() {
         let huge = ConsumptionEvent(volumeMl: 1e300, abv: 0.05, category: .beer, icon: "🍺")
         let export = BackupExport(events: [huge], profile: nil)
@@ -149,6 +163,18 @@ struct DataBackupExportTests {
         #expect(export.events.first?.price == nil)
         #expect(export.leftOutCount == 0)
         #expect(try !export.encoded().isEmpty)
+    }
+
+    @Test func recoveredExport_dropsAnInfiniteTemplatePrice() throws {
+        var template = MergePlanTests.template(1)
+        template.price = .infinity
+        template.priceCurrency = "EUR"
+        let export = BackupExport(records: MergePlanTests.records(templates: [template]))
+        #expect(export.templates.map(\.uuid) == [MergePlanTests.id(1)])
+        #expect(export.templates.first?.price == nil)
+        #expect(export.templates.first?.priceCurrency == nil)
+        #expect(export.leftOutCount == 0)
+        #expect(throws: Never.self) { try export.encoded() }
     }
 
     /// One such value anywhere would fail the whole file, and with it every drink.

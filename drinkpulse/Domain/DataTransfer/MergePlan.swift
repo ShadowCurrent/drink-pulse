@@ -17,8 +17,10 @@ nonisolated struct MergePlan: Sendable {
     /// Sorted by date, then uuid. Each has a uuid that is not in the app.
     let newDrinks: [ExportRecord]
     let existingCount: Int
+    /// Drinks only.
     let rejectedCount: Int
     let newTemplates: [TemplateRecord]
+    let rejectedTemplateCount: Int
     /// Nil when the copy has no profile or the app already has one (D-15).
     let newProfile: ProfileRecord?
 
@@ -45,26 +47,33 @@ nonisolated struct MergePlan: Sendable {
                 new.append(record)
             }
         }
+        let templates = decide(records, current: current.templates)
         return MergePlan(
             newDrinks: new, existingCount: existing, rejectedCount: rejected,
-            newTemplates: newTemplates(records, current: current.templates),
+            newTemplates: templates.new, rejectedTemplateCount: templates.rejected,
             newProfile: current.hasProfile ? nil : records.profile
         )
     }
 
-    /// Invalid templates are left out without a count: the app shows templates nowhere.
-    private static func newTemplates(_ records: RecoveredRecords, current: [CurrentTemplate]) -> [TemplateRecord] {
+    /// The order of the drinks: one that is in the app exists, also when its values are invalid.
+    private static func decide(
+        _ records: RecoveredRecords, current: [CurrentTemplate]
+    ) -> (new: [TemplateRecord], rejected: Int) {
         let known = Set<UUID?>(current.map(\.uuid))
         let assigned = Set<UUID?>(records.assignedIdentity)
-        return records.templates.filter { record in
-            guard !known.contains(record.uuid), DrinkCategory(rawValue: record.category) != nil,
-                  ImportValidation.isValidVolume(record.defaultVolumeMl),
-                  ImportValidation.isValidStrength(record.abv) else { return false }
-            return !assigned.contains(record.uuid) || !current.contains {
+        var new: [TemplateRecord] = []
+        var rejected = 0
+        for record in records.templates where !known.contains(record.uuid) {
+            if !record.isUsable {
+                rejected += 1
+            } else if !assigned.contains(record.uuid) || !current.contains(where: {
                 $0.name == record.name && $0.category == record.category
                     && $0.volumeMl == record.defaultVolumeMl && $0.abv == record.abv
+            }) {
+                new.append(record)
             }
         }
+        return (new, rejected)
     }
 
     private static func isDecidedBefore(_ a: ExportRecord, _ b: ExportRecord) -> Bool {

@@ -23,6 +23,12 @@ struct RecoveredSummarySection: View {
                     identifier: "recovered.rejected"
                 )
             }
+            if result.rejectedTemplates > 0 {
+                RecoveredValueRow(
+                    String(localized: "recovered.preview.rejectedTemplates"), count: result.rejectedTemplates,
+                    identifier: "recovered.rejectedTemplates"
+                )
+            }
             if result.profileRestored {
                 RecoveredValueRow(
                     title: String(localized: "recovered.preview.profile"),

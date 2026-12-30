@@ -197,6 +197,39 @@ struct RestoreMergeTests {
         #expect((template.events ?? []).isEmpty)
     }
 
+    @Test func restoredTemplate_keepsPriceNotesAndHidden() throws {
+        var template = MergePlanTests.template(1)
+        template.price = 4.5
+        template.priceCurrency = "EUR"
+        template.notes = "Bottle"
+        template.isArchived = true
+        var unusable = MergePlanTests.template(2, name: "Stout")
+        unusable.price = -5
+        unusable.priceCurrency = "EUR"
+        let result = try RestoreMerge.apply(
+            MergePlanTests.records(templates: [template, unusable, MergePlanTests.template(3, volume: 0)]), in: context
+        )
+        #expect(result.templatesAdded == 2)
+        #expect(result.rejectedTemplates == 1)
+        #expect(result.rejected == 0)
+        let saved = self.saved
+        let stored = try saved.fetch(FetchDescriptor<DrinkTemplate>(sortBy: [SortDescriptor(\.name)]))
+        #expect(stored.map(\.name) == ["Lager", "Stout"])
+        #expect(stored.map(\.price) == [4.5, nil])
+        #expect(stored.map(\.priceCurrency) == ["EUR", nil])
+        #expect(stored.map(\.notes) == ["Bottle", nil])
+        #expect(stored.map(\.isArchived) == [true, false])
+    }
+
+    @Test func restoredProfile_keepsTheDrinkListSettings() throws {
+        let profile = UserProfile()
+        (profile.hiddenTypesRaw, profile.templateLayoutRaw, profile.showsRecent) = ("absinthe,beer", "byCategory", false)
+        _ = try RestoreMerge.apply(MergePlanTests.records(profile: ProfileRecord(from: profile)), in: context)
+        let saved = self.saved
+        let stored = try #require(try saved.fetch(FetchDescriptor<UserProfile>()).first)
+        #expect(StoredProfileValues(stored) == StoredProfileValues(profile))
+    }
+
     @Test func apply_dropsAnUnusablePrice_andCountsRejectedDrinks() throws {
         var drink = MergePlanTests.drink(1)
         drink.price = -5

@@ -81,7 +81,7 @@ struct DataSection: View {
         ) { _ in
             Button(String(localized: "action.ok"), role: .cancel) { }
         } message: { result in
-            Text(resultMessage(result))
+            Text(result.message)
         }
         .alert(
             String(localized: "settings.data.importError.title"),
@@ -191,19 +191,6 @@ struct DataSection: View {
         // Cleared before the result is set, so the two alerts never compete.
         pendingDC = nil
         importResult = DrinkControlImporter().importCSV(csv, into: modelContext)
-    }
-
-    // MARK: - Result message
-
-    private func resultMessage(_ r: ImportResult) -> String {
-        var parts = [String(format: String(localized: "settings.data.result.imported"), r.imported)]
-        if r.skipped > 0 {
-            parts.append(String(format: String(localized: "settings.data.result.skipped"), r.skipped))
-        }
-        if r.failed > 0 {
-            parts.append(String(format: String(localized: "settings.data.result.failed"), r.failed))
-        }
-        return parts.joined(separator: "\n")
     }
 }
 

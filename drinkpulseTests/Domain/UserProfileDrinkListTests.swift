@@ -93,6 +93,22 @@ struct UserProfileDrinkListTests {
         #expect(profile.modifiedDate == Self.past)
     }
 
+    // MARK: - All stored values
+
+    @Test func hiddenTypeValues_holdsUnknownOnes() {
+        #expect(makeProfile(hidden: ",beer, absinthe ,beer,cognac").hiddenTypeValues == ["absinthe", "beer", "cognac"])
+    }
+
+    /// The values of a backup file: they may hold anything, also the separator.
+    @Test func hiddenTypeValues_set_storesCleanSortedValues_andDoesNotTouch() {
+        let profile = makeProfile(hidden: "cider")
+        profile.hiddenTypeValues = [" wine ", "wine", "", "  ", "absinthe", "gin,beer,"]
+        #expect(profile.hiddenTypesRaw == "absinthe,beer,gin,wine")
+        #expect(profile.modifiedDate == Self.past)
+        profile.hiddenTypeValues = []
+        #expect(profile.hiddenTypesRaw == "")
+    }
+
     // MARK: - Template layout
 
     @Test func templateLayout_unknownValue_readsAsOwnSection() {

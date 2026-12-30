@@ -15,7 +15,7 @@ extension UserProfile {
         guard types.contains(row) != isHidden else { return }
         if isHidden { types.insert(row) } else { types.remove(row) }
         let unknown = hiddenTypeValues.filter { DrinkCategory(rawValue: $0) == nil }
-        hiddenTypesRaw = unknown.union(types.map(\.rawValue)).sorted().joined(separator: ",")
+        hiddenTypeValues = unknown.union(types.map(\.rawValue))
         touch()
     }
 
@@ -26,7 +26,14 @@ extension UserProfile {
         set { templateLayoutRaw = newValue.rawValue }
     }
 
-    private var hiddenTypeValues: Set<String> {
-        Set(hiddenTypesRaw.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
+    /// Every stored value, unknown ones included, as a backup file holds them. Setting them does not
+    /// `touch()`. New values go through the same parser, so a separator in one cannot spoil the list.
+    var hiddenTypeValues: Set<String> {
+        get { Self.hiddenTypeValues(in: hiddenTypesRaw) }
+        set { hiddenTypesRaw = Self.hiddenTypeValues(in: newValue.joined(separator: ",")).sorted().joined(separator: ",") }
+    }
+
+    private static func hiddenTypeValues(in raw: String) -> Set<String> {
+        Set(raw.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
     }
 }

@@ -125,6 +125,19 @@ struct RecoveredDataModelTests {
         }
     }
 
+    @Test func preview_countsTemplatesThatCannotBeRestored_onTheirOwn() async throws {
+        let records = Plan.records([Plan.drink(1)], templates: [Plan.template(2), Plan.template(3, volume: 0)])
+        try await Harness.opened(records) { harness in
+            let preview = try #require(harness.copy?.preview)
+            #expect(preview.templates == 2)
+            #expect(preview.rejectedTemplates == 1)
+            #expect(preview.rejected == 0)
+            await harness.model.restore(Harness.newest, in: harness.context)?.value
+            #expect(harness.copy?.result?.templatesAdded == 1)
+            #expect(harness.copy?.result?.rejectedTemplates == 1)
+        }
+    }
+
     enum OfferCase: String, CaseIterable, Sendable, CustomTestStringConvertible {
         case newDrinks, newDrinksAndProfile, newDrinksButProfileInApp, profileOnly, templatesOnly, nothing
 

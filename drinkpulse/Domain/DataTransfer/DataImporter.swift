@@ -87,13 +87,16 @@ struct DataImporter {
             imported += 1
         }
 
-        importTemplates(bundle.templates ?? [], into: context)
+        let templates = importTemplates(bundle.templates ?? [], into: context)
 
         if let profileRecord = bundle.profile {
             upsertProfile(profileRecord, into: context)
         }
 
-        return ImportResult(imported: imported, skipped: skipped, failed: failed, errors: errors)
+        return ImportResult(
+            imported: imported, skipped: skipped, failed: failed, errors: errors,
+            templatesImported: templates.imported, templatesSkipped: templates.skipped, templatesFailed: templates.failed
+        )
     }
 
     static func isDuplicate(
@@ -130,33 +133,38 @@ struct DataImporter {
         event.modifiedDate = record.modifiedDate ?? record.consumptionDate
     }
 
+    /// The drinks' rules: an unusable record fails, and of two versions of one template the newer wins.
     @MainActor
-    private func importTemplates(_ records: [TemplateRecord], into context: ModelContext) {
-        guard !records.isEmpty else { return }
+    private func importTemplates(
+        _ records: [TemplateRecord], into context: ModelContext
+    ) -> (imported: Int, skipped: Int, failed: Int) {
+        var imported = 0, skipped = 0, failed = 0
+        guard !records.isEmpty else { return (imported, skipped, failed) }
         let existing = (try? context.fetch(FetchDescriptor<DrinkTemplate>())) ?? []
         var byUUID: [UUID: DrinkTemplate] = [:]
         for template in existing { byUUID[template.uuid] = template }
 
         for record in records {
-            guard let category = DrinkCategory(rawValue: record.category),
-                  ImportValidation.isValidVolume(record.defaultVolumeMl),
-                  ImportValidation.isValidStrength(record.abv) else { continue }
+            guard record.isUsable, let category = DrinkCategory(rawValue: record.category) else {
+                failed += 1
+                continue
+            }
             if let uuid = record.uuid, let match = byUUID[uuid] {
                 let incoming = record.modifiedDate ?? .distantPast
                 if incoming > match.modifiedDate {
                     record.apply(category: category, to: match)
+                    imported += 1
+                } else {
+                    skipped += 1
                 }
                 continue
             }
-            let template = DrinkTemplate(
-                name: record.name, category: category, defaultVolumeMl: record.defaultVolumeMl,
-                abv: record.abv, icon: record.icon, isArchived: record.isArchived
-            )
-            if let uuid = record.uuid { template.uuid = uuid }
-            template.modifiedDate = record.modifiedDate ?? .now
+            let template = DrinkTemplate(from: record, category: category)
             context.insert(template)
             byUUID[template.uuid] = template
+            imported += 1
         }
+        return (imported, skipped, failed)
     }
 
     @MainActor

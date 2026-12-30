@@ -8,21 +8,23 @@ private let deletion = Date(timeIntervalSince1970: 1_800_529_200)
 extension RecoveredPreview {
     static func sample(
         drinks: Int = 144, from first: Date = march, templates: Int = 0, new: Int = 37, rejected: Int = 2,
-        offer: Offer? = nil, note: ProfileNote? = .currentStays
+        rejectedTemplates: Int = 0, offer: Offer? = nil, note: ProfileNote? = .currentStays
     ) -> RecoveredPreview {
         RecoveredPreview(
             drinks: drinks, dateRange: drinks == 0 ? nil : first...november, templates: templates,
             hasProfile: note != nil, new: new, existing: drinks - new - rejected, rejected: rejected,
-            offer: offer ?? .drinks(new), profileNote: note
+            rejectedTemplates: rejectedTemplates, offer: offer ?? .drinks(new), profileNote: note
         )
     }
 }
 
 extension RestoreResult {
-    static func sample(added: Int = 37, rejected: Int = 2, profile: Bool = true) -> RestoreResult {
+    static func sample(
+        added: Int = 37, rejected: Int = 2, rejectedTemplates: Int = 0, profile: Bool = true
+    ) -> RestoreResult {
         RestoreResult(
             addedDrinkIDs: (0..<added).map { _ in UUID() }, skipped: 105, rejected: rejected,
-            profileRestored: profile, templatesAdded: 0
+            profileRestored: profile, templatesAdded: 0, rejectedTemplates: rejectedTemplates
         )
     }
 }
@@ -44,6 +46,8 @@ private func screen(_ content: RecoveredDataForm.Content) -> some View {
     screen(.init(preview: .sample(drinks: 0, templates: 3, new: 0, rejected: 0, offer: .profile, note: .restoredToo)))
 }
 
+#Preview("Rejected template") { screen(.init(preview: .sample(templates: 3, rejectedTemplates: 1))) }
+
 #Preview("Nothing new, handled") {
     screen(.init(preview: .sample(new: 0, rejected: 0, offer: .nothing), drinks: 144, isHandled: true, deletedAfter: deletion))
 }
@@ -56,6 +60,11 @@ private func screen(_ content: RecoveredDataForm.Content) -> some View {
 
 #Preview("Summary with rejected") {
     screen(.init(result: .sample(), isHandled: true, deletedAfter: deletion))
+}
+
+#Preview("Summary with a rejected template, AX5") {
+    screen(.init(result: .sample(rejectedTemplates: 1), isHandled: true, deletedAfter: deletion))
+        .dynamicTypeSize(.accessibility5)
 }
 
 #Preview("Summary after an export") {

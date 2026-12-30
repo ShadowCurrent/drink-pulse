@@ -18,12 +18,14 @@ final class RecoveredDataUITests: RecoveryUITestCase {
         XCTAssertEqual(value("recovered.new"), "3")
         XCTAssertEqual(value("recovered.existing"), "2")
         XCTAssertEqual(value("recovered.rejected"), "1")
+        XCTAssertEqual(value("recovered.rejectedTemplates"), "1", "A template is not counted as a drink")
         let restore = app.buttons["recovered.restore"]
         XCTAssertEqual(restore.label, "Restore 3 Drinks")
         restore.tap()
 
         XCTAssertEqual(value("recovered.added"), "3")
         XCTAssertEqual(value("recovered.skipped"), "2")
+        XCTAssertEqual(value("recovered.rejectedTemplates"), "1")
         XCTAssertFalse(restore.exists, "The summary replaces the button")
         // The Settings row that opened the screen is gone now; the screen must stay all the same.
         XCTAssertFalse(app.navigationBars["Settings"].waitForExistence(timeout: 2), "The screen stays until the user leaves")

@@ -12,6 +12,8 @@ nonisolated struct RestoreResult: Equatable, Sendable {
     let rejected: Int
     let profileRestored: Bool
     let templatesAdded: Int
+    /// Templates of the copy with a value the app cannot use.
+    let rejectedTemplates: Int
 
     var added: Int { addedDrinkIDs.count }
 }
@@ -56,7 +58,8 @@ enum RestoreMerge {
             logger.notice("Restore done: \(drinks.count) added, \(plan.existingCount) skipped, \(plan.rejectedCount) rejected")
             return RestoreResult(
                 addedDrinkIDs: drinks.map(\.uuid), skipped: plan.existingCount, rejected: plan.rejectedCount,
-                profileRestored: plan.newProfile != nil, templatesAdded: plan.newTemplates.count
+                profileRestored: plan.newProfile != nil, templatesAdded: plan.newTemplates.count,
+                rejectedTemplates: plan.rejectedTemplateCount
             )
         } catch {
             context.rollback()
@@ -72,7 +75,9 @@ enum RestoreMerge {
     private static func insert(_ plan: MergePlan, into context: ModelContext, zone: TimeZone) -> [ConsumptionEvent] {
         let drinks = plan.newDrinks.compactMap { ConsumptionEvent(restoring: $0, zone: zone) }
         drinks.forEach(context.insert)
-        plan.newTemplates.compactMap(DrinkTemplate.init(restoring:)).forEach(context.insert)
+        plan.newTemplates.compactMap { record in
+            DrinkCategory(rawValue: record.category).map { DrinkTemplate(from: record, category: $0) }
+        }.forEach(context.insert)
         if let record = plan.newProfile {
             let profile = UserProfile()
             record.apply(to: profile)
@@ -98,18 +103,5 @@ private extension ConsumptionEvent {
         )
         if let uuid = record.uuid { self.uuid = uuid }
         modifiedDate = record.modifiedDate ?? record.consumptionDate
-    }
-}
-
-private extension DrinkTemplate {
-    @MainActor
-    convenience init?(restoring record: TemplateRecord) {
-        guard let category = DrinkCategory(rawValue: record.category) else { return nil }
-        self.init(
-            name: record.name, category: category, defaultVolumeMl: record.defaultVolumeMl, abv: record.abv,
-            icon: record.icon
-        )
-        if let uuid = record.uuid { self.uuid = uuid }
-        record.apply(category: category, to: self)
     }
 }

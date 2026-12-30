@@ -3621,6 +3621,17 @@
         }
       }
     },
+    "recovered.preview.rejectedTemplates" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Templates That Can't Be Restored"
+          }
+        }
+      }
+    },
     "recovered.preview.templates" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4458,6 +4469,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%d skipped (duplicates)"
+          }
+        }
+      }
+    },
+    "settings.data.result.templatesFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d templates failed"
+          }
+        }
+      }
+    },
+    "settings.data.result.templatesImported" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d templates imported"
+          }
+        }
+      }
+    },
+    "settings.data.result.templatesSkipped" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d templates skipped"
           }
         }
       }

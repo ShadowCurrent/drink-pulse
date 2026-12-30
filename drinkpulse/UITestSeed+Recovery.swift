@@ -3,7 +3,8 @@ import SwiftData
 
 /// Which recovered copies a UI test starts with.
 enum UITestRecovery: String, Sendable {
-    /// Six drinks (two of them in the app, three new, one with an invalid volume) and a profile.
+    /// Six drinks (two of them in the app, three new, one with an invalid volume), a template with an
+    /// invalid volume and a profile.
     case readable
     case unreadable
     /// Two readable copies and one that cannot be read.
@@ -105,6 +106,7 @@ extension UITestSeed {
             context.insert(drink(day: 2, volumeMl: 330))
             context.insert(drink(day: 3, volumeMl: 330))
             context.insert(drink(day: 4, volumeMl: -1))
+            context.insert(DrinkTemplate(name: "Lager", category: .beer, defaultVolumeMl: -1, abv: 0.05, icon: "🍺"))
             context.insert(UserProfile(bodyWeightKg: 65, biologicalSex: .female))
         }
     }

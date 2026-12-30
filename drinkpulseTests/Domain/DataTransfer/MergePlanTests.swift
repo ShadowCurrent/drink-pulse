@@ -222,6 +222,21 @@ struct MergePlanTests {
         #expect(plan.newTemplates.first?.uuid == Self.id(2))
     }
 
+    @Test func invalidTemplate_isCountedOnItsOwn_notAsADrink() {
+        var unknown = Self.template(3)
+        unknown.category = "mead"
+        @MainActor func rejected(_ templates: [TemplateRecord], current: [CurrentTemplate] = []) -> Int {
+            let plan = MergePlan.make(records: Self.records(templates: templates), current: CurrentData(templates: current))
+            #expect(plan.rejectedCount == 0)
+            return plan.rejectedTemplateCount
+        }
+        #expect(rejected([Self.template(1), Self.template(2, volume: 0)]) == 1)
+        #expect(rejected([unknown, Self.template(4, abv: 2), Self.template(5, volume: .nan)]) == 3)
+        // One that is in the app exists, also when its values are invalid, as for drinks.
+        let there = CurrentTemplate(uuid: Self.id(2), name: "Lager", category: "beer", volumeMl: 500, abv: 0.05)
+        #expect(rejected([Self.template(2, volume: 0)], current: [there]) == 0)
+    }
+
     @Test func plan_profile_onlyWhenTheAppHasNone() {
         let profile = profile
         let records = Self.records(profile: profile)

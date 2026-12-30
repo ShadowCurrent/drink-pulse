@@ -131,13 +131,16 @@ nonisolated struct RecoveredDataText {
 
     func restoreAnnouncement(_ result: RestoreResult) -> String {
         let added = drinks(result.added)
-        guard result.rejected > 0 else {
-            return String(localized: "recovered.announce.restored \(added) \(result.skipped)", locale: locale)
-        }
-        return String(
-            localized: "recovered.announce.restoredWithRejected \(added) \(result.skipped) \(result.rejected)",
-            locale: locale
-        )
+        let numbers = result.rejected > 0
+            ? String(
+                localized: "recovered.announce.restoredWithRejected \(added) \(result.skipped) \(result.rejected)",
+                locale: locale
+            )
+            : String(localized: "recovered.announce.restored \(added) \(result.skipped)", locale: locale)
+        guard result.rejectedTemplates > 0 else { return numbers }
+        // The label and the value of the row on the summary.
+        let title = String(localized: "recovered.preview.rejectedTemplates")
+        return joined([numbers, "\(title): \(result.rejectedTemplates.formatted(.number.locale(locale)))."])
     }
 
     // MARK: - Status

@@ -23,14 +23,15 @@ struct RecoveredDataTextTests {
     ) -> RecoveredPreview {
         RecoveredPreview(
             drinks: 0, dateRange: nil, templates: 0, hasProfile: note != nil, new: 0, existing: 0, rejected: 0,
+            rejectedTemplates: 0,
             offer: offer, profileNote: note
         )
     }
 
-    private static func result(_ added: Int, skipped: Int, rejected: Int = 0) -> RestoreResult {
+    private static func result(_ added: Int, skipped: Int, rejected: Int = 0, templates: Int = 0) -> RestoreResult {
         RestoreResult(
             addedDrinkIDs: (0..<added).map { _ in UUID() }, skipped: skipped, rejected: rejected,
-            profileRestored: false, templatesAdded: 0
+            profileRestored: false, templatesAdded: 0, rejectedTemplates: templates
         )
     }
 
@@ -174,6 +175,18 @@ struct RecoveredDataTextTests {
         #expect(
             text.restoreAnnouncement(Self.result(0, skipped: 12_345, rejected: 2))
                 == "Restore complete. 0 drinks added, 12,345 skipped, 2 can't be restored."
+        )
+    }
+
+    /// A template that cannot be restored is no drink, so it does not change the count of the drinks.
+    @Test func restoreAnnouncement_namesTemplatesOnTheirOwn() {
+        #expect(
+            text.restoreAnnouncement(Self.result(1, skipped: 0, templates: 2))
+                == "Restore complete. 1 drink added, 0 skipped. Templates That Can't Be Restored: 2."
+        )
+        #expect(
+            text.restoreAnnouncement(Self.result(1, skipped: 0, rejected: 3, templates: 12_345))
+                == "Restore complete. 1 drink added, 0 skipped, 3 can't be restored. Templates That Can't Be Restored: 12,345."
         )
     }
 

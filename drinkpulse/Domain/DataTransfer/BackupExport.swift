@@ -7,43 +7,44 @@ struct BackupExport: Transferable, Sendable {
     let templates: [TemplateRecord]
     let profile: ProfileRecord?
     let fileName: String
-    /// Drinks (and templates of a recovered copy) that are not in the backup, because JSON cannot
-    /// hold their amount.
+    /// Drinks and templates that are not in the backup, because JSON cannot hold their amount.
     let leftOutCount: Int
 
     @MainActor
     init(events: [ConsumptionEvent], templates: [DrinkTemplate] = [], profile: UserProfile?, date: Date = .now) {
-        // `JSONEncoder` throws on infinity and NaN, which would fail the whole backup.
-        let exportable = events.filter { $0.volumeMl.isFinite && $0.abv.isFinite }
-        self.events = exportable.map(ExportRecord.init)
-        self.templates = templates.map(TemplateRecord.init)
-        self.profile = profile.map(ProfileRecord.init)
-        self.fileName = Self.fileName(for: date)
-        self.leftOutCount = events.count - exportable.count
+        self.init(
+            events: events.map(ExportRecord.init), templates: templates.map(TemplateRecord.init),
+            profile: profile.map(ProfileRecord.init), fileName: Self.fileName(for: date)
+        )
     }
 
-    /// A recovered copy as a backup file (REC-10). A damaged copy may hold any number, so every value
-    /// that would fail the whole file is left out or, in the profile, replaced as a restore does.
+    /// A recovered copy as a backup file (REC-10). A damaged copy may hold any number, so an unusable
+    /// price is dropped, and a profile that JSON cannot hold gets the values a restore would give it.
     @MainActor
     init(records: RecoveredRecords, date: Date = .now) {
-        let exportable = records.events.filter { $0.volumeMl.isFinite && $0.abv.isFinite }
-        self.events = exportable.map { record in
-            var record = record
-            if record.hasUnusablePrice {
-                record.price = nil
-                record.priceCurrency = nil
-            }
-            return record
-        }
-        self.templates = records.templates.filter { $0.defaultVolumeMl.isFinite && $0.abv.isFinite }
-        self.profile = records.profile.map { record in
+        let profile = records.profile.map { record in
             guard !record.bodyWeightKg.isFinite || !record.weeklyGoalGrams.isFinite else { return record }
             let profile = UserProfile()
             record.apply(to: profile)
             return ProfileRecord(from: profile)
         }
-        self.fileName = Self.fileName(for: date, prefix: Self.recoveredPrefix)
-        self.leftOutCount = records.events.count - exportable.count + records.templates.count - templates.count
+        self.init(
+            events: records.events.map { $0.hasUnusablePrice ? $0.withoutPrice : $0 },
+            templates: records.templates, profile: profile,
+            fileName: Self.fileName(for: date, prefix: Self.recoveredPrefix)
+        )
+    }
+
+    /// `JSONEncoder` throws on infinity and NaN, which would fail the whole backup. A record with such
+    /// an amount is left out and counted; such a price is dropped and the record stays.
+    private init(events: [ExportRecord], templates: [TemplateRecord], profile: ProfileRecord?, fileName: String) {
+        self.events = events.filter { $0.volumeMl.isFinite && $0.abv.isFinite }
+            .map { $0.price?.isFinite == false ? $0.withoutPrice : $0 }
+        self.templates = templates.filter { $0.defaultVolumeMl.isFinite && $0.abv.isFinite }
+            .map { $0.price?.isFinite == false ? $0.withoutPrice : $0 }
+        self.profile = profile
+        self.fileName = fileName
+        self.leftOutCount = events.count - self.events.count + templates.count - self.templates.count
     }
 
     static var transferRepresentation: some TransferRepresentation {
@@ -79,5 +80,21 @@ struct BackupExport: Transferable, Sendable {
                                      calendar: Calendar(identifier: .gregorian)))
         }
         return "\(prefix)\(stamp.joined(separator: "_")).json"
+    }
+}
+
+private nonisolated extension ExportRecord {
+    var withoutPrice: ExportRecord {
+        var record = self
+        (record.price, record.priceCurrency) = (nil, nil)
+        return record
+    }
+}
+
+private nonisolated extension TemplateRecord {
+    var withoutPrice: TemplateRecord {
+        var record = self
+        (record.price, record.priceCurrency) = (nil, nil)
+        return record
     }
 }

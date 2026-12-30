@@ -23,6 +23,8 @@ nonisolated struct RecoveredPreview: Equatable, Sendable {
     let new: Int
     let existing: Int
     let rejected: Int
+    /// Not part of the numbers of the drinks above.
+    let rejectedTemplates: Int
     let offer: Offer
     /// Nil when the copy has no profile.
     let profileNote: ProfileNote?
@@ -38,7 +40,7 @@ nonisolated extension RecoveredPreview {
         self.init(
             drinks: records.events.count, dateRange: records.dateRange, templates: records.templates.count,
             hasProfile: records.profile != nil, new: plan.newDrinks.count, existing: plan.existingCount,
-            rejected: plan.rejectedCount, offer: Self.offer(of: plan),
+            rejected: plan.rejectedCount, rejectedTemplates: plan.rejectedTemplateCount, offer: Self.offer(of: plan),
             profileNote: records.profile.map { _ in plan.newProfile == nil ? .currentStays : .restoredToo },
             handledAt: handledAt, deletedAfter: deletedAfter
         )

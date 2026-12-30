@@ -49,6 +49,12 @@ struct RecoveredPreviewSections: View {
                     identifier: "recovered.rejected"
                 )
             }
+            if preview.rejectedTemplates > 0 {
+                RecoveredValueRow(
+                    String(localized: "recovered.preview.rejectedTemplates"), count: preview.rejectedTemplates,
+                    identifier: "recovered.rejectedTemplates"
+                )
+            }
         } header: {
             header(String(localized: "recovered.preview.comparison"))
         } footer: {
