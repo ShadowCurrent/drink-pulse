@@ -172,6 +172,30 @@ struct HistoryDrinkMatchesTests {
         #expect(drinks.map(\.customName) == ["Żywiec", "Żywiec Porter"])
     }
 
+    // MARK: - Excluded drinks
+
+    @Test func excluding_dropsTheEqualRow_beforeTheLimit() {
+        let excluded: Set = [DrinkIdentity(category: .beer, volumeMl: 500, abv: 0.05, name: "tyskie")]
+        let drinks = HistoryDrinkMatches.make(from: [
+            event("Tyskie ", daysAgo: 1),
+            event("Tyskie", 500, 0.051, daysAgo: 2),
+            event("Tyskie Klasyczne", daysAgo: 3),
+        ], query: "tyskie", limit: 2, excluding: excluded)
+        #expect(drinks.map(\.customName) == ["Tyskie", "Tyskie Klasyczne"])
+        #expect(drinks.map(\.abv) == [0.051, 0.05])
+    }
+
+    /// The row counts, not the single entries: its volume is the most frequent one.
+    @Test func excluding_comparesTheVolumeTheRowShows() {
+        let excluded: Set = [DrinkIdentity(category: .beer, volumeMl: 330, abv: 0.05, name: "Tyskie")]
+        let drinks = HistoryDrinkMatches.make(from: [
+            event("Tyskie", 330, daysAgo: 1),
+            event("Tyskie", 500, daysAgo: 2),
+            event("Tyskie", 500, daysAgo: 3),
+        ], query: "tyskie", excluding: excluded)
+        #expect(drinks.map(\.volumeMl) == [500])
+    }
+
     // MARK: - Nothing to offer
 
     @Test func test_make_blankAndMissingNames_areSkipped() {
