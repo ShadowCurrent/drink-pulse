@@ -1,0 +1,153 @@
+# 0057 — Drink List and Drink Templates: Design
+
+**Status**: draft, waiting for the owner's approval
+**Size**: large
+**Created**: 2026-12-30
+
+Items marked *(proposal)* are calls made while writing or proposals the owner has not explicitly confirmed. Everything else was decided in the
+conversation of 2026-12-30.
+
+## Intent
+
+The first screen of Add Drink lists 16 built-in types, and most people drink a few of them. The user can hide the ones they do not need and
+save their own drinks as templates, for example one specific beer, so that logging a usual drink takes little typing.
+
+## Goals
+
+- Hide single built-in types and single templates without deleting anything.
+- Create, edit, hide and delete templates.
+- Create a template from a drink that exists or is being logged.
+- Choose where templates stand in the Add Drink list.
+- Hidden types, the layout and templates are part of the app's backup file.
+
+## Non-goals
+
+- New categories. A template always belongs to an existing type; a drink that fits none belongs to Custom.
+- Hiding a whole section by one switch.
+- Logging with one tap, manual order of the list, locked template values.
+- Any change of a calculation, a guideline or the statistics. A template of type Custom counts as a mixed drink, as Custom does today.
+
+## Anti-goals
+
+- A past drink changes because a template was edited, hidden or deleted.
+- A price or note is written into later drinks without the user having put it into the template.
+- A user cannot find a hidden type any more.
+
+## Terms
+
+A **type** is a built-in row (`DrinkTypePreset`). A **template** is a drink the user saved (`DrinkTemplate`). The section is named
+**My Templates** *(proposal)*: Insights already has a "Your Drinks", and "My Drinks" next to it would be confusing.
+
+## Behaviour
+
+### Add Drink, step 1
+
+- A hidden type or template is not in the list. A section without visible rows is not shown. Custom can be hidden like any other type.
+- Templates stand in one of two layouts, chosen by the user:
+  - **Own section** (default, *proposal*): My Templates between Recent and the type sections, sorted by name. Not shown without a visible template.
+  - **By category**: a template is a plain row directly after the row of its type, sorted by name, without indentation. It keeps that place when
+    the type itself is hidden.
+- Recent leaves out a drink that equals a visible template in type, volume, strength and name *(proposal)*.
+- The search finds everything, hidden rows included, and also templates. A template's name counts as a match for the offer of plan 0056.
+- The type lists of Edit Drink, of a searched name and of the template form always show all types.
+- When everything is hidden, the list shows a short text that names the search and Settings > Drink List *(proposal)*.
+- A tap on a template opens step 2 filled with its values. All of them can be changed, for this drink only. The logged drink gets the template's
+  name and icon and is linked to it (`ConsumptionEvent.template`).
+
+### What a template holds
+
+| Field | Rule |
+|-------|------|
+| Name, type, strength, volume, icon | always set; the icon starts as that of the type |
+| Price with currency, notes | optional and empty at first; filled in means "use it every time" |
+| Date, count | never part of a template |
+
+There are no "remember this" switches: a filled field is remembered, an empty one is not.
+
+### Template form
+
+One form for new and existing templates. In order: name, type, icon, volume, strength, then price and notes with a footer that says they are filled in
+for each drink. Save is disabled without a name. Choosing another type sets that type's volume, strength and icon, except for values the user
+changed *(proposal)*. The icon is picked from a small fixed set of emoji *(proposal)*. Editing adds Hide (or Show) and Delete; Delete asks first.
+Closing with changes asks, as Add Drink does.
+
+### Ways to create a template
+
+| From | How |
+|------|-----|
+| Settings > Drink List | Add button, empty form |
+| History row | second button of the swipe to the right, after Duplicate, labelled **Template**; also in the context menu and as an accessibility action, there as **Save as Template** |
+| Edit Drink | round button directly left of the confirm button, separate from it (`ToolbarSpacer`), neutral colour |
+| Add Drink, step 2 | switch **Save as Template** at the end of the form |
+
+- History and Edit Drink open the form as a sheet, filled with the drink's type, icon, volume, strength and name. Price and notes stay empty even
+  if the drink has them. Edit Drink passes what is on its screen, also when it is not saved yet; the drink itself changes only with its own confirm button.
+- The full swipe on the leading edge stays off, so a swipe alone never creates anything.
+- Step 2 of Add Drink is already in a sheet, and the HIG (Sheets, "Display only one sheet at a time from the main interface") advises against a
+  second one. The switch creates the drink and the template together on confirm. It is disabled without a name and says why. Price and notes are not
+  copied. It is not shown when step 2 was opened from a template. Closing without saving creates neither.
+- The switch creates no second template that is equal in type, volume, strength and name *(proposal)*.
+
+### Settings > Drink List
+
+- A row in Settings opens the screen: the layout picker, My Templates with an Add button, then the types in their four sections, each with a switch.
+- A tap on a template opens its form. Its switch hides it without opening it.
+- Without a profile the screen still shows and manages templates, because they do not depend on it. The type switches and the layout picker are not
+  shown, as the other profile preferences are not *(proposal)*.
+
+## Data
+
+One schema change for the whole feature: `SchemaV7`. **It is one-way**: once installed, an older build cannot open the store. The owner accepted this on 2026-12-30.
+
+| Model | Change |
+|-------|--------|
+| `UserProfile` | add the hidden types (raw values of `DrinkCategory`; an unknown value is ignored) and the template layout |
+| `DrinkTemplate` | add optional price, price currency and notes |
+| `ConsumptionEvent` | none |
+
+- `DrinkTemplate.isArchived` is the "hidden" flag. It exists already and nothing used it.
+- `isFavorite` and `colorHex` have no use. Removing them is one-way and the owner has not approved it, so they stay, unused.
+- All new properties are optional or have a default. The stage is lightweight (ADR 0021). Freeze `SchemaV6` as it is.
+- Every change calls `touch()`.
+- Backup file: `ProfileRecord` and `TemplateRecord` get the new fields. A file without them imports: a missing profile field leaves the current
+  value, and a template without price or notes has none. Prices follow the existing import limits.
+- Restoring a recovered copy follows its present rules. Templates are visible now, so one that cannot be restored is counted as rejected *(proposal)*.
+- A drink's link to its template is not part of the backup file today and stays that way. Nothing visible may depend on the link.
+- "Delete Drinks Only" and "Delete Drinks and Profile" keep deleting templates, as today; their texts must say so *(proposal)*.
+- Template names, notes and prices are user data: never logged.
+
+## Approaches
+
+**What the user can add.** Chosen: templates under existing types. Rejected: own categories. `DrinkCategory` is an enum behind the list sections and the
+statistics; the gain would be a name and an icon, which a template has too.
+
+**Where the hidden types are stored.**
+
+1. `@AppStorage`: no migration, but not in the backup file and not in a later iCloud sync. This was the recommendation.
+2. A field of `UserProfile` with `SchemaV7`. **Chosen by the owner**: the settings belong in the backup, and a migration is no reason to avoid it.
+3. Built-in types as `DrinkTemplate` rows: rejected, because each device would create its own set and a later sync would duplicate them.
+
+**Template from Add Drink.** Chosen: a switch in the form. Rejected: a pushed template form, which repeats the same fields and leaves a template behind
+when the drink is dropped; a second sheet, for the reason above.
+
+## Order of work
+
+1. `SchemaV7`, backup and restore, with every field of the feature.
+2. Drink List: hiding types.
+3. Templates: form, list, both layouts, search, Settings.
+4. Creating from History, Edit Drink and Add Drink.
+
+Each step leaves the app complete. No build of a step goes to the owner's iPhone before the schema is final.
+
+## Constraints
+
+- `AGENTS.md`, above all the rules for schema changes, UI tests, accessibility up to AX5 and the 300-line limit. SwiftUI only.
+- The owner exports a backup before the first `SchemaV7` build is installed on the iPhone.
+- Strings are English and live in `Localizable.xcstrings`.
+- Update `docs/domain.md` and `docs/architecture.md`, which call templates a future feature.
+
+## Left to the builder
+
+- The stored form of the hidden types, after checking what SwiftData and CloudKit support.
+- Symbol and tint of the swipe and toolbar buttons, with 3:1 contrast.
+- The emoji set, exact texts, and how the draft of Add Drink treats a template as a source.
