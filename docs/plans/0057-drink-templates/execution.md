@@ -99,3 +99,28 @@ Append-only. Never edit or delete previous entries.
 
 ### Review
 - One important finding (the crash above) and two small ones (a log text, a missing test case), fixed in `742e1e39`.
+
+## 2026-12-30 — Task 4: Add Drink, step 1
+
+### Done
+- The list leaves out hidden types, hidden templates and, if chosen, Recent. Templates stand in My Templates or directly after their type. The search finds everything, templates first. A hint
+  appears when no type and no template is visible (`efa882cd`, follow-up `64f01157`).
+- Without a template and with default settings the list has the same rows, order and spoken text as before.
+
+### Sources
+- Xcode documentation, 2026-12-30: SwiftUI `ForEach` (a constant number of views per element in a `List`, stable ids). Each row is one `NavigationLink`, the id of a template is its
+  uuid. No API is new in the app.
+
+### Deviations from plan
+- `DrinkListContent.templates(_:matching:)` and `pastDrinks(from:query:besides:)` hold the rules of the search, so that unit tests reach them. The section header and the type row of `DrinkTypeSections` are shared.
+
+### Decisions of the main session
+- A template row is read like a Recent row, name and serving, without its type. Hidden rows are not marked in the search results.
+- Recent still looks at the 50 newest drinks only. Who logs mostly from templates can see fewer than three rows there, or none.
+
+### Verification
+- Red: 37 issues in unit tests and 7 of 7 UI tests. Green: 202 unit tests, `DrinkListStep1UITests` 9, `AddDrinkTypeListUITests` 10, `AddDrinkSearchedNameUITests` 8 (before the follow-up). After the merge
+  230 unit tests on the plan branch. Looked at both layouts, search and hint in light, dark and AX5.
+
+### Review
+- Approved, nothing important. Four small points settled in `64f01157` and re-reviewed.

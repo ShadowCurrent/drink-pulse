@@ -407,7 +407,7 @@ fails; quick 261205-fjy)
   (`HistoryDestination`: `.editEvent(EditEventRoute)` for a row, `.typeList` for Edit's type list).
   The tab bar hides while any screen is pushed (see Shell, `TabBarVisibility`).
   Value-based `NavigationLink(value:)` + `.navigationDestination(for:)` is used by the AddDrink
-  flow (`AddDrinkRoute`: `.preset`, `.recent` and `.searchedName` open step 2, `.typeChoice` opens the
+  flow (`AddDrinkRoute`: `.preset`, `.recent`, `.searchedName` and `.template` open step 2, `.typeChoice` opens the
   type choice of a searched name).
   Today and Settings use it for recovered copies (`RecoveredDataRoute`).
 - Add Drink (plan 0047): step 1 `DrinkTypeListView` is a `List` with Recent (newest 50 events,
@@ -432,8 +432,15 @@ fails; quick 261205-fjy)
   start at a character's start ("e" does not match the "oe" of "ö"). A SwiftData predicate cannot
   call the matcher, so `HistorySearchFilter.predicate` narrows by scope only (a text query fetches
   named events) and `HistorySearchFilter.apply(to:)` matches the text in memory.
+- Drink List and templates in step 1 (plan 0057): `DrinkListContent.make` turns the recent events, the templates and
+  `DrinkListSettings` (from the profile: hidden types, layout, Recent) into the rows of the list; `AddDrinkListSections` draws them. A template
+  stands in My Templates, or directly after the row of its type. `DrinkIdentity` (`Domain/`) is the one rule for "the same drink"; Recent leaves out a drink that
+  equals a visible template, the search one that equals any listed template. The search ignores what is hidden and lists templates first. `AllHiddenHint` stands in when no type and no template is visible.
+- Templates travel as the value `TemplateValues`, never as the model. Query results are read only through `TemplateValues.all(_:)`:
+  a list can still hold a deleted template for one render, and reading it crashes. `TemplateActions` is the only writer of a template from the UI; it saves
+  earlier edits first, so a rollback undoes only its own change.
 - Log a drink under a searched name (plan 0056): `AddDrinkSearchOffer.make` decides from the trimmed phrase and
-  all matching names, of types and of past drinks, what comes after the results. Nothing matches:
+  all matching names, of types, templates and past drinks, what comes after the results. Nothing matches:
   `LogAsTypeSection`, all types under "Log “…” as".
   Something matches, but nothing exactly: `AddSearchedNameRow`, "Add “…”…", which pushes `DrinkTypeChoiceView`
   with the same section. An exact match or a blank search: no offer. Exact means that the whole name is the phrase
