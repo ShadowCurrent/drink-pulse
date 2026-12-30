@@ -102,15 +102,18 @@ One schema change for the whole feature: `SchemaV7`. **It is one-way**: once ins
 | Model | Change |
 |-------|--------|
 | `UserProfile` | add the hidden types (raw values of `DrinkCategory`; an unknown value is ignored) and the template layout |
-| `DrinkTemplate` | add optional price, price currency and notes |
+| `DrinkTemplate` | add optional price, price currency and notes; remove `isFavorite` and `colorHex` |
 | `ConsumptionEvent` | none |
 
 - `DrinkTemplate.isArchived` is the "hidden" flag. It exists already and nothing used it.
-- `isFavorite` and `colorHex` have no use. Removing them is one-way and the owner has not approved it, so they stay, unused.
-- All new properties are optional or have a default. The stage is lightweight (ADR 0021). Freeze `SchemaV6` as it is.
+- `isFavorite` and `colorHex` are removed: only backup and restore ever touched them. Their stored values are lost for good (approved by the owner on
+  2026-12-30). No screen could create a template, so only an imported one can have such values.
+- All new properties are optional or have a default. Removing an attribute is a lightweight change too, as in `v4ToV5`, so the stage is lightweight
+  (ADR 0021). Freeze `SchemaV6` as it is.
 - Every change calls `touch()`.
 - Backup file: `ProfileRecord` and `TemplateRecord` get the new fields. A file without them imports: a missing profile field leaves the current
-  value, and a template without price or notes has none. Prices follow the existing import limits.
+  value, and a template without price or notes has none. `isFavorite` and `colorHex` in an older file are ignored. A new file with
+  templates cannot be imported by an older build, which requires `colorHex`. Prices follow the existing import limits.
 - Restoring a recovered copy follows its present rules. Templates are visible now, so one that cannot be restored is counted as rejected *(proposal)*.
 - A drink's link to its template is not part of the backup file today and stays that way. Nothing visible may depend on the link.
 - "Delete Drinks Only" and "Delete Drinks and Profile" keep deleting templates, as today; the question already says so.
