@@ -30,6 +30,17 @@ Keep the owner informed at each step and stop for approval after steps 1 and 2. 
 Agents read the source files they touch in full. The schema task and the final review each get two independent fresh reviewers: one for data
 safety or correctness, one for the match with the design.
 
+## SwiftUI first, UIKit only with approval (owner, 2026-12-30)
+
+Everything is built in SwiftUI. UIKit is the last resort, when SwiftUI cannot do what the design asks. Before any UIKit code is written:
+
+1. The agent that finds the limit stops that part and reports to the main session. It does not decide alone.
+2. The main session asks the owner, with: what does not work and how that was shown (Apple documentation, a small test), the SwiftUI alternatives with what
+   each changes for the user, the pros and cons of UIKit here, and a recommendation with the reason.
+3. Work on that part waits for the owner's answer; other parts go on. The decision goes into `execution.md`, an approved UIKit part also into an ADR.
+
+The same holds when the design is unclear about the UI or cannot be built as written: ask, do not guess.
+
 ## Parallel work (owner, 2026-12-30)
 
 The owner wants several implementers at the same time where it is safe. This overrides the one-implementer rule of `superpowers:subagent-driven-development`.

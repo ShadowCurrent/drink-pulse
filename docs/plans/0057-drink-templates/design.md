@@ -144,7 +144,8 @@ Each step leaves the app complete. No build of a step goes to the owner's iPhone
 
 ## Constraints
 
-- `AGENTS.md`, above all the rules for schema changes, UI tests, accessibility up to AX5 and the 300-line limit. SwiftUI only.
+- `AGENTS.md`, above all the rules for schema changes, UI tests, accessibility up to AX5 and the 300-line limit. SwiftUI; UIKit only as a last resort and with the owner's approval first
+  (see `handoff.md`).
 - The owner exports a backup before the first `SchemaV7` build is installed on the iPhone.
 - Strings are English and live in `Localizable.xcstrings`.
 - Update `docs/domain.md` and `docs/architecture.md`, which call templates a future feature.
