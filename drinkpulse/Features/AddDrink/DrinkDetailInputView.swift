@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 
 /// Add Drink step 2: serving, name, time, notes and price for one preset. It starts from the type
-/// alone, from a searched name, or from a past drink: a Recent row (plan 0047, D0047-4) or a
-/// history match.
+/// alone, from a searched name, from a past drink (a Recent row, plan 0047, D0047-4, or a history
+/// match), or from a template of the user (plan 0057).
 struct DrinkDetailInputView: View {
     let preset: DrinkTypePreset
     let source: DrinkFormSource
@@ -29,12 +29,12 @@ struct DrinkDetailInputView: View {
     @State private var lowAlcohol = LowAlcoholToggle()
     @State var date = Date.now
     @State var customNameText: String
-    @State var priceText = ""
-    /// The currency the user picked on this form; until then the profile currency applies.
+    @State var priceText: String
+    /// The currency of a template or the one the user picked; until then the profile currency applies.
     /// Derived rather than seeded in `onAppear`, so the first render already shows the
     /// profile currency (seeding raced the price row's first render).
     @State var chosenCurrency: String?
-    @State var notesText = ""
+    @State var notesText: String
     /// `onAppear` runs again when a pushed `.navigationLink` picker pops back (accessibility
     /// sizes); the form is filled only on the first appearance, so that never overwrites a choice.
     @State private var didAppear = false
@@ -51,6 +51,11 @@ struct DrinkDetailInputView: View {
         _abvValues = State(initialValue: DrinkServingOptions.abvValues(
             for: preset, stepPermille: 5, keeping: source.prefill?.abv))
         _customNameText = State(initialValue: source.startingName)
+        _priceText = State(initialValue: source.startingPriceText)
+        _chosenCurrency = State(initialValue: source.startingCurrency)
+        // Here too, not only in `onAppear`: the notes field shortens long notes when they change, which
+        // would count as an edit of the user.
+        _notesText = State(initialValue: source.startingNotes)
     }
 
     var abvStepPermille: Int { profiles.first.ifNotRemoved?.abvStepPermille ?? 5 }
@@ -67,6 +72,10 @@ struct DrinkDetailInputView: View {
     var selectedABV: Double { abvValue }
 
     private var profileCurrency: String { profiles.first.ifNotRemoved?.currency ?? CurrencyCatalog.defaultCode }
+
+    var savesTemplate: Binding<Bool> {
+        Binding(get: { draft?.savesTemplate ?? false }, set: { draft?.savesTemplate = $0 })
+    }
 
     var priceCurrency: String { chosenCurrency ?? profileCurrency }
 
@@ -141,6 +150,10 @@ struct DrinkDetailInputView: View {
                 Section {
                     PureAlcoholRow(grams: previewMassGrams, alcoholUnit: display.unit, guideline: display.guideline)
                 }
+
+                if source.template == nil {
+                    SaveAsTemplateSection(isOn: savesTemplate, hasName: formValues.savedName != nil)
+                }
             }
             .brandRowBackground()
         }
@@ -178,7 +191,7 @@ struct DrinkDetailInputView: View {
 }
 
 #Preview("Recent prefill · AX5") {
-    DetailPreviewHost(source: .pastDrink(.init(volumeMl: 345, abv: 0.0537, customName: "House Red")))
+    DetailPreviewHost(source: .pastDrink(.init(volumeMl: 345, abv: 0.0537, customName: "House Red", icon: "🍷")))
         .dynamicTypeSize(.accessibility5)
         .modelContainer(
             for: [ConsumptionEvent.self, DrinkTemplate.self, UserProfile.self],

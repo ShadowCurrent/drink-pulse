@@ -44,23 +44,12 @@ extension DrinkDetailInputView {
     }
 
     func save() {
-        let values = formValues
-        let event = ConsumptionEvent(
-            consumptionDate: date,
-            volumeMl: selectedVolumeMl,
-            abv: selectedABV,
-            quantity: count,
-            enteredUnit: unitSystem,
-            category: preset.category,
-            icon: preset.icon,
-            customName: values.savedName,
-            notes: values.savedNotes,
-            price: values.savedPrice,
-            priceCurrency: values.savedCurrency
-        )
+        let form = DrinkFormSave(
+            values: formValues, source: source, savesTemplate: savesTemplate.wrappedValue,
+            unitSystem: unitSystem, abvStepPermille: abvStepPermille)
+        let event = form.makeEvent()
         withMotion(reduceMotion: reduceMotion) {
-            modelContext.insert(event)
-            RecordDeduplicator.ensureUniqueIdentity(event, in: modelContext)
+            form.insert(event, in: modelContext)
         }
         HealthWriteHooks.write(event, in: modelContext, using: healthService)
         drinkLogged(event)
