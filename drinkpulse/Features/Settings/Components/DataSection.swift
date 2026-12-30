@@ -23,7 +23,13 @@ struct DataSection: View {
             Button { startExport() } label: {
                 Label(String(localized: "settings.data.export"), systemImage: "square.and.arrow.up")
             }
-            Button { showDPImporter = true } label: {
+            Button {
+                if let sample = UITestSeed.sampleBackupImport() {
+                    handleDPImport(sample)
+                } else {
+                    showDPImporter = true
+                }
+            } label: {
                 Label(String(localized: "settings.data.importDP"), systemImage: "square.and.arrow.down")
             }
             Button {

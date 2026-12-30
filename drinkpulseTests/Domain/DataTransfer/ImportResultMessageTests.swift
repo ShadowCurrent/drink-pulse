@@ -7,7 +7,22 @@ struct ImportResultMessageTests {
 
     @Test func message_onlyTemplates() {
         let result = ImportResult(imported: 0, skipped: 0, failed: 0, errors: [], templatesImported: 2, templatesFailed: 1)
-        #expect(result.message == "0 imported\n2 templates imported\n1 templates failed")
+        #expect(result.message == "2 templates imported\n1 template failed")
+    }
+
+    @Test(arguments: [(1, "1 template"), (2, "2 templates")])
+    func message_countsTemplatesInWords(count: Int, words: String) {
+        let result = ImportResult(
+            imported: 1, skipped: 0, failed: 0, errors: [],
+            templatesImported: count, templatesSkipped: count, templatesFailed: count
+        )
+        #expect(result.message == "1 imported\n\(words) imported\n\(words) skipped\n\(words) failed")
+    }
+
+    /// Skipped or failed drinks still get their lines, only "0 imported" goes.
+    @Test func message_noNewDrinks_startsWithTheNextCount() {
+        let result = ImportResult(imported: 0, skipped: 3, failed: 0, errors: [], templatesSkipped: 2)
+        #expect(result.message == "3 skipped (duplicates)\n2 templates skipped")
     }
 
     @Test func message_drinksAndTemplates() {
@@ -20,7 +35,7 @@ struct ImportResultMessageTests {
             3 failed
             2 templates imported
             6 templates skipped
-            1 templates failed
+            1 template failed
             """)
     }
 

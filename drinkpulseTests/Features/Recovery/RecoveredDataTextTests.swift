@@ -150,6 +150,17 @@ struct RecoveredDataTextTests {
         #expect(text.summaryFooter(Self.result(2, skipped: 1), deletedAfter: nil) == skipped)
     }
 
+    @Test func summaryFooter_saysWhyTemplatesCannotBeRestored() {
+        let skipped = "Skipped drinks were already in the app."
+        let drinks = " Drinks that can't be restored have a value that isn't valid, such as the date, amount or strength."
+        let templates = " Templates that can't be restored have a type, volume or strength that isn't valid."
+        #expect(text.summaryFooter(Self.result(2, skipped: 1, templates: 1), deletedAfter: nil) == skipped + templates)
+        #expect(
+            text.summaryFooter(Self.result(2, skipped: 1, rejected: 1, templates: 1), deletedAfter: nil)
+                == skipped + drinks + templates
+        )
+    }
+
     @Test func deletedAfterFooter_usesTheFullMonth() {
         #expect(text.deletedAfterFooter(Self.deletion) == "This copy is deleted after 21 January 2027.")
     }

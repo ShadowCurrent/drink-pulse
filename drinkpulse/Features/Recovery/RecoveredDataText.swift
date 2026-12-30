@@ -126,6 +126,9 @@ nonisolated struct RecoveredDataText {
             sentences.append(String(localized: "recovered.summary.deletedAfter \(longDate(deletedAfter))"))
         }
         if result.rejected > 0 { sentences.append(String(localized: "recovered.summary.rejected")) }
+        if result.rejectedTemplates > 0 {
+            sentences.append(String(localized: "recovered.summary.rejectedTemplates"))
+        }
         return joined(sentences)
     }
 

@@ -2,6 +2,7 @@ import XCTest
 
 /// The DrinkControl import's confirmation and result alerts. `-dp_uitest_sample_csv` feeds the
 /// real import path a file with two valid rows and one invalid row, without the system picker.
+/// `-dp_uitest_sample_json` does the same for a backup file with one drink and one template.
 /// XCTest because of FB25692723 (AGENTS.md, "Framework for UI tests").
 @MainActor
 final class CSVImportUITests: XCTestCase {
@@ -49,12 +50,27 @@ final class CSVImportUITests: XCTestCase {
         assertMessage("2 imported\n1 failed", in: result)
     }
 
+    func test_backupImport_resultNamesDrinksAndTemplates() throws {
+        launchOnDataSection(sample: "-dp_uitest_sample_json")
+        tapImportRow("Import DrinkPulse backup")
+
+        let result = app.alerts["Import complete"]
+        XCTAssertTrue(result.waitForExistence(timeout: 5), "A backup file is imported without a confirmation")
+        assertMessage("1 imported\n1 template imported", in: result)
+        result.buttons["OK"].tap()
+        XCTAssertTrue(result.waitForNonExistence(timeout: 3), "OK should dismiss the result")
+
+        tapImportRow("Import DrinkPulse backup")
+        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        assertMessage("1 skipped (duplicates)\n1 template skipped", in: result)
+    }
+
     // MARK: - Helpers
 
-    private func launchOnDataSection() {
+    private func launchOnDataSection(sample: String = "-dp_uitest_sample_csv") {
         app = XCUIApplication.dpMake()
         app.launchArguments += [
-            "-dp_onboarding_done", "YES", "-dp_uitest", "YES", "-dp_uitest_sample_csv", "YES",
+            "-dp_onboarding_done", "YES", "-dp_uitest", "YES", sample, "YES",
         ]
         app.launch()
         let settingsTab = app.tabBars.buttons["Settings"]
@@ -64,15 +80,18 @@ final class CSVImportUITests: XCTestCase {
     }
 
     private func openConfirmation() -> XCUIElement {
-        let importButton = app.buttons["Import from DrinkControl"]
-        if !importButton.waitForExistence(timeout: 3) { app.swipeUp() }
-        XCTAssertTrue(importButton.waitForExistence(timeout: 5),
-                      "DrinkControl import row should be visible in the Data section")
-        importButton.tap()
+        tapImportRow("Import from DrinkControl")
         let confirmation = app.alerts["Import from DrinkControl"]
         XCTAssertTrue(confirmation.waitForExistence(timeout: 5),
                       "A readable CSV should ask for confirmation")
         return confirmation
+    }
+
+    private func tapImportRow(_ label: String) {
+        let importButton = app.buttons[label]
+        if !importButton.waitForExistence(timeout: 3) { app.swipeUp() }
+        XCTAssertTrue(importButton.waitForExistence(timeout: 5), "\(label) should be visible in the Data section")
+        importButton.tap()
     }
 
     private func assertMessage(_ message: String, in alert: XCUIElement) {

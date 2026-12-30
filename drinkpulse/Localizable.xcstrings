@@ -3920,6 +3920,17 @@
         }
       }
     },
+    "recovered.summary.rejectedTemplates" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Templates that can't be restored have a type, volume or strength that isn't valid."
+          }
+        }
+      }
+    },
     "recovered.summary.skipped" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4473,35 +4484,71 @@
         }
       }
     },
-    "settings.data.result.templatesFailed" : {
+    "settings.data.result.templatesFailed %lld" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%d templates failed"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld template failed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld templates failed"
+                }
+              }
+            }
           }
         }
       }
     },
-    "settings.data.result.templatesImported" : {
+    "settings.data.result.templatesImported %lld" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%d templates imported"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld template imported"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld templates imported"
+                }
+              }
+            }
           }
         }
       }
     },
-    "settings.data.result.templatesSkipped" : {
+    "settings.data.result.templatesSkipped %lld" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%d templates skipped"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld template skipped"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld templates skipped"
+                }
+              }
+            }
           }
         }
       }
