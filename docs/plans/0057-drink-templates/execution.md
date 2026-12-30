@@ -75,3 +75,27 @@ Append-only. Never edit or delete previous entries.
 ### Review
 - One important finding (grammar at a count of 1) and three small ones, all fixed in `24dde27a` and re-reviewed. No path found that loses or resets data.
 - Older than this plan and not changed: a body weight that is not finite would make the normal backup fail (`CONCERNS.md`).
+
+## 2026-12-30 — Task 3: the shared contract
+
+### Done
+- `DrinkIdentity`, `TemplateValues`, `TemplateContent`, `TemplateActions`, `DrinkListSettings`, `TemplateText`, all strings of the feature, the dataset `templates` and three launch arguments (`39667cd3`).
+  No screen shows a template yet.
+- The 24 spoken icon names are in the catalog for Task 5.
+
+### Sources
+- Xcode documentation, 2026-12-30: SwiftData `ModelContext.rollback()` ("Discards pending inserts and deletes, restores changed models to their most recent committed
+  state"), the reason why earlier edits are saved first and `addOrShow` never rolls back. Foundation `localizedStandardCompare(_:)` for the order of the names. No availability is
+  shown for either; both compile for iOS 27.0 without a warning. There is no page for `isDeleted`; tests pin it.
+
+### Deviations from plan
+- **Contract:** `TemplateValues.all(_:)` is new and the only way to read templates from a query. The review showed that `TemplateValues.init` crashes on a deleted template, which a list can still hold for one render.
+- `TemplateContent` has its own file, with `init(_ values:)`, `identity` and `normalized`. `trimmedName` moved from `RecentDrinks` to `DrinkIdentity`.
+- Values that are not a number equal themselves in `DrinkIdentity`, as in the old text id.
+
+### Verification
+- Red: 67 of 88 tests failed on values. Green: 234 unit tests, `AddDrinkTypeListUITests` 10 of 10; after the fixes 37 of 37 in the three classes concerned. Debug and Release build without warnings; the
+  Release binary has none of the test hooks. `xcodebuild` was used for whole folders and the Release build, which Xcode MCP lacks.
+
+### Review
+- One important finding (the crash above) and two small ones (a log text, a missing test case), fixed in `742e1e39`.

@@ -256,13 +256,16 @@ With `-dp_uitest`:
 | `-dp_uitest_sample_json` | `YES` | DrinkPulse import reads a synthetic backup with one drink and one template |
 | `-dp_uitest_deleteall_failure` | `store`, `health`, `copies`, `both` | Delete All Data step that fails |
 | `-dp_uitest_deleteall_slow` | `YES` | Each Health lookup takes four seconds |
+| `-dp_uitest_hidden_types` | raw values joined by commas, or `all` | Hides these types in Add Drink |
+| `-dp_uitest_template_layout` | `ownSection`, `byCategory` | Layout of the templates |
+| `-dp_uitest_hide_recent` | `YES` | Hides Recent |
 | `-dp_uitest_recovery` | `readable`, `unreadable`, `several`, `handled`, `empty` | Seeds recovered copies; `readable` also has one template that can't be restored |
 | `-dp_uitest_recovery_health_failure` | `YES` | First Health save fails |
 | `-dp_uitest_force_store_failure` | `YES`, `unknown`, `lowspace`, `cannotopen`, `migrationfailed`, `corrupt`, `corruptunreadable`, `locked` | Startup error screen |
 | `-dp_uitest_open_url` | `discard`, `capture` | Answers `openURL` without leaving the app |
 | `-dp_uitest_app_store_id` | digits | App Store link target |
 
-Datasets: `multiday`, `paginationstress`, `sameday`, `outsidewindow`, `search`, `historysearch`, `empty`, `overweekly`, `alcoholfreetoday`, `infiniteamount`, `hugeamount`, `tomorrow`, `nozone`, `zeroprecision`, `usatlimit`, `usoverlimit`, `yourdrinks`, `yourdrinkshistory`, `alcoholfreedrinks`, `samenamedrinks`, `categorynames`. An unknown name silently gives the default beer. The seeds are in `drinkpulse/UITestSeed+Fixtures.swift`, `+YourDrinks.swift` and `+HistorySearch.swift`.
+Datasets: `multiday`, `paginationstress`, `sameday`, `outsidewindow`, `search`, `historysearch`, `empty`, `overweekly`, `alcoholfreetoday`, `infiniteamount`, `hugeamount`, `tomorrow`, `nozone`, `zeroprecision`, `usatlimit`, `usoverlimit`, `yourdrinks`, `yourdrinkshistory`, `alcoholfreedrinks`, `samenamedrinks`, `categorynames`, `templates` (two visible templates, a hidden one, two drinks). An unknown name silently gives the default beer. The seeds are in `drinkpulse/UITestSeed+Fixtures.swift`, `+YourDrinks.swift`, `+Templates.swift` and `+HistorySearch.swift`.
 
 System arguments in use: `-AppleLanguages` and `-AppleLocale` (through `dpMake`), `-UIPreferredContentSizeCategoryName` (through `AuditLaunch`), and the environment variable `TZ` for time zone tests.
 
