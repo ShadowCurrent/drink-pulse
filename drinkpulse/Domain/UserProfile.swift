@@ -14,6 +14,12 @@ final class UserProfile {
     var abvPrecisionPermille: Int = 5
     var alcoholUnit: AlcoholUnit = AlcoholUnit.standardDrinks
 
+    /// The hidden built-in types of the drink list; read and written through `hiddenTypes` and `setHidden`.
+    var hiddenTypesRaw: String = ""
+    /// Read and written through `templateLayout`.
+    var templateLayoutRaw: String = "ownSection"
+    var showsRecent: Bool = true
+
     var modifiedDate: Date = Date(timeIntervalSince1970: 0)
 
     init(

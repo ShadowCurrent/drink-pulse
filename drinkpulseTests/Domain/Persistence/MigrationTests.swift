@@ -47,7 +47,7 @@ struct MigrationTests {
             )
             let template = DrinkTemplate(
                 name: "Lager", category: .beer, defaultVolumeMl: 500, abv: 0.05,
-                icon: "mug.fill", colorHex: "#F5A623", isFavorite: true
+                icon: "mug.fill", isArchived: true
             )
             let event = ConsumptionEvent(
                 consumptionDate: eventStamp, volumeMl: 568, abv: 0.05, quantity: 3,
@@ -93,7 +93,7 @@ struct MigrationTests {
 
         let t = try #require(templates.first)
         #expect(t.name == "Lager")
-        #expect(t.isFavorite == true)
+        #expect(t.isArchived == true)
     }
 
     @Test func v1Store_migratesToV2_withIdentityBackfilled() throws {

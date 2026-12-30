@@ -19,9 +19,9 @@ extension VersionCoverage {
                 "customName", "notes", "price", "priceCurrency",
             ], plus: ["timestamp": .renamed(to: "consumptionDate"), "name": .dropped]),
             "DrinkTemplate": preserved([
-                "name", "category", "defaultVolumeMl", "abv", "icon", "colorHex", "isFavorite",
+                "name", "category", "defaultVolumeMl", "abv", "icon",
                 "isArchived", "events",
-            ]),
+            ], plus: retiredTemplateFields),
             "UserProfile": preserved([
                 "id", "bodyWeightKg", "biologicalSex", "guidelineChoice", "weeklyGoalGrams",
                 "unitSystem", "currency", "abvPrecisionPermille", "alcoholUnit",
@@ -47,9 +47,9 @@ extension VersionCoverage {
                 "template", "customName", "notes", "price", "priceCurrency", "modifiedDate",
             ], plus: ["timestamp": .renamed(to: "consumptionDate")]),
             "DrinkTemplate": preserved([
-                "uuid", "name", "category", "defaultVolumeMl", "abv", "icon", "colorHex",
-                "isFavorite", "isArchived", "modifiedDate", "events",
-            ]),
+                "uuid", "name", "category", "defaultVolumeMl", "abv", "icon",
+                "isArchived", "modifiedDate", "events",
+            ], plus: retiredTemplateFields),
             "UserProfile": preserved([
                 "id", "bodyWeightKg", "biologicalSex", "guidelineChoice", "weeklyGoalGrams",
                 "unitSystem", "currency", "abvPrecisionPermille", "alcoholUnit", "modifiedDate",
@@ -92,7 +92,7 @@ extension VersionCoverage {
             "DrinkTemplate": [
                 "name": d(t.name), "category": d(t.category),
                 "defaultVolumeMl": d(t.defaultVolumeMl), "abv": d(t.abv), "icon": d(t.icon),
-                "colorHex": d(t.colorHex), "isFavorite": d(t.isFavorite),
+                "colorHex": d(RetiredTemplateSeed.colorHex), "isFavorite": d(RetiredTemplateSeed.isFavorite),
                 "isArchived": d(t.isArchived),
             ],
             "UserProfile": [

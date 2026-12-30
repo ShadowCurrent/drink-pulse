@@ -4,7 +4,7 @@ import SwiftData
 @testable import drinkpulse
 
 /// FOUND-04 / D-06 / D-08 for the older shipped schemas: a code-seeded store from each
-/// of SchemaV1-V5 migrates to the latest version under the production MigrationPlan
+/// of SchemaV1-V6 migrates to the latest version under the production MigrationPlan
 /// without recovery. Every stored property of the source version has a disposition,
 /// every live stored property is asserted after migration, and every seeded attribute
 /// differs from its default (or is explicitly exempt).
@@ -82,6 +82,18 @@ struct MigrationPropertyCoverageLegacyTests {
         Self.expectComplete(ledger, .v5, liveSchema: MigrationFixtures.liveSchema())
     }
 
+    @Test func v6Store_migratesToLatest_withEveryStoredPropertyAccountedFor() throws {
+        let url = MigrationFixtures.makeTempStoreURL()
+        defer { MigrationFixtures.removeStoreFiles(at: url) }
+        let seeded = try MigrationFixtures.seedV6Store(at: url)
+
+        let container = try openUnderPlan(url)
+
+        #expect(FileManager.default.fileExists(atPath: url.path)) // opened in place, no move-aside
+        let ledger = try Self.assertMigratedStore(container.mainContext, .v6(seeded))
+        Self.expectComplete(ledger, .v6, liveSchema: MigrationFixtures.liveSchema())
+    }
+
     /// Ordering edge: the registries name exactly the plan's schemas, in plan order, and
     /// each registry builds the same schema as its plan entry.
     @Test func allShippedSchemas_haveACoverageRegistry() {
@@ -102,7 +114,7 @@ struct MigrationPropertyCoverageLegacyTests {
     }
 
     @Test func dispositionMismatches_reportsDispositionsTheLiveSchemaContradicts() {
-        var coverage = VersionCoverage.v6
+        var coverage = VersionCoverage.v7
         coverage.dispositions["UserProfile"]?["bodyWeightKg"] = .dropped
         coverage.dispositions["UserProfile"]?["currency"] = .renamed(to: "money")
         coverage.dispositions["UserProfile"]?["dateOfBirth"] = .preserved
@@ -180,17 +192,30 @@ extension MigratedStoreExpectation {
             plain: .preserved(seeded.plain, healthKitUUID: nil)
         )
     }
+
+    /// V6 keeps every identity and clock, and the zone of each drink.
+    static func v6(_ seeded: V5Expectation) -> MigratedStoreExpectation {
+        MigratedStoreExpectation(
+            profile: seeded.profile, profileModifiedDate: .exactly(seeded.profileModifiedDate),
+            template: seeded.template, templateUUID: seeded.templateUUID,
+            templateModifiedDate: .exactly(seeded.templateModifiedDate),
+            linked: .preserved(seeded.linked, healthKitUUID: seeded.linkedHealthKitUUID, timeZone: V6Seed.linkedTimeZone),
+            plain: .preserved(seeded.plain, healthKitUUID: nil, timeZone: nil)
+        )
+    }
 }
 
 extension MigratedEventExpectation {
 
-    /// Every seeded value survives exactly (V2-V5 seeds; a V2 seed's creationDate is
+    /// Every seeded value survives exactly (V2-V6 seeds; a V2 seed's creationDate is
     /// already the consumptionDate v2ToV3 derives).
-    static func preserved(_ e: LegacyEventExpectation, healthKitUUID: UUID?) -> MigratedEventExpectation {
+    static func preserved(
+        _ e: LegacyEventExpectation, healthKitUUID: UUID?, timeZone: String? = "Europe/Berlin"
+    ) -> MigratedEventExpectation {
         MigratedEventExpectation(
             uuid: e.uuid, consumptionDate: .exactly(e.consumptionDate),
             creationDate: .exactly(e.creationDate), modifiedDate: .exactly(e.modifiedDate),
-            healthKitUUID: healthKitUUID, values: e.values
+            healthKitUUID: healthKitUUID, timeZone: timeZone, values: e.values
         )
     }
 }

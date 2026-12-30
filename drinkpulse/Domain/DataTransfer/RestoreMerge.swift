@@ -107,7 +107,7 @@ private extension DrinkTemplate {
         guard let category = DrinkCategory(rawValue: record.category) else { return nil }
         self.init(
             name: record.name, category: category, defaultVolumeMl: record.defaultVolumeMl, abv: record.abv,
-            icon: record.icon, colorHex: record.colorHex
+            icon: record.icon
         )
         if let uuid = record.uuid { self.uuid = uuid }
         record.apply(category: category, to: self)

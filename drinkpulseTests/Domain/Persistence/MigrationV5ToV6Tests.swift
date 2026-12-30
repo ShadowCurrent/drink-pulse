@@ -194,7 +194,7 @@ struct MigrationV5ToV6Tests {
         let state = try #require(store.loadState())
         #expect(state.journal == nil)
         #expect(state.failure == nil)
-        #expect(state.schemaMarker?.appSchema == "SchemaV6")
+        #expect(state.schemaMarker?.appSchema == "SchemaV7")
     }
 
     // MARK: - Helpers

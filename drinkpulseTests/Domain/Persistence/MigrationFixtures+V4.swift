@@ -74,8 +74,8 @@ extension MigrationFixtures {
         template.defaultVolumeMl = t.defaultVolumeMl
         template.abv = t.abv
         template.icon = t.icon
-        template.colorHex = t.colorHex
-        template.isFavorite = t.isFavorite
+        template.colorHex = RetiredTemplateSeed.colorHex
+        template.isFavorite = RetiredTemplateSeed.isFavorite
         template.isArchived = t.isArchived
         template.modifiedDate = exp.templateModifiedDate
 

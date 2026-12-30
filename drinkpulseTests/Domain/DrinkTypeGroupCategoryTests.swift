@@ -13,4 +13,11 @@ struct DrinkTypeGroupCategoryTests {
     @Test func chartOrder_holdsEveryGroupOnce() {
         #expect(DrinkTypeGroup.chartOrder == [.beerCider, .wine, .mixed, .spirits])
     }
+
+    @Test func test_pickerCategory_mapsCognacToBrandy_andKeepsOthers() {
+        #expect(DrinkTypeGroup.pickerCategory(for: .cognac) == .brandy)
+        for category in DrinkCategory.allCases where category != .cognac {
+            #expect(DrinkTypeGroup.pickerCategory(for: category) == category)
+        }
+    }
 }

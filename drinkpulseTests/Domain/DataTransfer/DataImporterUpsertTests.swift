@@ -112,7 +112,7 @@ struct DataImporterUpsertTests {
         let container = try makeContainer()
         let context = container.mainContext
         let template = DrinkTemplate(name: "House Lager", category: .beer,
-                                     defaultVolumeMl: 500, abv: 0.05, icon: "🍺", colorHex: "#C8A24B")
+                                     defaultVolumeMl: 500, abv: 0.05, icon: "🍺")
         let b = ExportBundle(events: [], templates: [TemplateRecord(from: template)])
         let data = try encode(b)
 

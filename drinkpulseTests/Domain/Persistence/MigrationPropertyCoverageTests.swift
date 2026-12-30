@@ -3,16 +3,16 @@ import Foundation
 import SwiftData
 @testable import drinkpulse
 
-/// FOUND-04 / D-08: a code-seeded V6 store reopens under the production MigrationPlan
-/// without recovery, and every V6 stored property is registered, seeded with a
+/// FOUND-04 / D-08: a code-seeded V7 store reopens under the production MigrationPlan
+/// without recovery, and every V7 stored property is registered, seeded with a
 /// non-default value (or explicitly exempt) and asserted after migration.
 @MainActor
 struct MigrationPropertyCoverageTests {
 
-    @Test func v6Store_reopensUnderPlan_withEveryStoredPropertyAsserted() throws {
+    @Test func v7Store_reopensUnderPlan_withEveryStoredPropertyAsserted() throws {
         let url = MigrationFixtures.makeTempStoreURL()
         defer { MigrationFixtures.removeStoreFiles(at: url) }
-        let seeded = try MigrationFixtures.seedV6Store(at: url)
+        let seeded = try MigrationFixtures.seedV7Store(at: url)
 
         let liveSchema = MigrationFixtures.liveSchema()
         let container = try StoreBootstrap.openContainer(
@@ -40,11 +40,11 @@ struct MigrationPropertyCoverageTests {
         let unasserted = MigrationPropertyCoverage.ledgerGaps(ledger, liveSchema: liveSchema)
         #expect(unasserted.isEmpty, "Live stored properties without an executed assertion: \(unasserted)")
 
-        let coverage = VersionCoverage.v6
+        let coverage = VersionCoverage.v7
         let gaps = MigrationPropertyCoverage.coverageGaps(for: coverage, schema: coverage.makeSchema())
-        #expect(gaps.isEmpty, "SchemaV6 registry gaps: \(gaps)")
+        #expect(gaps.isEmpty, "SchemaV7 registry gaps: \(gaps)")
         let defaults = MigrationPropertyCoverage.nonDefaultViolations(for: coverage, schema: coverage.makeSchema())
-        #expect(defaults.isEmpty, "SchemaV6 seeded values equal to their default: \(defaults)")
+        #expect(defaults.isEmpty, "SchemaV7 seeded values equal to their default: \(defaults)")
     }
 }
 
@@ -63,6 +63,9 @@ extension MigrationPropertyCoverageTests {
         ledger.check(e, "currency") { #expect(live.currency == p.currency) }
         ledger.check(e, "abvPrecisionPermille") { #expect(live.abvPrecisionPermille == p.abvPrecisionPermille) }
         ledger.check(e, "alcoholUnit") { #expect(live.alcoholUnit == p.alcoholUnit) }
+        ledger.check(e, "hiddenTypesRaw") { #expect(live.hiddenTypesRaw == p.hiddenTypesRaw) }
+        ledger.check(e, "templateLayoutRaw") { #expect(live.templateLayoutRaw == p.templateLayoutRaw) }
+        ledger.check(e, "showsRecent") { #expect(live.showsRecent == p.showsRecent) }
         ledger.check(e, "modifiedDate") { #expect(live.modifiedDate == seeded.profileModifiedDate) }
     }
 
@@ -74,12 +77,13 @@ extension MigrationPropertyCoverageTests {
         ledger.check(e, "defaultVolumeMl") { #expect(live.defaultVolumeMl == t.defaultVolumeMl) }
         ledger.check(e, "abv") { #expect(live.abv == t.abv) }
         ledger.check(e, "icon") { #expect(live.icon == t.icon) }
-        ledger.check(e, "colorHex") { #expect(live.colorHex == t.colorHex) }
-        ledger.check(e, "isFavorite") { #expect(live.isFavorite == t.isFavorite) }
+        ledger.check(e, "price") { #expect(live.price == t.price) }
+        ledger.check(e, "priceCurrency") { #expect(live.priceCurrency == t.priceCurrency) }
+        ledger.check(e, "notes") { #expect(live.notes == t.notes) }
         ledger.check(e, "isArchived") { #expect(live.isArchived == t.isArchived) }
         ledger.check(e, "modifiedDate") { #expect(live.modifiedDate == seeded.templateModifiedDate) }
         // Relationship: checked by linkage, not by value.
-        ledger.check(e, "events") { #expect(Set(live.events.map(\.uuid)) == [seeded.linked.uuid]) }
+        ledger.check(e, "events") { #expect(Set((live.events ?? []).map(\.uuid)) == [seeded.linked.uuid]) }
     }
 
     static func assertEvent(

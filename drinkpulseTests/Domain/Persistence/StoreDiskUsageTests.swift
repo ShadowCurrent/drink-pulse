@@ -66,9 +66,9 @@ struct StoreDiskUsageTests {
         }
     }
 
-    /// Starts at V5, the source of the last stage: from V4 the stage before it already changes the store.
+    /// Starts at V6, the source of the last stage: from V5 the stage before it already changes the store.
     @Test func unchangedFailedMigration_peakWithinBound_andKeepsOnlyTheBackup() throws {
-        try Self.withRun(seed: { try Self.seedLargeV5Store(at: $0, events: $1) }) { run in
+        try Self.withRun(seed: { try Self.seedLargeV6Store(at: $0, events: $1) }) { run in
             let (result, peak) = run.launchFactor(plan: ThrowingWillMigratePlan.self, build: Self.builds[0])
             #expect(result.diagnosis == .cannotOpenWithThisVersion(.migrationFailed))
             #expect(peak <= Self.peakBound, "unchanged failed migration: peak extra above the REC-16 peak bound")
@@ -130,14 +130,14 @@ struct StoreDiskUsageTests {
         try context.save()
     }
 
-    /// A V5 store with one profile and `events` synthetic events, one stage before the current schema.
-    static func seedLargeV5Store(at url: URL, events: Int) throws {
-        let schema = Schema(versionedSchema: SchemaV5.self)
+    /// A V6 store with one profile and `events` synthetic events, one stage before the current schema.
+    static func seedLargeV6Store(at url: URL, events: Int) throws {
+        let schema = Schema(versionedSchema: SchemaV6.self)
         let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
         let context = container.mainContext
-        context.insert(SchemaV5.UserProfile())
+        context.insert(SchemaV6.UserProfile())
         for index in 0..<events {
-            let event = SchemaV5.ConsumptionEvent()
+            let event = SchemaV6.ConsumptionEvent()
             event.uuid = UUID()
             event.consumptionDate = Date(timeIntervalSince1970: 1_900_000 + Double(index) * 60)
             event.creationDate = event.consumptionDate

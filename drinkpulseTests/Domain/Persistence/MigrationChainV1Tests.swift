@@ -84,8 +84,8 @@ struct MigrationChainV1Tests {
         let epoch = Date(timeIntervalSince1970: 0)
 
         #expect(TemplateValues(template) == seeded.template)
-        #expect(template.events.count == 1)
-        #expect(template.events.first?.volumeMl == seeded.eventA.volumeMl)
+        #expect(template.events?.count == 1)
+        #expect(template.events?.first?.volumeMl == seeded.eventA.volumeMl)
         #expect(template.modifiedDate != epoch)
         #expect(template.modifiedDate >= windowStart && template.modifiedDate <= windowEnd)
 

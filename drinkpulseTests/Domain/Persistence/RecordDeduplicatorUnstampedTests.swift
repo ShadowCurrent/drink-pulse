@@ -44,7 +44,7 @@ struct RecordDeduplicatorUnstampedTests {
         let shared = UUID()
         for name in ["Lager", "Stout"] {
             let template = DrinkTemplate(
-                name: name, category: .beer, defaultVolumeMl: 500, abv: 0.05, icon: "🍺", colorHex: "#000"
+                name: name, category: .beer, defaultVolumeMl: 500, abv: 0.05, icon: "🍺"
             )
             template.uuid = shared
             template.modifiedDate = Self.epoch

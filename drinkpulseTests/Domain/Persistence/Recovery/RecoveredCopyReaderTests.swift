@@ -113,7 +113,7 @@ struct RecoveredCopyReaderTests {
             drink.uuid = drinkUUID
             drink.modifiedDate = modified
             let template = DrinkTemplate(
-                name: "\(Int(value))", category: .beer, defaultVolumeMl: value, abv: 0.05, icon: "mug.fill", colorHex: "#F5A623"
+                name: "\(Int(value))", category: .beer, defaultVolumeMl: value, abv: 0.05, icon: "mug.fill"
             )
             template.uuid = templateUUID
             template.modifiedDate = modified

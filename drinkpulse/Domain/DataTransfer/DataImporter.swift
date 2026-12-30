@@ -150,8 +150,7 @@ struct DataImporter {
             }
             let template = DrinkTemplate(
                 name: record.name, category: category, defaultVolumeMl: record.defaultVolumeMl,
-                abv: record.abv, icon: record.icon, colorHex: record.colorHex,
-                isFavorite: record.isFavorite, isArchived: record.isArchived
+                abv: record.abv, icon: record.icon, isArchived: record.isArchived
             )
             if let uuid = record.uuid { template.uuid = uuid }
             template.modifiedDate = record.modifiedDate ?? .now

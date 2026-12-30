@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 @testable import drinkpulse
 
-// What the live store must hold after a legacy (V1-V5) fixture migrates to the latest
+// What the live store must hold after a legacy (V1-V6) fixture migrates to the latest
 // schema. Values a stage backfills (the V1 identity and clocks, the V1/V2 creationDate)
 // are expressed through DateExpectation and a nil uuid, so one ledger-wrapped helper
 // asserts every live stored property for every legacy version.
@@ -33,6 +33,8 @@ struct MigratedEventExpectation {
     let creationDate: DateExpectation
     let modifiedDate: DateExpectation
     let healthKitUUID: UUID?
+    /// V6 has the zone; v5ToV6 fills the rows of an older store with the property default.
+    var timeZone: String? = "Europe/Berlin"
     let values: EventValues
 }
 
@@ -117,6 +119,9 @@ extension MigrationPropertyCoverageLegacyTests {
         ledger.check(e, "currency") { #expect(live.currency == p.currency) }
         ledger.check(e, "abvPrecisionPermille") { #expect(live.abvPrecisionPermille == p.abvPrecisionPermille) }
         ledger.check(e, "alcoholUnit") { #expect(live.alcoholUnit == p.alcoholUnit) }
+        ledger.check(e, "hiddenTypesRaw") { #expect(live.hiddenTypesRaw == p.hiddenTypesRaw) }
+        ledger.check(e, "templateLayoutRaw") { #expect(live.templateLayoutRaw == p.templateLayoutRaw) }
+        ledger.check(e, "showsRecent") { #expect(live.showsRecent == p.showsRecent) }
         ledger.check(e, "modifiedDate") { #expect(exp.profileModifiedDate.matches(live.modifiedDate)) }
     }
 
@@ -131,12 +136,13 @@ extension MigrationPropertyCoverageLegacyTests {
         ledger.check(e, "defaultVolumeMl") { #expect(live.defaultVolumeMl == t.defaultVolumeMl) }
         ledger.check(e, "abv") { #expect(live.abv == t.abv) }
         ledger.check(e, "icon") { #expect(live.icon == t.icon) }
-        ledger.check(e, "colorHex") { #expect(live.colorHex == t.colorHex) }
-        ledger.check(e, "isFavorite") { #expect(live.isFavorite == t.isFavorite) }
+        ledger.check(e, "price") { #expect(live.price == t.price) }
+        ledger.check(e, "priceCurrency") { #expect(live.priceCurrency == t.priceCurrency) }
+        ledger.check(e, "notes") { #expect(live.notes == t.notes) }
         ledger.check(e, "isArchived") { #expect(live.isArchived == t.isArchived) }
         ledger.check(e, "modifiedDate") { #expect(exp.templateModifiedDate.matches(live.modifiedDate)) }
         // Relationship: checked by linkage, not by value.
-        ledger.check(e, "events") { #expect(Set(live.events.map(\.uuid)) == [linkedUUID]) }
+        ledger.check(e, "events") { #expect(Set((live.events ?? []).map(\.uuid)) == [linkedUUID]) }
     }
 
     private static func assertEvent(
@@ -159,8 +165,7 @@ extension MigrationPropertyCoverageLegacyTests {
         ledger.check(e, "priceCurrency") { #expect(live.priceCurrency == v.priceCurrency) }
         ledger.check(e, "modifiedDate") { #expect(exp.modifiedDate.matches(live.modifiedDate)) }
         ledger.check(e, "healthKitUUID") { #expect(live.healthKitUUID == exp.healthKitUUID) }
-        // No source version has a zone, so v5ToV6 fills every row with the property default.
-        ledger.check(e, "timeZoneIdentifier") { #expect(live.timeZoneIdentifier == "Europe/Berlin") }
+        ledger.check(e, "timeZoneIdentifier") { #expect(live.timeZoneIdentifier == exp.timeZone) }
         // Relationship: checked by linkage, not by value.
         ledger.check(e, "template") { #expect(live.template?.uuid == templateUUID) }
     }

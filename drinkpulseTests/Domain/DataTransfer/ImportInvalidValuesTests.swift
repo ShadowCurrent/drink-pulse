@@ -132,7 +132,7 @@ struct ImportInvalidValuesTests {
     @Test(arguments: [("1e300", "0.05"), ("500", "5")])
     func jsonImport_invalidTemplate_isSkipped(volume: String, abv: String) throws {
         let stored = DrinkTemplate(
-            name: "Lager", category: .beer, defaultVolumeMl: 330, abv: 0.05, icon: "🍺", colorHex: "#FFFFFF")
+            name: "Lager", category: .beer, defaultVolumeMl: 330, abv: 0.05, icon: "🍺")
         context.insert(stored)
         let templates = [stored.uuid, UUID()].map {
             """

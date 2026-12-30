@@ -40,8 +40,9 @@ extension TemplateRecord {
         defaultVolumeMl = template.defaultVolumeMl
         abv             = template.abv
         icon            = template.icon
-        colorHex        = template.colorHex
-        isFavorite      = template.isFavorite
+        // The model no longer has these two (SchemaV7). The file keeps them: older builds require `colorHex`.
+        colorHex        = ""
+        isFavorite      = false
         isArchived      = template.isArchived
         modifiedDate    = template.modifiedDate
     }
@@ -53,8 +54,6 @@ extension TemplateRecord {
         template.defaultVolumeMl = defaultVolumeMl
         template.abv = abv
         template.icon = icon
-        template.colorHex = colorHex
-        template.isFavorite = isFavorite
         template.isArchived = isArchived
         template.modifiedDate = modifiedDate ?? .now
     }

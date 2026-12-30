@@ -54,7 +54,7 @@ extension StoreFailureFixture {
 
     // MARK: - Public helpers
 
-    /// Seeds a valid V6 store with one profile, one template and `events` events, then releases
+    /// Seeds a valid V7 store with one profile, one template and `events` events, then releases
     /// the container so the store is closed (and its WAL checkpointed) on return.
     ///
     /// Releasing the container does not checkpoint synchronously: in parallel scoped runs on the
@@ -194,18 +194,18 @@ extension StoreFailureFixture {
         try waitForWalCheckpoint(of: url)
     }
 
-    /// Builds a V6 container at `url` with synthetic rows and returns it alive. Plan 12-03 uses it
+    /// Builds a V7 container at `url` with synthetic rows and returns it alive. Plan 12-03 uses it
     /// for variants that need a live `-wal` (keep the result in `withExtendedLifetime`).
     ///
-    /// This is the current schema: `SchemaV6` points at the live model classes. The next schema
+    /// This is the current schema: `SchemaV7` points at the live model classes. The next schema
     /// change moves this seed to its new version.
     static func makeSeededContainer(at url: URL, events: Int) throws -> ModelContainer {
-        let schema = Schema(versionedSchema: SchemaV6.self)
+        let schema = Schema(versionedSchema: SchemaV7.self)
         let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
         let context = container.mainContext
         let template = DrinkTemplate(
             name: "Synthetic Lager", category: .beer, defaultVolumeMl: 500, abv: 0.05,
-            icon: "mug.fill", colorHex: "#F5A623"
+            icon: "mug.fill"
         )
         context.insert(UserProfile(bodyWeightKg: 72, biologicalSex: .female))
         context.insert(template)

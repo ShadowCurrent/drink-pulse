@@ -18,4 +18,10 @@ nonisolated enum DrinkTypeGroup: CaseIterable, Sendable {
         case .cocktail, .alcopop, .hotDrink, .custom: self = .mixed
         }
     }
+
+    /// The category whose row represents `category` in the list: `.cognac` is shown as the
+    /// Brandy & Cognac row, every other category as itself.
+    static func pickerCategory(for category: DrinkCategory) -> DrinkCategory {
+        category == .cognac ? .brandy : category
+    }
 }

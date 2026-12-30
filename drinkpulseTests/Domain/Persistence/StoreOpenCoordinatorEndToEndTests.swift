@@ -26,7 +26,7 @@ struct StoreOpenCoordinatorEndToEndTests {
             #expect(try container.mainContext.fetchCount(FetchDescriptor<ConsumptionEvent>()) == 2)
             #expect(store.folders(in: store.backupRoot).count == 1)
             let state = try #require(store.loadState())
-            #expect(state.schemaMarker?.appSchema == "SchemaV6")
+            #expect(state.schemaMarker?.appSchema == "SchemaV7")
             #expect(state.journal == nil)
             #expect(state.failure == nil)
         }
@@ -36,7 +36,7 @@ struct StoreOpenCoordinatorEndToEndTests {
 
     @Test func willMigrateThrows_unchangedStore_marksFailed_withoutEvidence_blocksBuild_newBuildOpens() throws {
         try E2EStore.with { store in
-            _ = try MigrationFixtures.seedV5Store(at: store.storeURL)
+            _ = try MigrationFixtures.seedV6Store(at: store.storeURL)
             let before = try E2EStore.bytes(of: store.storeURL)
 
             let first = store.launch(plan: ThrowingWillMigratePlan.self, build: Self.buildA)
@@ -59,8 +59,8 @@ struct StoreOpenCoordinatorEndToEndTests {
 
     // MARK: - Changed failed migration (REC-05, REC-06)
 
-    /// From V4, `v4ToV5` has already committed when `v5ToV6` throws; the backup is still the V4 store.
-    @Test(arguments: [RecoveredCopyFixture.Seed.v4, .v5])
+    /// From V5, `v5ToV6` has already committed when `v6ToV7` throws; the backup is still the V5 store.
+    @Test(arguments: [RecoveredCopyFixture.Seed.v4, .v5, .v6])
     func didMigrateThrows_changedStore_keepsEvidence_restoresBackup_blocksBuild_newBuildOpensAndPrunes(
         seed: RecoveredCopyFixture.Seed
     ) throws {
@@ -108,7 +108,7 @@ struct StoreOpenCoordinatorEndToEndTests {
     @Test(arguments: [ThrowingStage.willMigrate, .didMigrate])
     func throwingStage_errorShape_isPinned(stage: ThrowingStage) throws {
         try E2EStore.with { store in
-            _ = try MigrationFixtures.seedV5Store(at: store.storeURL)
+            _ = try MigrationFixtures.seedV6Store(at: store.storeURL)
             let result = store.launch(plan: stage.plan, build: Self.buildA)
             let thrown = try #require(result.openError, "the open did not throw")
             let bridged = thrown as NSError

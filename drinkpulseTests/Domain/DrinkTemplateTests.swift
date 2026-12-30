@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import SwiftData
 @testable import drinkpulse
@@ -19,8 +20,7 @@ struct DrinkTemplateTests {
             category: .beer,
             defaultVolumeMl: 500,
             abv: 0.05,
-            icon: "🍺",
-            colorHex: "#FFD700"
+            icon: "🍺"
         )
         c.mainContext.insert(t)
         try c.mainContext.save()
@@ -33,22 +33,22 @@ struct DrinkTemplateTests {
         #expect(stored.defaultVolumeMl == 500)
         #expect(stored.abv == 0.05)
         #expect(stored.icon == "🍺")
-        #expect(stored.colorHex == "#FFD700")
     }
 
-    @Test func init_defaultsFavoriteAndArchivedToFalse() throws {
+    @Test func init_defaultsToShown_withoutPriceAndNotes() throws {
         let c = try makeContainer()
         let t = DrinkTemplate(
             name: "Test",
             category: .wine,
             defaultVolumeMl: 175,
             abv: 0.135,
-            icon: "🍷",
-            colorHex: "#8B0000"
+            icon: "🍷"
         )
         c.mainContext.insert(t)
-        #expect(!t.isFavorite)
         #expect(!t.isArchived)
+        #expect(t.price == nil)
+        #expect(t.priceCurrency == nil)
+        #expect(t.notes == nil)
     }
 
     @Test func init_eventsStartEmpty() throws {
@@ -58,10 +58,38 @@ struct DrinkTemplateTests {
             category: .spirits,
             defaultVolumeMl: 50,
             abv: 0.40,
-            icon: "🥃",
-            colorHex: "#D4A017"
+            icon: "🥃"
         )
         c.mainContext.insert(t)
-        #expect(t.events.isEmpty)
+        #expect(t.events == [])
+    }
+
+    @Test func init_storesPriceNotesAndArchived() throws {
+        let c = try makeContainer()
+        c.mainContext.insert(DrinkTemplate(
+            name: "Lager", category: .beer, defaultVolumeMl: 500, abv: 0.05, icon: "🍺",
+            price: 4.5, priceCurrency: "EUR", notes: "Local", isArchived: true
+        ))
+        try c.mainContext.save()
+
+        let stored = try #require(try c.mainContext.fetch(FetchDescriptor<DrinkTemplate>()).first)
+        #expect(stored.price == 4.5)
+        #expect(stored.priceCurrency == "EUR")
+        #expect(stored.notes == "Local")
+        #expect(stored.isArchived)
+    }
+
+    @Test func touch_advancesModifiedDate() {
+        let past = Date(timeIntervalSince1970: 1_000)
+        let template = DrinkTemplate.previewBeer
+        template.modifiedDate = past
+        template.touch()
+        #expect(template.modifiedDate > past)
+    }
+
+    @Test func previews_haveTheIconOfTheirType() {
+        #expect(DrinkTemplate.previewBeer.icon == "🍺")
+        #expect(DrinkTemplate.previewWine.icon == "🍷")
+        #expect(DrinkTemplate.previewSpirits.icon == "🥃")
     }
 }

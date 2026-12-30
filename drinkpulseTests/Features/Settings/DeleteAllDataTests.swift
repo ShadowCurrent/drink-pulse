@@ -116,7 +116,7 @@ struct DeleteAllDataTests {
         }
         let seeded = FakeHealthStore(seed: seed)
         context.insert(DrinkTemplate(name: "Lager", category: .beer, defaultVolumeMl: 500,
-                                     abv: 0.05, icon: "🍺", colorHex: "#FFAA00"))
+                                     abv: 0.05, icon: "🍺"))
         let profile = UserProfile(bodyWeightKg: 95, biologicalSex: .female, guidelineChoice: .us,
                                   weeklyGoalGrams: 250, unitSystem: .imperial, currency: "EUR",
                                   abvPrecisionPermille: 2, alcoholUnit: .grams)

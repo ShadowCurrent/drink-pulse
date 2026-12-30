@@ -17,7 +17,7 @@ struct SchemaGoldenHashTests {
     }
 
     /// Two shipped versions with one store digest would make SwiftData reject the plan
-    /// (duplicate version checksums), for example a future SchemaV6 without a shape change.
+    /// (duplicate version checksums), for example a future SchemaV8 without a shape change.
     @Test func shippedSchemas_haveDistinctStoreDigests() throws {
         let digests = try MigrationPlan.schemas.map { try SchemaFingerprint.store(for: $0).digest }
         #expect(digests.count == MigrationPlan.schemas.count)

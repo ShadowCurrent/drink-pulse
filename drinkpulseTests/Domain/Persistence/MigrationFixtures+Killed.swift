@@ -12,7 +12,7 @@ enum KilledFirstMigrationPlan: SchemaMigrationPlan {
 
     nonisolated static var stages: [MigrationStage] {
         [v1ToV2, MigrationPlan.v2ToV3, MigrationPlan.v3ToV4, MigrationPlan.v4ToV5,
-         MigrationPlan.v5ToV6]
+         MigrationPlan.v5ToV6, MigrationPlan.v6ToV7]
     }
 
     nonisolated static let v1ToV2 = MigrationStage.custom(
@@ -31,7 +31,7 @@ enum KilledSecondMigrationPlan: SchemaMigrationPlan {
 
     nonisolated static var stages: [MigrationStage] {
         [MigrationPlan.v1ToV2, v2ToV3, MigrationPlan.v3ToV4, MigrationPlan.v4ToV5,
-         MigrationPlan.v5ToV6]
+         MigrationPlan.v5ToV6, MigrationPlan.v6ToV7]
     }
 
     nonisolated static let v2ToV3 = MigrationStage.custom(

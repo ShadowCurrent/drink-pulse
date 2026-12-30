@@ -16,10 +16,15 @@ struct ProfileValues: Equatable {
     var currency: String
     var abvPrecisionPermille: Int
     var alcoholUnit: AlcoholUnit
+    var hiddenTypesRaw: String
+    var templateLayoutRaw: String
+    var showsRecent: Bool
 
+    /// The defaults are what `v6ToV7` fills into the profile of an older store.
     init(
         bodyWeightKg: Double, biologicalSex: BiologicalSex, guidelineChoice: GuidelineChoice, weeklyGoalGrams: Double, unitSystem: UnitSystem,
-        currency: String, abvPrecisionPermille: Int, alcoholUnit: AlcoholUnit
+        currency: String, abvPrecisionPermille: Int, alcoholUnit: AlcoholUnit,
+        hiddenTypesRaw: String = "", templateLayoutRaw: String = "ownSection", showsRecent: Bool = true
     ) {
         self.bodyWeightKg = bodyWeightKg
         self.biologicalSex = biologicalSex
@@ -29,6 +34,9 @@ struct ProfileValues: Equatable {
         self.currency = currency
         self.abvPrecisionPermille = abvPrecisionPermille
         self.alcoholUnit = alcoholUnit
+        self.hiddenTypesRaw = hiddenTypesRaw
+        self.templateLayoutRaw = templateLayoutRaw
+        self.showsRecent = showsRecent
     }
 
     init(_ profile: UserProfile) {
@@ -37,7 +45,8 @@ struct ProfileValues: Equatable {
             guidelineChoice: profile.guidelineChoice,
             weeklyGoalGrams: profile.weeklyGoalGrams, unitSystem: profile.unitSystem,
             currency: profile.currency, abvPrecisionPermille: profile.abvPrecisionPermille,
-            alcoholUnit: profile.alcoholUnit
+            alcoholUnit: profile.alcoholUnit, hiddenTypesRaw: profile.hiddenTypesRaw,
+            templateLayoutRaw: profile.templateLayoutRaw, showsRecent: profile.showsRecent
         )
     }
 }
@@ -48,32 +57,41 @@ struct TemplateValues: Equatable {
     var defaultVolumeMl: Double
     var abv: Double
     var icon: String
-    var colorHex: String
-    var isFavorite: Bool
     var isArchived: Bool
+    var price: Double?
+    var priceCurrency: String?
+    var notes: String?
 
+    /// A template of an older store has no price and no notes.
     init(
-        name: String, category: DrinkCategory, defaultVolumeMl: Double, abv: Double,
-        icon: String, colorHex: String, isFavorite: Bool, isArchived: Bool
+        name: String, category: DrinkCategory, defaultVolumeMl: Double, abv: Double, icon: String,
+        isArchived: Bool, price: Double? = nil, priceCurrency: String? = nil, notes: String? = nil
     ) {
         self.name = name
         self.category = category
         self.defaultVolumeMl = defaultVolumeMl
         self.abv = abv
         self.icon = icon
-        self.colorHex = colorHex
-        self.isFavorite = isFavorite
         self.isArchived = isArchived
+        self.price = price
+        self.priceCurrency = priceCurrency
+        self.notes = notes
     }
 
     init(_ template: DrinkTemplate) {
         self.init(
             name: template.name, category: template.category,
             defaultVolumeMl: template.defaultVolumeMl, abv: template.abv, icon: template.icon,
-            colorHex: template.colorHex, isFavorite: template.isFavorite,
-            isArchived: template.isArchived
+            isArchived: template.isArchived, price: template.price,
+            priceCurrency: template.priceCurrency, notes: template.notes
         )
     }
+}
+
+/// The two template fields that `v6ToV7` drops. Every seed from V1 to V6 writes them.
+enum RetiredTemplateSeed {
+    static let colorHex = "#F5A623"
+    static let isFavorite = true
 }
 
 struct EventValues: Equatable {
@@ -179,7 +197,7 @@ extension TemplateSnapshot {
     init(_ template: DrinkTemplate) {
         self.init(
             uuid: template.uuid, modifiedDate: template.modifiedDate,
-            eventUUIDs: Set(template.events.map(\.uuid)), values: TemplateValues(template)
+            eventUUIDs: Set((template.events ?? []).map(\.uuid)), values: TemplateValues(template)
         )
     }
 }

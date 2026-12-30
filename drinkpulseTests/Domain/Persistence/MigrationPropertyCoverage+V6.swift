@@ -2,7 +2,8 @@ import Foundation
 import SwiftData
 @testable import drinkpulse
 
-// V6 registry (D-08). SchemaV6 is the latest version, so every stored property is preserved as is.
+// V6 registry (D-08). v6ToV7 is lightweight: it drops two fields of the template and fills the new
+// fields of the profile and the template with their defaults.
 // V6Seed holds the V5 records plus a zone that is not the default.
 
 extension VersionCoverage {
@@ -17,9 +18,9 @@ extension VersionCoverage {
                 "priceCurrency", "modifiedDate", "healthKitUUID", "timeZoneIdentifier",
             ]),
             "DrinkTemplate": preserved([
-                "uuid", "name", "category", "defaultVolumeMl", "abv", "icon", "colorHex",
-                "isFavorite", "isArchived", "modifiedDate", "events",
-            ]),
+                "uuid", "name", "category", "defaultVolumeMl", "abv", "icon",
+                "isArchived", "modifiedDate", "events",
+            ], plus: retiredTemplateFields),
             "UserProfile": preserved([
                 "id", "bodyWeightKg", "biologicalSex", "guidelineChoice", "weeklyGoalGrams",
                 "unitSystem", "currency", "abvPrecisionPermille", "alcoholUnit", "modifiedDate",
@@ -39,10 +40,11 @@ extension VersionCoverage {
                 because: "default is a fresh random UUID per process"
             ),
         ],
-        seededDescriptions: v6SeededDescriptions()
+        seededDescriptions: v6SeededDescriptions(),
+        filledDescriptions: drinkListFills
     )
 
-    private static func v6SeededDescriptions() -> [String: [String: String]] {
+    static func v6SeededDescriptions() -> [String: [String: String]] {
         var descriptions = v5SeededDescriptions()
         descriptions["ConsumptionEvent"]?["timeZoneIdentifier"] =
             MigrationPropertyCoverage.describeUnwrapped(V6Seed.linkedTimeZone)

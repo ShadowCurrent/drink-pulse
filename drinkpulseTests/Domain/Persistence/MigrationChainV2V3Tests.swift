@@ -42,7 +42,7 @@ struct MigrationChainV2V3Tests {
         #expect(TemplateValues(template) == seeded.template)
         #expect(linkedLive.template?.uuid == seeded.templateUUID)
         #expect(plainLive.template == nil)
-        #expect(template.events.map(\.uuid) == [seeded.linked.uuid])
+        #expect(template.events?.map(\.uuid) == [seeded.linked.uuid])
 
         let profile = try #require(try context.fetch(FetchDescriptor<UserProfile>()).first)
         #expect(profile.id == "singleton")

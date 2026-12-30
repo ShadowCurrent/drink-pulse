@@ -10,14 +10,18 @@ final class DrinkTemplate {
     var defaultVolumeMl: Double = 0
     var abv: Double = 0
     var icon: String = ""
-    var colorHex: String = ""
-    var isFavorite: Bool = false
+    /// Filled in for every drink logged from the template; nil leaves the field empty.
+    var price: Double?
+    var priceCurrency: String?
+    var notes: String?
+    /// The template is hidden in Add Drink.
     var isArchived: Bool = false
 
     var modifiedDate: Date = Date(timeIntervalSince1970: 0)
 
+    /// Optional because CloudKit requires it of every relationship.
     @Relationship(deleteRule: .nullify, inverse: \ConsumptionEvent.template)
-    var events: [ConsumptionEvent] = []
+    var events: [ConsumptionEvent]? = []
 
     init(
         name: String,
@@ -25,8 +29,9 @@ final class DrinkTemplate {
         defaultVolumeMl: Double,
         abv: Double,
         icon: String,
-        colorHex: String,
-        isFavorite: Bool = false,
+        price: Double? = nil,
+        priceCurrency: String? = nil,
+        notes: String? = nil,
         isArchived: Bool = false
     ) {
         self.uuid = UUID()
@@ -35,8 +40,9 @@ final class DrinkTemplate {
         self.defaultVolumeMl = defaultVolumeMl
         self.abv = abv
         self.icon = icon
-        self.colorHex = colorHex
-        self.isFavorite = isFavorite
+        self.price = price
+        self.priceCurrency = priceCurrency
+        self.notes = notes
         self.isArchived = isArchived
         self.modifiedDate = .now
     }
@@ -48,15 +54,12 @@ final class DrinkTemplate {
 
 extension DrinkTemplate {
     static var previewBeer: DrinkTemplate {
-        DrinkTemplate(name: "Lager", category: .beer, defaultVolumeMl: 500, abv: 0.05,
-                      icon: "mug.fill", colorHex: "#F5A623")
+        DrinkTemplate(name: "Lager", category: .beer, defaultVolumeMl: 500, abv: 0.05, icon: "🍺")
     }
     static var previewWine: DrinkTemplate {
-        DrinkTemplate(name: "Red Wine", category: .wine, defaultVolumeMl: 150, abv: 0.135,
-                      icon: "wineglass.fill", colorHex: "#8B0000")
+        DrinkTemplate(name: "Red Wine", category: .wine, defaultVolumeMl: 150, abv: 0.135, icon: "🍷")
     }
     static var previewSpirits: DrinkTemplate {
-        DrinkTemplate(name: "Whisky", category: .spirits, defaultVolumeMl: 40, abv: 0.40,
-                      icon: "drop.fill", colorHex: "#D4A017")
+        DrinkTemplate(name: "Whisky", category: .spirits, defaultVolumeMl: 40, abv: 0.40, icon: "🥃")
     }
 }

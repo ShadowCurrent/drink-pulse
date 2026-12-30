@@ -121,7 +121,7 @@ struct ConsumptionEventTests {
 
     @Test func duplicated_copiesEveryValueField() {
         let template = DrinkTemplate(name: "House Lager", category: .beer,
-                                     defaultVolumeMl: 500, abv: 0.05, icon: "🍺", colorHex: "#C8A24B")
+                                     defaultVolumeMl: 500, abv: 0.05, icon: "🍺")
         let original = ConsumptionEvent(
             volumeMl: 500, abv: 0.052, quantity: 3, enteredUnit: .imperial,
             category: .beer, icon: "🍺", template: template,
@@ -145,7 +145,7 @@ struct ConsumptionEventTests {
 
     @Test func duplicated_preservesTemplateReference() {
         let template = DrinkTemplate(name: "House Lager", category: .beer,
-                                     defaultVolumeMl: 500, abv: 0.05, icon: "🍺", colorHex: "#C8A24B")
+                                     defaultVolumeMl: 500, abv: 0.05, icon: "🍺")
         let original = ConsumptionEvent(volumeMl: 500, abv: 0.05,
                                         category: .beer, icon: "🍺", template: template)
 

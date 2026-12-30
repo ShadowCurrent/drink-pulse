@@ -30,7 +30,7 @@ enum V5Seed {
 
     static let template = TemplateValues(
         name: "Riesling", category: .wine, defaultVolumeMl: 150, abv: 0.11,
-        icon: "wineglass.fill", colorHex: "#C9B037", isFavorite: true, isArchived: true
+        icon: "wineglass.fill", isArchived: true
     )
     static let templateUUID = UUID()
     static let templateModifiedDate = Date(timeIntervalSince1970: 2_100_600)
@@ -100,8 +100,8 @@ extension MigrationFixtures {
         template.defaultVolumeMl = t.defaultVolumeMl
         template.abv = t.abv
         template.icon = t.icon
-        template.colorHex = t.colorHex
-        template.isFavorite = t.isFavorite
+        template.colorHex = RetiredTemplateSeed.colorHex
+        template.isFavorite = RetiredTemplateSeed.isFavorite
         template.isArchived = t.isArchived
         template.modifiedDate = exp.templateModifiedDate
 

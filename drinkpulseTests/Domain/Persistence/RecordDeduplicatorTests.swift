@@ -21,7 +21,7 @@ struct RecordDeduplicatorTests {
     }
 
     private func makeTemplate(uuid: UUID, stamp: TimeInterval, name: String) -> DrinkTemplate {
-        let template = DrinkTemplate(name: name, category: .beer, defaultVolumeMl: 500, abv: 0.05, icon: "🍺", colorHex: "#000")
+        let template = DrinkTemplate(name: name, category: .beer, defaultVolumeMl: 500, abv: 0.05, icon: "🍺")
         template.uuid = uuid
         template.modifiedDate = Date(timeIntervalSince1970: stamp)
         return template
@@ -90,10 +90,10 @@ struct RecordDeduplicatorTests {
         let container = try makeContainer()
         let context = container.mainContext
         let shared = UUID()
-        let t1 = DrinkTemplate(name: "A", category: .beer, defaultVolumeMl: 500, abv: 0.05, icon: "🍺", colorHex: "#000")
+        let t1 = DrinkTemplate(name: "A", category: .beer, defaultVolumeMl: 500, abv: 0.05, icon: "🍺")
         t1.uuid = shared
         t1.modifiedDate = Date(timeIntervalSince1970: 1)
-        let t2 = DrinkTemplate(name: "B", category: .beer, defaultVolumeMl: 500, abv: 0.05, icon: "🍺", colorHex: "#000")
+        let t2 = DrinkTemplate(name: "B", category: .beer, defaultVolumeMl: 500, abv: 0.05, icon: "🍺")
         t2.uuid = shared
         t2.modifiedDate = Date(timeIntervalSince1970: 2)
         context.insert(t1)

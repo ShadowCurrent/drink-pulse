@@ -120,7 +120,7 @@ struct StoreStateTests {
     }
 
     @Test func pending_appSchemaDiffers_isSchemaChanged() {
-        let reason = StoreState.pendingReason(load: Self.loaded(Self.marker), storeExists: true, currentAppSchema: "SchemaV6", fileDigest: "d1")
+        let reason = StoreState.pendingReason(load: Self.loaded(Self.marker), storeExists: true, currentAppSchema: "SchemaV7", fileDigest: "d1")
         #expect(reason == .schemaChanged)
     }
 

@@ -29,10 +29,4 @@ extension DrinkTypeGroup {
         guard !trimmed.isEmpty else { return presets }
         return presets.filter { SearchTextMatcher.matches($0.name, query: trimmed) }
     }
-
-    /// The category whose row represents `category` in the list: `.cognac` is shown as the
-    /// Brandy & Cognac row, every other category as itself.
-    static func pickerCategory(for category: DrinkCategory) -> DrinkCategory {
-        category == .cognac ? .brandy : category
-    }
 }

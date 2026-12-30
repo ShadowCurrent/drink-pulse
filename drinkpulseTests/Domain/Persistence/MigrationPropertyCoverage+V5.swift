@@ -3,7 +3,8 @@ import SwiftData
 @testable import drinkpulse
 
 // V5 registry (D-08). v5ToV6 is lightweight: every stored property is preserved, and the
-// time zone, which a V5 source does not have, is filled with its default. Seeded
+// time zone, which a V5 source does not have, is filled with its default. What v6ToV7 drops and
+// fills is in the V7 registry. Seeded
 // descriptions come from V5Seed (the linked event, the template and the profile, i.e. the
 // most-populated record of each entity).
 
@@ -19,9 +20,9 @@ extension VersionCoverage {
                 "priceCurrency", "modifiedDate", "healthKitUUID",
             ]),
             "DrinkTemplate": preserved([
-                "uuid", "name", "category", "defaultVolumeMl", "abv", "icon", "colorHex",
-                "isFavorite", "isArchived", "modifiedDate", "events",
-            ]),
+                "uuid", "name", "category", "defaultVolumeMl", "abv", "icon",
+                "isArchived", "modifiedDate", "events",
+            ], plus: retiredTemplateFields),
             "UserProfile": preserved([
                 "id", "bodyWeightKg", "biologicalSex", "guidelineChoice", "weeklyGoalGrams",
                 "unitSystem", "currency", "abvPrecisionPermille", "alcoholUnit", "modifiedDate",
@@ -42,7 +43,7 @@ extension VersionCoverage {
             ),
         ],
         seededDescriptions: v5SeededDescriptions(),
-        filledDescriptions: ["ConsumptionEvent": ["timeZoneIdentifier": "Europe/Berlin"]]
+        filledDescriptions: drinkListFills.merging(["ConsumptionEvent": ["timeZoneIdentifier": "Europe/Berlin"]]) { $1 }
     )
 
     /// Marks every listed property `.preserved`.
@@ -66,7 +67,7 @@ extension VersionCoverage {
             "DrinkTemplate": [
                 "uuid": d(V5Seed.templateUUID), "name": d(t.name), "category": d(t.category),
                 "defaultVolumeMl": d(t.defaultVolumeMl), "abv": d(t.abv), "icon": d(t.icon),
-                "colorHex": d(t.colorHex), "isFavorite": d(t.isFavorite),
+                "colorHex": d(RetiredTemplateSeed.colorHex), "isFavorite": d(RetiredTemplateSeed.isFavorite),
                 "isArchived": d(t.isArchived), "modifiedDate": d(V5Seed.templateModifiedDate),
             ],
             "UserProfile": [

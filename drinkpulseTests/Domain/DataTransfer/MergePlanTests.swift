@@ -30,7 +30,7 @@ struct MergePlanTests {
 
     static func template(_ number: Int?, name: String = "Lager", volume: Double = 500, abv: Double = 0.05) -> TemplateRecord {
         var record = TemplateRecord(from: DrinkTemplate(
-            name: name, category: .beer, defaultVolumeMl: volume, abv: abv, icon: "mug.fill", colorHex: "#F5A623"
+            name: name, category: .beer, defaultVolumeMl: volume, abv: abv, icon: "mug.fill"
         ))
         record.uuid = number.map(id)
         return record

@@ -10,10 +10,10 @@ struct RecoveredCopyFixture {
 
     /// A store of one shipped schema version, written by the frozen seeds.
     enum Seed: String, CaseIterable, Sendable, CustomTestStringConvertible {
-        case v1, v2, v3, v4, v5, v6
+        case v1, v2, v3, v4, v5, v6, v7
 
         /// The versions whose rows have a stored uuid.
-        nonisolated static let withStoredUUIDs: [Seed] = [.v2, .v3, .v4, .v5, .v6]
+        nonisolated static let withStoredUUIDs: [Seed] = [.v2, .v3, .v4, .v5, .v6, .v7]
 
         var testDescription: String { rawValue }
 
@@ -25,6 +25,7 @@ struct RecoveredCopyFixture {
             case .v4: _ = try MigrationFixtures.seedV4Store(at: url)
             case .v5: _ = try MigrationFixtures.seedV5Store(at: url)
             case .v6: _ = try MigrationFixtures.seedV6Store(at: url)
+            case .v7: _ = try MigrationFixtures.seedV7Store(at: url)
             }
         }
 
@@ -37,6 +38,7 @@ struct RecoveredCopyFixture {
             case .v4: [MigrationFixtures.v4Seed.linked.uuid, MigrationFixtures.v4Seed.plain.uuid]
             case .v5: [V5Seed.linked.uuid, V5Seed.plain.uuid]
             case .v6: [V6Seed.records.linked.uuid, V6Seed.records.plain.uuid]
+            case .v7: [V7Seed.records.linked.uuid, V7Seed.records.plain.uuid]
             }
         }
     }

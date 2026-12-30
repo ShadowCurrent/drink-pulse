@@ -14,7 +14,7 @@ struct RecoveredRecordsTests {
 
     static func template(name: String = "Lager") -> TemplateRecord {
         TemplateRecord(from: DrinkTemplate(
-            name: name, category: .beer, defaultVolumeMl: 500, abv: 0.05, icon: "mug.fill", colorHex: "#F5A623"
+            name: name, category: .beer, defaultVolumeMl: 500, abv: 0.05, icon: "mug.fill"
         ))
     }
 

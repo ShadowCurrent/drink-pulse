@@ -117,7 +117,7 @@ struct RestoreMergeTests {
         let event = insertDrink(1, volume: 330)
         event.modifiedDate = Self.date
         let template = DrinkTemplate(
-            name: "Mine", category: .wine, defaultVolumeMl: 150, abv: 0.12, icon: "wineglass.fill", colorHex: "#000000"
+            name: "Mine", category: .wine, defaultVolumeMl: 150, abv: 0.12, icon: "wineglass.fill"
         )
         template.uuid = MergePlanTests.id(2)
         template.modifiedDate = Self.date
@@ -194,7 +194,7 @@ struct RestoreMergeTests {
         #expect(event.template == nil)
         let template = try #require(try saved.fetch(FetchDescriptor<DrinkTemplate>()).first)
         #expect(template.uuid == MergePlanTests.id(2))
-        #expect(template.events.isEmpty)
+        #expect((template.events ?? []).isEmpty)
     }
 
     @Test func apply_dropsAnUnusablePrice_andCountsRejectedDrinks() throws {

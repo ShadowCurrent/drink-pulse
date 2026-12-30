@@ -57,7 +57,7 @@ enum MigrationFixtures {
 
     nonisolated static let v1TemplateValues = TemplateValues(
         name: "Lager", category: .beer, defaultVolumeMl: 500, abv: 0.05,
-        icon: "mug.fill", colorHex: "#F5A623", isFavorite: true, isArchived: true
+        icon: "mug.fill", isArchived: true
     )
 
     nonisolated static let v1TimestampA = Date(timeIntervalSince1970: 1_234_567)
@@ -92,7 +92,7 @@ enum MigrationFixtures {
         let t = v1TemplateValues
         let template = SchemaV1.DrinkTemplate(
             name: t.name, category: t.category, defaultVolumeMl: t.defaultVolumeMl, abv: t.abv,
-            icon: t.icon, colorHex: t.colorHex, isFavorite: t.isFavorite, isArchived: t.isArchived
+            icon: t.icon, colorHex: RetiredTemplateSeed.colorHex, isFavorite: RetiredTemplateSeed.isFavorite, isArchived: t.isArchived
         )
         context.insert(profile)
         context.insert(template)
@@ -117,7 +117,7 @@ enum MigrationFixtures {
         let t = v1TemplateValues
         context.insert(SchemaV1.DrinkTemplate(
             name: t.name, category: t.category, defaultVolumeMl: t.defaultVolumeMl, abv: t.abv,
-            icon: t.icon, colorHex: t.colorHex
+            icon: t.icon, colorHex: RetiredTemplateSeed.colorHex
         ))
         let same = EventValues(
             volumeMl: 500, abv: 0.05, quantity: 1, enteredUnit: nil, category: .beer,

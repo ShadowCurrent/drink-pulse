@@ -1,6 +1,6 @@
 import Foundation
 
-// Golden row for SchemaV6 (V6 points at the live model classes, D-04).
+// Golden row for SchemaV6 (a frozen snapshot).
 // Paste only entries printed by SchemaGoldenHashTests; see GoldenSchemaTable.swift.
 
 extension GoldenSchemaTable {

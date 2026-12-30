@@ -37,15 +37,6 @@ struct DrinkTypeGroupTests {
         #expect(Set(icons).count == icons.count)
     }
 
-    // MARK: - pickerCategory
-
-    @Test func test_pickerCategory_mapsCognacToBrandy_andKeepsOthers() {
-        #expect(DrinkTypeGroup.pickerCategory(for: .cognac) == .brandy)
-        for category in DrinkCategory.allCases where category != .cognac {
-            #expect(DrinkTypeGroup.pickerCategory(for: category) == category)
-        }
-    }
-
     // MARK: - Search
 
     @Test func test_presetsMatching_emptyQuery_returnsAll() {

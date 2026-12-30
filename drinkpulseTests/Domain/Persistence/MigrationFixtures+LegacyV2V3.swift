@@ -45,7 +45,7 @@ extension MigrationFixtures {
 
     nonisolated static let legacyTemplateValues = TemplateValues(
         name: "Dry Cider", category: .cider, defaultVolumeMl: 440, abv: 0.052,
-        icon: "mug.fill", colorHex: "#3B2F2F", isFavorite: true, isArchived: true
+        icon: "mug.fill", isArchived: true
     )
 
     nonisolated static let legacyLinkedEventValues = EventValues(
@@ -118,8 +118,8 @@ extension MigrationFixtures {
         template.defaultVolumeMl = t.defaultVolumeMl
         template.abv = t.abv
         template.icon = t.icon
-        template.colorHex = t.colorHex
-        template.isFavorite = t.isFavorite
+        template.colorHex = RetiredTemplateSeed.colorHex
+        template.isFavorite = RetiredTemplateSeed.isFavorite
         template.isArchived = t.isArchived
         template.modifiedDate = exp.templateModifiedDate
 
@@ -181,8 +181,8 @@ extension MigrationFixtures {
         template.defaultVolumeMl = t.defaultVolumeMl
         template.abv = t.abv
         template.icon = t.icon
-        template.colorHex = t.colorHex
-        template.isFavorite = t.isFavorite
+        template.colorHex = RetiredTemplateSeed.colorHex
+        template.isFavorite = RetiredTemplateSeed.isFavorite
         template.isArchived = t.isArchived
         template.modifiedDate = exp.templateModifiedDate
 

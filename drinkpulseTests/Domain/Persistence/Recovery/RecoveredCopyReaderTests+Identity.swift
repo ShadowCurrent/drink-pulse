@@ -174,7 +174,7 @@ extension RecoveredCopyReaderTests {
             container.mainContext.insert(drink)
         }
         let lager = DrinkTemplate(
-            name: "Lager", category: .beer, defaultVolumeMl: 500, abv: 0.05, icon: "mug.fill", colorHex: "#F5A623"
+            name: "Lager", category: .beer, defaultVolumeMl: 500, abv: 0.05, icon: "mug.fill"
         )
         lager.uuid = template
         container.mainContext.insert(lager)

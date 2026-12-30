@@ -6,11 +6,12 @@ private nonisolated let migrationLog = Logger(subsystem: "com.drinkpulse.app", c
 
 enum MigrationPlan: SchemaMigrationPlan {
     nonisolated static var schemas: [any VersionedSchema.Type] {
-        [SchemaV1.self, SchemaV2.self, SchemaV3.self, SchemaV4.self, SchemaV5.self, SchemaV6.self]
+        [SchemaV1.self, SchemaV2.self, SchemaV3.self, SchemaV4.self, SchemaV5.self, SchemaV6.self,
+         SchemaV7.self]
     }
 
     nonisolated static var stages: [MigrationStage] {
-        [v1ToV2, v2ToV3, v3ToV4, v4ToV5, v5ToV6]
+        [v1ToV2, v2ToV3, v3ToV4, v4ToV5, v5ToV6, v6ToV7]
     }
 
     /// Whether the last stage is `.custom` (see `StoreOpenEnvironment.lastStageIsCustom`).
@@ -81,5 +82,14 @@ enum MigrationPlan: SchemaMigrationPlan {
     nonisolated static let v5ToV6 = MigrationStage.lightweight(
         fromVersion: SchemaV5.self,
         toVersion: SchemaV6.self
+    )
+
+    /// Adds the drink list to the profile, adds price and notes to the template, drops the unused
+    /// `isFavorite` and `colorHex`, and makes `DrinkTemplate.events` optional (plan 0057). Existing rows
+    /// get the property defaults and keep their links; `MigrationV6ToV7Tests` pins both. Not a custom
+    /// stage, for the reason given at `v5ToV6`.
+    nonisolated static let v6ToV7 = MigrationStage.lightweight(
+        fromVersion: SchemaV6.self,
+        toVersion: SchemaV7.self
     )
 }

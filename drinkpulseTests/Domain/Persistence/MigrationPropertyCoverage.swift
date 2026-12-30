@@ -6,7 +6,7 @@ import SwiftData
 // its stored properties with a disposition, and its fixture seeds every attribute with
 // a value that differs from the schema default. The migration test wraps each
 // after-migration assertion in a PropertyAssertionLedger, so a stored property that
-// gains no assertion (for example a field added in SchemaV7) fails the test.
+// gains no assertion (for example a field added in SchemaV8) fails the test.
 //
 // The registry is keyed by the source version's stored property name. Every shipped
 // version from SchemaV1 to the latest has an entry in `MigrationPropertyCoverage.all`.
@@ -29,9 +29,9 @@ struct NonDefaultExemption: Equatable, Sendable {
 
 /// The coverage registry for one shipped schema version.
 struct VersionCoverage: Sendable {
-    /// For example "SchemaV6".
+    /// For example "SchemaV7".
     let name: String
-    /// The version identifier, for example "6.0.0".
+    /// The version identifier, for example "7.0.0".
     let identifier: String
     /// Builds the version's schema; a closure keeps the type Sendable.
     let makeSchema: @Sendable () -> Schema
@@ -59,7 +59,7 @@ struct PropertyAssertionLedger {
 enum MigrationPropertyCoverage {
 
     /// Every shipped schema version with a registry, in MigrationPlan order.
-    static let all: [VersionCoverage] = [.v1, .v2, .v3, .v4, .v5, .v6]
+    static let all: [VersionCoverage] = [.v1, .v2, .v3, .v4, .v5, .v6, .v7]
 
     /// Both directions: a stored property of `schema` without a registry entry is
     /// "unregistered"; a registry entry naming a property `schema` does not have is
