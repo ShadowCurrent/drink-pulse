@@ -439,6 +439,11 @@ fails; quick 261205-fjy)
 - Templates travel as the value `TemplateValues`, never as the model. Query results are read only through `TemplateValues.all(_:)`:
   a list can still hold a deleted template for one render, and reading it crashes. `TemplateActions` is the only writer of a template from the UI; it saves
   earlier edits first, so a rollback undoes only its own change.
+- Template form and Settings > Drink List (plan 0057): `TemplateFormSheet` (`Features/Templates/`) is the one form for new and saved templates, always a sheet
+  opened with `.sheet(item:)` and a `TemplateFormStart` (`.empty`, `.drink`, `.template`). `TemplateFormValues` holds what is entered and decides what follows
+  a type change: the icon while it is the type's own, volume and strength only while the form filled them in. `TemplateFormViewModel` saves and deletes once,
+  so a double tap creates one template. `DrinkListView` (`Features/Settings/DrinkList/`) writes the layout and Recent through `touchingBinding` and the
+  type switches through `UserProfile.shownBinding(for:)`; without a profile it shows only My Templates.
 - Log a drink under a searched name (plan 0056): `AddDrinkSearchOffer.make` decides from the trimmed phrase and
   all matching names, of types, templates and past drinks, what comes after the results. Nothing matches:
   `LogAsTypeSection`, all types under "Log “…” as".

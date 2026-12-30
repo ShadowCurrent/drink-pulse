@@ -124,3 +124,27 @@ Append-only. Never edit or delete previous entries.
 
 ### Review
 - Approved, nothing important. Four small points settled in `64f01157` and re-reviewed.
+
+## 2026-12-30 — Task 5: the template form and Settings > Drink List
+
+### Done
+- One form for new and saved templates, and a form for a drink that Task 7 will open. Settings > Drink List: layout, Recent, My Templates with switches, the types with switches (`6b76cce5`, fixes `86cc766c`, merged `dc6f1ede`).
+- The sections shared with Add Drink and Edit Drink (serving, name, price, notes) take parameters now. Their look and spoken text there did not change: element dumps before and after are equal.
+
+### Sources
+- Xcode documentation, 2026-12-30 (no availability shown; all compile for iOS 27.0): SwiftUI `interactiveDismissDisabled(_:)` stops the swipe, not a dismissal by code;
+  `navigationDestination(item:destination:)` belongs outside lazy containers, so it is on the form; `GridItem.adaptive` for the icons at AX5. HIG, Sheets: one sheet at a time, so type and icon are pushed pages.
+
+### Deviations from plan
+- More files: `TemplateFormViewModel` (tests of Save and Delete), `TemplateFormRow`, `UserProfile+ShownBinding`, the UI test helper `DrinkListQueries`.
+- A saved template with a damaged serving or a blank icon opens with the default of its type; Save repairs it. The footer about hidden drinks stands under My Templates, so that it is there without a profile too.
+
+### Verification
+- Red: 43 tests with 145 issues. Green: 456 unit tests, after the fixes 107 in the classes concerned. UI with Task 4 merged in: `DrinkListUITests` 5, `TemplateFormUITests` 6; before that `SettingsUITests` 8,
+  `DrinkServingRowsUITests` 2, `CustomNameAutocompleteUITests` 1. After the merge into the plan branch: 1423 Swift Testing and 3 XCTest unit tests (`Domain`, `Settings`, `History`, `Templates`, `AddDrink`), no compiler warnings.
+- `xcodebuild` was used after the merge because Xcode MCP cannot select whole folders. Looked at the form, the icon picker and Drink List in light, dark and AX5.
+
+### Review
+- One important finding: after a type change a "Low or No Alcohol" capsule brought back the default strength of the old type. Two small ones: a corrected price was ignored when it equalled the rounded text, and a UI test checked too late. All fixed and re-reviewed.
+- Left for the final review: a strength that the user picks and that equals the default of the type follows a type change, because the form cannot tell the two apart. Left for Task 8: wheel options shared with `EditDrinkServing`, and the
+  placeholder "Price (optional)", cut at AX5 in all three forms (older than this plan).
