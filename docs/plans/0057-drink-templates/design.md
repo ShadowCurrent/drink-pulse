@@ -113,7 +113,7 @@ One schema change for the whole feature: `SchemaV7`. **It is one-way**: once ins
   value, and a template without price or notes has none. Prices follow the existing import limits.
 - Restoring a recovered copy follows its present rules. Templates are visible now, so one that cannot be restored is counted as rejected *(proposal)*.
 - A drink's link to its template is not part of the backup file today and stays that way. Nothing visible may depend on the link.
-- "Delete Drinks Only" and "Delete Drinks and Profile" keep deleting templates, as today; their texts must say so *(proposal)*.
+- "Delete Drinks Only" and "Delete Drinks and Profile" keep deleting templates, as today; the question already says so.
 - Template names, notes and prices are user data: never logged.
 
 ## Approaches
