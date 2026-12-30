@@ -168,6 +168,8 @@ struct TemplateActionsTests {
         let (template, drink) = try seed()
         let before = TemplateValues(template)
         drink.notes = "Earlier edit"
+        let newDrink = ConsumptionEvent(volumeMl: 330, abv: 0.05, category: .beer, icon: "🍺", notes: "New drink")
+        context.insert(newDrink)
         var saves = 0
         #expect(throws: TemplateActions.Failure.saveFailed) {
             try run(change, on: template.uuid) { context in
@@ -180,11 +182,14 @@ struct TemplateActionsTests {
         #expect(!context.hasChanges)
         #expect(try templates().map(TemplateValues.init) == [before])
         #expect(try savedTemplates() == [before])
+        // A rolled-back delete must not keep the template out of the lists.
+        #expect(TemplateValues.all([template]) == [before])
         #expect(template.modifiedDate == longAgo)
         #expect(drink.template?.uuid == before.uuid)
         #expect(drink.notes == "Earlier edit")
         let savedDrinks = try ModelContext(container).fetch(FetchDescriptor<ConsumptionEvent>())
-        #expect(savedDrinks.map(\.notes) == ["Earlier edit"])
+        #expect(Set(savedDrinks.map(\.notes)) == ["Earlier edit", "New drink"])
+        #expect(!newDrink.isDetached)
     }
 
     /// The earlier edits are not part of the change, so nothing may discard them.
@@ -193,11 +198,16 @@ struct TemplateActionsTests {
         let (template, drink) = try seed()
         let before = TemplateValues(template)
         drink.notes = "Earlier edit"
+        let newDrink = ConsumptionEvent(volumeMl: 330, abv: 0.05, category: .beer, icon: "🍺", notes: "New drink")
+        context.insert(newDrink)
         #expect(throws: TemplateActions.Failure.saveFailed) {
             try run(change, on: template.uuid) { _ in throw SaveError() }
         }
         #expect(context.hasChanges)
         #expect(drink.notes == "Earlier edit")
+        #expect(!newDrink.isDetached)
+        let drinks = try context.fetch(FetchDescriptor<ConsumptionEvent>())
+        #expect(Set(drinks.map(\.notes)) == ["Earlier edit", "New drink"])
         #expect(try templates().map(TemplateValues.init) == [before])
     }
 
@@ -240,6 +250,21 @@ struct TemplateActionsTests {
         #expect(try savedTemplates().map(\.id) == [hidden.uuid])
         #expect(try savedTemplates().map(\.isHidden) == [true])
         #expect(try ModelContext(container).fetchCount(FetchDescriptor<ConsumptionEvent>()) == 1)
+    }
+
+    /// The fetch leaves out a deleted template, also before the delete is saved.
+    @Test(arguments: [true, false])
+    func deletedTemplate_isNotFound_andAddOrShowInsertsANewOne(deleteIsSaved: Bool) throws {
+        let (deleted, _) = try seed(isHidden: true)
+        let uuid = deleted.uuid
+        context.delete(deleted)
+        if deleteIsSaved { try context.save() }
+
+        #expect(try TemplateActions.template(uuid, in: context) == nil)
+        try TemplateActions.addOrShow(equalContent, in: context)
+        let remaining = try templates()
+        #expect(remaining.count == 1)
+        #expect(remaining.first?.uuid != uuid)
     }
 
     /// Equal to House Lager by `DrinkIdentity`, with another icon.

@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 /// A template as a value. Views, routes and drafts hold this and never the model, which could be
 /// deleted under them.
@@ -25,6 +26,14 @@ struct TemplateValues: Hashable, Identifiable {
         DrinkIdentity.trimmedName(name) ?? DrinkTypePreset.preset(for: category).name
     }
 
+    /// The values of a query result, in its order. Always read a query result through this: a view can be
+    /// rendered after a delete and before its `@Query` has the new result, and `init` traps on a template
+    /// that is removed. A template whose delete is not saved yet is left out too (`isDeleted`).
+    static func all(_ templates: [DrinkTemplate]) -> [TemplateValues] {
+        templates.filter { !$0.isRemoved && !$0.isDeleted }.map(TemplateValues.init)
+    }
+
+    /// Only for a template that is known to exist, such as a fresh fetch. For a query result use `all`.
     init(_ template: DrinkTemplate) {
         uuid = template.uuid
         name = template.name

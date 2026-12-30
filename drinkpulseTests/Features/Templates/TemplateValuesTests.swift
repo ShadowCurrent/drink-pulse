@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Testing
 @testable import drinkpulse
 
@@ -25,6 +26,31 @@ struct TemplateValuesTests {
         #expect(values.priceCurrency == "EUR")
         #expect(values.notes == "Cellar")
         #expect(values.isHidden)
+    }
+
+    /// A list can be rendered after a delete and before its `@Query` has the new result. Reading a
+    /// removed template traps.
+    @Test func all_leavesOutDeletedTemplates_savedOrNot_andKeepsTheOrder() throws {
+        let container = try ModelContainer(
+            for: ConsumptionEvent.self, DrinkTemplate.self, UserProfile.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        let templates = ["Zebra", "Removed", "Porter", "Pending", "Ale"].map {
+            DrinkTemplate(name: $0, category: .beer, defaultVolumeMl: 500, abv: 0.05, icon: "🍺")
+        }
+        templates.forEach(context.insert)
+        try context.save()
+        try TemplateActions.delete(templates[1].uuid, in: context)
+        context.delete(templates[3])
+        try #require(templates[1].isRemoved)
+
+        #expect(TemplateValues.all(templates).map(\.name) == ["Zebra", "Porter", "Ale"])
+    }
+
+    /// Previews and new templates are read before a save.
+    @Test func all_keepsTemplatesThatWereNeverSaved() {
+        #expect(TemplateValues.all([.previewBeer, .previewWine]).map(\.name) == ["Lager", "Red Wine"])
     }
 
     @Test func displayName_isTheTypesName_whenTheNameIsBlank() {

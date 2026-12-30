@@ -111,7 +111,7 @@ enum TemplateActions {
     }
 
     private static func log(_ action: StaticString, _ error: any Error) {
-        logger.error("Template \(action) failed: \(String(describing: type(of: error)), privacy: .public)")
+        logger.error("Template \(action, privacy: .public) failed: \(String(describing: type(of: error)), privacy: .public)")
     }
 }
 
