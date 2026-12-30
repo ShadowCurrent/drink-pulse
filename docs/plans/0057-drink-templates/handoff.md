@@ -50,6 +50,20 @@ Keep the owner informed at each step and stop for approval after steps 1 and 2. 
 - **Migration tests**: a new schema version needs its own golden schema entry, fixtures and property coverage, as V6 has in `drinkpulseTests/Domain/Persistence/`.
 - `SchemaV6` is on the owner's iPhone. It is frozen.
 
+## Codebase map: read it before searching the code
+
+`.planning/codebase/` was mapped on 2026-12-25 (`a0527f75`) and updated for plan 0056 on 2026-12-29. Use it instead of a new exploration of the
+repository. All seven files are about 120 KB, so give each agent only what its task needs, by section where possible:
+
+| Agent or task | Files |
+|---------------|-------|
+| builder check, planner | `ARCHITECTURE.md`, `STRUCTURE.md`, `CONCERNS.md` |
+| implementer | `CONVENTIONS.md`, `TESTING.md`; for the schema task also the schema parts of `ARCHITECTURE.md` and `CONCERNS.md` |
+| reviewer | `CONVENTIONS.md`, `CONCERNS.md` |
+
+`STACK.md` and `INTEGRATIONS.md` are rarely needed here. The map only shows where to look: read the source file itself before changing it or relying on a detail.
+Where they differ, the code is right; correct the map in the same task. After the plan, update the parts it made outdated.
+
 ## Apple documentation already checked (Xcode MCP, 2026-12-30)
 
 - `swipeActions(edge:allowsFullSwipe:content:)`: several buttons per edge, in order from the edge.
