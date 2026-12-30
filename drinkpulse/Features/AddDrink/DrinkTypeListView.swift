@@ -1,13 +1,14 @@
 import SwiftUI
 import SwiftData
 
-/// Add Drink step 1 (plan 0047): Recent drinks, then the types in family sections. The
-/// search also lists matching past drinks from the whole history and offers to log its phrase as a
-/// new drink (plan 0056).
+/// Add Drink step 1 (plan 0047): Recent drinks, the user's templates and the types in family
+/// sections, without what the user has hidden (plan 0057). The search finds everything, also past
+/// drinks from the whole history, and offers to log its phrase as a new drink (plan 0056).
 struct DrinkTypeListView: View {
     let dismissSheet: DismissAction
 
-    /// The 50 newest events are enough to find three distinct recent drinks (D0047-4).
+    /// How far back Recent looks for its three drinks (D0047-4). When most of the 50 newest events equal
+    /// a visible template, which Recent leaves out, it shows fewer or none.
     static var recentDescriptor: FetchDescriptor<ConsumptionEvent> {
         var descriptor = FetchDescriptor<ConsumptionEvent>(
             sortBy: [SortDescriptor(\.consumptionDate, order: .reverse)]
@@ -18,40 +19,31 @@ struct DrinkTypeListView: View {
 
     @Query(DrinkTypeListView.recentDescriptor) private var recentEvents: [ConsumptionEvent]
     @Query private var profiles: [UserProfile]
+    /// All of them, filtered in memory: the search needs the hidden ones too.
+    @Query private var templates: [DrinkTemplate]
     @State var search = ""
     @Environment(AddDrinkDraft.self) private var draft: AddDrinkDraft?
     @State private var asksToDiscard = false
 
     private var unitSystem: UnitSystem { profiles.first.ifNotRemoved?.unitSystem ?? .metric }
     private var isSearching: Bool { !search.trimmingCharacters(in: .whitespaces).isEmpty }
-    private var recent: [RecentDrink] { isSearching ? [] : RecentDrinks.make(from: recentEvents) }
 
     var body: some View {
         List {
             Group {
-                if !recent.isEmpty {
-                    Section {
-                        ForEach(recent) { drink in
-                            NavigationLink(value: AddDrinkRoute.recent(drink)) {
-                                RecentDrinkRow(drink: drink, unitSystem: unitSystem)
-                            }
-                            .accessibilityIdentifier("addDrink.recentRow")
-                        }
-                    } header: {
-                        Text(String(localized: "addDrink.recent"))
-                            .foregroundStyle(Color.dpSecondaryText)
-                            .accessibilityIdentifier("addDrink.section.recent")
-                    }
-                }
                 if isSearching {
-                    AddDrinkSearchResults(query: search, unitSystem: unitSystem)
+                    AddDrinkSearchResults(
+                        query: search, unitSystem: unitSystem, templates: TemplateValues.all(templates))
                 } else {
-                    DrinkTypeSections(query: "") { preset in
-                        NavigationLink(value: AddDrinkRoute.preset(preset.category)) {
-                            DrinkTypeLabel(preset: preset)
-                        }
-                        .accessibilityIdentifier("addDrink.type.\(preset.category.rawValue)")
-                    }
+                    // Built here and passed on, so that one update of this view builds it once.
+                    AddDrinkListSections(
+                        content: .make(
+                            events: recentEvents,
+                            templates: TemplateValues.all(templates),
+                            settings: DrinkListSettings(profile: profiles.first)
+                        ),
+                        unitSystem: unitSystem
+                    )
                 }
             }
             .brandRowBackground()

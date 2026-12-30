@@ -1,14 +1,24 @@
 import SwiftUI
 
-/// The drink types in their four family sections (D0047-1), filtered by `query`. Shared by Add
-/// Drink step 1 and Edit Drink's type list; the caller builds each row.
+/// The drink types in their four family sections (D0047-1), filtered by `query`. Shared by the Add
+/// Drink search and Edit Drink's type list; the caller builds each row.
+struct DrinkTypeSections<Row: View>: View {
+    let query: String
+    @ViewBuilder let row: (DrinkTypePreset) -> Row
+
+    var body: some View {
+        DrinkTypeGroupSections(items: { $0.presets(matching: query) }, row: row)
+    }
+}
+
+/// One section per family with the given items; a family without items has none.
 ///
 /// Each section is written out on its own: a `ForEach` over `Section`s crashed the List in the
 /// iOS 27.2 preview ("Could not cast UICollectionViewCell to AnyListCollectionViewCell",
 /// prototype round 22).
-struct DrinkTypeSections<Row: View>: View {
-    let query: String
-    @ViewBuilder let row: (DrinkTypePreset) -> Row
+struct DrinkTypeGroupSections<Item: Identifiable, Row: View>: View {
+    let items: (DrinkTypeGroup) -> [Item]
+    @ViewBuilder let row: (Item) -> Row
 
     var body: some View {
         section(.beerCider, id: "beerCider")
@@ -19,14 +29,39 @@ struct DrinkTypeSections<Row: View>: View {
 
     @ViewBuilder
     private func section(_ group: DrinkTypeGroup, id: String) -> some View {
-        let presets = group.presets(matching: query)
-        if !presets.isEmpty {
+        let items = items(group)
+        if !items.isEmpty {
             Section {
-                ForEach(presets) { row($0) }
+                ForEach(items) { row($0) }
             } header: {
-                Text(group.title).foregroundStyle(Color.dpSecondaryText).accessibilityIdentifier("addDrink.section.\(id)")
+                AddDrinkSectionHeader(title: group.title, id: id)
             }
         }
+    }
+}
+
+struct AddDrinkSectionHeader: View {
+    let title: String
+    let id: String
+
+    var body: some View {
+        Text(title)
+            .foregroundStyle(Color.dpSecondaryText)
+            .accessibilityIdentifier("addDrink.section.\(id)")
+    }
+}
+
+/// A type's row in Add Drink, in the list and in the search results. It opens step 2 with the type's
+/// defaults.
+struct DrinkTypeRow: View {
+    let preset: DrinkTypePreset
+    var searchQuery = ""
+
+    var body: some View {
+        NavigationLink(value: AddDrinkRoute.preset(preset.category)) {
+            DrinkTypeLabel(preset: preset, searchQuery: searchQuery)
+        }
+        .accessibilityIdentifier("addDrink.type.\(preset.category.rawValue)")
     }
 }
 

@@ -8,8 +8,8 @@ enum AddDrinkSearchOffer: Equatable {
     /// Nothing matches.
     case typeChoice(name: String)
 
-    /// `matchingNames`: every type name and every past drink's name that matches `query`, not only the
-    /// listed rows. The offered name is the trimmed query in the user's spelling.
+    /// `matchingNames`: every type name, every template's display name and every past drink's name that
+    /// matches `query`, not only the listed rows. The offered name is the trimmed query in the user's spelling.
     static func make(query: String, matchingNames: [String]) -> AddDrinkSearchOffer {
         let name = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return .nothing }
