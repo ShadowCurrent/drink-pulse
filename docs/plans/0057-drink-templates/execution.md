@@ -148,3 +148,31 @@ Append-only. Never edit or delete previous entries.
 - One important finding: after a type change a "Low or No Alcohol" capsule brought back the default strength of the old type. Two small ones: a corrected price was ignored when it equalled the rounded text, and a UI test checked too late. All fixed and re-reviewed.
 - Left for the final review: a strength that the user picks and that equals the default of the type follows a type change, because the form cannot tell the two apart. Left for Task 8: wheel options shared with `EditDrinkServing`, and the
   placeholder "Price (optional)", cut at AX5 in all three forms (older than this plan).
+
+## 2026-12-31 — Task 6: Add Drink, step 2
+
+### Done
+- A template opens step 2 with all its values; the logged drink gets its name, icon and link. Drinks from Recent and the search keep their icon. The switch Save as Template saves the drink and a template
+  together (`ec8cdf43`, fixes `145ec442`, merged `8095bcba`).
+
+### Sources
+- Xcode documentation, 2026-12-31: SwiftData `ModelContext.rollback()` and `insert(_:)` (a rolled back insert is discarded, so a failed save rolls back nothing here), `autosaveEnabled` (on for the main
+  context). SwiftUI `Section` with its own footer. No API is new in the app; no availability is shown, it compiles for iOS 27.0.
+
+### Deviations from plan
+- **Price and currency are one pick in the draft.** With two, 8 EUR typed on a template became 8 USD on Beer.
+- An untouched template price is logged exactly, because the field shows six digits at most. A damaged drink saved with the switch becomes a usable template, by the rule of the template form.
+- `DrinkFormSave.swift` is a new file, so that tests reach the save without a view.
+
+### Known limits
+- The switch alone is no change, so closing does not ask. When the save with the switch fails, the user is not told, as for every drink logged today.
+- Notes of a template with more than 500 characters are kept away from other drinks, but no test covers it.
+
+### Verification
+- Red: 102 issues in 48 tests, for the fixes 38 in 33. Green: 326 unit tests, `AddDrinkTemplateUITests` 8 (again after the fixes), `AddDrinkFlowUITests` 9, `UnsavedChangesUITests` 8, `AddDrinkAccessibilityAuditUITests` 6,
+  `AddDrinkDynamicTypeUITests` 2. After the merge 1481 Swift Testing and 3 XCTest unit tests. Looked at both forms in light, dark and AX5.
+- The implementer and both reviewers compared the draft with the one before this task over 100,000 or more random sequences without a template: no difference.
+
+### Review
+- One important finding: the currency of a template stayed on other drinks after its price was deleted. Three small ones. All fixed and re-reviewed. One new small point, a currency picked on a template that is forgotten in a
+  rare sequence, goes to Task 8.

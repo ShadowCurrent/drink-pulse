@@ -444,6 +444,9 @@ fails; quick 261205-fjy)
   a type change: the icon while it is the type's own, volume and strength only while the form filled them in. `TemplateFormViewModel` saves and deletes once,
   so a double tap creates one template. `DrinkListView` (`Features/Settings/DrinkList/`) writes the layout and Recent through `touchingBinding` and the
   type switches through `UserProfile.shownBinding(for:)`; without a profile it shows only My Templates.
+- Templates in step 2 (plan 0057): a template fills the form with all its values, price and notes included. In `AddDrinkDraft` what a template brings never leaves
+  its form; only a price or note the user changed there follows to other forms, and price and currency are one pick. `DrinkFormSave` stores the drink with the icon
+  of its source and the link to the template; with the switch Save as Template (`SaveAsTemplateSection`) it also calls `TemplateActions.addOrShow` and saves both at once.
 - Log a drink under a searched name (plan 0056): `AddDrinkSearchOffer.make` decides from the trimmed phrase and
   all matching names, of types, templates and past drinks, what comes after the results. Nothing matches:
   `LogAsTypeSection`, all types under "Log “…” as".
