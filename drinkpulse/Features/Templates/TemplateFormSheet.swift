@@ -10,7 +10,6 @@ struct TemplateFormSheet: View {
     @Query private var profiles: [UserProfile]
 
     @State private var vm: TemplateFormViewModel
-    @State private var lowAlcohol = LowAlcoholToggle()
     @State private var page: Page?
     @State private var asksToDiscard = false
     @State private var asksToDelete = false
@@ -99,7 +98,7 @@ struct TemplateFormSheet: View {
                     volumeMl: $vm.values.volumeMl,
                     abv: $vm.values.abv,
                     count: nil,
-                    lowAlcohol: $lowAlcohol,
+                    lowAlcohol: $vm.values.lowAlcohol,
                     volumeOptions: vm.values.volumeOptions(in: unitSystem),
                     abvValues: vm.values.abvValues(stepPermille: abvStepPermille),
                     unitSystem: unitSystem,

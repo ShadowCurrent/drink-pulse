@@ -66,7 +66,7 @@ final class DrinkListUITests: XCTestCase {
         XCTAssertTrue(recent.waitForExistence(timeout: 5))
         XCTAssertEqual(recent.value as? String, "1", "Recent is shown at first")
         tapSwitch(recent)
-        XCTAssertTrue(recent.waitForSwitchValue("0"))
+        XCTAssertTrue(recent.waitUntilValue("0"))
 
         app.openAddDrinkFromSettings()
         XCTAssertTrue(app.buttons["addDrink.type.beer"].waitForExistence(timeout: 5))
@@ -82,7 +82,7 @@ final class DrinkListUITests: XCTestCase {
         XCTAssertEqual(lager.value as? String, "1")
         XCTAssertEqual(app.templateSwitch("Zubr").value as? String, "0", "The hidden template is listed, switched off")
         tapSwitch(lager)
-        XCTAssertTrue(lager.waitForSwitchValue("0"), "The switch hides the template")
+        XCTAssertTrue(lager.waitUntilValue("0"), "The switch hides the template")
         XCTAssertFalse(app.navigationBars["Edit Template"].waitForExistence(timeout: 2), "and does not open its form")
 
         app.templateRow("House Lager").tapWhenHittable()
@@ -98,9 +98,10 @@ final class DrinkListUITests: XCTestCase {
         XCTAssertTrue(app.templateRow("House Lager").waitForExistence(timeout: 5))
         XCTAssertTrue(app.templateRow("Zubr").exists)
         XCTAssertTrue(app.buttons["drinkList.add"].exists)
-        app.swipeUp()
+        // They would be at the top, so before the swipe, which could unload them.
         XCTAssertFalse(app.buttons["drinkList.layout"].exists)
         XCTAssertFalse(app.switches["drinkList.recent"].exists)
+        app.swipeUp()
         XCTAssertFalse(app.switches.matching(NSPredicate(format: "identifier BEGINSWITH 'drinkList.type.'"))
             .firstMatch.exists)
     }
@@ -112,6 +113,6 @@ final class DrinkListUITests: XCTestCase {
         app.scrollUntilHittable(toggle)
         XCTAssertEqual(toggle.value as? String, shown ? "0" : "1", "On means shown")
         tapSwitch(toggle)
-        XCTAssertTrue(toggle.waitForSwitchValue(shown ? "1" : "0"))
+        XCTAssertTrue(toggle.waitUntilValue(shown ? "1" : "0"))
     }
 }

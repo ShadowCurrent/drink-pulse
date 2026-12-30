@@ -36,6 +36,20 @@ final class TemplateFormUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 5), "Add Drink lists the new template")
     }
 
+    /// The 5 % that the form filled in for Beer must not become the strength of a vodka.
+    func test_zeroCapsule_afterATypeChange_bringsBackTheDefaultOfTheNewType() throws {
+        openNewForm()
+        let zero = app.buttons["drinkForm.zero"]
+        let strength = app.pickerWheels.element(boundBy: 1)
+        app.scrollUntilHittable(zero)
+        zero.tapWhenHittable()
+        XCTAssertTrue(strength.waitUntilValue("0.0%"))
+        pickType("vodka")
+        XCTAssertTrue(strength.waitUntilValue("0.0%"), "The type change keeps 0 %")
+        zero.tapWhenHittable()
+        XCTAssertTrue(strength.waitUntilValue("37.5%"), "got \(strength.value ?? "nothing")")
+    }
+
     /// The drink was logged from the template and is linked to it.
     func test_editTemplate_changesTheRow_andNotTheLoggedDrink() throws {
         launchDrinkList()

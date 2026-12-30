@@ -69,7 +69,7 @@ extension XCUIApplication {
 
 @MainActor
 extension XCUIElement {
-    func waitForSwitchValue(_ value: String, timeout: TimeInterval = 5) -> Bool {
+    func waitUntilValue(_ value: String, timeout: TimeInterval = 5) -> Bool {
         let expectation = XCTNSPredicateExpectation(
             predicate: NSPredicate { _, _ in self.value as? String == value }, object: nil)
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed

@@ -7,6 +7,8 @@ struct TemplateFormValues: Equatable {
     private(set) var icon: String
     var volumeMl: Double
     var abv: Double
+    /// The strength that a second tap on a "Low or No Alcohol" capsule brings back.
+    var lowAlcohol = LowAlcoholToggle()
     var priceText: String
     /// The stored currency or the one picked on the form; `nil` follows the profile.
     var currency: String?
@@ -15,10 +17,12 @@ struct TemplateFormValues: Equatable {
     var isHidden: Bool
 
     private let start: TemplateContent
-    /// The volume and strength an empty form filled in for its type. `nil` once they are the user's,
-    /// as those of a drink or a saved template are from the start.
+    /// The volume an empty form filled in for its type. `nil` once it is the user's, as that of a drink
+    /// or a saved template is from the start.
     private var filledVolumeMl: Double?
-    private var filledABV: Double?
+    /// True while the only strength above 0.5 % is the default of the type, which the form filled in or
+    /// a capsule brought back. False from the start for the strength of a drink or a saved template.
+    private var strengthFollowsType: Bool
     /// False for an icon that was picked or that was not the one of its type from the start.
     private var iconFollowsType: Bool
     /// The volume at the last type change, which the new type may not list.
@@ -38,7 +42,7 @@ struct TemplateFormValues: Equatable {
         notes = content.notes ?? ""
         isHidden = content.isHidden
         filledVolumeMl = start.origin == .empty ? content.volumeMl : nil
-        filledABV = start.origin == .empty ? content.abv : nil
+        strengthFollowsType = start.origin == .empty || LowAlcoholChoice(abv: content.abv) != nil
         iconFollowsType = content.icon == DrinkTypePreset.preset(for: content.category).icon
         keptVolumeMl = content.volumeMl
     }
@@ -56,6 +60,7 @@ struct TemplateFormValues: Equatable {
     /// Cognac, as in `EditDrinkServing`.
     mutating func changeType(to tapped: DrinkCategory, unitSystem: UnitSystem, abvStepPermille: Int) {
         guard let new = DrinkTypeSelection.apply(tapped, to: category) else { return }
+        let oldDefaultABV = defaultABV(stepPermille: abvStepPermille)
         category = DrinkTypeGroup.pickerCategory(for: start.category) == new ? start.category : new
         if iconFollowsType { icon = preset.icon }
 
@@ -65,13 +70,20 @@ struct TemplateFormValues: Equatable {
         } else {
             filledVolumeMl = nil
         }
-        if abv == filledABV {
-            abv = DrinkServingOptions.strength(preset.defaultABV, for: preset, stepPermille: abvStepPermille)
-            filledABV = abv
-        } else {
-            filledABV = nil
-        }
         keptVolumeMl = volumeMl
+
+        let isLow = LowAlcoholChoice(abv: abv) != nil
+        let normalABV = isLow ? lowAlcohol.lastNormalABV : abv
+        if let normalABV, normalABV != oldDefaultABV { strengthFollowsType = false }
+        if strengthFollowsType {
+            if !isLow { abv = defaultABV(stepPermille: abvStepPermille) }
+            // Otherwise a capsule would bring back the default of the old type.
+            lowAlcohol = LowAlcoholToggle()
+        }
+    }
+
+    private func defaultABV(stepPermille: Int) -> Double {
+        DrinkServingOptions.strength(preset.defaultABV, for: preset, stepPermille: stepPermille)
     }
 
     // MARK: - Options of the wheels
@@ -104,11 +116,11 @@ struct TemplateFormValues: Equatable {
         return content == other.content
     }
 
-    /// The field shows six digits at most, so an untouched text stands for the stored price.
+    /// The field shows six digits at most, so an untouched text stands for the stored price. Compares
+    /// the texts, because a correction can be the same number as the rounded text.
     private var savedPrice: Double? {
-        let entered = DrinkPrice.parse(DrinkPrice.withoutMinusSign(priceText))
-        let shown = DrinkPrice.parse(DrinkPrice.text(for: start.price))
-        return entered != nil && entered == shown ? start.price : entered
+        guard let entered = DrinkPrice.parse(DrinkPrice.withoutMinusSign(priceText)) else { return nil }
+        return priceText == DrinkPrice.text(for: start.price) ? start.price : entered
     }
 
     /// Trimmed, unless only spaces differ from the stored notes.

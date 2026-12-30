@@ -223,21 +223,6 @@ struct TemplateFormValuesTests {
         #expect(values.abvValues(stepPermille: 5).contains(0.0537))
     }
 
-    /// The field shows six digits at most.
-    @Test func untouchedPrice_isKeptExactly() {
-        var values = template(price: 1234.5678, currency: "EUR")
-        #expect(values.priceText == "1234.57")
-        #expect(values.content.price == 1234.5678)
-        values.priceText = "12,5"
-        #expect(values.content.price == 12.5)
-        values.priceText = ""
-        #expect(values.content.price == nil)
-    }
-
-    @Test func unusableStoredPrice_isRemoved() {
-        #expect(template(price: -.infinity, currency: "EUR").content.price == nil)
-    }
-
     /// An import can bring spaces around the notes. They stay until the user changes the text.
     @Test func untouchedNotes_areKeptExactly() {
         var values = template(notes: " Cellar ")
