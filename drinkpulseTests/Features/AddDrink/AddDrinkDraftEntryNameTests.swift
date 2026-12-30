@@ -7,9 +7,9 @@ import Testing
 struct AddDrinkDraftEntryNameTests {
 
     private let draft = AddDrinkDraft()
-    private let entry = DrinkPrefill(volumeMl: 440, abv: 0.053, customName: "Tyskie")
-    private let otherEntry = DrinkPrefill(volumeMl: 330, abv: 0.07, customName: "Porter")
-    private let unnamedEntry = DrinkPrefill(volumeMl: 500, abv: 0.05, customName: nil)
+    private let entry = DrinkPrefill(volumeMl: 440, abv: 0.053, customName: "Tyskie", icon: "🍺")
+    private let otherEntry = DrinkPrefill(volumeMl: 330, abv: 0.07, customName: "Porter", icon: "🍺")
+    private let unnamedEntry = DrinkPrefill(volumeMl: 500, abv: 0.05, customName: nil, icon: "🍺")
 
     @Test func test_aSpaceAddedToAnEntrysName_keepsTheNameTypedBefore() {
         draft.visit(.beer) { $0.customName = "Hazy" }

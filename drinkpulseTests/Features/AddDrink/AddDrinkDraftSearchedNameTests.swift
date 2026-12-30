@@ -9,7 +9,7 @@ struct AddDrinkDraftSearchedNameTests {
     private let draft = AddDrinkDraft()
     private let phrase = "Żywiec"
     private let otherPhrase = "Tyskie"
-    private let entry = DrinkPrefill(volumeMl: 440, abv: 0.053, customName: "Porter")
+    private let entry = DrinkPrefill(volumeMl: 440, abv: 0.053, customName: "Porter", icon: "🍺")
 
     // MARK: - The same form again
 

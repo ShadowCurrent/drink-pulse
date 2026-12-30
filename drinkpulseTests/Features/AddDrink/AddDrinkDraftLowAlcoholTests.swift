@@ -53,7 +53,7 @@ struct AddDrinkDraftLowAlcoholTests {
     }
 
     @Test func test_theSameEntry_getsItsOwnStrengthBack() {
-        let entry = DrinkPrefill(volumeMl: 150, abv: 0.13, customName: nil)
+        let entry = DrinkPrefill(volumeMl: 150, abv: 0.13, customName: nil, icon: "🍷")
         draft.visit(.wine, entry: entry, change: tapZero)
         var values = draft.visit(.wine, entry: entry)
         #expect(values.abv == 0)
@@ -64,7 +64,7 @@ struct AddDrinkDraftLowAlcoholTests {
     /// The wheel remembers the strength it left, also when the user turns it back in one visit.
     @Test(arguments: [false, true])
     func test_anEntrysStrengthPutBack_keepsTheUsersOwnStrength(onTheNextVisit: Bool) {
-        let entry = DrinkPrefill(volumeMl: 440, abv: 0.053, customName: "Tyskie")
+        let entry = DrinkPrefill(volumeMl: 440, abv: 0.053, customName: "Tyskie", icon: "🍺")
         draft.visit(.beer) {
             $0.lastNormalABV = $0.abv
             $0.abv = 0.065

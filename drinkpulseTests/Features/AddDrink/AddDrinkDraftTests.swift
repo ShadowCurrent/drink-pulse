@@ -9,8 +9,8 @@ import Testing
 struct AddDrinkDraftTests {
 
     private let draft = AddDrinkDraft()
-    private let entry = DrinkPrefill(volumeMl: 440, abv: 0.053, customName: "Tyskie")
-    private let otherEntry = DrinkPrefill(volumeMl: 330, abv: 0.07, customName: "Porter")
+    private let entry = DrinkPrefill(volumeMl: 440, abv: 0.053, customName: "Tyskie", icon: "🍺")
+    private let otherEntry = DrinkPrefill(volumeMl: 330, abv: 0.07, customName: "Porter", icon: "🍺")
 
     // MARK: - No changes
 

@@ -6,16 +6,22 @@ import Observation
 ///
 /// A visit is one opened form. The fields the user changed become `picks`:
 /// - The same type, the same type with the same searched name, or the same entry (a template,
-///   or a Recent or history row) again shows the last visit as it was.
+///   or a Recent or history row) again shows the last visit as it was. Its switch "Save as Template" is
+///   kept too; on any other form it starts off.
 /// - Another type takes its own defaults plus every pick.
 /// - A type for a searched name does the same, but shows the searched phrase or the name the user
 ///   corrected that phrase to. A name typed anywhere else stays in the draft and is not shown.
-/// - Another entry wins with its volume, strength and name; the other picks stay.
+/// - Another entry wins with its volume, strength and name; the other picks stay. A template also wins
+///   with its price, currency and notes, filled in or empty.
+///
+/// What a template brings never leaves its form: only a price or note the user changed there follows to
+/// other forms, a price together with its currency. Clearing one there leaves an earlier pick alone.
 ///
 /// An entry wins only on its own form. Beer at 12 %, then an entry, then Beer shows 12 % again,
 /// and a strength changed on the entry is the newest pick and follows to other types. That is why
 /// an untouched entry form can still have changes: a pick it does not show would be lost. The same
-/// holds for a name on the form of a searched phrase.
+/// holds for a name on the form of a searched phrase, and for a price or note on a template form. A
+/// currency alone is no change, because it is stored only with a price.
 @Observable @MainActor
 final class AddDrinkDraft {
     private struct Visit {
@@ -53,6 +59,26 @@ final class AddDrinkDraft {
             let start: Date
         }
 
+        struct Price {
+            let text: String
+            /// The currency that the text was entered in; `nil` follows the profile.
+            let currency: String?
+            /// False for a currency alone and for a text that is no price: neither is stored.
+            let isStored: Bool
+
+            init(_ values: DrinkFormValues) {
+                text = values.priceText
+                currency = values.currency
+                isStored = values.savedPrice != nil
+            }
+
+            init(currency: String?) {
+                text = ""
+                self.currency = currency
+                isStored = false
+            }
+        }
+
         /// The newest last, at most one for all types and phrases and one per entry.
         var volumes: [Sourced<Double>] = []
         var strengths: [Sourced<Strength>] = []
@@ -60,23 +86,28 @@ final class AddDrinkDraft {
         var names: [Sourced<String>] = []
         var count: Int?
         var date: DatePick?
-        var notes: String?
-        var priceText: String?
-        var currency: String?
+        /// The newest last, at most one for all other forms and one per template.
+        var notes: [Sourced<String>] = []
+        var prices: [Sourced<Price>] = []
     }
+
+    /// The switch "Save as Template" of the open form. Not a change to ask about: it stores nothing
+    /// that is not on the form.
+    var savesTemplate = false
 
     private var visit: Visit?
     /// The picks of all visits before the current one.
     private var picks = Picks()
 
-    /// Whether closing the sheet would lose something. Volume, strength and name picks count also
-    /// when the current form does not show them; the other picks are visible on every form.
+    /// Whether closing the sheet would lose something. Every pick but count and date, which are visible
+    /// on every form, counts also when the current form does not show it.
     var hasChanges: Bool {
         guard let visit else { return false }
         guard visit.values.isUnchanged(from: visit.baseline) else { return true }
         let picks = foldedPicks()
         return !picks.volumes.isEmpty || !picks.strengths.isEmpty
-            || picks.names.contains { DrinkIdentity.trimmedName($0.value) != nil }
+            || (picks.names + picks.notes).contains { DrinkIdentity.trimmedName($0.value) != nil }
+            || picks.prices.contains { $0.value.isStored }
     }
 
     /// Starts a visit with the form's own starting values and returns the values to show.
@@ -87,6 +118,7 @@ final class AddDrinkDraft {
             values = Self.values(of: visit, startingFrom: start)
         } else {
             values = applyPicks(to: start, source: source)
+            savesTemplate = false
         }
         var baseline = start
         if let date = picks.date { baseline.date = date.start }
@@ -110,9 +142,11 @@ final class AddDrinkDraft {
         var values = start
         values.count = picks.count ?? start.count
         values.date = picks.date?.date ?? start.date
-        values.notes = picks.notes ?? start.notes
-        values.priceText = picks.priceText ?? start.priceText
-        values.currency = picks.currency ?? start.currency
+        if source.template == nil {
+            values.notes = picks.notes.last?.value ?? start.notes
+            values.priceText = picks.prices.last?.value.text ?? start.priceText
+            values.currency = picks.prices.last?.value.currency ?? start.currency
+        }
         if source.prefill == nil {
             values.volumeMl = picks.volumes.last?.value ?? start.volumeMl
             values.abv = picks.strengths.last?.value.abv ?? start.abv
@@ -137,24 +171,15 @@ final class AddDrinkDraft {
         let (values, opened, baseline) = (visit.values, visit.opened, visit.baseline)
         var picks = picks
 
-        func fold<Value: Equatable>(
-            _ pick: WritableKeyPath<Picks, Value?>, _ value: Value?, opened: Value?, isBaseline: Bool
-        ) {
-            if value != opened { picks[keyPath: pick] = isBaseline ? nil : value }
-        }
-
         if values.volumeMl != opened.volumeMl {
             Self.replaceServing(
                 &picks.volumes, of: visit.source, with: values.volumeMl == baseline.volumeMl ? nil : values.volumeMl)
         }
         Self.foldStrength(of: visit, into: &picks)
         if values.savedName != opened.savedName { Self.foldName(of: visit, into: &picks) }
-        fold(\.count, values.count, opened: opened.count, isBaseline: values.count == baseline.count)
-        fold(\.notes, values.notes, opened: opened.notes, isBaseline: values.notes == baseline.notes)
-        fold(\.priceText, values.priceText, opened: opened.priceText,
-             isBaseline: values.priceText == baseline.priceText)
-        fold(\.currency, values.currency, opened: opened.currency,
-             isBaseline: values.currency == baseline.currency)
+        if values.count != opened.count { picks.count = values.count == baseline.count ? nil : values.count }
+        Self.foldNotes(of: visit, into: &picks)
+        Self.foldPrice(of: visit, into: &picks)
         if !DrinkFormValues.isSameMinute(values.date, opened.date) {
             picks.date = DrinkFormValues.isSameMinute(values.date, baseline.date)
                 ? nil : .init(date: values.date, start: baseline.date)
@@ -205,6 +230,45 @@ final class AddDrinkDraft {
             // A cleared name is no name, so other types show the phrase or the name typed before.
             if !isBaseline, visit.values.savedName != nil {
                 picks.names.append(.init(source: visit.source, value: visit.values.customName))
+            }
+        }
+    }
+
+    /// On a template only what Save would store differently is a change, so that a space added to the
+    /// template's notes does not carry them to another drink.
+    private static func foldNotes(of visit: Visit, into picks: inout Picks) {
+        let (values, opened, baseline) = (visit.values, visit.opened, visit.baseline)
+        let pick = Picks.Sourced(source: visit.source, value: values.notes)
+        if visit.source.template == nil {
+            guard values.notes != opened.notes else { return }
+            picks.notes = values.notes == baseline.notes ? [] : [pick]
+        } else if values.savedNotes != opened.savedNotes {
+            picks.notes.removeAll { $0.source == visit.source }
+            if values.savedNotes != nil, values.savedNotes != baseline.savedNotes { picks.notes.append(pick) }
+        }
+    }
+
+    /// Price and currency are one pick, so that 8 EUR never becomes 8 USD on another form.
+    private static func foldPrice(of visit: Visit, into picks: inout Picks) {
+        let (values, opened, baseline) = (visit.values, visit.opened, visit.baseline)
+        let pick = Picks.Sourced(source: visit.source, value: Picks.Price(values))
+        guard visit.source.template != nil else {
+            guard values.priceText != opened.priceText || values.currency != opened.currency else { return }
+            let isPutBack = values.priceText == baseline.priceText && values.currency == baseline.currency
+            picks.prices = isPutBack ? [] : [pick]
+            return
+        }
+        let isPriceChanged = values.savedPrice != opened.savedPrice
+        guard isPriceChanged || values.currency != opened.currency else { return }
+        let isOwnPrice = values.savedPrice == nil || values.savedPrice == baseline.savedPrice
+        if isPriceChanged || !isOwnPrice { picks.prices.removeAll { $0.source == visit.source } }
+        if !isOwnPrice {
+            picks.prices.append(pick)
+        } else if !picks.prices.contains(where: { $0.value.isStored }) {
+            // Only the currency is the user's. It follows as long as no typed price has its own.
+            picks.prices.removeAll { $0.source == visit.source }
+            if values.currency != baseline.currency {
+                picks.prices.append(.init(source: visit.source, value: .init(currency: values.currency)))
             }
         }
     }

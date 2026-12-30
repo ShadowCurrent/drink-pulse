@@ -14,21 +14,25 @@ enum AddDrinkRoute: Hashable {
     case typeChoice(name: String)
 }
 
-/// The serving, strength and name a past drink or a template pre-fills on step 2. Count, date, notes
-/// and price are not carried: the row repeats the drink, not the occasion.
+/// The serving, strength, name and icon that a past drink or a template brings to step 2. Count, date,
+/// notes and price are not part of it: a past drink is repeated, not its occasion. The price and notes of
+/// a template come from the template itself (`DrinkFormSource`).
 struct DrinkPrefill: Equatable {
     let volumeMl: Double
     let abv: Double
     let customName: String?
+    /// Blank only from an import; the logged drink then gets the icon of its type.
+    let icon: String
 
-    init(volumeMl: Double, abv: Double, customName: String?) {
+    init(volumeMl: Double, abv: Double, customName: String?, icon: String) {
         self.volumeMl = volumeMl
         self.abv = abv
         self.customName = customName
+        self.icon = icon
     }
 
     init(_ drink: RecentDrink) {
-        self.init(volumeMl: drink.volumeMl, abv: drink.abv, customName: drink.customName)
+        self.init(volumeMl: drink.volumeMl, abv: drink.abv, customName: drink.customName, icon: drink.icon)
     }
 
     init(_ template: TemplateValues) {
