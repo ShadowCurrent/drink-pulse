@@ -4,6 +4,7 @@ struct PriceCurrencySection: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Binding var priceText: String
     @Binding var currencyCode: String
+    var fieldIdentifier: String?
     @FocusState private var isFieldFocused: Bool
 
     private var selected: CurrencyOption { CurrencyCatalog.option(for: currencyCode) }
@@ -15,6 +16,7 @@ struct PriceCurrencySection: View {
                     .keyboardType(.decimalPad)
                     .focused($isFieldFocused)
                     .keyboardDismissButton($isFieldFocused)
+                    .accessibilityIdentifier(fieldIdentifier ?? "", isEnabled: fieldIdentifier != nil)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     // Not while typing: replacing the text then loses digits typed meanwhile.
                     .onChange(of: isFieldFocused) { _, isFocused in

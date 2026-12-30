@@ -23,6 +23,8 @@ struct SettingsView: View {
 
                 PreferencesSection(profile: profiles.first.ifNotRemoved)
 
+                DrinkListSection()
+
                 NotificationsSection()
 
                 HealthSection()

@@ -2,6 +2,8 @@ import SwiftUI
 
 struct EditNotesSection: View {
     @Binding var notes: String
+    var footer: String?
+    var fieldIdentifier: String?
 
     @FocusState private var isFieldFocused: Bool
 
@@ -17,6 +19,7 @@ struct EditNotesSection: View {
             .lineLimit(3...6)
             .focused($isFieldFocused)
             .keyboardDismissButton($isFieldFocused)
+            .accessibilityIdentifier(fieldIdentifier ?? "", isEnabled: fieldIdentifier != nil)
             .onChange(of: notes) { _, new in
                 if new.count > maxLength {
                     notes = String(new.prefix(maxLength))
@@ -33,6 +36,8 @@ struct EditNotesSection: View {
             }
         } header: {
             Text(String(localized: "editDrink.notes")).foregroundStyle(Color.dpSecondaryText)
+        } footer: {
+            if let footer { Text(footer).foregroundStyle(Color.dpSecondaryText) }
         }
     }
 }
@@ -40,6 +45,11 @@ struct EditNotesSection: View {
 #Preview("Empty") {
     @Previewable @State var notes = ""
     return Form { EditNotesSection(notes: $notes) }
+}
+
+#Preview("With footer") {
+    @Previewable @State var notes = ""
+    return Form { EditNotesSection(notes: $notes, footer: TemplateText.optionalFooter) }
 }
 
 #Preview("With text") {
