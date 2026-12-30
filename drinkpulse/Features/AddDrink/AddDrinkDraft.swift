@@ -14,8 +14,11 @@ import Observation
 /// - Another entry wins with its volume, strength and name; the other picks stay. A template also wins
 ///   with its price, currency and notes, filled in or empty.
 ///
-/// What a template brings never leaves its form: only a price or note the user changed there follows to
-/// other forms, a price together with its currency. Clearing one there leaves an earlier pick alone.
+/// What a template brings never leaves its form. A price or note the user changed there follows to other
+/// forms, the price in the currency it was typed in. When that price is deleted, the template's currency
+/// goes too, and the currency the user picked last or that of the profile applies. A currency picked for
+/// the template's own price follows alone, unless a typed price has its own. A template form removes or
+/// replaces its own picks only: clearing a field removes one it opened with, a new value replaces it.
 ///
 /// An entry wins only on its own form. Beer at 12 %, then an entry, then Beer shows 12 % again,
 /// and a strength changed on the entry is the newest pick and follows to other types. That is why
@@ -61,22 +64,13 @@ final class AddDrinkDraft {
 
         struct Price {
             let text: String
-            /// The currency that the text was entered in; `nil` follows the profile.
+            /// The price that Save would store; `nil` for a currency alone and for a text that is no price.
+            let amount: Double?
+            /// The currency the text was entered in; `nil` follows the profile.
             let currency: String?
-            /// False for a currency alone and for a text that is no price: neither is stored.
-            let isStored: Bool
-
-            init(_ values: DrinkFormValues) {
-                text = values.priceText
-                currency = values.currency
-                isStored = values.savedPrice != nil
-            }
-
-            init(currency: String?) {
-                text = ""
-                self.currency = currency
-                isStored = false
-            }
+            /// The currency the user picked last, which stays when the price is deleted. It differs from
+            /// `currency` when that is the one of a template.
+            let pickedCurrency: String?
         }
 
         /// The newest last, at most one for all types and phrases and one per entry.
@@ -107,7 +101,7 @@ final class AddDrinkDraft {
         let picks = foldedPicks()
         return !picks.volumes.isEmpty || !picks.strengths.isEmpty
             || (picks.names + picks.notes).contains { DrinkIdentity.trimmedName($0.value) != nil }
-            || picks.prices.contains { $0.value.isStored }
+            || picks.prices.contains { $0.value.amount != nil }
     }
 
     /// Starts a visit with the form's own starting values and returns the values to show.
@@ -115,7 +109,7 @@ final class AddDrinkDraft {
         picks = foldedPicks()
         let values: DrinkFormValues
         if let visit, visit.isSameForm(start.category, source) {
-            values = Self.values(of: visit, startingFrom: start)
+            values = lastValues(of: visit, startingFrom: start)
         } else {
             values = applyPicks(to: start, source: source)
             savesTemplate = false
@@ -131,10 +125,12 @@ final class AddDrinkDraft {
         visit?.values = values
     }
 
-    private static func values(of visit: Visit, startingFrom start: DrinkFormValues) -> DrinkFormValues {
+    private func lastValues(of visit: Visit, startingFrom start: DrinkFormValues) -> DrinkFormValues {
         var values = visit.values
         values.profileCurrency = start.profileCurrency
         if DrinkFormValues.isSameMinute(values.date, visit.baseline.date) { values.date = start.date }
+        // The form still shows a template's currency after its price was deleted there; the pick does not.
+        if visit.source.template == nil { values.currency = picks.prices.last?.value.currency ?? start.currency }
         return values
     }
 
@@ -243,33 +239,47 @@ final class AddDrinkDraft {
             guard values.notes != opened.notes else { return }
             picks.notes = values.notes == baseline.notes ? [] : [pick]
         } else if values.savedNotes != opened.savedNotes {
-            picks.notes.removeAll { $0.source == visit.source }
-            if values.savedNotes != nil, values.savedNotes != baseline.savedNotes { picks.notes.append(pick) }
+            let isNew = values.savedNotes != nil && values.savedNotes != baseline.savedNotes
+            picks.notes.removeAll {
+                $0.source == visit.source && (isNew || DrinkIdentity.trimmedName($0.value) == opened.savedNotes)
+            }
+            if isNew { picks.notes.append(pick) }
         }
     }
 
     /// Price and currency are one pick, so that 8 EUR never becomes 8 USD on another form.
     private static func foldPrice(of visit: Visit, into picks: inout Picks) {
+        guard visit.source.template == nil else { return foldTemplatePrice(of: visit, into: &picks) }
         let (values, opened, baseline) = (visit.values, visit.opened, visit.baseline)
-        let pick = Picks.Sourced(source: visit.source, value: Picks.Price(values))
-        guard visit.source.template != nil else {
-            guard values.priceText != opened.priceText || values.currency != opened.currency else { return }
-            let isPutBack = values.priceText == baseline.priceText && values.currency == baseline.currency
-            picks.prices = isPutBack ? [] : [pick]
+        guard values.priceText != opened.priceText || values.currency != opened.currency else { return }
+        let picked = values.currency == opened.currency ? picks.prices.last?.value.pickedCurrency : values.currency
+        let currency = values.savedPrice == nil ? picked : values.currency
+        let isPutBack = values.priceText == baseline.priceText && currency == baseline.currency
+        picks.prices = isPutBack ? [] : [.init(source: visit.source, value: .init(
+            text: values.priceText, amount: values.savedPrice, currency: currency, pickedCurrency: picked))]
+    }
+
+    private static func foldTemplatePrice(of visit: Visit, into picks: inout Picks) {
+        let (values, opened, baseline) = (visit.values, visit.opened, visit.baseline)
+        guard values.savedPrice != opened.savedPrice || values.currency != opened.currency else { return }
+        let isCurrencyPicked = values.currency != baseline.currency
+        if let amount = values.savedPrice, amount != baseline.savedPrice {
+            picks.prices.removeAll { $0.source == visit.source }
+            let picked = isCurrencyPicked ? values.currency : picks.prices.last?.value.pickedCurrency
+            picks.prices.append(.init(source: visit.source, value: .init(
+                text: values.priceText, amount: amount, currency: values.currency, pickedCurrency: picked)))
             return
         }
-        let isPriceChanged = values.savedPrice != opened.savedPrice
-        guard isPriceChanged || values.currency != opened.currency else { return }
-        let isOwnPrice = values.savedPrice == nil || values.savedPrice == baseline.savedPrice
-        if isPriceChanged || !isOwnPrice { picks.prices.removeAll { $0.source == visit.source } }
-        if !isOwnPrice {
-            picks.prices.append(pick)
-        } else if !picks.prices.contains(where: { $0.value.isStored }) {
-            // Only the currency is the user's. It follows as long as no typed price has its own.
-            picks.prices.removeAll { $0.source == visit.source }
-            if values.currency != baseline.currency {
-                picks.prices.append(.init(source: visit.source, value: .init(currency: values.currency)))
-            }
+        // A price that the form did not open with stays: the user has not seen it here.
+        picks.prices.removeAll {
+            $0.source == visit.source && $0.value.amount != nil && $0.value.amount == opened.savedPrice
+        }
+        guard !picks.prices.contains(where: { $0.value.amount != nil }),
+              isCurrencyPicked || values.currency != opened.currency else { return }
+        picks.prices.removeAll { $0.source == visit.source }
+        if isCurrencyPicked {
+            picks.prices.append(.init(source: visit.source, value: .init(
+                text: "", amount: nil, currency: values.currency, pickedCurrency: values.currency)))
         }
     }
 }

@@ -4,7 +4,8 @@ import Testing
 
 /// A template as the source of step 2: it shows its own price, currency and notes, they never reach another
 /// drink, and what the user typed on another form is never lost without a question. A template's volume,
-/// strength and name follow the rules of an entry in `AddDrinkDraftTests`.
+/// strength and name follow the rules of an entry in `AddDrinkDraftTests`; longer paths of its price are in
+/// `AddDrinkDraftTemplatePriceTests`.
 @MainActor
 struct AddDrinkDraftTemplateTests {
 
@@ -13,7 +14,7 @@ struct AddDrinkDraftTemplateTests {
     private let white = template("Cellar White", price: 6, currency: "GBP", notes: "Fridge")
     private let plain = template("House Lager")
 
-    private static func template(
+    static func template(
         _ name: String, price: Double? = nil, currency: String? = nil, notes: String? = nil
     ) -> TemplateValues {
         TemplateValues(DrinkTemplate(
@@ -179,17 +180,6 @@ struct AddDrinkDraftTemplateTests {
         #expect(beer.currency == "JPY")
     }
 
-    @Test func aCurrencyPickedOnALaterVisit_keepsThePriceTypedOnTheEarlierOne() {
-        draft.visit(red) { $0.priceText = "8" }
-        draft.visit(.beer)
-        draft.visit(red) { $0.currency = "JPY" }
-        draft.visit(white)
-        #expect(draft.hasChanges)
-        let beer = draft.visit(.beer)
-        #expect(beer.priceText == "8")
-        #expect(beer.currency == "PLN")
-    }
-
     @Test func anUntouchedLaterVisit_keepsThePicksOfTheEarlierOne() {
         draft.visit(red) { $0.priceText = "8"; $0.notes = "Gift" }
         draft.visit(white)
@@ -211,10 +201,12 @@ struct AddDrinkDraftTemplateTests {
         #expect(beer.notes == "Gift")
         #expect(draft.hasChanges)
 
-        draft.visit(.beer) { $0.priceText = ""; $0.currency = nil; $0.notes = "" }
+        draft.visit(.beer) { $0.priceText = ""; $0.notes = "" }
         #expect(!draft.hasChanges)
-        #expect(draft.visit(.wine).priceText.isEmpty)
-        #expect(draft.visit(.wine).notes.isEmpty)
+        let wine = draft.visit(.wine)
+        #expect(wine.priceText.isEmpty)
+        #expect(wine.currency == nil)
+        #expect(wine.notes.isEmpty)
     }
 
     @Test func aPriceTypedAgainOnTheTemplate_withAnotherCurrency_followsWithIt() {
@@ -272,7 +264,7 @@ struct AddDrinkDraftTemplateTests {
     }
 }
 
-private extension AddDrinkDraft {
+extension AddDrinkDraft {
     /// Opens a template as step 2 does. The profile has EUR, which no template here uses.
     @discardableResult
     func visit(
