@@ -1,8 +1,13 @@
 import SwiftUI
 import SwiftData
 
+/// The name field with the names of earlier drinks as suggestions, shared by Add Drink, Edit Drink and
+/// the template form, which has its own title and placeholder.
 struct CustomNameSuggestionSection: View {
     @Binding var customName: String
+    var title = String(localized: "editDrink.customName")
+    var placeholder = String(localized: "editDrink.customNamePlaceholder")
+    var fieldIdentifier: String?
 
     @Query(filter: #Predicate<ConsumptionEvent> { $0.customName != nil })
     private var eventsWithCustomName: [ConsumptionEvent]
@@ -22,7 +27,8 @@ struct CustomNameSuggestionSection: View {
                 .submitLabel(.done)
                 .focused($isFieldFocused)
                 .keyboardDismissButton($isFieldFocused)
-                .accessibilityLabel(String(localized: "editDrink.customName"))
+                .accessibilityLabel(title)
+                .accessibilityIdentifier(fieldIdentifier ?? "", isEnabled: fieldIdentifier != nil)
 
             if isFieldFocused && !suggestions.isEmpty {
                 ForEach(suggestions, id: \.self) { suggestion in
@@ -39,7 +45,7 @@ struct CustomNameSuggestionSection: View {
             }
         } header: {
             // Contrast-safe ink on the Frost tint (plan 0043: system grey is 3.2:1).
-            Text(String(localized: "editDrink.customName")).foregroundStyle(Color.dpSecondaryText)
+            Text(title).foregroundStyle(Color.dpSecondaryText)
         }
     }
 
@@ -48,10 +54,9 @@ struct CustomNameSuggestionSection: View {
     @ViewBuilder
     private var nameField: some View {
         if dynamicTypeSize.isAccessibilitySize {
-            TextField(String(localized: "editDrink.customNamePlaceholder"), text: $customName,
-                      axis: .vertical)
+            TextField(placeholder, text: $customName, axis: .vertical)
         } else {
-            TextField(String(localized: "editDrink.customNamePlaceholder"), text: $customName)
+            TextField(placeholder, text: $customName)
         }
     }
 }
