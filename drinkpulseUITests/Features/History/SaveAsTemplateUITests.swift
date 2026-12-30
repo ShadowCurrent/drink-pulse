@@ -105,6 +105,21 @@ final class SaveAsTemplateUITests: XCTestCase {
         assertAddDrinkLists("Orchard")
     }
 
+    // MARK: - Another time zone
+
+    func test_openFormFromTheList_staysOverAChangeOfTheTimeZone() throws {
+        openHistoryBeforeAFlight()
+        assertFormSurvivesTheFlight()
+    }
+
+    func test_openFormFromASearchResult_staysOverAChangeOfTheTimeZone() throws {
+        openHistoryBeforeAFlight()
+        app.historySearchField.tapWhenHittable()
+        app.historySearchField.typeText("house")
+        XCTAssertTrue(app.historySearchResults.waitForExistence(timeout: 5))
+        assertFormSurvivesTheFlight()
+    }
+
     // MARK: - Edit Drink
 
     func test_editDrink_passesUnsavedValues_andTheDrinkStaysUnsaved() throws {
@@ -198,6 +213,40 @@ final class SaveAsTemplateUITests: XCTestCase {
         app = .dpDrinkList()
         app.dpTab("History").tapWhenHittable(timeout: 10)
         XCTAssertTrue(lager.waitForExistence(timeout: 10))
+    }
+
+    /// The app changes the zone when it comes back from the background. The date in Honolulu is always the
+    /// one before the date in Kiritimati.
+    private func openHistoryBeforeAFlight() {
+        app = XCUIApplication.dpMake()
+        app.launchEnvironment["TZ"] = "Pacific/Kiritimati"
+        app.launchArguments += [
+            "-dp_onboarding_done", "YES", "-dp_uitest", "YES", "-dp_uitest_unit", "metric",
+            "-dp_uitest_dataset", "templates", "-dp_uitest_switch_zone", "Pacific/Honolulu",
+        ]
+        app.launch()
+        app.dpTab("History").tapWhenHittable(timeout: 10)
+        XCTAssertTrue(lager.waitForExistence(timeout: 10))
+    }
+
+    private func assertFormSurvivesTheFlight(file: StaticString = #filePath, line: UInt = #line) {
+        let header = app.descendants(matching: .any).matching(identifier: "history.dayHeader").firstMatch
+        XCTAssertTrue(header.label.hasPrefix("Today"), "got '\(header.label)'", file: file, line: line)
+        lager.swipeRight()
+        swipeTemplate.tapWhenHittable(file: file, line: line)
+        XCTAssertTrue(form.waitForExistence(timeout: 5), file: file, line: line)
+        nameField.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
+        nameField.typeText(" Bright\n")
+
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10), file: file, line: line)
+        app.activate()
+        XCTAssertFalse(form.waitForNonExistence(timeout: 4), "The form stays open", file: file, line: line)
+        XCTAssertEqual(nameField.value as? String, "House Lager Bright", "with its text", file: file, line: line)
+        saveForm(addingToName: "")
+        XCTAssertFalse(header.label.hasPrefix("Today"), "The zone changed, got '\(header.label)'",
+                       file: file, line: line)
+        assertAddDrinkLists("House Lager Bright", file: file, line: line)
     }
 
     /// The wheels of the form. Edit Drink below the sheet has wheels too.

@@ -64,7 +64,7 @@ struct HistorySearchResultsQueryView: View {
 
     private var resultsList: some View {
         List {
-            ForEach(sections) { section in
+            ForEach(sections, id: \.calendarDay) { section in
                 Section {
                     ForEach(section.events, id: \.uuid) { event in
                         HistoryEventRow(event: event, unitContext: unitContext, searchQuery: filter.query)

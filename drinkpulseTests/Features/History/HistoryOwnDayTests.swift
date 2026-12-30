@@ -31,6 +31,40 @@ struct HistoryOwnDayTests {
         #expect(sections.first?.title.contains("25") == true, "A drink dated tomorrow shows its date")
     }
 
+    // MARK: - Identity of a section
+
+    /// The lists identify a section by this: a new identity on a flight would close a form opened from a row.
+    @Test func calendarDay_staysTheSame_inAnotherZone() {
+        let drinks = [drink(istanbul, 12, 25, 0, 30), drink(warsaw, 12, 24, 23, 30), drink(warsaw, 12, 23)]
+        let now = TestZone.date(newYork, 2026, 12, 24)
+        let atHome = vm.daySections(drinks, now: now, calendar: TestZone.calendar(warsaw))
+        #expect(atHome.count == 3)
+        for zone in [newYork, "Pacific/Kiritimati", "Pacific/Honolulu"] {
+            let away = vm.daySections(drinks, now: now, calendar: TestZone.calendar(zone))
+            #expect(away.map(\.calendarDay) == atHome.map(\.calendarDay), "\(zone)")
+            #expect(away.map(\.id) != atHome.map(\.id), "The instants differ in \(zone)")
+        }
+    }
+
+    /// In Santiago the clock skips midnight, in Havana midnight comes twice.
+    @Test(arguments: [
+        ("Europe/Warsaw", 3, 29), ("Europe/Warsaw", 10, 25), ("America/Santiago", 9, 6), ("America/Santiago", 4, 5),
+        ("America/Havana", 3, 8), ("America/Havana", 11, 1),
+    ])
+    func calendarDay_isDifferentForEveryDay_aroundAClockChange(zone: String, month: Int, day: Int) {
+        let calendar = TestZone.calendar(zone)
+        let noon = TestZone.date(zone, 2026, month, day)
+        // Every half hour of five days.
+        let drinks = (-120...120).map {
+            ConsumptionEvent(consumptionDate: noon.addingTimeInterval(Double($0) * 1800), volumeMl: 500, abv: 0.05,
+                             category: .beer, icon: "🍺", timeZoneIdentifier: zone)
+        }
+        let sections = vm.daySections(drinks, now: noon, calendar: calendar)
+        let days = Set(drinks.map { calendar.component(.dayOfYear, from: $0.consumptionDate) })
+        #expect(sections.count == days.count)
+        #expect(Set(sections.map(\.calendarDay)).count == sections.count)
+    }
+
     // MARK: - Calendar range
 
     /// Tuesday evening in New York; the drink is from Wednesday in Istanbul.
