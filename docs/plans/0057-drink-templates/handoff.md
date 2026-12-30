@@ -26,6 +26,10 @@ The full Superpowers workflow with separate agents. The owner asked for the agen
 
 Keep the owner informed at each step and stop for approval after steps 1 and 2. Chat is in Polish, files are in English. Agents: Opus, effort never above high.
 
+**Token budget (owner, 2026-12-30):** there is plenty for this plan, so quality comes before saving. The earlier rule of a lean budget does not apply here.
+Agents read the source files they touch in full. The schema task and the final review each get two independent fresh reviewers: one for data
+safety or correctness, one for the match with the design. One implementer at a time still holds, because they share one checkout and one simulator.
+
 ## Tests (owner, 2026-12-30)
 
 - Unit tests as always: the classes of the changed area during a task, all of `drinkpulseTests` at the end.
@@ -53,7 +57,7 @@ Keep the owner informed at each step and stop for approval after steps 1 and 2. 
 ## Codebase map: read it before searching the code
 
 `.planning/codebase/` was mapped on 2026-12-25 (`a0527f75`) and updated for plan 0056 on 2026-12-29. Use it instead of a new exploration of the
-repository. All seven files are about 120 KB, so give each agent only what its task needs, by section where possible:
+repository. The table is the minimum for each agent; an agent may read more of the map and of the code whenever that helps:
 
 | Agent or task | Files |
 |---------------|-------|
