@@ -49,3 +49,29 @@ Append-only. Never edit or delete previous entries.
   types; a test type that has the name of the new `TemplateValues`.
 - Passed on to Task 5: Settings writes the layout and Recent only through `touchingBinding`.
 - Two older, rare cases in which a rollback uses an outdated backup are recorded in `.planning/codebase/CONCERNS.md`. Not changed here.
+
+## 2026-12-30 — Task 2: backup, import and restore
+
+### Done
+- Review notes of Task 1 (`ebc0c34e`): a V6 store as production writes it migrates with all values and links; two test types renamed; the failing
+  `add_survivesADeleteDuringTheWrite` was a race in the test, proven by forcing the order, and is deterministic now.
+- Templates (price, currency, notes, hidden) and the drink list settings go through backup, import and restore (`fe6882a9`). Files without the new fields import and leave
+  the current settings; `colorHex` and `isFavorite` are ignored. Unusable templates are counted apart from drinks and shown.
+
+### Sources
+- Xcode documentation, 2026-12-30: `JSONEncoder.encode(_:)` throws `EncodingError.invalidValue` for infinity and NaN by default, so such values are left out.
+
+### Deviations from plan
+- The three template texts of the import result have plural forms instead of one `%d` text, and "0 imported" is left out when a file has only templates.
+- The restore summary says why a template can't be restored. One new text.
+- `BackupExport` also drops a price of a drink that is not finite. Before, one such price made the whole backup fail.
+- More files than planned: `UITestSeed+Recovery`, `UITestSeed+CSVImport` (`-dp_uitest_sample_json`), `RecoveredDataUITests`, `CSVImportUITests`, for UI tests of the new texts.
+
+### Verification
+- Red: 56 issues in 153 tests, and the UI test of the new line. Green: 1222 of 1222 unit tests (`Domain`, `Services`, `Features/Recovery`, `Features/Settings`), after the fixes 40 of 40 in
+  three classes. UI: `RecoveredDataUITests` (10, plus 2 expected audit failures), `ExportUITests` 7, `CSVImportUITests` 3. The Release build succeeds.
+- `xcodebuild` was used for whole folders, repetitions and coverage, which Xcode MCP lacks.
+
+### Review
+- One important finding (grammar at a count of 1) and three small ones, all fixed in `24dde27a` and re-reviewed. No path found that loses or resets data.
+- Older than this plan and not changed: a body weight that is not finite would make the normal backup fail (`CONCERNS.md`).

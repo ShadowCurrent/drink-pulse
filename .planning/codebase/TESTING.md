@@ -253,6 +253,7 @@ With `-dp_uitest`:
 | `-dp_uitest_force_export_fetch_failure` | `YES` | Export fetch fails |
 | `-dp_uitest_force_unreadable_csv` | `YES` | DrinkControl import reads a missing file |
 | `-dp_uitest_sample_csv` | `YES` | DrinkControl import reads a synthetic file |
+| `-dp_uitest_sample_json` | `YES` | DrinkPulse import reads a synthetic backup with one drink and one template |
 | `-dp_uitest_deleteall_failure` | `store`, `health`, `copies`, `both` | Delete All Data step that fails |
 | `-dp_uitest_deleteall_slow` | `YES` | Each Health lookup takes four seconds |
 | `-dp_uitest_recovery` | `readable`, `unreadable`, `several`, `handled`, `empty` | Seeds recovered copies; `readable` also has one template that can't be restored |
