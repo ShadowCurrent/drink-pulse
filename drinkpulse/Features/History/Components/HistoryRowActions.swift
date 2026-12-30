@@ -4,7 +4,7 @@ import SwiftData
 /// "Save as Template" looks the same in the History rows and in Edit Drink.
 enum SaveAsTemplateLook {
     static let symbol = "bookmark"
-    /// A neutral slate under the white label, so that Log Again keeps the only accent of the row.
+    /// A neutral slate under the white symbol, so that Log Again keeps the only accent of the row.
     static let swipeTint = Color(light: 0x5B6B82, dark: 0x64748B, lightHigh: 0x3F4C60, darkHigh: 0x4F5D73)
 }
 

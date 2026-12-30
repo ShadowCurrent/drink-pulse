@@ -54,7 +54,11 @@ struct UITestSeedTemplatesTests {
             TemplateContent(name: "House Lager", category: .beer, icon: "🍺", volumeMl: 500, abv: 0.05),
             TemplateContent(name: "Zubr", category: .beer, icon: "🍺", volumeMl: 330, abv: 0.06, isHidden: true),
         ])
-        let recent = RecentDrinks.make(from: try context.fetch(DrinkTypeListView.recentDescriptor))
+        let drinks = try context.fetch(DrinkTypeListView.recentDescriptor)
+        #expect(drinks.map(\.price) == [4.5, nil])
+        #expect(drinks.map(\.priceCurrency) == ["EUR", nil])
+        #expect(drinks.map(\.notes) == ["On the porch", nil])
+        let recent = RecentDrinks.make(from: drinks)
         #expect(recent.map(\.category) == [.beer, .cider])
         #expect(recent.first?.id == templates[1].identity)
         #expect(recent.last?.customName == nil)

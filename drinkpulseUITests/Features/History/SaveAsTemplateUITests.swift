@@ -1,7 +1,8 @@
 import XCTest
 
 /// Saving a past drink as a template, from a History row and from Edit Drink. The dataset `templates`
-/// has two drinks of today: House Lager (500 ml, 5 %) and an unnamed cider (500 ml, 4.5 %).
+/// has two drinks of today: House Lager (500 ml, 5 %, 4.50 EUR, with notes) and an unnamed cider (500 ml,
+/// 4.5 %).
 ///
 /// XCTest, not Swift Testing: FB25692723 (see "UI tests" in AGENTS.md).
 @MainActor
@@ -27,6 +28,7 @@ final class SaveAsTemplateUITests: XCTestCase {
         XCTAssertTrue(swipeTemplate.waitForNonExistence(timeout: 5))
         let from = lager.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5))
         from.press(forDuration: 0.05, thenDragTo: lager.coordinate(withNormalizedOffset: CGVector(dx: 1.4, dy: 0.5)))
+        XCTAssertTrue(swipeTemplate.waitForExistence(timeout: 5), "The drag was a swipe: it shows the buttons again")
         XCTAssertFalse(form.waitForExistence(timeout: 2), "A full swipe opens no form")
         XCTAssertEqual(rows("logged at").count, 2, "and logs no drink")
     }
@@ -36,7 +38,13 @@ final class SaveAsTemplateUITests: XCTestCase {
         lager.swipeRight()
         swipeTemplate.tapWhenHittable()
         assertFormShowsTheLager()
-        XCTAssertEqual(app.textFields["templateForm.price"].value as? String, "Price (optional)")
+        // An empty field reports its placeholder as the value.
+        XCTAssertEqual(app.textFields["templateForm.price"].value as? String, "Price (optional)",
+                       "The price stays with the drink")
+        let notes = app.descendants(matching: .any)["templateForm.notes"]
+        app.scrollUntilHittable(notes)
+        XCTAssertEqual(notes.value as? String, "e.g. Friday pub night with Anna", "and so do the notes")
+        for _ in 0..<3 where !nameField.isHittable { app.dpScroll(by: -300) }
 
         saveForm(addingToName: " Bright")
         XCTAssertEqual(rows("logged at").count, 2, "History has the same drinks")
