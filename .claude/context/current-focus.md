@@ -4,8 +4,8 @@ _Update this file at the end of every session._
 
 ## Next: plan 0057, drink list and drink templates (2026-12-30)
 
-Hide types on Add Drink and save own drinks as templates, with `SchemaV7`. The design is written and waits for the owner's approval; no code is
-changed. Start with `docs/plans/0057-drink-templates/handoff.md`, then `design.md` in the same folder.
+Hide types on Add Drink and save own drinks as templates, with `SchemaV7`. The design is approved; `plan.md` waits for the
+owner's approval. No code is changed. Start with `docs/plans/0057-drink-templates/handoff.md`, then `design.md` in the same folder.
 
 ## Plan 0056 completed: log a drink under a searched name (2026-12-29)
 

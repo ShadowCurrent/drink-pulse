@@ -227,7 +227,7 @@ the Dashboard flash are diagnosed and fixed.
 - Failing and flaky UI tests (audit L3) diagnosed and fixed
 - Dashboard flash after Add Drink dismissal (audit L4, D1) diagnosed on a
   device and fixed
-- A3-1: `#Index` on `ConsumptionEvent.consumptionDate` as a new `SchemaV7`
+- A3-1: `#Index` on `ConsumptionEvent.consumptionDate` as a new `SchemaV8`
   plus `MigrationStage`, after the recovery hardening (`SchemaV6` is the time zone of a drink, plan 0055)
 
 **Key context:** the owner's device store was already lost once ("Cannot use
@@ -377,8 +377,8 @@ Milestone v1.5 Reliability Hardening (scoped requirements in
 - [x] Failing and flaky UI tests (audit L3) — Phase 13 (UIT-01..03; 2026-12-11)
 - [ ] Dashboard flash after Add Drink dismissal (audit L4, D1)
 - [ ] A3-1 — `#Index` on `ConsumptionEvent.consumptionDate` as a new
-      `SchemaV7` + `MigrationStage` (`SchemaV5` is already used by quick
-      261127-l7y, `SchemaV6` by plan 0055). Deferred out of Phase 07 by owner decision D-04.
+      `SchemaV8` + `MigrationStage` (`SchemaV5` is already used by quick
+      261127-l7y, `SchemaV6` by plan 0055, `SchemaV7` by plan 0057). Deferred out of Phase 07 by owner decision D-04.
 
 ### Out of Scope
 

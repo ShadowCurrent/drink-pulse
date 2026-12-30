@@ -6,9 +6,10 @@ work, the way of working the owner wants, and what was found in the code.
 ## State
 
 - The brainstorming is done. The design is written and committed locally. No code is changed.
-- The owner decided everything in the design that is not marked *(proposal)*. Do not reopen it, unless the code or Apple documentation shows that it
+- The owner approved everything in the design. Do not reopen it, unless the code or Apple documentation shows that it
   cannot work or loses data. Then say so plainly and ask.
-- The owner has seen the main proposals but has not explicitly approved the design as a whole. This is the only open gate before the plan.
+- 2026-12-30: the builder check is done and the owner approved the design as a whole. `plan.md` is written. The open gate is the owner's approval of the
+  plan. After it: status in-progress, add `Frozen:`, create `execution.md`, update `INDEX.md`, then wave 1. The implementation starts in a new session.
 - The owner approved these one-way steps: `SchemaV7`, and removing `isFavorite` and `colorHex`.
 
 ## Way of working (owner, 2026-12-30)
@@ -42,6 +43,8 @@ Everything is built in SwiftUI. UIKit is the last resort, when SwiftUI cannot do
 The same holds when the design is unclear about the UI or cannot be built as written: ask, do not guess.
 
 ## Parallel work (owner, 2026-12-30)
+
+**`plan.md` settles the waves.** Where it differs from this table, the plan is right: Add Drink step 2 runs next to History in wave 3.
 
 The owner wants several implementers at the same time where it is safe. This overrides the one-implementer rule of `superpowers:subagent-driven-development`.
 Proposed waves; the plan settles them:
@@ -78,12 +81,14 @@ Proposed waves; the plan settles them:
   Edit Drink's type list, so hiding must be the choice of the caller. It writes each `Section` out, because a `ForEach` over sections crashed the List.
 - **Cognac** has no row of its own; it shares "Brandy & Cognac". Hiding that row covers both.
 - **Step 1**: `DrinkTypeListView`, search in `AddDrinkSearchResults` with `AddDrinkSearchOffer` (plan 0056).
-- **Step 2**: `DrinkDetailInputView`, started from a `DrinkFormSource` (`.type`, `.searchedName`, `.pastDrink`). `AddDrinkDraft` keeps names and picks per source;
-  a template is a new source there. Two bugs were fixed in it on 2026-12-29, so read its tests before changing it.
+- **Step 2**: `DrinkDetailInputView`, started from a `DrinkFormSource` (`.type`, `.searchedName`, `.pastDrink`). `AddDrinkDraft` keeps volume, strength and name per source;
+  count, date, notes, price and currency are shared by all forms.
+  A template is a new source there. Two bugs were fixed in it on 2026-12-29, so read its tests before changing it.
 - **History**: `HistoryRowActions.swift` has the swipe, the context menu and the accessibility actions. `allowsFullSwipe` is already false.
 - **Edit Drink**: `EditEventView.swift`, a pushed screen with `Button(role: .confirm)` in the bar and `UnsavedEditGuard`.
-- **`DrinkTemplate`**: no screen reads or writes it. Its previews use SF Symbol names as `icon`, while the app shows emoji. Import, restore, export and the
-  duplicate sweep handle it: `DataImporter`, `MergePlan`, `RestoreMerge`, `TemplateRecord`, `CurrentData`, `BackupExport`, `RecordDeduplicator`.
+- **`DrinkTemplate`**: no screen creates or edits one; only the recovery screens count them. Its previews use SF Symbol names as `icon`, while the app shows emoji. Import, restore, export and the
+  duplicate sweep handle it: `DataImporter`, `MergePlan`, `RestoreMerge`, `TemplateRecord`, `CurrentData`, `BackupExport`, `RecordDeduplicator`, `RecoveredRecords`,
+  `RecoveredCopyReader`, `DeleteAllData`.
 - `MergePlan.newTemplates` drops invalid templates without a count, "the app shows templates nowhere". That reason ends with this plan.
 - `TemplateRecord` requires `colorHex` when decoding. The new decoder must accept files with and without it.
 - **Migration tests**: a new schema version needs its own golden schema entry, fixtures and property coverage, as V6 has in `drinkpulseTests/Domain/Persistence/`.
