@@ -18,7 +18,7 @@ drinkpulse/                          # repository root
 │   │   ├── DrinkStatistics/         # figures of the Your Drinks screen
 │   │   └── Persistence/             # store open, backup, rollback, diagnosis
 │   │       ├── Recovery/            # listing and reading recovered copies
-│   │       └── Schemas/             # SchemaV1 to SchemaV6
+│   │       └── Schemas/             # SchemaV1 to SchemaV7
 │   ├── Features/
 │   │   ├── Shell/                   # tabs, container loader, startup error screen
 │   │   ├── Dashboard/               # Today tab
@@ -171,7 +171,7 @@ drinkpulse/                          # repository root
 - Calculation changes need the owner's approval (`AGENTS.md`)
 
 **New stored property or model change:**
-- Freeze the live shape in `drinkpulse/Domain/Persistence/Schemas/SchemaV6.swift`, add `SchemaV7.swift`, extend `MigrationPlan.swift`
+- Freeze the live shape in `drinkpulse/Domain/Persistence/Schemas/SchemaV7.swift`, add `SchemaV8.swift`, extend `MigrationPlan.swift`
 - Update `ExportRecord`, `TemplateRecord` or `ProfileRecord`, plus `DataImporter` and `RestoreMerge`, so backups keep the value
 - Tests: `drinkpulseTests/Domain/Persistence/` (migration, property coverage, golden schema table) and `drinkpulseTests/Domain/DataTransfer/`
 

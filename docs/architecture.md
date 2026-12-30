@@ -633,15 +633,16 @@ the test targets carried it).
 `Domain/Persistence/StoreBootstrap.swift` owns the `ModelContainer` creation:
 
 - **Versioned schema + migration plan**: the container is governed by an explicit
-  `MigrationPlan` (`SchemaMigrationPlan`, `schemas = [SchemaV1, SchemaV2, SchemaV3, SchemaV4, SchemaV5, SchemaV6]`,
-  `stages = [v1ToV2, v2ToV3, v3ToV4, v4ToV5, v5ToV6]`) under `Domain/Persistence/`.
-  **SchemaV1 to SchemaV5 are frozen self-contained snapshots**
+  `MigrationPlan` (`SchemaMigrationPlan`, `schemas = [SchemaV1, SchemaV2, SchemaV3, SchemaV4, SchemaV5, SchemaV6, SchemaV7]`,
+  `stages = [v1ToV2, v2ToV3, v3ToV4, v4ToV5, v5ToV6, v6ToV7]`) under `Domain/Persistence/`.
+  **SchemaV1 to SchemaV6 are frozen self-contained snapshots**
   (nested `@Model` copies): V1 = pre-0023 shape (`name`, `@Attribute(.unique)`,
   no `uuid`/`modifiedDate`); V2 = CloudKit-ready shape (identity + LWW, field
   `timestamp`, no `creationDate`); V3 = the shipped `consumptionDate` and
   `creationDate` shape; V4 = the shipped shape with `healthKitUUID` and the
-  date of birth (removed in V5); V5 = the shape without the time zone of a drink.
-  **`SchemaV6` is the live top-level-model shape** (adds `ConsumptionEvent.timeZoneIdentifier`).
+  date of birth (removed in V5); V5 = the shape without the time zone of a drink;
+  V6 = the shape before the drink list settings and the price and notes of a template.
+  **`SchemaV7` is the live top-level-model shape** (plan 0057).
   `MigrationPlan.self` is passed to every `ModelContainer`
   construction path — `StoreBootstrap.makeContainer` and `UITestSeed`. See
   [ADR-0009](decisions/0009-versioned-schema-and-migration-plan.md) and
@@ -655,14 +656,16 @@ the test targets carried it).
   removed the date-of-birth attribute (quick 261127-l7y). `v5ToV6` is lightweight too: SwiftData fills every existing drink with the
   default of the property, `Europe/Berlin`. Apple does not document that, so `MigrationV5ToV6Tests` pins it
   ([ADR-0022](decisions/0022-drinks-keep-their-time-zone.md)). It is one-way: an older build cannot open a V6 store.
+  `v6ToV7` (plan 0057) is lightweight and one-way as well: it adds the drink list settings and the price, currency and notes of a template, removes
+  `isFavorite` and `colorHex`, and makes `DrinkTemplate.events` optional. `MigrationV6ToV7Tests` pins that every link and default survives.
 - **Snapshot-on-divergence rule** (ADR-0009): **a shape change must bump the
   version and freeze the prior shape — never edit a shipped `VersionedSchema` in
   place.** Doing so keeps the version number but changes the schema hash, so an
   already-migrated store reports "unknown model version". Before Phase 14 that
   store was moved aside; since Phase 14 the blocking screen reports it and nothing moves. This bit us once between the first V2 and the
   rename/`creationDate` change; the fix was to freeze the shipped V2 and add V3 +
-  `v2ToV3`. For the next divergence, freeze V6, add `SchemaV7`, and add a
-  `v6ToV7` `MigrationStage`; do not edit any shipped snapshot in place.
+  `v2ToV3`. For the next divergence, freeze V7, add `SchemaV8`, and add a
+  `v7ToV8` `MigrationStage`; do not edit any shipped snapshot in place.
 - **Store-open safety net**: `makeContainer` runs `StoreOpenCoordinator`; see "Store-open safety
   net (Phase 14)" below and [ADR-0017](decisions/0017-store-recovery-safety-net.md).
 - `clearRecoveredStores(root:)` and `clearPreMigrationBackups(root:)` are called by Delete Data only
@@ -880,17 +883,17 @@ test target; no production file changed in Phase 12.
   store. A structural difference fails as "you AMENDED a shipped schema"; a hash-only
   difference with an unchanged structure fails as an OS/SwiftData hash change. Rows are
   Swift constants pasted by hand from a failure message. Never regenerate a row because
-  the structure changed: a structural change needs a new schema version. `SchemaV6` is
-  pinned against the live model classes until the next version (planned: `SchemaV7`, the index of
+  the structure changed: a structural change needs a new schema version. `SchemaV7` is
+  pinned against the live model classes until the next version (planned: `SchemaV8`, the index of
   Phase 17) freezes it as a nested snapshot.
 - **Per-property migration coverage**: `MigrationPropertyCoverage` registers a
   disposition (preserved, renamed or dropped) for every stored property of every
   shipped version, and names the properties that a stage fills with a default. A seeded store from each of
-  SchemaV1 to SchemaV6 migrates under the
+  SchemaV1 to SchemaV7 migrates under the
   production `MigrationPlan`, and every live stored property is asserted. The guard
   fails on an unregistered property, a registry entry the schema lacks, a disposition
   the live schema contradicts, a seed equal to its default, or a property no test
-  checked. A new `SchemaV7` must add its own registry entry.
+  checked. A new `SchemaV8` must add its own registry entry.
 - **No Core Data (D-01)**: tests use only `SQLite3` and the public SwiftData `Schema`
   API, the same tools the Phase 14 classifier will use. No Core Data type is used in
   production or in tests.

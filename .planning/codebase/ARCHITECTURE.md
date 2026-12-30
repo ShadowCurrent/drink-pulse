@@ -36,7 +36,7 @@ last_mapped_at: 2026-12-25
 └──────────────┬───────────────────────────────┘  │ protected data, disk   │
                ▼                                  └───────────┬────────────┘
 ┌──────────────────────────────────────────────┐  ┌───────────▼────────────┐
-│ SwiftData store (SchemaV6), on device        │  │ HealthKit, UNUser-     │
+│ SwiftData store (SchemaV7), on device        │  │ HealthKit, UNUser-     │
 │ + state file, PreMigrationBackups/,          │  │ NotificationCenter,    │
 │   RecoveredStores/ (Application Support)     │  │ UIKit system APIs      │
 └──────────────────────────────────────────────┘  └────────────────────────┘
@@ -52,7 +52,7 @@ last_mapped_at: 2026-12-25
 | `ContainerLoader` | One store open at a time, retry policy per error class | `drinkpulse/Features/Shell/ContainerLoader.swift` |
 | `StoreBootstrap` | Production configuration, `makeContainer`, folder cleanup | `drinkpulse/Domain/Persistence/StoreBootstrap.swift` |
 | `StoreOpenCoordinator` | Backup, journal, open, failure handling | `drinkpulse/Domain/Persistence/StoreOpenCoordinator.swift` |
-| `MigrationPlan` | `SchemaV1` to `SchemaV6` and the five stages | `drinkpulse/Domain/Persistence/MigrationPlan.swift` |
+| `MigrationPlan` | `SchemaV1` to `SchemaV7` and the six stages | `drinkpulse/Domain/Persistence/MigrationPlan.swift` |
 | `RootShellView` | Tabs, Add Drink sheet, onboarding cover, pending notification actions, logging haptic | `drinkpulse/Features/Shell/RootShellView.swift` |
 | `ShellEnvironment` | Injects environment values into every tab host | `drinkpulse/Features/Shell/ShellEnvironment.swift` |
 | `DashboardViewModel` | Today's totals, limits, risk, streaks | `drinkpulse/Features/Dashboard/DashboardViewModel.swift` |
@@ -141,11 +141,12 @@ The coordinator throws only `StartupError`. `RollbackGate` allows one file restr
 
 ### Schema Versions
 
-- The live schema is `SchemaV6` (`drinkpulse/Domain/Persistence/Schemas/SchemaV6.swift`). It points to the top-level classes `ConsumptionEvent`, `DrinkTemplate` and `UserProfile`.
-- `SchemaV1` to `SchemaV5` are frozen snapshots with nested model copies.
-- `v1ToV2` and `v2ToV3` are custom stages; `v3ToV4`, `v4ToV5` and `v5ToV6` are lightweight.
+- The live schema is `SchemaV7` (`drinkpulse/Domain/Persistence/Schemas/SchemaV7.swift`). It points to the top-level classes `ConsumptionEvent`, `DrinkTemplate` and `UserProfile`.
+- `SchemaV1` to `SchemaV6` are frozen snapshots with nested model copies.
+- `v1ToV2` and `v2ToV3` are custom stages; `v3ToV4`, `v4ToV5`, `v5ToV6` and `v6ToV7` are lightweight.
 - `v5ToV6` adds `ConsumptionEvent.timeZoneIdentifier`. Existing drinks get the property default `"Europe/Berlin"`. An older build cannot open a V6 store.
-- V6 is installed on a device and therefore frozen. The next shape change needs a `SchemaV6` snapshot, `SchemaV7` and a `v6ToV7` stage.
+- `v6ToV7` adds the drink list settings of `UserProfile` and price, currency and notes of `DrinkTemplate`, removes `isFavorite` and `colorHex`, and makes `DrinkTemplate.events` optional. An older build cannot open a V7 store.
+- V7 is committed and therefore frozen. The next shape change needs a `SchemaV7` snapshot, `SchemaV8` and a `v7ToV8` stage.
 
 ### Logging a Drink
 
@@ -297,9 +298,9 @@ A drink belongs to the calendar day of the zone it was logged in. "Today" is the
 
 ### Editing a shipped schema
 
-**What happens:** a property is changed while the live version stays `SchemaV6`.
+**What happens:** a property is changed while the live version stays `SchemaV7`.
 **Why it's wrong:** the schema hash changes, and existing stores no longer open.
-**Do this instead:** freeze `SchemaV6` as a snapshot like `drinkpulse/Domain/Persistence/Schemas/SchemaV5.swift`, then add `SchemaV7` and a stage.
+**Do this instead:** freeze `SchemaV7` as a snapshot like `drinkpulse/Domain/Persistence/Schemas/SchemaV6.swift`, then add `SchemaV8` and a stage.
 
 ## Error Handling
 

@@ -50,7 +50,7 @@ The app has no backend and makes no network request: `drinkpulse/` contains no `
 
 **Databases:**
 - SwiftData on a local SQLite store, at the default `ModelConfiguration` location.
-  - Models: `drinkpulse/Domain/ConsumptionEvent.swift`, `drinkpulse/Domain/DrinkTemplate.swift`, `drinkpulse/Domain/UserProfile.swift`. The current schema is `SchemaV6`.
+  - Models: `drinkpulse/Domain/ConsumptionEvent.swift`, `drinkpulse/Domain/DrinkTemplate.swift`, `drinkpulse/Domain/UserProfile.swift`. The current schema is `SchemaV7`.
   - Open path: `drinkpulse/drinkpulseApp.swift` calls `StoreBootstrap.makeContainer`, which runs `StoreOpenCoordinator` (`drinkpulse/Domain/Persistence/`). It backs up the store before a pending migration and handles a failed open. Always open the production store this way.
   - Failure: the open throws only `StartupError`, shown by `StartupErrorView`.
 

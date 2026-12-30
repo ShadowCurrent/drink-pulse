@@ -125,7 +125,7 @@ func save(
 - Mass comes from `ConsumptionEvent.alcoholGrams(density:)` or `pureAlcoholGrams`. Density comes from `AlcoholUnit.density(for:)`. Never write 0.789 or 0.8 inline.
 - Decide "over the limit" only with `RiskLevel.isOverLimit(pct:)`.
 - New editable model fields call `touch()` in their mutator. Settings controls use `UserProfile.touchingBinding(_:)` (`drinkpulse/Features/Settings/UserProfile+TouchingBinding.swift`).
-- Every stored property is optional or has a default. Frozen schemas live in `drinkpulse/Domain/Persistence/Schemas/`; `SchemaV6` points at the live classes. Never edit an older `SchemaVN`.
+- Every stored property is optional or has a default. Frozen schemas live in `drinkpulse/Domain/Persistence/Schemas/`; `SchemaV7` points at the live classes. Never edit an older `SchemaVN`.
 - After an `await` or a delete, check `isRemoved` (`drinkpulse/Domain/PersistentModel+Removed.swift`) before you touch a model object.
 - Enums that decode from backups fall back to a safe case for an unknown value (`AlcoholUnit.init(from:)`).
 

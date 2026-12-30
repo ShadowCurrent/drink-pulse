@@ -181,9 +181,9 @@ None of these is measured on a device.
 ## Fragile Areas
 
 **Live schema version:**
-- Files: `drinkpulse/Domain/Persistence/Schemas/SchemaV6.swift:9-11`, `drinkpulse/Domain/ConsumptionEvent.swift`, `drinkpulse/Domain/UserProfile.swift`, `drinkpulse/Domain/DrinkTemplate.swift`, `drinkpulse/Domain/Persistence/MigrationPlan.swift`
-- Why fragile: `SchemaV6` points at the live classes and is installed on the owner's iPhone since 2026-12-25. Any edit of a stored property changes a shipped version, and the store then no longer opens.
-- Safe modification: Freeze V6 as a snapshot, make the live classes `SchemaV7`, add a stage. Keep the last stage lightweight, or read ADR-0021 first.
+- Files: `drinkpulse/Domain/Persistence/Schemas/SchemaV7.swift`, `drinkpulse/Domain/ConsumptionEvent.swift`, `drinkpulse/Domain/UserProfile.swift`, `drinkpulse/Domain/DrinkTemplate.swift`, `drinkpulse/Domain/Persistence/MigrationPlan.swift`
+- Why fragile: `SchemaV7` points at the live classes. Any edit of a stored property changes a committed version, and a store written with it then no longer opens. The owner's iPhone has V6 since 2026-12-25; V7 is not installed there yet.
+- Safe modification: Freeze V7 as a snapshot, make the live classes `SchemaV8`, add a stage. Keep the last stage lightweight, or read ADR-0021 first.
 - Also: the frozen snapshots use the live enums (for example `BiologicalSex` and `GuidelineChoice` in `Schemas/SchemaV1.swift:20-22`). **[Suspected]** Renaming a raw value would make stored rows of every version unreadable. Never rename one.
 - Test coverage: Golden hashes and migration tests in `drinkpulseTests/Domain/Persistence/`. The digest of V6 was not compared with the store on the iPhone.
 

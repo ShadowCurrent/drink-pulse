@@ -65,7 +65,7 @@ There is no Objective-C, C or C++ source.
 ## Key Dependencies
 
 **Critical:**
-- SwiftData - the only store of user data. Schema history is `SchemaV1` to `SchemaV6` in `drinkpulse/Domain/Persistence/Schemas/`, wired in `drinkpulse/Domain/Persistence/MigrationPlan.swift`. V1 to V2 and V2 to V3 are custom stages; the later three are lightweight.
+- SwiftData - the only store of user data. Schema history is `SchemaV1` to `SchemaV7` in `drinkpulse/Domain/Persistence/Schemas/`, wired in `drinkpulse/Domain/Persistence/MigrationPlan.swift`. V1 to V2 and V2 to V3 are custom stages; the later four are lightweight.
 
 **Infrastructure:**
 - No third-party dependencies. Do not add one without owner approval.
