@@ -7,10 +7,15 @@ enum DrinkFormSource: Equatable {
     case searchedName(String)
     /// A Recent or history row, with its volume, strength and name.
     case pastDrink(DrinkPrefill)
+    /// A template of the user, with its volume, strength and name.
+    case template(TemplateValues)
 
     var prefill: DrinkPrefill? {
-        guard case .pastDrink(let prefill) = self else { return nil }
-        return prefill
+        switch self {
+        case .type, .searchedName: nil
+        case .pastDrink(let prefill): prefill
+        case .template(let template): DrinkPrefill(template)
+        }
     }
 
     /// The name the form starts with.
@@ -18,7 +23,7 @@ enum DrinkFormSource: Equatable {
         switch self {
         case .type: ""
         case .searchedName(let phrase): phrase
-        case .pastDrink(let prefill): prefill.customName ?? ""
+        case .pastDrink, .template: prefill?.customName ?? ""
         }
     }
 }

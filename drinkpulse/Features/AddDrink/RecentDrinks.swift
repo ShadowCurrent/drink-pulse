@@ -10,17 +10,16 @@ struct RecentDrink: Hashable, Identifiable {
     let abv: Double
     let customName: String?
 
-    var id: String {
-        "\(category.rawValue)|\(volumeMl)|\(AlcoholStrength.comparisonKey(abv))|\(customName?.lowercased() ?? "")"
+    var id: DrinkIdentity {
+        DrinkIdentity(category: category, volumeMl: volumeMl, abv: abv, name: customName)
     }
 }
 
 enum RecentDrinks {
     /// The newest distinct drinks in `events`, which must be sorted newest first. Two events are
-    /// the same drink when category, volume, ABV and trimmed custom name (ignoring case) match;
-    /// the count is ignored.
+    /// the same drink when their `DrinkIdentity` is equal; the count is ignored.
     static func make(from events: [ConsumptionEvent], limit: Int = 3) -> [RecentDrink] {
-        var seen = Set<String>()
+        var seen = Set<DrinkIdentity>()
         var result: [RecentDrink] = []
         for event in events {
             guard result.count < limit else { break }
@@ -29,19 +28,12 @@ enum RecentDrinks {
                 icon: event.icon,
                 volumeMl: event.volumeMl,
                 abv: event.abv,
-                customName: trimmedName(event.customName)
+                customName: DrinkIdentity.trimmedName(event.customName)
             )
             if seen.insert(drink.id).inserted {
                 result.append(drink)
             }
         }
         return result
-    }
-
-    /// The name without surrounding whitespace, `nil` when nothing is left.
-    static func trimmedName(_ name: String?) -> String? {
-        guard let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !trimmed.isEmpty else { return nil }
-        return trimmed
     }
 }

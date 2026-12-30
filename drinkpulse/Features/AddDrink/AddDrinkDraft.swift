@@ -5,8 +5,8 @@ import Observation
 /// closes, so going back from step 2 to the list loses nothing.
 ///
 /// A visit is one opened form. The fields the user changed become `picks`:
-/// - The same type, the same type with the same searched name, or the same entry (a Recent or
-///   history row) again shows the last visit as it was.
+/// - The same type, the same type with the same searched name, or the same entry (a template,
+///   or a Recent or history row) again shows the last visit as it was.
 /// - Another type takes its own defaults plus every pick.
 /// - A type for a searched name does the same, but shows the searched phrase or the name the user
 ///   corrected that phrase to. A name typed anywhere else stays in the draft and is not shown.
@@ -76,7 +76,7 @@ final class AddDrinkDraft {
         guard visit.values.isUnchanged(from: visit.baseline) else { return true }
         let picks = foldedPicks()
         return !picks.volumes.isEmpty || !picks.strengths.isEmpty
-            || picks.names.contains { RecentDrinks.trimmedName($0.value) != nil }
+            || picks.names.contains { DrinkIdentity.trimmedName($0.value) != nil }
     }
 
     /// Starts a visit with the form's own starting values and returns the values to show.
@@ -123,7 +123,7 @@ final class AddDrinkDraft {
             values.customName = picks.names.last?.value ?? start.customName
         case .searchedName:
             values.customName = picks.names.last { $0.source == source }?.value ?? start.customName
-        case .pastDrink:
+        case .pastDrink, .template:
             break
         }
         return values
@@ -199,7 +199,7 @@ final class AddDrinkDraft {
             // A cleared name is kept as an empty one, so that an older correction does not show up
             // on the next type.
             picks.names.append(.init(source: .type, value: isBaseline ? "" : visit.values.customName))
-        case .searchedName, .pastDrink:
+        case .searchedName, .pastDrink, .template:
             // The names of other forms are not shown here, so they stay.
             picks.names.removeAll { $0.source == visit.source }
             // A cleared name is no name, so other types show the phrase or the name typed before.

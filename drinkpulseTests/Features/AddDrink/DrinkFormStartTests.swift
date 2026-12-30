@@ -58,4 +58,20 @@ struct DrinkFormStartTests {
         let drink = DrinkPrefill(volumeMl: 345, abv: 0.0537, customName: nil)
         #expect(start(.wine, .pastDrink(drink)).customName.isEmpty)
     }
+
+    @Test(arguments: UnitSystem.allCases, [5, 1])
+    func test_template_keepsItsExactValues(unitSystem: UnitSystem, step: Int) {
+        let template = TemplateValues(
+            DrinkTemplate(name: "House Red", category: .wine, defaultVolumeMl: 345, abv: 0.0537, icon: "🍷"))
+        let values = start(.wine, .template(template), unitSystem: unitSystem, step: step)
+        #expect(values.volumeMl == 345)
+        #expect(values.abv == 0.0537)
+        #expect(values.customName == "House Red")
+    }
+
+    @Test func test_templateWithoutAName_hasNoName() {
+        let template = TemplateValues(
+            DrinkTemplate(name: " ", category: .wine, defaultVolumeMl: 345, abv: 0.0537, icon: "🍷"))
+        #expect(start(.wine, .template(template)).customName.isEmpty)
+    }
 }

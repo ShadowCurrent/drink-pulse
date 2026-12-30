@@ -108,6 +108,7 @@ enum UITestSeed {
             guidelineChoice: resolvedGuideline(),
             unitSystem: unitSystem
         )
+        applyDrinkListArguments(ProcessInfo.processInfo.arguments, to: profile)
         if !noProfile { context.insert(profile) }
 
         if recovery != nil { return seedRecoveryLiveDrinks(into: context) }
@@ -152,6 +153,7 @@ enum UITestSeed {
         case "infiniteamount": return seedUnusableAmount(.infinity, into: context)
         case "hugeamount": return seedUnusableAmount(1e300, into: context)
         case "tomorrow": return seedTomorrowEvent(into: context)
+        case "templates": return seedTemplates(into: context)
         case "nozone": return seedEventWithoutZone(into: context)
         case "zeroprecision": profile.abvPrecisionPermille = 0
         case "usatlimit": return seedUSLimitEvents(into: context, volumeMl: 355)

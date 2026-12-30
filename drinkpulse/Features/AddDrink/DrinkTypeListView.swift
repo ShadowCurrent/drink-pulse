@@ -77,6 +77,9 @@ struct DrinkTypeListView: View {
                     source: .pastDrink(DrinkPrefill(drink)),
                     dismissSheet: dismissSheet
                 )
+            case .template(let template):
+                DrinkDetailInputView(
+                    preset: .preset(for: template.category), source: .template(template), dismissSheet: dismissSheet)
             case .searchedName(let category, let name):
                 DrinkDetailInputView(
                     preset: .preset(for: category), source: .searchedName(name), dismissSheet: dismissSheet)

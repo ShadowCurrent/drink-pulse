@@ -16,7 +16,7 @@ enum HistoryDrinkMatches {
         var order: [Key] = []
         var groups: [Key: [ConsumptionEvent]] = [:]
         for event in events {
-            guard let name = RecentDrinks.trimmedName(event.customName) else { continue }
+            guard let name = DrinkIdentity.trimmedName(event.customName) else { continue }
             let key = Key(
                 category: event.category,
                 name: name.lowercased(),
@@ -32,13 +32,13 @@ enum HistoryDrinkMatches {
                 icon: newest.icon,
                 volumeMl: mostFrequentVolume(in: group) ?? newest.volumeMl,
                 abv: newest.abv,
-                customName: RecentDrinks.trimmedName(newest.customName)
+                customName: DrinkIdentity.trimmedName(newest.customName)
             )
         }
     }
 
     private static func exactNamesFirst(_ keys: [Key], query: String) -> [Key] {
-        guard let query = RecentDrinks.trimmedName(query) else { return keys }
+        guard let query = DrinkIdentity.trimmedName(query) else { return keys }
         // A set, so a name with several strengths is matched once.
         let exactNames = Set(keys.map(\.name)).filter { SearchTextMatcher.isWholeMatch($0, query: query) }
         return keys.filter { exactNames.contains($0.name) } + keys.filter { !exactNames.contains($0.name) }

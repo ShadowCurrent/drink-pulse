@@ -6,14 +6,16 @@ enum AddDrinkRoute: Hashable {
     case preset(DrinkCategory)
     /// Step 2 for a past drink from Recent (D0047-4) or from the history search.
     case recent(RecentDrink)
+    /// Step 2 for a template of the user.
+    case template(TemplateValues)
     /// Step 2 for a type, with the searched phrase as the name.
     case searchedName(DrinkCategory, name: String)
     /// The types to log the searched phrase as.
     case typeChoice(name: String)
 }
 
-/// The serving, strength and name a past drink pre-fills on step 2. Count, date, notes and
-/// price are not carried: the row repeats the drink, not the occasion.
+/// The serving, strength and name a past drink or a template pre-fills on step 2. Count, date, notes
+/// and price are not carried: the row repeats the drink, not the occasion.
 struct DrinkPrefill: Equatable {
     let volumeMl: Double
     let abv: Double
@@ -27,5 +29,9 @@ struct DrinkPrefill: Equatable {
 
     init(_ drink: RecentDrink) {
         self.init(volumeMl: drink.volumeMl, abv: drink.abv, customName: drink.customName)
+    }
+
+    init(_ template: TemplateValues) {
+        self.init(RecentDrink(template))
     }
 }
