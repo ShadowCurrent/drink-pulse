@@ -28,7 +28,7 @@ Keep the owner informed at each step and stop for approval after steps 1 and 2. 
 
 **Token budget (owner, 2026-12-30):** there is plenty for this plan, so quality comes before saving. The earlier rule of a lean budget does not apply here.
 Agents read the source files they touch in full. The schema task and the final review each get two independent fresh reviewers: one for data
-safety or correctness, one for the match with the design. 
+safety or correctness, one for the match with the design.
 
 ## Parallel work (owner, 2026-12-30)
 
@@ -37,8 +37,8 @@ Proposed waves; the plan settles them:
 
 | Wave | Work | Agents |
 |------|------|--------|
-| 1 | `SchemaV7`, backup and restore; then the shared contract: types, function signatures and the new `AddDrinkRoute` case, all compiling | 1 |
-| 2 | **A** Add Drink step 1: hiding, both layouts, Recent, search. **B** template form and Settings > Drink List. **C** Add Drink step 2: template as a source, draft, the switch | up to 3 in parallel |
+| 1 | `SchemaV7`, backup and restore; then the shared contract: types, function signatures, the new `AddDrinkRoute` case and all strings of the feature, all compiling | 1 |
+| 2 | **A** Add Drink step 1: hiding, both layouts, Recent, search. **B** template form and Settings > Drink List. **C** Add Drink step 2: template as a source, draft, the switch | 2 in parallel: B next to A, then C |
 | 3 | History and Edit Drink, which need the form of B | 1 or 2 |
 | 4 | Merged state: all unit tests, scoped UI tests, accessibility, docs, final review | 1, then the reviewers |
 
@@ -50,7 +50,9 @@ Proposed waves; the plan settles them:
 - `Localizable.xcstrings`, `execution.md`, `docs/DEVLOG.md`, the living docs and the codebase map are written by the main session only. Agents report their
   strings and log entries.
 - The main session merges one branch at a time, and builds and runs the unit tests of the changed area after each merge.
-- If builds or simulators get slow or unstable with three agents, go down to two. Remove the worktrees and extra simulators at the end.
+- Two agents at once, not three: the Mac is an M3 with 8 cores and 16 GB, and each agent runs its own build and simulator. Only one UI test run at a time on
+  the whole Mac, because a loaded simulator makes UI tests fail by timeout. Agents may write code and run unit tests meanwhile.
+- Remove the worktrees and the extra simulator at the end.
 
 ## Tests (owner, 2026-12-30)
 
