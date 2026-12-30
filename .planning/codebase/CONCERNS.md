@@ -194,6 +194,10 @@ None of these is measured on a device.
 - Effect: the newer drinks are missing in the app but stay in the `RecoveredStores` folder.
 - Until fixed: export before an old build is installed again after a failed update. Possible fix: reuse a backup only when it is identical to the store.
 
+**A body weight or weekly goal that is not finite makes the normal backup fail** (found in plan 0057, older than it):
+- Files: `drinkpulse/Domain/DataTransfer/BackupExport.swift` (first initializer), `drinkpulse/Domain/DataTransfer/ProfileRecord.swift`
+- Only the export of a recovered copy replaces such values. No known way to store one today: the forms and the import keep them out.
+
 **Duplicate templates and their drinks:**
 - Files: `drinkpulse/Domain/Persistence/RecordDeduplicator.swift`
 - Why fragile: a duplicate template is deleted without moving its drinks to the one that stays, so they lose the link. Nothing visible depends on the link. Settle it before sync is enabled.

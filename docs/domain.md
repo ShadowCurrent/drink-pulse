@@ -597,6 +597,10 @@ Per-event `quantity` was added in plan-0025 as an **optional** field (the bundle
 still version 2). Files written before it decode `quantity = 1`; older folded
 multi-drink rows keep their grams but show as a single large portion until corrected.
 
+The drink list settings of the profile (`hiddenTypes`, `templateLayout`, `showsRecent`) and `price`, `priceCurrency` and `notes` of a template (plan 0057) are **optional** in
+version 2 too. A missing profile field leaves the current setting; a template without a price or notes has none. `isFavorite` and `colorHex` of older
+files are ignored. A build from before `SchemaV7` cannot import a new file that holds templates, because it requires `colorHex`.
+
 Per-event `timeZone` (plan 0055) is the zone of the drink, also **optional** in version 2; older builds ignore it.
 
 | Import | Zone that is stored |
@@ -618,15 +622,16 @@ The limits are far wider than what the forms offer; they keep out what would cra
 | Drink strength (fraction) | 0...1 | the drink is not stored and counts as failed |
 | Drink quantity | 1...1000 | the drink is not stored and counts as failed |
 | Drink price | 0 to 1 000 000 000 (`PriceLimits`) | the drink is stored without price and currency; a newer record keeps the stored ones |
-| Template volume and strength | as for a drink | the template is skipped |
+| Template type, volume and strength | a known type; volume and strength as for a drink | the template is not stored and counts as failed, apart from drinks |
+| Template price | as for a drink | the template is stored without price and currency; a newer record keeps the stored ones |
 | Body weight / weekly goal | 0...1000 kg / 0...10 000 g | the profile keeps its current value |
 | ABV precision | 1 or 5 permille | the profile keeps its current value |
 
 A value stored by an import before these limits existed (2026-12-22) stays in the store, and the app must open with it:
 - Grams that are not finite count as 0 (`ConsumptionEvent.alcoholGrams(density:)`).
 - Amounts become whole numbers through `Int(saturating:)`: not finite is 0, too large is the largest `Int`.
-- A backup leaves out a drink whose volume or strength is not finite, because JSON cannot hold it, and the success alert says how
-  many (`BackupExport.leftOutCount`).
+- A backup leaves out a drink or template whose volume or strength is not finite, because JSON cannot hold it, and the success alert says how
+  many (`BackupExport.leftOutCount`). A price that is not finite is left out alone.
 - An ABV precision other than 1 or 5 permille works as 5 (`UserProfile.abvStepPermille`), also in Settings and in a backup.
 - Totals count at most 1000 portions per log (`ConsumptionEvent.countedQuantity`).
 - Edit shows an unusable price as an empty field and Save removes it; Log Again does not copy it. Until then it still counts
@@ -636,7 +641,7 @@ A value stored by an import before these limits existed (2026-12-22) stays in th
 
 Single-user app: there is always at most one `UserProfile`. On import:
 - If a profile exists → overwrite all fields from `ProfileRecord` (silent, restore intent), except
-  values outside the import limits above.
+  values outside the import limits above and drink list settings that the file does not have.
 - If no profile exists → insert a new one from the record.
 
 ### Restore rule (recovered data)
@@ -658,7 +663,7 @@ A restore brings back a copy of the user's own data that an older version of the
 - The import limits above apply. A drink outside of them is not restored and is counted ("Can't Be
   Restored"); an unusable price is dropped and the drink is restored.
 - New + already in the app + can't be restored = all drinks of the copy, in the preview and in the
-  summary. The summary shows the numbers of the saved restore.
+  summary. The summary shows the numbers of the saved restore. Templates that can't be restored have their own line, shown only above zero.
 - A drink the user deleted earlier is not in the app, so it counts as new.
 - A restored drink has no link to a template and no Apple Health sample.
 - A restored drink keeps the zone of the copy; a record without one gets the zone of the phone. A copy with an older store is
@@ -672,10 +677,7 @@ A restore brings back a copy of the user's own data that an older version of the
   of the normal backup. A drink or template with an amount that JSON cannot hold is left out and
   counted.
 
-### Export regeneration
+### Fresh export
 
-The share file is regenerated whenever the **content signature** changes — a hash
-over event fields (timestamp, volumeMl, abv, quantity, customName, category, icon,
-notes, price, priceCurrency) and profile fields.
-This ensures edits refresh the file even when the total event count is unchanged.
+The export reads the store at the moment the user asks for it, so the file always holds the current drinks, templates and profile.
 Regeneration runs in `.task(id: contentSignature)` in `DataSection`.

@@ -106,7 +106,7 @@ struct HealthServiceTests {
 | Double | Replaces | File |
 |--------|----------|------|
 | `FakeHealthStore` | `HealthWriting` | `drinkpulseTests/Services/FakeHealthStore.swift` |
-| `SlowHealthStore` | `HealthWriting`; wraps `FakeHealthStore` and suspends in each store call | `drinkpulseTests/Services/SlowHealthStore.swift` |
+| `SlowHealthStore` | `HealthWriting`; wraps `FakeHealthStore` and suspends in each store call; `onFirstSave` runs between the first write and its return | `drinkpulseTests/Services/SlowHealthStore.swift` |
 | `FakeNotificationCenter` | `NotificationScheduling` | `drinkpulseTests/Services/ReminderServiceTests.swift` (not its own file) |
 | `SlowNotificationCenter` | `NotificationScheduling`; holds the first `add` until `release()` | `drinkpulseTests/Services/SlowNotificationCenter.swift` |
 | `FakePasteboard` | `PasteboardWriting` | `drinkpulseTests/Services/FakePasteboard.swift` |
@@ -173,7 +173,7 @@ All in `drinkpulseTests/Domain/Persistence/`:
 | Helper | Purpose |
 |--------|---------|
 | `MigrationFixtures` and its `+LegacyV2V3`, `+V4`, `+V5`, `+V6` files | Seed a real store file for each version: `seedV1Store(at:)` to `seedV6Store(at:)`. V1 to V5 use the frozen snapshots, V6 uses the live classes. |
-| `ProfileValues`, `TemplateValues`, `EventValues` (`MigrationFixtureValues.swift`) | Plain copies of model values, for comparison across opens |
+| `StoredProfileValues`, `StoredTemplateValues`, `EventValues` (`MigrationFixtureValues.swift`) | Plain copies of model values, for comparison across opens |
 | `MigrationFixtures+Throwing.swift` | Plans whose stage throws: `ThrowingWillMigratePlan`, `ThrowingDidMigratePlan`, `InterruptedFirstMigrationPlan` |
 | `MigrationFixtures+Killed.swift` | `KilledFirstMigrationPlan`, `KilledSecondMigrationPlan`; `KilledProcessImage` keeps the files that a killed process would leave |
 | `MigrationPropertyCoverage` with `PropertyAssertionLedger` | Fails when a stored property is not registered, is seeded with its default, or has no assertion after migration |
@@ -255,7 +255,7 @@ With `-dp_uitest`:
 | `-dp_uitest_sample_csv` | `YES` | DrinkControl import reads a synthetic file |
 | `-dp_uitest_deleteall_failure` | `store`, `health`, `copies`, `both` | Delete All Data step that fails |
 | `-dp_uitest_deleteall_slow` | `YES` | Each Health lookup takes four seconds |
-| `-dp_uitest_recovery` | `readable`, `unreadable`, `several`, `handled`, `empty` | Seeds recovered copies |
+| `-dp_uitest_recovery` | `readable`, `unreadable`, `several`, `handled`, `empty` | Seeds recovered copies; `readable` also has one template that can't be restored |
 | `-dp_uitest_recovery_health_failure` | `YES` | First Health save fails |
 | `-dp_uitest_force_store_failure` | `YES`, `unknown`, `lowspace`, `cannotopen`, `migrationfailed`, `corrupt`, `corruptunreadable`, `locked` | Startup error screen |
 | `-dp_uitest_open_url` | `discard`, `capture` | Answers `openURL` without leaving the app |
