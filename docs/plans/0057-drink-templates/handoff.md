@@ -18,8 +18,8 @@ The full Superpowers workflow with separate agents. The owner asked for the agen
 1. **Close the design** (`superpowers:brainstorming`, from the written design on). A fresh agent does the builder check of `design.md`. Then one message to
    the owner: the proposals and what the check found, for approval. No new discovery round.
 2. **Plan** (`superpowers:writing-plans`). Write `plan.md` in this folder, like plan 0056. The owner approves it; then it is frozen.
-3. **Implement** (`superpowers:subagent-driven-development` with `superpowers:test-driven-development`). One implementer at a time, a fresh reviewer after each
-   task. Every task starts with a failing test.
+3. **Implement** (`superpowers:subagent-driven-development` with `superpowers:test-driven-development`). In waves, partly in parallel (see
+   "Parallel work"), a fresh reviewer after each task. Every task starts with a failing test.
 4. **Final review** by a fresh agent (`superpowers:requesting-code-review`), fixes, then `superpowers:verification-before-completion` and the end-of-task
    checklist of `AGENTS.md`.
 5. **Finish** (`superpowers:finishing-a-development-branch`). Nothing is pushed without the owner's word for that push.
@@ -28,7 +28,29 @@ Keep the owner informed at each step and stop for approval after steps 1 and 2. 
 
 **Token budget (owner, 2026-12-30):** there is plenty for this plan, so quality comes before saving. The earlier rule of a lean budget does not apply here.
 Agents read the source files they touch in full. The schema task and the final review each get two independent fresh reviewers: one for data
-safety or correctness, one for the match with the design. One implementer at a time still holds, because they share one checkout and one simulator.
+safety or correctness, one for the match with the design. 
+
+## Parallel work (owner, 2026-12-30)
+
+The owner wants several implementers at the same time where it is safe. This overrides the one-implementer rule of `superpowers:subagent-driven-development`.
+Proposed waves; the plan settles them:
+
+| Wave | Work | Agents |
+|------|------|--------|
+| 1 | `SchemaV7`, backup and restore; then the shared contract: types, function signatures and the new `AddDrinkRoute` case, all compiling | 1 |
+| 2 | **A** Add Drink step 1: hiding, both layouts, Recent, search. **B** template form and Settings > Drink List. **C** Add Drink step 2: template as a source, draft, the switch | up to 3 in parallel |
+| 3 | History and Edit Drink, which need the form of B | 1 or 2 |
+| 4 | Merged state: all unit tests, scoped UI tests, accessibility, docs, final review | 1, then the reviewers |
+
+- Wave 2 starts only when wave 1 is reviewed and committed.
+- Each parallel agent has its own git worktree and branch from the end of wave 1, its own `-derivedDataPath` and its own iPhone 18 Pro simulator (a new
+  device of that model where needed). Worktrees build with `xcodebuild`, as `AGENTS.md` says.
+- The plan lists the files each agent may change; no file has two owners in one wave. A needed change outside the list goes to the main session, which decides
+  and tells the others. The same holds for a change of the contract. Agents do not settle this among themselves.
+- `Localizable.xcstrings`, `execution.md`, `docs/DEVLOG.md`, the living docs and the codebase map are written by the main session only. Agents report their
+  strings and log entries.
+- The main session merges one branch at a time, and builds and runs the unit tests of the changed area after each merge.
+- If builds or simulators get slow or unstable with three agents, go down to two. Remove the worktrees and extra simulators at the end.
 
 ## Tests (owner, 2026-12-30)
 
