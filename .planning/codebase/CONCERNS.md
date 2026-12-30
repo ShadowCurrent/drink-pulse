@@ -187,6 +187,17 @@ None of these is measured on a device.
 - Also: the frozen snapshots use the live enums (for example `BiologicalSex` and `GuidelineChoice` in `Schemas/SchemaV1.swift:20-22`). **[Suspected]** Renaming a raw value would make stored rows of every version unreadable. Never rename one.
 - Test coverage: Golden hashes and migration tests in `drinkpulseTests/Domain/Persistence/`. The digest of V6 was not compared with the store on the iPhone.
 
+**Backup before a migration can be outdated in two rare cases** (found in the review of plan 0057, 2026-12-30):
+- Files: `drinkpulse/Domain/Persistence/PreMigrationBackup.swift`, `drinkpulse/Domain/Persistence/StoreOpenCoordinator.swift`
+- Case 1: a backup is reused when schema and digest match, without comparing the content. A new build fails, the old one is installed again and drinks are logged, then a new build fails after changing the store: the rollback restores the first backup.
+- Case 2: a leftover journal skips the new backup.
+- Effect: the newer drinks are missing in the app but stay in the `RecoveredStores` folder.
+- Until fixed: export before an old build is installed again after a failed update. Possible fix: reuse a backup only when it is identical to the store.
+
+**Duplicate templates and their drinks:**
+- Files: `drinkpulse/Domain/Persistence/RecordDeduplicator.swift`
+- Why fragile: a duplicate template is deleted without moving its drinks to the one that stays, so they lose the link. Nothing visible depends on the link. Settle it before sync is enabled.
+
 **Default time zone of a drink:**
 - Files: `drinkpulse/Domain/ConsumptionEvent.swift:32-34`
 - Why fragile: The property default is `"Europe/Berlin"` and exists only for the migration (ADR-0022). That SwiftData fills existing rows with it is measured, not documented by Apple.

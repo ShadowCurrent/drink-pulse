@@ -19,3 +19,33 @@ Append-only. Never edit or delete previous entries.
 3. **Task 3** may touch every `switch` over `DrinkFormSource` and `AddDrinkRoute` as far as needed to compile (`AddDrinkDraft`). The behaviour of a template there comes with Task 6.
 4. **Wave 2:** the UI tests of Task 5 that open Add Drink need the code of Task 4. The agent of Task 5 writes them; they run after Task 4 is merged into its branch and before Task 5 is merged.
 5. **Icon names:** the spoken names of the template icons are missing in the table of strings. The main session adds them to the catalog before wave 2.
+
+## 2026-12-30 — Task 1: SchemaV7
+
+### Done
+- `SchemaV6` is a frozen snapshot, `SchemaV7` points at the live classes, the stage `v6ToV7` is lightweight. Commit `4c38b247`.
+- `DrinkTemplate`: price, currency and notes added, `isFavorite` and `colorHex` removed, `events` optional. `UserProfile`: hidden types, layout, Recent.
+- On real store files every value, link and default survives: V1 to V6 stores, 40 linked drinks, a process killed before or after the step. The golden row of V6
+  is unchanged and matches.
+
+### Sources
+- Xcode documentation, 2026-12-30: SwiftData `MigrationStage.lightweight(fromVersion:toVersion:)`; "Syncing model data across a person's devices", "Define a
+  CloudKit compatible schema" (all relationships must be optional). Apple does not document that defaults fill existing rows or that links survive, so tests
+  pin both. ADR 0021: the last stage stays lightweight.
+
+### Deviations from plan
+- `DrinkTypeGroup.pickerCategory` moved unchanged from `Features/AddDrink/` to `Domain/DrinkTypeGroup.swift`, its test too: Domain must not depend on a feature,
+  and the backup records need it outside the main actor.
+
+### Verification
+- Red: 27 of 33 new tests failed. Green: 1012 of 1012 in the last five runs of `drinkpulseTests/Domain/`, `Features/Recovery/` and two more classes.
+- Not explained yet: `RecoveredDataModelTests/add_survivesADeleteDuringTheWrite()` failed once in 7 such runs, never in 8 runs of the base. Probably a race in the
+  test itself. Goes to Task 2.
+
+### Review
+- Two independent reviewers, both approved, nothing critical or important. The data safety reviewer also wrote a V6 store with the code of `efbc9ca3` and opened it with
+  `4c38b247`: 30 drinks and 20 links intact.
+- Passed on to Task 2: a test that migrates a V6 store with the version identifier that production writes (`1.0.0`); one shared parser of the hidden
+  types; a test type that has the name of the new `TemplateValues`.
+- Passed on to Task 5: Settings writes the layout and Recent only through `touchingBinding`.
+- Two older, rare cases in which a rollback uses an outdated backup are recorded in `.planning/codebase/CONCERNS.md`. Not changed here.
