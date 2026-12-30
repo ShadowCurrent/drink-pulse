@@ -7,7 +7,7 @@ import SwiftData
 // snapshot of the same store) without holding SwiftData objects across opens.
 // All values used with these types are synthetic.
 
-struct ProfileValues: Equatable {
+struct StoredProfileValues: Equatable {
     var bodyWeightKg: Double
     var biologicalSex: BiologicalSex
     var guidelineChoice: GuidelineChoice
@@ -51,7 +51,7 @@ struct ProfileValues: Equatable {
     }
 }
 
-struct TemplateValues: Equatable {
+struct StoredTemplateValues: Equatable {
     var name: String
     var category: DrinkCategory
     var defaultVolumeMl: Double
@@ -149,13 +149,13 @@ struct TemplateSnapshot: Equatable {
     let uuid: UUID
     let modifiedDate: Date
     let eventUUIDs: Set<UUID>
-    let values: TemplateValues
+    let values: StoredTemplateValues
 }
 
 struct ProfileSnapshot: Equatable {
     let id: String
     let modifiedDate: Date
-    let values: ProfileValues
+    let values: StoredProfileValues
 }
 
 struct StoreSnapshot: Equatable {
@@ -197,13 +197,13 @@ extension TemplateSnapshot {
     init(_ template: DrinkTemplate) {
         self.init(
             uuid: template.uuid, modifiedDate: template.modifiedDate,
-            eventUUIDs: Set((template.events ?? []).map(\.uuid)), values: TemplateValues(template)
+            eventUUIDs: Set((template.events ?? []).map(\.uuid)), values: StoredTemplateValues(template)
         )
     }
 }
 
 extension ProfileSnapshot {
     init(_ profile: UserProfile) {
-        self.init(id: profile.id, modifiedDate: profile.modifiedDate, values: ProfileValues(profile))
+        self.init(id: profile.id, modifiedDate: profile.modifiedDate, values: StoredProfileValues(profile))
     }
 }

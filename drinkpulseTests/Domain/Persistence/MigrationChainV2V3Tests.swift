@@ -39,7 +39,7 @@ struct MigrationChainV2V3Tests {
         let template = try #require(try context.fetch(FetchDescriptor<DrinkTemplate>()).first)
         #expect(template.uuid == seeded.templateUUID)
         #expect(template.modifiedDate == seeded.templateModifiedDate)
-        #expect(TemplateValues(template) == seeded.template)
+        #expect(StoredTemplateValues(template) == seeded.template)
         #expect(linkedLive.template?.uuid == seeded.templateUUID)
         #expect(plainLive.template == nil)
         #expect(template.events?.map(\.uuid) == [seeded.linked.uuid])
@@ -47,7 +47,7 @@ struct MigrationChainV2V3Tests {
         let profile = try #require(try context.fetch(FetchDescriptor<UserProfile>()).first)
         #expect(profile.id == "singleton")
         #expect(profile.modifiedDate == seeded.profileModifiedDate)
-        #expect(ProfileValues(profile) == seeded.profile)
+        #expect(StoredProfileValues(profile) == seeded.profile)
     }
 
     @Test func v2Store_migratesToV4_preservingIdentityAndDerivingCreationDate() throws {
@@ -96,7 +96,7 @@ struct MigrationChainV2V3Tests {
             let profile = try #require(profiles.first)
             #expect(profiles.count == 1)
             #expect(profile.id == "singleton")
-            #expect(ProfileValues(profile) == seeded.profile)
+            #expect(StoredProfileValues(profile) == seeded.profile)
             #expect(profile.modifiedDate == seeded.profileModifiedDate)
         }
     }

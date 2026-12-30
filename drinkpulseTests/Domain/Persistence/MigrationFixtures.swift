@@ -8,8 +8,8 @@ import SwiftData
 // so the store file is closed when the caller reopens it.
 
 struct V1Expectation {
-    let profile: ProfileValues
-    let template: TemplateValues
+    let profile: StoredProfileValues
+    let template: StoredTemplateValues
     let eventA: EventValues
     let eventB: EventValues
     let timestampA: Date
@@ -46,7 +46,7 @@ enum MigrationFixtures {
 
     // The V1 seed constants are nonisolated so the coverage registry can describe them.
 
-    nonisolated static let v1ProfileValues = ProfileValues(
+    nonisolated static let v1ProfileValues = StoredProfileValues(
         bodyWeightKg: 77.5, biologicalSex: .female, guidelineChoice: .uk,
         weeklyGoalGrams: 112, unitSystem: .imperial, currency: "GBP",
         abvPrecisionPermille: 1, alcoholUnit: .grams
@@ -55,7 +55,7 @@ enum MigrationFixtures {
     /// The frozen V1 shape still stores a date of birth; V5 drops it (quick 261127-l7y).
     nonisolated static let v1DateOfBirth = Date(timeIntervalSince1970: 500_000)
 
-    nonisolated static let v1TemplateValues = TemplateValues(
+    nonisolated static let v1TemplateValues = StoredTemplateValues(
         name: "Lager", category: .beer, defaultVolumeMl: 500, abv: 0.05,
         icon: "mug.fill", isArchived: true
     )

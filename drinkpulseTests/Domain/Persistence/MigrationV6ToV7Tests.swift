@@ -16,37 +16,28 @@ struct MigrationV6ToV7Tests {
     @Test func v6Store_keepsEveryValue_andEveryLink() throws {
         try withStoreURL { url in
             let seeded = try MigrationFixtures.seedV6Store(at: url)
-            try open(url) { context in
-                #expect(try context.fetchCount(FetchDescriptor<ConsumptionEvent>()) == 2)
-                #expect(try context.fetchCount(FetchDescriptor<DrinkTemplate>()) == 1)
-                #expect(try context.fetchCount(FetchDescriptor<UserProfile>()) == 1)
+            try open(url) { try Self.expect(seeded, in: $0) }
+        }
+    }
 
-                let profile = try #require(try context.fetch(FetchDescriptor<UserProfile>()).first)
-                #expect(profile.id == "singleton")
-                #expect(ProfileValues(profile) == seeded.profile)
-                #expect(profile.modifiedDate == seeded.profileModifiedDate)
+    /// Every store on a device: the app opens its container with an unversioned schema, so the file
+    /// carries 1.0.0 and not the 6.0.0 of the other seeds.
+    @Test func v6Store_writtenTheProductionWay_keepsEveryValue_andEveryLink() throws {
+        try E2EStore.with { store in
+            let seeded = try MigrationFixtures.seedV6Store(at: store.storeURL, schema: Schema(SchemaV6.models))
+            let target = QuiescentStoreReader.target(for: store.storeURL)
+            try #require(try StoreMetadataReader.read(at: store.storeURL, target: target).identifiers == ["1.0.0"])
 
-                let template = try #require(try context.fetch(FetchDescriptor<DrinkTemplate>()).first)
-                #expect(template.uuid == seeded.templateUUID)
-                #expect(template.modifiedDate == seeded.templateModifiedDate)
-                #expect(TemplateValues(template) == seeded.template)
-                #expect(template.events?.map(\.uuid) == [seeded.linked.uuid])
-
-                let events = try context.fetch(FetchDescriptor<ConsumptionEvent>())
-                for (expected, healthKitUUID, templateUUID, zone) in [
-                    (seeded.linked, Optional(seeded.linkedHealthKitUUID), Optional(seeded.templateUUID), Optional(V6Seed.linkedTimeZone)),
-                    (seeded.plain, nil, nil, nil),
-                ] {
-                    let live = try #require(events.first { $0.uuid == expected.uuid })
-                    #expect(live.consumptionDate == expected.consumptionDate)
-                    #expect(live.creationDate == expected.creationDate)
-                    #expect(live.modifiedDate == expected.modifiedDate)
-                    #expect(live.healthKitUUID == healthKitUUID)
-                    #expect(live.template?.uuid == templateUUID)
-                    #expect(live.timeZoneIdentifier == zone)
-                    #expect(EventValues(live) == expected.values)
-                }
-            }
+            let container = try StoreBootstrap.makeContainer(
+                schema: MigrationFixtures.liveSchema(),
+                configuration: MigrationFixtures.liveConfiguration(at: store.storeURL),
+                backupRoot: store.backupRoot, recoveryRoot: store.recoveryRoot
+            )
+            try Self.expect(seeded, in: container.mainContext)
+            #expect(try TemplateLinks.read(container.mainContext) == .v6Seed)
+            try Self.expectNewProfileFieldsAtDefaults(container.mainContext)
+            #expect(store.loadState()?.schemaMarker?.appSchema == "SchemaV7")
+            #expect(store.folders(in: store.recoveryRoot).isEmpty, "the backup was restored")
         }
     }
 
@@ -238,6 +229,38 @@ struct MigrationV6ToV7Tests {
     }
 
     // MARK: - Helpers
+
+    private static func expect(_ seeded: V5Expectation, in context: ModelContext) throws {
+        #expect(try context.fetchCount(FetchDescriptor<ConsumptionEvent>()) == 2)
+        #expect(try context.fetchCount(FetchDescriptor<DrinkTemplate>()) == 1)
+        #expect(try context.fetchCount(FetchDescriptor<UserProfile>()) == 1)
+
+        let profile = try #require(try context.fetch(FetchDescriptor<UserProfile>()).first)
+        #expect(profile.id == "singleton")
+        #expect(StoredProfileValues(profile) == seeded.profile)
+        #expect(profile.modifiedDate == seeded.profileModifiedDate)
+
+        let template = try #require(try context.fetch(FetchDescriptor<DrinkTemplate>()).first)
+        #expect(template.uuid == seeded.templateUUID)
+        #expect(template.modifiedDate == seeded.templateModifiedDate)
+        #expect(StoredTemplateValues(template) == seeded.template)
+        #expect(template.events?.map(\.uuid) == [seeded.linked.uuid])
+
+        let events = try context.fetch(FetchDescriptor<ConsumptionEvent>())
+        for (expected, healthKitUUID, templateUUID, zone) in [
+            (seeded.linked, Optional(seeded.linkedHealthKitUUID), Optional(seeded.templateUUID), Optional(V6Seed.linkedTimeZone)),
+            (seeded.plain, nil, nil, nil),
+        ] {
+            let live = try #require(events.first { $0.uuid == expected.uuid })
+            #expect(live.consumptionDate == expected.consumptionDate)
+            #expect(live.creationDate == expected.creationDate)
+            #expect(live.modifiedDate == expected.modifiedDate)
+            #expect(live.healthKitUUID == healthKitUUID)
+            #expect(live.template?.uuid == templateUUID)
+            #expect(live.timeZoneIdentifier == zone)
+            #expect(EventValues(live) == expected.values)
+        }
+    }
 
     private static func expectNewProfileFieldsAtDefaults(_ context: ModelContext) throws {
         let profile = try #require(try context.fetch(FetchDescriptor<UserProfile>()).first)

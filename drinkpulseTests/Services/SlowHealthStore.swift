@@ -6,6 +6,8 @@ import Foundation
 @MainActor
 final class SlowHealthStore: HealthWriting {
     let wrapped: FakeHealthStore
+    /// Runs when the first sample is stored, before the caller gets it: that write is still open.
+    var onFirstSave: (() -> Void)?
     /// Runs before the first sample is deleted.
     var onFirstDelete: (() -> Void)?
 
@@ -17,7 +19,11 @@ final class SlowHealthStore: HealthWriting {
 
     func save(grams: Double, date: Date, eventUUID: UUID) async throws -> UUID {
         try await Task.sleep(for: .milliseconds(2))
-        return try await wrapped.save(grams: grams, date: date, eventUUID: eventUUID)
+        let sample = try await wrapped.save(grams: grams, date: date, eventUUID: eventUUID)
+        let first = onFirstSave
+        onFirstSave = nil
+        first?()
+        return sample
     }
 
     func sampleUUID(forEventUUID eventUUID: UUID) async throws -> UUID? {

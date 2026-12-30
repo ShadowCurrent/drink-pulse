@@ -7,10 +7,10 @@ import SwiftData
 // synthetic. Like the V2/V3 seeds, records are built with init() and assigned.
 
 struct V4Expectation {
-    let profile: ProfileValues
+    let profile: StoredProfileValues
     let profileModifiedDate: Date
     let dateOfBirth: Date
-    let template: TemplateValues
+    let template: StoredTemplateValues
     let templateUUID: UUID
     let templateModifiedDate: Date
     let linked: LegacyEventExpectation

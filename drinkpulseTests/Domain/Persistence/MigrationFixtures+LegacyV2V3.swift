@@ -17,9 +17,9 @@ struct LegacyEventExpectation {
 }
 
 struct LegacyExpectation {
-    let profile: ProfileValues
+    let profile: StoredProfileValues
     let profileModifiedDate: Date
-    let template: TemplateValues
+    let template: StoredTemplateValues
     let templateUUID: UUID
     let templateModifiedDate: Date
     let linked: LegacyEventExpectation
@@ -34,7 +34,7 @@ extension MigrationFixtures {
     // Nonisolated so the coverage registries can describe them. Every attribute differs
     // from its SchemaV2-V4 default (D-08): female, not the default male; cider, not the
     // default beer.
-    nonisolated static let legacyProfileValues = ProfileValues(
+    nonisolated static let legacyProfileValues = StoredProfileValues(
         bodyWeightKg: 82.25, biologicalSex: .female, guidelineChoice: .de,
         weeklyGoalGrams: 140, unitSystem: .usCustomary, currency: "EUR",
         abvPrecisionPermille: 2, alcoholUnit: .grams
@@ -43,7 +43,7 @@ extension MigrationFixtures {
     /// The frozen V2/V3 shapes still store a date of birth; V5 drops it (quick 261127-l7y).
     nonisolated static let legacyDateOfBirth = Date(timeIntervalSince1970: 600_000)
 
-    nonisolated static let legacyTemplateValues = TemplateValues(
+    nonisolated static let legacyTemplateValues = StoredTemplateValues(
         name: "Dry Cider", category: .cider, defaultVolumeMl: 440, abv: 0.052,
         icon: "mug.fill", isArchived: true
     )

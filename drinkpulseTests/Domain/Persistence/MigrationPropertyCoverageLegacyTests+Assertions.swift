@@ -39,9 +39,9 @@ struct MigratedEventExpectation {
 }
 
 struct MigratedStoreExpectation {
-    let profile: ProfileValues
+    let profile: StoredProfileValues
     let profileModifiedDate: DateExpectation
-    let template: TemplateValues
+    let template: StoredTemplateValues
     /// nil: backfilled by v1ToV2.
     let templateUUID: UUID?
     let templateModifiedDate: DateExpectation

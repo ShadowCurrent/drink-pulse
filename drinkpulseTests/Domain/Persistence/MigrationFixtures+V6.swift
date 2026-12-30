@@ -35,10 +35,12 @@ struct TemplateLinks: Equatable {
 extension MigrationFixtures {
 
     /// Seeds one profile, one template and two events through `SchemaV6`, then releases
-    /// the container so the store file is closed when the caller reopens it.
-    static func seedV6Store(at url: URL) throws -> V5Expectation {
+    /// the container so the store file is closed when the caller reopens it. A versioned schema
+    /// stamps 6.0.0 on the file; production passes `Schema(SchemaV6.models)`, which stamps 1.0.0.
+    static func seedV6Store(
+        at url: URL, schema: Schema = Schema(versionedSchema: SchemaV6.self)
+    ) throws -> V5Expectation {
         let exp = V6Seed.records
-        let schema = Schema(versionedSchema: SchemaV6.self)
         let container = try ModelContainer(
             for: schema, configurations: [ModelConfiguration(schema: schema, url: url)]
         )

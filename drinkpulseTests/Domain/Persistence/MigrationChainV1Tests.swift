@@ -83,13 +83,13 @@ struct MigrationChainV1Tests {
         let profile = try #require(profiles.first)
         let epoch = Date(timeIntervalSince1970: 0)
 
-        #expect(TemplateValues(template) == seeded.template)
+        #expect(StoredTemplateValues(template) == seeded.template)
         #expect(template.events?.count == 1)
         #expect(template.events?.first?.volumeMl == seeded.eventA.volumeMl)
         #expect(template.modifiedDate != epoch)
         #expect(template.modifiedDate >= windowStart && template.modifiedDate <= windowEnd)
 
-        #expect(ProfileValues(profile) == seeded.profile)
+        #expect(StoredProfileValues(profile) == seeded.profile)
         #expect(profile.id == "singleton")
         #expect(profile.modifiedDate != epoch)
         #expect(profile.modifiedDate >= windowStart && profile.modifiedDate <= windowEnd)

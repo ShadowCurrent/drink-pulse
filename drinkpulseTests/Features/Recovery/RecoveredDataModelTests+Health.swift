@@ -19,6 +19,7 @@ extension RecoveredDataModelTests {
     }
 
     /// Restores the copy that is open, with Write to Apple Health on.
+    @discardableResult
     private static func restore(_ harness: Harness, using store: FakeHealthStore) async -> HealthService {
         let service = HealthService(store: store)
         await harness.model.restore(Harness.newest, in: harness.context, health: service, isHealthEnabled: true)?.value
@@ -153,17 +154,29 @@ extension RecoveredDataModelTests {
         }
     }
 
-    /// The screen stays usable while the samples are written, so a drink can go away in between.
+    /// The screen stays usable while the samples are written, so a drink can go away in between. The
+    /// first write stays open until the drinks are deleted: with a poll for it, the second write could
+    /// get its turn before the delete.
     @Test func add_survivesADeleteDuringTheWrite() async throws {
         let store = FakeHealthStore()
+        let slow = SlowHealthStore(wrapped: store)
         try await Harness.opened(Self.twoDrinks) { harness in
-            let service = await Self.restore(harness, using: store)
-            let write = harness.model.addToHealth(Harness.newest, in: harness.context, using: service)
-            #expect(harness.copy?.health == .writing)
-            for _ in 0..<10_000 where store.saveCount == 0 { await Task.yield() }
-            for drink in try harness.context.fetch(FetchDescriptor<ConsumptionEvent>()) { harness.context.delete(drink) }
-            try harness.context.save()
-            await write?.value
+            await Self.restore(harness, using: store)
+            slow.onFirstSave = {
+                #expect(harness.copy?.health == .writing)
+                do {
+                    let drinks = try harness.context.fetch(FetchDescriptor<ConsumptionEvent>())
+                    #expect(drinks.count == 2)
+                    drinks.forEach(harness.context.delete)
+                    try harness.context.save()
+                } catch {
+                    Issue.record(error)
+                }
+            }
+            await harness.model.addToHealth(
+                Harness.newest, in: harness.context, using: HealthService(store: slow)
+            )?.value
+            #expect(harness.savedDrinkCount == 0)
             #expect(harness.copy?.health == .added)
             #expect(store.saveCount == 1, "A deleted drink is not written")
         }

@@ -8,9 +8,9 @@ import SwiftData
 // Every value is synthetic.
 
 struct V5Expectation {
-    let profile: ProfileValues
+    let profile: StoredProfileValues
     let profileModifiedDate: Date
-    let template: TemplateValues
+    let template: StoredTemplateValues
     let templateUUID: UUID
     let templateModifiedDate: Date
     let linked: LegacyEventExpectation
@@ -21,14 +21,14 @@ struct V5Expectation {
 
 /// The V5 seed values. Nonisolated so the coverage registry can describe them.
 enum V5Seed {
-    static let profile = ProfileValues(
+    static let profile = StoredProfileValues(
         bodyWeightKg: 64.5, biologicalSex: .female, guidelineChoice: .au,
         weeklyGoalGrams: 120, unitSystem: .imperial, currency: "AUD",
         abvPrecisionPermille: 1, alcoholUnit: .grams
     )
     static let profileModifiedDate = Date(timeIntervalSince1970: 2_100_700)
 
-    static let template = TemplateValues(
+    static let template = StoredTemplateValues(
         name: "Riesling", category: .wine, defaultVolumeMl: 150, abv: 0.11,
         icon: "wineglass.fill", isArchived: true
     )

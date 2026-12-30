@@ -36,13 +36,13 @@ struct MigrationV5ToV6Tests {
 
                 let profile = try #require(try context.fetch(FetchDescriptor<UserProfile>()).first)
                 #expect(profile.id == "singleton")
-                #expect(ProfileValues(profile) == seeded.profile)
+                #expect(StoredProfileValues(profile) == seeded.profile)
                 #expect(profile.modifiedDate == seeded.profileModifiedDate)
 
                 let template = try #require(try context.fetch(FetchDescriptor<DrinkTemplate>()).first)
                 #expect(template.uuid == seeded.templateUUID)
                 #expect(template.modifiedDate == seeded.templateModifiedDate)
-                #expect(TemplateValues(template) == seeded.template)
+                #expect(StoredTemplateValues(template) == seeded.template)
 
                 let events = try context.fetch(FetchDescriptor<ConsumptionEvent>())
                 for (expected, healthKitUUID, templateUUID) in [
