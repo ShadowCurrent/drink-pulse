@@ -2,10 +2,11 @@
 
 _Update this file at the end of every session._
 
-## Next: plan 0057, drink list and drink templates (2026-12-30)
+## In progress: plan 0057, drink list and drink templates (2026-12-30)
 
-Hide types on Add Drink and save own drinks as templates, with `SchemaV7`. The design is approved; `plan.md` waits for the
-owner's approval. No code is changed. Start with `docs/plans/0057-drink-templates/handoff.md`, then `design.md` in the same folder.
+Hide types on Add Drink and save own drinks as templates, with `SchemaV7`. The owner approved the plan on 2026-12-30; it is frozen. The work is on the
+branch `plan-0057-drink-templates`, in the waves of `docs/plans/0057-drink-templates/plan.md`. State and deviations are in `execution.md` in the same folder.
+No `SchemaV7` build goes on the owner's iPhone before the plan is finished and a backup is exported.
 
 ## Plan 0056 completed: log a drink under a searched name (2026-12-29)
 
