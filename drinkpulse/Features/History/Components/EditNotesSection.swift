@@ -2,6 +2,7 @@ import SwiftUI
 
 struct EditNotesSection: View {
     @Binding var notes: String
+    var placeholder = String(localized: "editDrink.notesPlaceholder")
     var footer: String?
     var fieldIdentifier: String?
 
@@ -12,7 +13,7 @@ struct EditNotesSection: View {
     var body: some View {
         Section {
             TextField(
-                String(localized: "editDrink.notesPlaceholder"),
+                placeholder,
                 text: $notes,
                 axis: .vertical
             )
@@ -49,9 +50,12 @@ struct EditNotesSection: View {
     return Form { EditNotesSection(notes: $notes) }
 }
 
-#Preview("With footer") {
+#Preview("Template form") {
     @Previewable @State var notes = ""
-    return Form { EditNotesSection(notes: $notes, footer: TemplateText.optionalFooter) }
+    return Form {
+        EditNotesSection(
+            notes: $notes, placeholder: TemplateText.notesPlaceholder, footer: TemplateText.optionalFooter)
+    }
 }
 
 #Preview("With text") {

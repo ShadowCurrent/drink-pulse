@@ -17,6 +17,7 @@ struct TemplateToggleRow: View {
             }
             // Without a style of its own the button would take the taps of the whole row.
             .buttonStyle(.plain)
+            .accessibilityHint(TemplateText.editHint)
             .accessibilityIdentifier("drinkList.template")
 
             Toggle(isOn: $isShown) {

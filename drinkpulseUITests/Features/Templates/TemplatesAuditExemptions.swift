@@ -8,7 +8,7 @@ enum TemplatesAuditExemptions {
     typealias Exemption = (XCUIAccessibilityAuditIssue) -> String?
 
     static let drinkListFooter =
-        "Hidden drinks don't appear in Add Drink. You can still find them with the search."
+        "Hidden types and templates can still appear in Recent and in search results."
 
     /// "Show Templates" at the default size. `PreferencePicker` draws a picker there and a row at the
     /// accessibility sizes; with one of the two at every size this finding is gone (measured 2026-12-31).

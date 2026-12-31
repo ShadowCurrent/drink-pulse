@@ -58,10 +58,10 @@ struct TemplateFormSheet: View {
             if vm.hasChanges { asksToDiscard = true } else { dismiss() }
         }
         .accessibilityIdentifier("templateForm.cancel")
-        .confirmationDialog(TemplateText.discardTitle, isPresented: $asksToDiscard, titleVisibility: .visible) {
+        .confirmationDialog(UnsavedChangesText.editTitle, isPresented: $asksToDiscard, titleVisibility: .visible) {
             Button(UnsavedChangesText.discard, role: .destructive) { dismiss() }
         } message: {
-            Text(TemplateText.discardMessage)
+            Text(UnsavedChangesText.editMessage)
         }
     }
 
@@ -110,7 +110,8 @@ struct TemplateFormSheet: View {
                 PriceCurrencySection(
                     priceText: $vm.values.priceText, currencyCode: currency, fieldIdentifier: "templateForm.price")
                 EditNotesSection(
-                    notes: $vm.values.notes, footer: TemplateText.optionalFooter, fieldIdentifier: "templateForm.notes")
+                    notes: $vm.values.notes, placeholder: TemplateText.notesPlaceholder,
+                    footer: TemplateText.optionalFooter, fieldIdentifier: "templateForm.notes")
 
                 if !vm.isNew { savedTemplateSections }
             }

@@ -43,7 +43,7 @@ final class SaveAsTemplateUITests: XCTestCase {
                        "The price stays with the drink")
         let notes = app.descendants(matching: .any)["templateForm.notes"]
         app.scrollUntilHittable(notes)
-        XCTAssertEqual(notes.value as? String, "e.g. Friday pub night with Anna", "and so do the notes")
+        XCTAssertEqual(notes.value as? String, "e.g. From the shop on the corner", "and so do the notes")
         for _ in 0..<3 where !nameField.isHittable { app.dpScroll(by: -300) }
 
         saveForm(addingToName: " Bright")

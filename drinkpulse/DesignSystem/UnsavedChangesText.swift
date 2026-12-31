@@ -1,6 +1,6 @@
 import Foundation
 
-/// The texts of the questions about unsaved changes in Add Drink and Edit Drink.
+/// The texts of the questions about unsaved changes. The template form asks as Edit Drink does.
 enum UnsavedChangesText {
     static var addTitle: String { String(localized: "unsaved.add.title") }
     static var addMessage: String { String(localized: "unsaved.add.message") }
