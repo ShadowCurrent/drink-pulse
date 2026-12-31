@@ -75,6 +75,39 @@ struct DrinkFormStartTests {
         #expect(start(.wine, .template(template)).customName.isEmpty)
     }
 
+    /// The rule of the template form, so that both open a damaged template with the same values. Only an
+    /// import can bring one.
+    @Test(arguments: [0, -1, 100_001, .infinity, .nan] as [Double], UnitSystem.allCases)
+    func test_templateWithADamagedVolume_takesTheDefaultOfItsType(volumeMl: Double, unitSystem: UnitSystem) {
+        let source = damaged(volumeMl: volumeMl, abv: 0.0537)
+        let values = start(.wine, source, unitSystem: unitSystem)
+        #expect(values.volumeMl == DrinkTypePreset.wine.defaultVolumeMl)
+        #expect(values.abv == 0.0537, "The strength is usable and stays")
+        #expect(source.prefill?.volumeMl == values.volumeMl, "The wheel offers no damaged volume")
+        assertEqualsTheTemplateForm(values, source)
+    }
+
+    @Test(arguments: [-0.1, 1.01, 7, .infinity, .nan] as [Double], [5, 1])
+    func test_templateWithADamagedStrength_takesTheDefaultOfItsType(abv: Double, step: Int) {
+        let source = damaged(volumeMl: 345, abv: abv)
+        let values = start(.wine, source, step: step)
+        #expect(values.abv == DrinkTypePreset.wine.defaultABV)
+        #expect(values.volumeMl == 345, "The volume is usable and stays")
+        #expect(source.prefill?.abv == values.abv, "The wheel offers no damaged strength")
+        assertEqualsTheTemplateForm(values, source)
+    }
+
+    private func damaged(volumeMl: Double, abv: Double) -> DrinkFormSource {
+        .template(TemplateValues(
+            DrinkTemplate(name: "Odd", category: .wine, defaultVolumeMl: volumeMl, abv: abv, icon: "🍷")))
+    }
+
+    private func assertEqualsTheTemplateForm(_ values: DrinkFormValues, _ source: DrinkFormSource) {
+        let form = source.template.map { TemplateFormStart.template($0).content }
+        #expect(form?.volumeMl == values.volumeMl)
+        #expect(form?.abv == values.abv)
+    }
+
     // MARK: - Price, currency and notes
 
     private func red(price: Double? = 7.5, currency: String? = "PLN", notes: String? = "Cellar") -> DrinkFormSource {

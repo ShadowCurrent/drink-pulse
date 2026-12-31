@@ -3,7 +3,7 @@ import Foundation
 extension DrinkFormValues {
     /// The values step 2 starts with, before the draft adds what the user changed: the type's
     /// defaults for the user's settings, the exact volume and strength of a past drink, or all values of a
-    /// template.
+    /// template, with the type's defaults for what is damaged there.
     static func start(
         preset: DrinkTypePreset, source: DrinkFormSource, unitSystem: UnitSystem,
         abvStepPermille: Int, profileCurrency: String, now: Date

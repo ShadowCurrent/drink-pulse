@@ -216,6 +216,18 @@ struct AddDrinkTemplateSaveTests {
 
     // MARK: - Exact values
 
+    /// Logging repairs nothing in the template itself.
+    @Test func damagedTemplate_logsTheDefaultsOfItsType() throws {
+        let template = DrinkTemplate(name: "Odd", category: .wine, defaultVolumeMl: -5, abv: 7, icon: "🍷")
+        context.insert(template)
+        let event = log(.template(TemplateValues(template)), .wine)
+        #expect(event.volumeMl == DrinkTypePreset.wine.defaultVolumeMl)
+        #expect(event.abv == DrinkTypePreset.wine.defaultABV)
+        #expect(event.template === template)
+        #expect(template.defaultVolumeMl == -5)
+        #expect(template.abv == 7)
+    }
+
     @Test func oddServing_isLoggedExactly() throws {
         let template = TemplateValues(try seedRed())
         for source in [recent(), .template(template)] {

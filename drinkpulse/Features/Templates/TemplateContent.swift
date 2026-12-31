@@ -23,6 +23,23 @@ extension TemplateContent {
         )
     }
 
+    /// What a form opens a saved template with: the template form and step 2 of Add Drink.
+    static func usable(_ values: TemplateValues) -> TemplateContent {
+        let preset = DrinkTypePreset.preset(for: values.category)
+        return TemplateContent(values).usable(
+            defaultVolumeMl: preset.defaultVolumeMl, defaultABV: preset.defaultABV)
+    }
+
+    /// A damaged volume or strength becomes the default of the type, so that a damaged drink cannot
+    /// become a damaged template. A blank icon, which only an import can bring, becomes the type's.
+    func usable(defaultVolumeMl: Double, defaultABV: Double) -> TemplateContent {
+        var content = self
+        if !ImportValidation.isValidVolume(volumeMl) { content.volumeMl = defaultVolumeMl }
+        if !ImportValidation.isValidStrength(abv) { content.abv = defaultABV }
+        if DrinkIdentity.trimmedName(icon) == nil { content.icon = DrinkTypePreset.preset(for: category).icon }
+        return content
+    }
+
     var identity: DrinkIdentity {
         DrinkIdentity(category: category, volumeMl: volumeMl, abv: abv, name: name)
     }
