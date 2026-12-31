@@ -19,6 +19,8 @@ struct EditNotesSection: View {
             .lineLimit(3...6)
             .focused($isFieldFocused)
             .keyboardDismissButton($isFieldFocused)
+            // A vertical-axis field reports its placeholder only while it is empty.
+            .accessibilityLabel(String(localized: "editDrink.notes"))
             .accessibilityIdentifier(fieldIdentifier ?? "", isEnabled: fieldIdentifier != nil)
             .onChange(of: notes) { _, new in
                 if new.count > maxLength {

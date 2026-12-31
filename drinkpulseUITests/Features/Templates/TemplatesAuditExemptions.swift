@@ -39,7 +39,7 @@ enum TemplatesAuditExemptions {
     }
 
     /// The switch of Add Drink step 2, light and dark. Without the sections above it the same switch and
-    /// footers have no finding, nor have they at AX5.
+    /// footers have no finding (measured in light only), nor have they at AX5.
     static let saveAsTemplate = exemption("Save as Template", [
         "Save as Template": [.dynamicType, .textClipped],
         "Saves this drink to My Templates too. Price and notes are not included.": [.dynamicType, .textClipped],

@@ -60,6 +60,8 @@ struct PriceCurrencySection: View {
         if dynamicTypeSize.isAccessibilitySize {
             TextField(String(localized: "addDrink.pricePlaceholder"), text: $priceText, axis: .vertical)
                 .lineLimit(2, reservesSpace: priceText.isEmpty)
+                // A vertical-axis field reports its placeholder only while it is empty.
+                .accessibilityLabel(String(localized: "addDrink.pricePlaceholder"))
         } else {
             TextField(String(localized: "addDrink.pricePlaceholder"), text: $priceText)
         }

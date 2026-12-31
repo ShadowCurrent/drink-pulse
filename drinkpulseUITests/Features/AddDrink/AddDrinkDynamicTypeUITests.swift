@@ -24,10 +24,12 @@ final class AddDrinkDynamicTypeUITests: XCTestCase {
     ]
 
     private func launchAndOpenAddDrinkAtAX5() {
+        launchAndOpenAddDrink(contentSizeCategory: AuditLaunch.ax5Category)
+    }
+
+    private func launchAndOpenAddDrink(contentSizeCategory: String?) {
         app = XCUIApplication.dpMake()
-        app.launchArguments += AuditLaunch.arguments(
-            onboarding: false, contentSizeCategory: AuditLaunch.ax5Category
-        )
+        app.launchArguments += AuditLaunch.arguments(onboarding: false, contentSizeCategory: contentSizeCategory)
         app.launch()
         let homeTab = app.tabBars.buttons[UITestTabs.today]
         XCTAssertTrue(homeTab.waitForExistence(timeout: 15), "Home tab should exist")
@@ -37,6 +39,18 @@ final class AddDrinkDynamicTypeUITests: XCTestCase {
         add.tap()
         XCTAssertTrue(app.navigationBars["Add Drink"].waitForExistence(timeout: 10),
                       "Add Drink sheet should be shown")
+    }
+
+    private func openBeer() {
+        let beer = app.buttons["addDrink.type.beer"]
+        app.scrollUntilHittable(beer)
+        beer.tapWhenHittable()
+        XCTAssertTrue(app.navigationBars["Beer"].waitForExistence(timeout: 10))
+    }
+
+    /// By the focus, not by the placeholder, which is gone once something is typed.
+    private var focusedField: XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
     }
 
     private func assertInsideWindow(_ element: XCUIElement, _ name: String) {
@@ -97,24 +111,20 @@ final class AddDrinkDynamicTypeUITests: XCTestCase {
     /// height must not cost the focus or a digit, so the field is tapped once only.
     func test_priceField_atAX5_keepsTheFocusAndEveryDigit_whenItsHeightChanges() {
         launchAndOpenAddDrinkAtAX5()
-        let beer = app.buttons["addDrink.type.beer"]
-        app.scrollUntilHittable(beer)
-        beer.tapWhenHittable()
-        XCTAssertTrue(app.navigationBars["Beer"].waitForExistence(timeout: 10))
+        openBeer()
         let price = app.textFields["Price (optional)"]
         app.scrollUntilHittable(price)
         let emptyHeight = price.frame.height
         attachPrice("price-empty")
 
         price.tap()
-        // Not by the placeholder: the wrapping field loses it with the first digit.
-        let focused = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
+        let focused = focusedField
         var typed = ""
         for digit in "123456789.50" {
             app.typeText(String(digit))
             typed.append(digit)
             XCTAssertEqual(focused.value as? String, typed)
+            XCTAssertEqual(focused.label, "Price (optional)", "VoiceOver names the field, not only the number")
             if typed.count == 1 {
                 XCTAssertGreaterThan(emptyHeight, focused.frame.height * 1.5, "Only the empty field has two lines")
                 attachPrice("price-one-digit")
@@ -123,10 +133,31 @@ final class AddDrinkDynamicTypeUITests: XCTestCase {
         attachPrice("price-long")
 
         app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: typed.count))
-        XCTAssertEqual(price.value as? String, "Price (optional)")
+        XCTAssertEqual(focused.label, "Price (optional)")
+        XCTAssertEqual(focused.value as? String, "", "The label already says what the placeholder shows")
         XCTAssertEqual(price.frame.height, emptyHeight, accuracy: 1)
         app.typeText("7")
         XCTAssertEqual(focused.value as? String, "7")
+    }
+
+    func test_notesField_keepsItsLabel_afterTyping() {
+        assertNotesKeepTheirLabel(contentSizeCategory: nil)
+    }
+
+    func test_notesField_atAX5_keepsItsLabel_afterTyping() {
+        assertNotesKeepTheirLabel(contentSizeCategory: AuditLaunch.ax5Category)
+    }
+
+    private func assertNotesKeepTheirLabel(contentSizeCategory: String?) {
+        launchAndOpenAddDrink(contentSizeCategory: contentSizeCategory)
+        openBeer()
+        let notes = app.textFields["e.g. Friday pub night with Anna"]
+        app.scrollUntilHittable(notes)
+        XCTAssertEqual(notes.label, "Notes")
+        notes.tap()
+        app.typeText("Party")
+        XCTAssertEqual(focusedField.value as? String, "Party")
+        XCTAssertEqual(focusedField.label, "Notes", "VoiceOver names the field, not only the text")
     }
 
     private func attachPrice(_ name: String) {

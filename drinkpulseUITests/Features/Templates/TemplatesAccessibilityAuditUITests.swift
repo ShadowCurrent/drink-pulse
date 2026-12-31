@@ -97,9 +97,10 @@ final class TemplatesAccessibilityAuditUITests: XCTestCase {
     func test_form_ax5_hasNoAuditIssues() throws { try auditForm(.ax5) }
 
     /// The top of a saved template's form, then its end with the switch and Delete. AX5 adds a stop for the
-    /// low-alcohol row and the price. Strength is above that stop: with it in view the audit reports
-    /// `dynamicType` and `textClipped` without an element, as D11-28 describes for Add Drink step 2, and the
-    /// owner has not decided on that for this form.
+    /// low-alcohol row and the price. No AX5 stop holds the whole Volume row (the first stop cuts its value at
+    /// the lower edge) or the Strength row; both are above the middle stop. With Strength in view the audit
+    /// reports `dynamicType` and `textClipped` without an element, as D11-28 describes for Add Drink step 2,
+    /// and this form has no exemption for that.
     private func auditForm(_ variant: Variant) throws {
         guard openForm(variant) else { return }
         try audit("Template form", variant,
