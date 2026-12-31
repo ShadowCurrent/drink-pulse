@@ -14,7 +14,9 @@ struct EditEventView: View {
     @Query private var profiles: [UserProfile]
 
     @State var showDeleteConfirmation = false
-    @FocusState private var isTyping: Bool
+    /// The template form opened from the bar. A value, so it does not depend on the drink.
+    @State var newTemplate: TemplateFormStart?
+    @FocusState var isTyping: Bool
     /// The form's values when it was opened. State, because saving changes the event while the
     /// form is still on screen.
     @State private var baseline: DrinkFormValues
@@ -56,7 +58,7 @@ struct EditEventView: View {
 
     // MARK: - Derived state
 
-    private var abvStepPermille: Int { profiles.first.ifNotRemoved?.abvStepPermille ?? 5 }
+    var abvStepPermille: Int { profiles.first.ifNotRemoved?.abvStepPermille ?? 5 }
     private var display: AlcoholDisplay { AlcoholDisplay(profile: profiles.first.ifNotRemoved) }
     var unitSystem: UnitSystem { profiles.first.ifNotRemoved?.unitSystem ?? .metric }
 
@@ -114,7 +116,7 @@ struct EditEventView: View {
                     } label: {
                         LabeledContent(String(localized: "editDrink.type")) {
                             HStack {
-                                Text("\(serving.preset.icon) \(serving.preset.name)")
+                                Text("\(serving.shownIcon) \(serving.preset.name)")
                                 Image(systemName: "chevron.forward")
                                     .font(.footnote.weight(.semibold))
                                     .foregroundStyle(.tertiary)
@@ -179,6 +181,8 @@ struct EditEventView: View {
         .navigationTitle(String(localized: "editDrink.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { templateButton }
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
             ToolbarItem(placement: .confirmationAction) {
                 Button(role: .confirm) { save() }
                     .tint(Brand.accentFill)
@@ -195,6 +199,7 @@ struct EditEventView: View {
         } message: {
             Text(String(localized: "editDrink.deleteConfirm.message"))
         }
+        .sheet(item: $newTemplate) { TemplateFormSheet(start: $0) }
         .modifier(UnsavedEditGuard(hasChanges: !formValues.isUnchanged(from: startValues), isTyping: $isTyping))
         .onChange(of: abvStepPermille) { _, step in serving.applyPrecision(stepPermille: step) }
     }
@@ -218,37 +223,5 @@ private struct EditEventActionSections: View {
             Button(String(localized: "editDrink.delete"), role: .destructive, action: onDelete)
                 .accessibilityIdentifier("editDrink.delete")
         }
-    }
-}
-
-#Preview("Light") {
-    EditPreviewHost()
-}
-
-#Preview("Dark") {
-    EditPreviewHost().preferredColorScheme(.dark)
-}
-
-#Preview("AX5") {
-    EditPreviewHost().dynamicTypeSize(.accessibility5)
-}
-
-private struct EditPreviewHost: View {
-    let container: ModelContainer
-    let event: ConsumptionEvent
-
-    init() {
-        container = try! ModelContainer(
-            for: ConsumptionEvent.self, DrinkTemplate.self, UserProfile.self,
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-        )
-        container.mainContext.insert(UserProfile.preview)
-        event = ConsumptionEvent(volumeMl: 330, abv: 0.06, category: .beer, icon: "🍺", customName: "Craft IPA")
-        container.mainContext.insert(event)
-    }
-
-    var body: some View {
-        NavigationStack { EditEventView(event: event) }
-            .modelContainer(container)
     }
 }

@@ -37,7 +37,7 @@ struct HistoryListQueryView: View {
     var body: some View {
         List {
             Group {
-                ForEach(sections) { section in
+                ForEach(sections, id: \.calendarDay) { section in
                     Section {
                         ForEach(section.events, id: \.uuid) { event in
                             HistoryEventRow(event: event, unitContext: unitContext)

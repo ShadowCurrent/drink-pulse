@@ -31,6 +31,10 @@ struct EditDrinkServing: Equatable {
 
     var preset: DrinkTypePreset { DrinkTypePreset.preset(for: category) }
 
+    /// The icon in the type row. A blank one, which only an import can bring, shows as the type's and
+    /// stays stored as it is.
+    var shownIcon: String { DrinkIdentity.trimmedName(icon) == nil ? preset.icon : icon }
+
     func volumeOptions(in unitSystem: UnitSystem) -> [DrinkTypePreset.VolumeOption] {
         let kept = category == storedCategory ? [keptVolumeMl, storedVolumeMl] : [keptVolumeMl]
         return DrinkServingOptions.volumeOptions(for: preset, in: unitSystem, keeping: kept)

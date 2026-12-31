@@ -2,6 +2,9 @@ import SwiftUI
 
 struct DaySection: Identifiable, Equatable {
     let id: Date
+    /// The identity of the section in the lists. `id` is an instant, so another time zone gives the same day a
+    /// new one; the rows would lose their state, and a form opened from a row would close.
+    let calendarDay: DateComponents
     let title: String
     let events: [ConsumptionEvent]
 }
@@ -49,6 +52,7 @@ struct DaySection: Identifiable, Equatable {
             .map { day, dayEvents in
                 DaySection(
                     id: day,
+                    calendarDay: calendar.dateComponents([.era, .year, .month, .day], from: day),
                     title: sectionTitle(for: day, todayStart: todayStart, yesterdayStart: yesterdayStart,
                                         calendar: calendar),
                     events: dayEvents

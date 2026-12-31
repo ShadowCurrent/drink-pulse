@@ -27,7 +27,8 @@ extension UITestSeed {
     }
 
     /// Dataset `templates`: visible House Lager and Cellar Red (with price and notes), hidden Zubr, and
-    /// two drinks of now: one logged from House Lager and, a minute older, one unnamed cider.
+    /// two drinks of now: one logged from House Lager, with a price and notes of its own, and, a minute
+    /// older, one unnamed cider.
     static func seedTemplates(into context: ModelContext) {
         let lager = DrinkTemplate(name: "House Lager", category: .beer, defaultVolumeMl: 500, abv: 0.05, icon: "🍺")
         context.insert(lager)
@@ -37,7 +38,8 @@ extension UITestSeed {
                                      isArchived: true))
         let now = Date.now
         context.insert(ConsumptionEvent(consumptionDate: now, volumeMl: 500, abv: 0.05, category: .beer, icon: "🍺",
-                                        template: lager, customName: "House Lager"))
+                                        template: lager, customName: "House Lager", notes: "On the porch",
+                                        price: 4.5, priceCurrency: "EUR"))
         context.insert(ConsumptionEvent(consumptionDate: now.addingTimeInterval(-60), volumeMl: 500, abv: 0.045,
                                         category: .cider, icon: "🍏"))
     }
