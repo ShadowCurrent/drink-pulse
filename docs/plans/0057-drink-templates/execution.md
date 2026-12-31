@@ -203,3 +203,40 @@ Append-only. Never edit or delete previous entries.
 
 ### Review
 - Approved, nothing important, four small points. All settled and re-reviewed.
+
+## 2026-12-31 — Task 8: accessibility audits, documentation, coverage
+
+### Done
+- `TemplatesAccessibilityAuditUITests` audits step 1 (both layouts and the hint), Drink List, the template form, the icon picker and step 2 with the switch, in light, dark and AX5 (`b746a62b`, `b2f9c734`, merged `1e076e72`).
+  "Add Template" drops its plus at the accessibility sizes, where it was clipped.
+- A currency picked on a template no longer gets lost when a price typed there later is removed (`09434820`, `55a92ba7`). A test covers template notes of more than 500 characters. `LogAsTypeSection` uses the shared header.
+- The price placeholder shows in full at the accessibility sizes (`d63d055c`). The price field at these sizes and the notes field at every size keep their accessibility label after typing (`4502648e`); both faults are older than
+  this plan.
+- ADR 0023, the domain and architecture docs, README, the planning documents, the codebase map, the focus and open-questions files and a DEVLOG entry (merged `565ba807`).
+
+### Owner decisions, 2026-12-31
+- **D57-A:** narrow, counted exemptions for the template screens: the swap of the picker "Show Templates", texts pushed off the screen by the enlarged text of the audit, and the Icon row under the glass bar.
+- **D57-B:** the same for Settings in light and dark: contrast without an element (D13-01 extended) and `dynamicType` on four pickers. Correction to what the owner was told: the swap is not the cause of the four; the labels do scale.
+- **D57-C:** the empty price field has two lines at the accessibility sizes, a typed price only the lines it needs.
+
+### Sources
+- Xcode documentation, 2026-12-31: XCUIAutomation `performAccessibilityAudit(for:_:)`, SwiftUI `TextField.init(_:text:axis:)` and `lineLimit(_:reservesSpace:)` ("expands to occupy the minimum number of lines"). No availability is
+  shown; it compiles for iOS 27.0.
+
+### Deviations from plan
+- The wheel options stay in two places: the common part is two lines, a helper would be longer.
+
+### Known limits
+- No AX5 audit stop shows the whole Volume and Strength rows of the template form. With Strength in view the audit reports `dynamicType` and `textClipped` without an element, which D57-A does not cover. Pictures show both rows complete.
+- "Switch without a name" in dark failed once in the first round and passed in every later run; an exemption would hide any clipped text there.
+- At the smallest accessibility size the price placeholder fits on one line, so an empty line stands under it.
+- `AddDrinkSearchedNameAuditUITests/test_longPhrase_ax5_wraps_andTheFirstTypeIsReachable` is red, also on the first commit of this branch: the swipe of the test moves "Beer" away.
+
+### Verification
+- After the merge all of `drinkpulseTests`: 2363 Swift Testing and 8 XCTest tests pass, no compiler warnings, no Swift file over 300 lines. UI, one class at a time: template audits 24, Settings audits 3, Add Drink audits 6, Edit Drink
+  audits 3, History audits 7, `AddDrinkDynamicTypeUITests` 5, `KeyboardDismissUITests` 3, `EditKeyboardDismissUITests` 1, `AddDrinkTemplateUITests` 8, `SaveAsTemplateUITests` 11, `HistoryInteractionUITests` 18, `DrinkListUITests` 5.
+- Coverage by the unit tests: every `Domain/` file of this plan 100 %, except `transferRepresentation` in `BackupExport` (framework glue); view models 99 %; `Services/`, not changed here, 86 % without its two UI test doubles.
+  Views are covered by UI tests, whose coverage was not measured.
+
+### Review
+- Code: one important finding, the AX5 audits skipped the middle of two screens; three small ones; the first exemptions were too wide. All fixed and re-reviewed. Documents: six wrong statements, corrected.
