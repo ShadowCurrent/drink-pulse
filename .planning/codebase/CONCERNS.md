@@ -73,7 +73,7 @@ Choices settled in `AGENTS.md`, `docs/domain.md` or an accepted ADR are not list
 
 **Documentation drift [Confirmed]:**
 - `AGENTS.md:198` names a `dietaryAlcohol` write. That type does not exist (ADR-0011); the code writes `numberOfAlcoholicBeverages` (`drinkpulse/Services/HealthKitAdapter.swift:6`).
-- `.claude/context/open-questions.md` still lists two test files over 300 lines and the start of the finished native UI port. Its line numbers for silent fetches are out of date.
+- `.claude/context/open-questions.md` still lists two test files over 300 lines and the start of the finished native UI port.
 
 ## Known Bugs
 

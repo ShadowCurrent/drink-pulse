@@ -285,7 +285,7 @@ A drink belongs to the calendar day of the zone it was logged in. "Today" is the
 - **Global state:** `ReminderService.shared`, `RollbackGate.shared`, `ShellStartup.hasSeeded` and `UserDefaults`.
 - **Tab hosts:** each tab is its own `UIHostingController` and does not inherit the environment of `RootShellView`. Add every new `@Entry` that tab content reads to `ShellEnvironment`.
 - **Circular dependencies:** one module, so the compiler does not enforce layers. Known upward references: `Domain/ConsumptionEvent.swift` uses `DrinkTypePreset` (`Features/AddDrink/`), `Services/WeeklySummaryService.swift` uses `InsightsPeriod` (`Features/Insights/`). History and Add Drink use each other's types.
-- **Deleted models:** SwiftData traps when an unloaded attribute of a removed object is read. Read a profile through `ifNotRemoved` (`drinkpulse/Domain/PersistentModel+Removed.swift`) check `isDetached` for rows built from a query, and read templates only through `TemplateValues.all(_:)`.
+- **Deleted models:** SwiftData traps when an unloaded attribute of a removed object is read. Read a profile through `ifNotRemoved` (`drinkpulse/Domain/PersistentModel+Removed.swift`), check `isDetached` for rows built from a query, and read templates only through `TemplateValues.all(_:)`.
 - **CloudKit readiness:** sync is off. Model properties still need defaults or optionals and must not be unique; editable records keep `modifiedDate` and call `touch()`.
 - **Store files:** only `Domain/Persistence/` moves or deletes them. `ContainerLoader` and views never do.
 

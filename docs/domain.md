@@ -278,8 +278,9 @@ The template form does not use it: there the user may save a template equal to a
 ### ConsumptionEvent
 Single logged drink. Captures a snapshot of its display fields
 (category, icon) at insert time so the record is self-contained.
-`template` is an optional back-reference; nil means the event was logged
-ad-hoc or the template was later deleted. (The deprecated `name` snapshot was
+`template` is an optional back-reference. Nil says nothing about the origin: the
+drink was logged without a template, saved together with a new one, imported or
+restored, or its template was deleted. (The deprecated `name` snapshot was
 **removed in plan-0023 / SchemaV2** — the display name is derived from
 category + volume; see "Naming".)
 
@@ -622,7 +623,7 @@ The JSON backup is a versioned `ExportBundle`. The current version is **2**.
 
 ```
 ExportBundle {
-  version: Int          // 1 = events only; 2 = events + profile
+  version: Int          // 1 = events only; 2 = events, templates and profile
   exportedAt: Date      // ISO 8601
   events: [ExportRecord]
   templates: [TemplateRecord]?  // left out when there are none
@@ -635,7 +636,7 @@ ExportBundle {
 | Imported file version | Behaviour |
 |-----------------------|-----------|
 | 1 | Imports events; no profile update. |
-| 2 | Imports events; upserts profile (overwrite-in-place if one exists). |
+| 2 | Imports events and templates; upserts profile (overwrite-in-place if one exists). |
 | ≥ 3 (future) | Throws `ImportError.unsupportedVersion` — user must update app. |
 
 Per-event `quantity` was added in plan-0025 as an **optional** field (the bundle is

@@ -450,11 +450,13 @@ fails; quick 261205-fjy)
 - Templates in step 2 (plan 0057): a template fills the form with all its values, price and notes included. In `AddDrinkDraft` what a template brings never leaves
   its form; only a price or note the user changed there follows to other forms, and price and currency are one pick. `DrinkFormSave` stores the drink with the icon
   of its source and the link to the template; with the switch Save as Template (`SaveAsTemplateSection`) it also calls `TemplateActions.addOrShow` and saves both at once.
-  A failure of that save is only logged and the drink stays in the context, as for every drink of Add Drink.
+  A failure of that save is only logged, and the drink stays in the context. Without the switch Add Drink has no save of its own: autosave stores the drink, with
+  Apple Health on also the save of `HealthWriteHooks`, and a failure is not noticed.
 - Save as Template from a logged drink (plan 0057): the row actions of History (list, search results and calendar day) and a toolbar button of Edit Drink
   (`EditEventView+Template`) open `TemplateFormSheet` with `TemplateFormStart.drink`. This is a value, so the sheet does not need the drink any more. In History the
-  modifier of the row (`historyRowActions`) owns the sheet and fetches the profile on the tap, because a query in every row would be costly. A row that
-  disappears takes its open form along. Edit Drink passes the values on the screen, saved or not, and neither saves nor changes the drink. `SaveAsTemplateLook` holds
+  modifier of the row (`historyRowActions`) owns the sheet and fetches the profile on the tap, because a query in every row would be costly. In the
+  list and the search results, a row whose section gets another identity closes its open form. In the calendar day the form stayed open when a zone change moved the row out
+  of the selected day. Edit Drink passes the values on the screen, saved or not, and neither saves nor changes the drink. `SaveAsTemplateLook` holds
   the symbol and the swipe colour, so that Log Again keeps the only accent of the row.
 - Known limit: a drink without a stored time zone follows the zone of the phone (`docs/domain.md`), so a zone change can move it to another day. Its row then belongs to
   another section, and a template form opened from it closes. In the list and the search results `calendarDay` covers all other cases.

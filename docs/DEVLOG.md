@@ -8142,7 +8142,8 @@ Release build, which Xcode MCP lacks.
 **Known limits:**
 - `SchemaV7` is one-way. It is not on the owner's iPhone; a backup export comes first. An older build cannot import a new backup that holds templates.
 - Recent looks at the 50 newest drinks only, so it can be short or empty for someone who logs mostly from templates.
-- The switch alone is no change, so closing Add Drink does not ask. A failed save in Add Drink is only logged, now also for the switch.
+- The switch alone is no change, so closing Add Drink does not ask. With the switch, a failed save is only logged. Without it, Add Drink does
+  not save explicitly, so a failure is neither logged nor shown.
 - A drink without a stored time zone can move to another day when the zone changes. A template form opened from its row then closes and typed text is lost (`CONCERNS.md`).
 - In the template form, a strength that the user picks and that equals the default of the type follows a type change.
 - A template with more than 500 characters of notes, which only an import can bring, has no test in Add Drink.
