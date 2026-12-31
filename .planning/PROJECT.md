@@ -377,9 +377,9 @@ Milestone v1.5 Reliability Hardening (scoped requirements in
 - [ ] `HealthWriteHooks` save error handling (audit L2)
 - [x] Failing and flaky UI tests (audit L3) — Phase 13 (UIT-01..03; 2026-12-11)
 - [ ] Dashboard flash after Add Drink dismissal (audit L4, D1)
-- [ ] Drink list and drink templates (plan-0057, outside the milestone) — own
+- [x] Drink list and drink templates (plan-0057, outside the milestone) — own
       drinks as templates; types, templates and Recent can be hidden in Add
-      Drink. Built; the final review is open
+      Drink (2026-12-31)
 - [ ] A3-1 — `#Index` on `ConsumptionEvent.consumptionDate` as a new
       `SchemaV8` + `MigrationStage` (`SchemaV5` is already used by quick
       261127-l7y, `SchemaV6` by plan 0055, `SchemaV7` by plan 0057). Deferred out of Phase 07 by owner decision D-04.

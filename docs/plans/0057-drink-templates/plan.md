@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development with superpowers:test-driven-development to implement this plan task by task, in the waves below (the owner chose two implementers at once, overriding the one-implementer rule). Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status**: in-progress
+**Status**: completed
 **Size**: large
 **Created**: 2026-12-30
 **Frozen**: 2026-12-30

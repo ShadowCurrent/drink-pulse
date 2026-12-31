@@ -8150,3 +8150,30 @@ Release build, which Xcode MCP lacks.
 
 **Open:** The accessibility audits (Task 8) and the final review; both get their own entry. On a device: whether VoiceOver lists both "Template" and "Save as Template" on a History row
 (`open-questions.md`).
+
+## 2026-12-31 14:17 — Drink list and drink templates completed (plan 0057, Task 8 and final review)
+
+**What changed and why:** The accessibility audits of the new screens, the final review by two independent reviewers and its fixes. This entry replaces three statements of the previous one:
+- A failed save with the switch Save as Template is no longer only logged. An alert tells the user; the drink stays and is stored once.
+- Template notes of more than 500 characters have a test in Add Drink.
+- The audits and the final review are done.
+
+**Also changed:**
+- The footer of Drink List and the hint for an empty list now say what is true: hidden types and templates can still appear in Recent and in search results.
+- At the accessibility sizes the price placeholder shows in full, and "Add Template" drops its plus. The price and notes fields keep their VoiceOver name after typing, in every drink and template form.
+- A currency picked on a template is no longer lost when a price typed there later is removed. A damaged template opens in Add Drink with the defaults of its type.
+
+**Decisions:**
+- Owner, D57-A and D57-B: narrow, counted audit exemptions for findings that the audit's own enlarged text or the glass bars cause, on the template screens and in Settings. Rejected: leaving the tests red, and another look for the picker.
+- Owner, D57-C to D57-E: two lines for the empty price field only; the corrected footer, with Recent unchanged; the alert.
+- Rejected: an exemption for findings without an element on the template screens. It would hide any clipped text there.
+
+**Sources:** Apple documentation in Xcode, 2026-12-31, no availability shown, all compile for iOS 27.0: XCUIAutomation `performAccessibilityAudit(for:_:)`; SwiftUI `lineLimit(_:reservesSpace:)`,
+`alert(_:isPresented:actions:message:)`, `accessibilityLabel(_:)`, `accessibilityHint(_:)`. HIG, Alerts.
+
+**Verification:** iPhone 18 Pro simulator, iOS 27.3. All unit tests pass (2368 Swift Testing and 8 XCTest tests), no compiler warnings, no Swift file over 300 lines. UI tests one class at a time, listed in `execution.md`. `Domain/` files of the
+plan have 100 % line coverage except one block of framework glue, view models 99 %.
+
+**Full suite:** The owner chose unit tests plus scoped UI tests. Recommended before the next release build, because the plan changed shared forms and the schema.
+
+**Open:** `retrospective.md` of the plan lists what is left. `SchemaV7` goes on the owner's iPhone only after a backup export.

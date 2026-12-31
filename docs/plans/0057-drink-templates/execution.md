@@ -240,3 +240,35 @@ Append-only. Never edit or delete previous entries.
 
 ### Review
 - Code: one important finding, the AX5 audits skipped the middle of two screens; three small ones; the first exemptions were too wide. All fixed and re-reviewed. Documents: six wrong statements, corrected.
+
+## 2026-12-31 — Final review, fixes and verification
+
+### Done
+- Two fresh reviewers read the whole branch: one for correctness and data safety, one for the match with the design. Nothing critical, no path that loses stored data, every requirement has code and a test.
+  Three important findings: an untrue footer, a swallowed error, a price field without a name for VoiceOver.
+- One fix wave (`44e6d8d4` to `e43ee798`, merged `48f09659`) and one re-review: all points solved, nothing new.
+  - The footer of Drink List said that hidden drinks do not appear in Add Drink, but Recent can show them. The hint for an empty list had the same fault.
+  - When the template of the switch Save as Template could not be saved, only the log knew. An alert says so now; its OK closes the form. The drink stays and is stored once: a guard stops a second save.
+  - The price field is named "Price" for VoiceOver at every text size, also when it is filled.
+  - A damaged template opens in Add Drink with the defaults of its type, by the rule of the template form.
+  - The template form has its own example for notes and asks before closing in the words of Edit Drink. A template row in Drink List has a hint. Comments and counts corrected.
+
+### Owner decisions, 2026-12-31
+- **D57-D:** the footer reads "Hidden types and templates can still appear in Recent and in search results." Recent itself does not change.
+- **D57-E:** a system alert when the template of the switch could not be saved; after OK the form closes as after a normal save.
+- **Tests:** unit tests plus scoped UI tests, one class at a time, no full suite (chosen on 2026-12-30).
+
+### Rulings of the main session
+- The icon stays part of what makes a prefilled form its own: without it the drink could be logged with the icon of another form. The same drink opened with another icon therefore starts a fresh form.
+- The summary after a restore still says "Added 0" when only templates came back. This is older than the plan, and the design keeps the present rules. For the owner.
+
+### Sources
+- Xcode documentation, 2026-12-31 (no availability shown; all compile for iOS 27.0): SwiftUI `alert(_:isPresented:actions:message:)`, `accessibilityLabel(_:)`, `accessibilityHint(_:)`. HIG, Alerts.
+
+### Known limits
+- A damaged past drink from Recent or the search still opens, and is logged, with its stored values, as before this plan.
+- XCUITest cannot read hints, so no test proves the hint of the template row. The guard against a second save has no test with a double tap.
+
+### Verification
+- After the merge all of `drinkpulseTests`: 2368 Swift Testing and 8 XCTest tests pass, no compiler warnings in Debug and Release. No Swift file over 300 lines.
+- UI on the code of the fix wave: 98 tests in 13 classes, one class at a time, among them the audits of the templates, Add Drink and Edit Drink.

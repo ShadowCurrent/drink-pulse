@@ -2,18 +2,17 @@
 
 _Update this file at the end of every session._
 
-## In progress: plan 0057, drink list and drink templates (2026-12-31, final phase)
+## Plan 0057 completed: drink list and drink templates (2026-12-31)
 
-The user hides types on Add Drink and saves own drinks as templates: in Settings > Drink List, in Add Drink, from a History row and from Edit Drink. Tasks 1 to 7 are
-merged on the branch `plan-0057-drink-templates`; local commits, not pushed. Rules in `docs/domain.md`, structure in `docs/architecture.md`, decision in ADR 0023, log in
-`docs/plans/0057-drink-templates/execution.md`.
+The user hides types on Add Drink and saves own drinks as templates: in Settings > Drink List, in Add Drink, from a History row and from Edit Drink. The final review is done and its
+findings are fixed. Rules in `docs/domain.md`, structure in `docs/architecture.md`, decision in ADR 0023, log and `retrospective.md` in `docs/plans/0057-drink-templates/`. Local commits on
+`plan-0057-drink-templates`, not pushed.
 
-- **Now:** Task 8, the accessibility audits with small fixes, and the docs.
-- **Next:** the final review by two independent reviewers, its fixes, then the retrospective and the status in `docs/plans/INDEX.md`. The plan is not completed before that.
-- **No `SchemaV7` build goes on the owner's iPhone before the plan is finished and a backup is exported.** V7 is one-way.
-- Tests: all unit tests passed after Task 7 (2358 Swift Testing, 8 XCTest). The owner chose unit tests plus scoped UI tests, one class at a time, and no full suite.
-- To tell the owner at the end: Recent looks at the 50 newest drinks only, so it can be short or empty for someone who logs mostly from templates; two older, rare
-  cases in which a rollback uses an outdated backup are in `.planning/codebase/CONCERNS.md`; a drink without a stored time zone can close an open template form when the zone changes.
+- **Next, for the owner:** export a backup, keep it off the phone, then install. `SchemaV7` is one-way, and an older build cannot open the store afterwards.
+- From the first install on, V7 is frozen: the next change of the model needs `SchemaV8`.
+- Tests: all unit tests passed (2368 Swift Testing and 8 XCTest tests). The owner chose unit tests plus scoped UI tests, one class at a time, and no full suite; it is recommended before the next release build.
+- Known limits: Recent looks at the 50 newest drinks only; two older, rare cases in which a rollback uses an outdated backup are in `.planning/codebase/CONCERNS.md`; a drink without a stored time
+  zone can close an open template form when the zone changes.
 
 ## Plan 0056 completed: log a drink under a searched name (2026-12-29)
 
