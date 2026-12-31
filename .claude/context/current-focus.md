@@ -5,11 +5,12 @@ _Update this file at the end of every session._
 ## Plan 0057 completed: drink list and drink templates (2026-12-31)
 
 The user hides types on Add Drink and saves own drinks as templates: in Settings > Drink List, in Add Drink, from a History row and from Edit Drink. The final review is done and its
-findings are fixed. Rules in `docs/domain.md`, structure in `docs/architecture.md`, decision in ADR 0023, log and `retrospective.md` in `docs/plans/0057-drink-templates/`. Local commits on
-`plan-0057-drink-templates`, not pushed.
+findings are fixed. Rules in `docs/domain.md`, structure in `docs/architecture.md`, decision in ADR 0023, log and `retrospective.md` in `docs/plans/0057-drink-templates/`. Merged into
+`gsd/v1.5-reliability-hardening` and pushed on 2026-12-31.
 
-- **Next, for the owner:** export a backup, keep it off the phone, then install. `SchemaV7` is one-way, and an older build cannot open the store afterwards.
-- From the first install on, V7 is frozen: the next change of the model needs `SchemaV8`.
+- **`SchemaV7` is on the owner's iPhone since 2026-12-31** (Debug build of `9ff24c8e`, installed at the owner's request after they confirmed a backup). V7 is frozen: the next change of the
+  model needs `SchemaV8`. An older build cannot open the store after the first launch.
+- **Next, for the owner:** open the app and compare the number of drinks and the latest entries with before; not confirmed yet.
 - Tests: all unit tests passed (2368 Swift Testing and 8 XCTest tests). The owner chose unit tests plus scoped UI tests, one class at a time, and no full suite; it is recommended before the next release build.
 - Known limits: Recent looks at the 50 newest drinks only; two older, rare cases in which a rollback uses an outdated backup are in `.planning/codebase/CONCERNS.md`; a drink without a stored time
   zone can close an open template form when the zone changes.
