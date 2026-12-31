@@ -28,6 +28,10 @@ enum TemplateText {
     static var switchFooter: String { String(localized: "templates.switch.footer") }
     static var switchNeedsName: String { String(localized: "templates.switch.needsName") }
 
+    /// After a drink was logged and its template was not saved, or only later by the context itself.
+    static var switchFailedTitle: String { String(localized: "templates.switch.failed.title") }
+    static var switchFailedMessage: String { String(localized: "templates.switch.failed.message") }
+
     static var drinkListTitle: String { String(localized: "drinkList.title") }
     static var drinkListFooter: String { String(localized: "drinkList.footer") }
     static var editHint: String { String(localized: "drinkList.template.editHint") }

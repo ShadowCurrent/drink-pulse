@@ -13,8 +13,8 @@ final class AddDrinkTemplateUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launchAddDrink() {
-        app = .dpDrinkList()
+    private func launchAddDrink(_ extraArguments: [String] = []) {
+        app = .dpDrinkList(extraArguments)
         openAddDrink()
     }
 
@@ -113,6 +113,32 @@ final class AddDrinkTemplateUITests: XCTestCase {
         XCTAssertTrue(historyRow("Porch Beer").waitForExistence(timeout: 10), "The drink is logged too")
     }
 
+    /// The drink is logged once, whatever happens to its template.
+    func test_switch_failedSave_tellsTheUser_andClosesAfterOK() throws {
+        launchAddDrink(["-dp_uitest_template_save_failure", "YES"])
+        openType("Beer")
+        app.typeCustomName("Porch Beer")
+        turnOnSwitch()
+        app.buttons["drinkForm.confirm"].tapWhenHittable()
+
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), "The user is told")
+        XCTAssertTrue(alert.staticTexts["Couldn't Save Template"].exists)
+        XCTAssertTrue(alert.staticTexts[
+            "The template may not have been saved. If it isn't in My Templates, "
+                + "you can create it from this drink in History."].exists)
+        XCTAssertFalse(app.navigationBars["Beer"].waitForNonExistence(timeout: 2), "The form waits for OK")
+        XCTAssertFalse(app.buttons["drinkForm.confirm"].isHittable, "A second drink is out of reach")
+        attach("template-save-failed")
+        alert.buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Beer"].waitForNonExistence(timeout: 5), "OK closes the sheet")
+        XCTAssertFalse(app.discardChangesButton.exists, "and asks nothing")
+
+        app.openTab("History")
+        XCTAssertTrue(historyRow("Porch Beer").waitForExistence(timeout: 10), "The drink is logged")
+        XCTAssertEqual(historyRows("Porch Beer").count, 1, "once")
+    }
+
     func test_switch_isOffAgainOnAnotherForm() throws {
         launchAddDrink()
         openType("Beer")
@@ -182,8 +208,17 @@ final class AddDrinkTemplateUITests: XCTestCase {
             .matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
     }
 
-    private func historyRow(_ name: String) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS 'logged at'", name)).firstMatch
+    private func historyRow(_ name: String) -> XCUIElement { historyRows(name).firstMatch }
+
+    private func historyRows(_ name: String) -> XCUIElementQuery {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS 'logged at'", name))
+    }
+
+    private func attach(_ name: String) {
+        let picture = XCTAttachment(screenshot: app.screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        add(picture)
     }
 
     private func openAddDrink() {

@@ -11,6 +11,8 @@ struct DrinkFormSave {
     let unitSystem: UnitSystem
     let abvStepPermille: Int
 
+    typealias AddTemplate = @MainActor (TemplateContent, ModelContext) throws -> Void
+
     private static let logger = Logger(subsystem: "com.drinkpulse.app", category: "AddDrink")
 
     func makeEvent() -> ConsumptionEvent {
@@ -31,21 +33,32 @@ struct DrinkFormSave {
 
     /// Links the drink to its template. Without the switch the context saves on its own, as for every
     /// other drink. With it, one save stores the drink and the template.
+    ///
+    /// Returns false when the template that the switch asks for may be missing. Nothing is rolled back,
+    /// because that would drop the drink.
     func insert(
-        _ event: ConsumptionEvent, in context: ModelContext, save: TemplateActions.Save = { try $0.save() }
-    ) {
+        _ event: ConsumptionEvent, in context: ModelContext,
+        addTemplate: AddTemplate = TemplateActions.addOrShow, save: TemplateActions.Save = { try $0.save() }
+    ) -> Bool {
         context.insert(event)
         RecordDeduplicator.ensureUniqueIdentity(event, in: context)
         event.template = template(in: context)
-        guard let content = templateContent(icon: event.icon) else { return }
-        // A failure is logged there. The drink is saved all the same.
-        try? TemplateActions.addOrShow(content, in: context)
+        guard let content = templateContent(icon: event.icon) else { return true }
+        var isComplete = true
+        do {
+            try addTemplate(content, context)
+        } catch {
+            // Logged there. The drink is saved all the same.
+            isComplete = false
+        }
         do {
             try save(context)
         } catch {
-            // No rollback, which would drop the drink: the context tries again on its own.
+            // The context tries again on its own, so the template can still appear.
+            isComplete = false
             Self.logger.error("Drink with template save failed: \(String(describing: type(of: error)), privacy: .public)")
         }
+        return isComplete
     }
 
     /// The icon of the drink or template the form was opened with. Only an import can bring a blank one.

@@ -27,6 +27,10 @@ struct TemplateTextTests {
             (TemplateText.saveFailedMessage, "The change was not saved. Please try again."),
             (TemplateText.switchFooter, "Saves this drink to My Templates too. Price and notes are not included."),
             (TemplateText.switchNeedsName, "Enter a name to save this drink as a template."),
+            (TemplateText.switchFailedTitle, "Couldn't Save Template"),
+            (TemplateText.switchFailedMessage,
+             "The template may not have been saved. If it isn't in My Templates, "
+                + "you can create it from this drink in History."),
             (TemplateText.drinkListTitle, "Drink List"),
             (TemplateText.drinkListFooter,
              "Hidden types and templates can still appear in Recent and in search results."),

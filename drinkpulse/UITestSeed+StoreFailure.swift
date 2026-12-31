@@ -45,6 +45,13 @@ extension UITestSeed {
         return argument(after: "-dp_uitest_app_store_id")
     }()
 
+    /// Test hook: `-dp_uitest_template_save_failure YES`, honored only with `-dp_uitest`. The save of a drink
+    /// logged with "Save as Template" throws.
+    static let failsTemplateSave: Bool = {
+        guard isActive else { return false }
+        return argument(after: "-dp_uitest_template_save_failure")?.uppercased() == "YES"
+    }()
+
     private static func argument(after flag: String) -> String? {
         let args = ProcessInfo.processInfo.arguments
         guard let idx = args.firstIndex(of: flag), args.indices.contains(idx + 1) else { return nil }
@@ -88,6 +95,7 @@ extension UITestSeed {
     static let forcedStartupError: StartupError? = nil
     static let openURLMode: UITestOpenURLMode? = nil
     static let appStoreIDOverride: String? = nil
+    static let failsTemplateSave = false
 }
 
 extension View {

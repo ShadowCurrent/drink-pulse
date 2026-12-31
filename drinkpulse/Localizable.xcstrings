@@ -5997,6 +5997,28 @@
         }
       }
     },
+    "templates.switch.failed.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The template may not have been saved. If it isn't in My Templates, you can create it from this drink in History."
+          }
+        }
+      }
+    },
+    "templates.switch.failed.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Save Template"
+          }
+        }
+      }
+    },
     "templates.switch.footer" : {
       "extractionState" : "manual",
       "localizations" : {
