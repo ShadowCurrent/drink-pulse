@@ -51,6 +51,14 @@ enum DrinkServingOptions {
         return (grid.filter { AlcoholStrength.comparisonKey($0) != key } + [abv]).sorted()
     }
 
+    /// 1 to 20. A `keeping` count that is not one of them, which an import can bring, is added in
+    /// order, so a stored count is shown as itself.
+    static func counts(keeping count: Int? = nil) -> [Int] {
+        let offered = Array(1...20)
+        guard let count, !offered.contains(count) else { return offered }
+        return (offered + [count]).sorted()
+    }
+
     /// `abv` on the preset's strength grid at the user's precision. Snaps from the given value
     /// (a preset default), never from an already-snapped one.
     static func strength(_ abv: Double, for preset: DrinkTypePreset, stepPermille: Int) -> Double {

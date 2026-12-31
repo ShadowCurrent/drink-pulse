@@ -136,6 +136,7 @@ struct EditEventView: View {
                     volumeMl: $serving.volumeMl,
                     abv: $serving.abv,
                     count: $count,
+                    countOptions: DrinkServingOptions.counts(keeping: startValues.count),
                     lowAlcohol: $lowAlcohol,
                     volumeOptions: serving.volumeOptions(in: unitSystem),
                     abvValues: serving.abvValues(stepPermille: abvStepPermille),

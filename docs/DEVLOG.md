@@ -8177,3 +8177,21 @@ plan have 100 % line coverage except one block of framework glue, view models 99
 **Full suite:** The owner chose unit tests plus scoped UI tests. Recommended before the next release build, because the plan changed shared forms and the schema.
 
 **Open:** `retrospective.md` of the plan lists what is left. `SchemaV7` goes on the owner's iPhone only after a backup export.
+
+## 2026-12-31 14:46 — Edit Drink keeps an imported count, wheel up to 20
+
+**What changed and why:** The importers accept 1 to 1000 portions, but the Amount wheel offered only 1 to 10. A drink imported with more showed `1×` in Edit Drink (an empty value at the accessibility
+sizes) while its grams used the stored count, and the stored count could not be picked again after turning the wheel. Now `DrinkServingOptions.counts(keeping:)` offers 1 to 20 (owner's request) plus the
+stored count, as volume and strength already do. The wider wheel is in Add Drink too.
+
+**Decisions:** The stored count stays an option while the form is open. It has no "Current" prefix, because the column is narrow; a wide one such as `1000×` shrinks to fit. Rejected: a wheel up to 1000, and
+limiting the count on import, which would change history.
+
+**Sources:** Apple documentation in Xcode, 2026-12-31: SwiftUI `Picker` and `tag(_:includeOptional:)` (the selection is matched to the tags of the options). No new API.
+
+**Verification:** iPhone 18 Pro simulator, iOS 27.3. The new `EditCountIntegrityUITests` (3) import the sample CSV, whose wine row now has 25 portions; all three failed before the fix. They pass now, with
+`DrinkServingOptionsTests`, `EditDrinkServingTests`, `DrinkFormValuesTests`, `CSVImportUITests` (3) and `DrinkServingRowsUITests` (2).
+
+**Full suite:** Proposed to the owner, not recommended for this change alone. The recommendation to run it before the next release build stands.
+
+**Open:** Nothing.

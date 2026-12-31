@@ -505,7 +505,7 @@ fails; quick 261205-fjy)
   category, icon and volume option ("Brandy & Cognac" stays Cognac for a Cognac event). Save (`DrinkFormValues.write(to:)`) writes
   strength, date, price, name and notes only when they changed, so an untouched field keeps its exact stored value (seconds, a
   price longer than its text). Step 2 and Edit share `DrinkServingSection` (wheels; at accessibility sizes
-  `ServingOptionRow`s that push a `ServingOptionList`, value in `Color.dpSecondaryText`, 13-13), `DrinkServingOptions` (servings, kept "Current" volume, strength grid)
+  `ServingOptionRow`s that push a `ServingOptionList`, value in `Color.dpSecondaryText`, 13-13), `DrinkServingOptions` (servings, kept "Current" volume, strength grid, counts 1 to 20 plus a larger stored one)
   and `PureAlcoholRow` (display-unit figure, numeric-text roll, none under Reduce Motion).
   Both confirm with `Button(role: .confirm)` (identifier `drinkForm.confirm`); there is no
   custom sheet-action bar (`SheetActionsModifier` is gone). Row labels use explicit primary

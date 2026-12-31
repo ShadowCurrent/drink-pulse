@@ -661,6 +661,7 @@ Per-event `timeZone` (plan 0055) is the zone of the drink, also **optional** in 
 
 Both importers (DrinkPulse JSON and DrinkControl CSV) check values against `ImportValidation` before storing them.
 The limits are far wider than what the forms offer; they keep out what would crash or distort the app.
+Edit Drink adds a stored volume, strength or count that its wheels do not have (the count wheel offers 1 to 20) as an extra option, so it is shown and kept as it is.
 
 | Value | Accepted | Otherwise |
 |-------|----------|-----------|

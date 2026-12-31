@@ -12,6 +12,8 @@ struct DrinkServingSection: View {
     @Binding var abv: Double
     /// `nil` leaves the count out.
     let count: Binding<Int>?
+    /// Edit Drink adds the stored count, which can be larger than the offered ones.
+    var countOptions = DrinkServingOptions.counts()
     /// Owned by the form: `.id(serving.category)` rebuilds this section on a type change.
     @Binding var lowAlcohol: LowAlcoholToggle
     let volumeOptions: [DrinkTypePreset.VolumeOption]
@@ -103,13 +105,12 @@ struct DrinkServingSection: View {
         if let count {
             ServingOptionRow(
                 title: String(localized: "addDrink.amount"),
-                options: Self.counts.map { ServingOption(value: $0, label: Self.countLabel($0)) },
+                options: countOptions.map { ServingOption(value: $0, label: Self.countLabel($0)) },
                 selection: count
             )
         }
     }
 
-    private static let counts = 1...10
     private static func countLabel(_ count: Int) -> String { "\(count)×" }
 
     // Wheel rows do not inherit the container font, so each row sets `.callout`.
@@ -133,8 +134,9 @@ struct DrinkServingSection: View {
 
     private func countPicker(_ count: Binding<Int>) -> some View {
         Picker(String(localized: "addDrink.amount"), selection: count) {
-            ForEach(Self.counts, id: \.self) { n in
-                Text(Self.countLabel(n)).font(.callout).tag(n)
+            ForEach(countOptions, id: \.self) { n in
+                // An imported count can be wider than the column ("1000×").
+                Text(Self.countLabel(n)).font(.callout).lineLimit(1).minimumScaleFactor(0.6).tag(n)
             }
         }
     }
@@ -151,7 +153,8 @@ private struct ServingPreviewHost: View {
         NavigationStack {
             Form {
                 DrinkServingSection(
-                    volumeMl: $volumeMl, abv: $abv, count: showsCount ? $count : nil, lowAlcohol: $lowAlcohol,
+                    volumeMl: $volumeMl, abv: $abv, count: showsCount ? $count : nil,
+                    countOptions: DrinkServingOptions.counts(keeping: count), lowAlcohol: $lowAlcohol,
                     volumeOptions: DrinkServingOptions.volumeOptions(
                         for: .beer, in: .metric, keeping: volumeMl),
                     abvValues: DrinkServingOptions.abvValues(for: .beer, stepPermille: 5, keeping: abv),
@@ -168,6 +171,7 @@ private struct ServingPreviewHost: View {
 #Preview("Dark") { ServingPreviewHost().preferredColorScheme(.dark) }
 #Preview("AX5") { ServingPreviewHost().dynamicTypeSize(.accessibility5) }
 #Preview("Kept volume and strength") { ServingPreviewHost(volumeMl: 345, abv: 0.05333333333) }
+#Preview("Kept count") { ServingPreviewHost(count: 1000) }
 #Preview("Without count") { ServingPreviewHost(showsCount: false) }
 #Preview("0.0%") { ServingPreviewHost(abv: 0) }
 #Preview("Up to 0.5% · Dark") { ServingPreviewHost(abv: 0.005).preferredColorScheme(.dark) }

@@ -117,6 +117,22 @@ struct DrinkServingOptionsTests {
             == DrinkServingOptions.abvValues(for: .beer, stepPermille: 5))
     }
 
+    // MARK: - counts
+
+    @Test func test_counts_areOneToTwenty() {
+        #expect(DrinkServingOptions.counts() == Array(1...20))
+    }
+
+    @Test(arguments: [1, 11, 20])
+    func test_counts_offeredCount_addsNothing(count: Int) {
+        #expect(DrinkServingOptions.counts(keeping: count) == Array(1...20))
+    }
+
+    @Test(arguments: [21, 25, 1000])
+    func test_counts_largerCount_isAddedAtTheEnd(count: Int) {
+        #expect(DrinkServingOptions.counts(keeping: count) == Array(1...20) + [count])
+    }
+
     // MARK: - startingStrength
 
     @Test(arguments: [0.051, 0.0537, 0.0525, 0.05, 0.05.nextUp, 0.0, 0.003])
