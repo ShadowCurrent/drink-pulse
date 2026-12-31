@@ -53,12 +53,15 @@ struct PriceCurrencySection: View {
         }
     }
 
-    /// A vertical-axis field wraps its placeholder at accessibility sizes; regular sizes keep
-    /// the single-line field.
+    /// At accessibility sizes the placeholder needs a second line, which a vertical-axis field shows only
+    /// when the space is reserved. A typed price does not need it. Regular sizes keep the single-line field.
     @ViewBuilder
     private var priceField: some View {
         if dynamicTypeSize.isAccessibilitySize {
             TextField(String(localized: "addDrink.pricePlaceholder"), text: $priceText, axis: .vertical)
+                .lineLimit(2, reservesSpace: priceText.isEmpty)
+                // A vertical-axis field reports its placeholder only while it is empty.
+                .accessibilityLabel(String(localized: "addDrink.pricePlaceholder"))
         } else {
             TextField(String(localized: "addDrink.pricePlaceholder"), text: $priceText)
         }

@@ -264,22 +264,29 @@ final class AddDrinkDraft {
         guard values.savedPrice != opened.savedPrice || values.currency != opened.currency else { return }
         let isCurrencyPicked = values.currency != baseline.currency
         if let amount = values.savedPrice, amount != baseline.savedPrice {
+            // Put back to the template's currency, the earlier pick of this form no longer counts.
+            let isPutBack = !isCurrencyPicked && values.currency != opened.currency
+            let earlier = picks.prices.last { !isPutBack || $0.source != visit.source }
+            let picked = isCurrencyPicked ? values.currency : earlier?.value.pickedCurrency
             picks.prices.removeAll { $0.source == visit.source }
-            let picked = isCurrencyPicked ? values.currency : picks.prices.last?.value.pickedCurrency
             picks.prices.append(.init(source: visit.source, value: .init(
                 text: values.priceText, amount: amount, currency: values.currency, pickedCurrency: picked)))
             return
         }
         // A price that the form did not open with stays: the user has not seen it here.
-        picks.prices.removeAll {
+        let removed = picks.prices.last {
             $0.source == visit.source && $0.value.amount != nil && $0.value.amount == opened.savedPrice
         }
-        guard !picks.prices.contains(where: { $0.value.amount != nil }),
-              isCurrencyPicked || values.currency != opened.currency else { return }
+        picks.prices.removeAll { $0.source == removed?.source && $0.value.amount != nil }
+        guard !picks.prices.contains(where: { $0.value.amount != nil }) else { return }
+        // A currency picked before the removed price outlives it, unless the currency was put back too.
+        let isUntouched = values.currency == opened.currency
+        let picked = isCurrencyPicked ? values.currency : isUntouched ? removed?.value.pickedCurrency : nil
+        guard picked != nil || !isUntouched else { return }
         picks.prices.removeAll { $0.source == visit.source }
-        if isCurrencyPicked {
+        if let picked {
             picks.prices.append(.init(source: visit.source, value: .init(
-                text: "", amount: nil, currency: values.currency, pickedCurrency: values.currency)))
+                text: "", amount: nil, currency: picked, pickedCurrency: picked)))
         }
     }
 }

@@ -5,6 +5,7 @@ import SwiftData
 /// the types belong to the profile and are left out without one; templates do not depend on it.
 struct DrinkListView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Query private var profiles: [UserProfile]
     @Query private var templates: [DrinkTemplate]
 
@@ -53,8 +54,15 @@ struct DrinkListView: View {
                     form = .template(template)
                 }
             }
-            Button(TemplateText.add, systemImage: "plus") {
+            Button {
                 form = .empty(unitSystem: unitSystem, abvStepPermille: profile?.abvStepPermille ?? 5)
+            } label: {
+                // As in `AddSearchedNameRow`: with the icon the audit reports `textClipped` on the text.
+                if dynamicTypeSize.isAccessibilitySize {
+                    Text(TemplateText.add)
+                } else {
+                    Label(TemplateText.add, systemImage: "plus")
+                }
             }
             .accessibilityIdentifier("drinkList.add")
         } header: {

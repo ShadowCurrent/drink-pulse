@@ -105,6 +105,23 @@ struct AddDrinkDraftTemplatePriceTests {
         #expect(beer.currency == "JPY")
     }
 
+    /// The form is in the template's currency again on the later visit, so only the earlier pick knows JPY.
+    @Test func aCurrencyPickedOnATemplate_comesBack_afterAPriceTypedOnALaterVisit() {
+        draft.visit(red) { $0.currency = "JPY" }
+        #expect(draft.visit(.beer).currency == "JPY")
+        #expect(draft.visit(red) { $0.priceText = "9" }.currency == "PLN")
+        let beer = draft.visit(.beer) { $0.priceText = "" }
+        #expect(beer.currency == "PLN", "The open form does not change under the user")
+        #expect(draft.visit(.wine).currency == "JPY")
+    }
+
+    @Test func aCurrencyPutBackOnItsTemplate_isNoPickAnyMore() {
+        draft.visit(red) { $0.priceText = "8"; $0.currency = "JPY" }
+        draft.visit(red) { $0.currency = "PLN" }
+        #expect(draft.visit(.beer) { $0.priceText = "" }.currency == "PLN")
+        #expect(draft.visit(.wine).currency == nil)
+    }
+
     // MARK: - Only what the form showed can be removed on it
 
     @Test(arguments: ["", "7.5", "7.50"], ["", " ", "Cellar"])
@@ -145,6 +162,25 @@ struct AddDrinkDraftTemplatePriceTests {
         #expect(beer.priceText.isEmpty)
         #expect(beer.currency == nil)
         #expect(beer.notes.isEmpty)
+        #expect(!draft.hasChanges)
+    }
+
+    @Test(arguments: ["", "7.5"])
+    func aCurrencyPickedBeforeThePrice_stays_whenThatPriceIsRemovedOnItsTemplate(price: String) {
+        draft.visit(red) { $0.currency = "JPY" }
+        draft.visit(.beer)
+        draft.visit(red) { $0.priceText = "9" }
+        draft.visit(red) { $0.priceText = price }
+        let wine = draft.visit(.wine)
+        #expect(wine.priceText.isEmpty)
+        #expect(wine.currency == "JPY")
+    }
+
+    @Test func aCurrencyPickedBeforeThePrice_goes_whenAnotherOneIsPutBackWithThePrice() {
+        draft.visit(red) { $0.currency = "JPY" }
+        draft.visit(red) { $0.priceText = "9"; $0.currency = "GBP" }
+        draft.visit(red) { $0.priceText = ""; $0.currency = "PLN" }
+        #expect(draft.visit(.wine).currency == nil)
         #expect(!draft.hasChanges)
     }
 }

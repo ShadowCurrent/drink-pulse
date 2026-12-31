@@ -4,8 +4,8 @@ import SwiftUI
 /// `ServingOptionRow` with its pushed list at accessibility sizes, where the menu button clips a
 /// wrapped value (brief C016, plan 0043 D0043-4). Not a `.navigationLink` picker: the list it
 /// pushes keeps the system grey colours (owner decision 2026-12-16, as in `GuidelineSection`).
-/// An explicit `.menu` made the audit report `dynamicType` on the labels; the automatic style
-/// does not.
+/// At standard sizes the audit reports `dynamicType` on the labels, with an explicit `.menu` and with the
+/// automatic style, although they scale (owner decisions D13-07, D57-A and D57-B exempt it).
 struct PreferencePicker<Value: Hashable>: View {
     let title: String
     let options: [ServingOption<Value>]

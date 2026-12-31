@@ -14,9 +14,7 @@ struct LogAsTypeSection: View {
                 .accessibilityIdentifier("addDrink.type.\(preset.category.rawValue)")
             }
         } header: {
-            Text(AddDrinkText.logAs(name))
-                .foregroundStyle(Color.dpSecondaryText)
-                .accessibilityIdentifier("addDrink.section.logAs")
+            AddDrinkSectionHeader(title: AddDrinkText.logAs(name), id: "logAs")
         }
     }
 }

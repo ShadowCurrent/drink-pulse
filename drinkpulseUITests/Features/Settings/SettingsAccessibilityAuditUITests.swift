@@ -13,12 +13,13 @@ import XCTest
 /// Preferences header and the first Preferences row at AX5. Each ignored issue is still recorded as
 /// a warning with its key and frame, and the count is recorded per variant.
 ///
-/// The AX5 method has one more exception, D13-01 (owner, 2026-12-10): a `contrast` issue without an
-/// element, only while the tab bar is shown (the D11-31 opt-in). With the tab bar hidden the audit
-/// reports no issue, so the source is the system tab bar glass (V2 in 13-TRIAGE.md).
+/// D13-01 (owner, 2026-12-10, for AX5; D57-B, 2026-12-31, for standard and dark): a `contrast` issue
+/// without an element is not evaluated, only while the tab bar is shown (the D11-31 opt-in). With the tab
+/// bar hidden the audit reports no such issue in any of the three, so the source is the system tab bar
+/// glass (V2 in 13-TRIAGE.md, plan 0057).
 ///
-/// The standard and dark methods carry D13-07 (owner, 2026-12-11): an intermittent `dynamicType`
-/// on `Strength Step` is recorded as a warning (see `SettingsAuditExemptions`).
+/// The standard and dark methods also carry D13-07 (owner, 2026-12-11) and D57-B: `dynamicType` on the
+/// labels of the five Preferences pickers is recorded as a warning (see `SettingsAuditExemptions`).
 @MainActor
 final class SettingsAccessibilityAuditUITests: XCTestCase {
 
@@ -51,7 +52,8 @@ final class SettingsAccessibilityAuditUITests: XCTestCase {
         guard let app = launchAndOpenSettings(appearance: .light, contentSizeCategory: nil) else { return }
         try assertNoAuditIssues(
             in: app, types: .all, screen: "Settings", variant: "standard", ignoreTabBarOccludedContent: true,
-            exemptSystemControl: SettingsAuditExemptions.strengthStepDynamicTypeFlake // D13-07
+            ignoreTabBarElementlessContrast: true, // D57-B, extends D13-01
+            exemptSystemControl: SettingsAuditExemptions.preferencePickerLabels // D13-07, D57-B
         )
     }
 
@@ -59,7 +61,8 @@ final class SettingsAccessibilityAuditUITests: XCTestCase {
         guard let app = launchAndOpenSettings(appearance: .dark, contentSizeCategory: nil) else { return }
         try assertNoAuditIssues(
             in: app, types: .all, screen: "Settings", variant: "dark", ignoreTabBarOccludedContent: true,
-            exemptSystemControl: SettingsAuditExemptions.strengthStepDynamicTypeFlake // D13-07
+            ignoreTabBarElementlessContrast: true, // D57-B, extends D13-01
+            exemptSystemControl: SettingsAuditExemptions.preferencePickerLabels // D13-07, D57-B
         )
     }
 
