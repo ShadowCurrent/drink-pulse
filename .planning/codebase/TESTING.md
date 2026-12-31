@@ -11,7 +11,7 @@ last_mapped_at: 2026-12-25
 **Runner:**
 - Unit tests (`drinkpulseTests/`): Swift Testing. XCTest remains in two files: `drinkpulseTests/Performance/ScreenComputePerformanceTests.swift` (`measure`) and `drinkpulseTests/Features/History/HistoryViewModelTests.swift` (which also uses Swift Testing).
 - UI tests (`drinkpulseUITests/`): XCTest with XCUIAutomation. `AGENTS.md` gives the reason (FB25692723) and says when to try Swift Testing again.
-- Size by a source scan on 2026-12-31: about 2360 Swift Testing functions (parameterized tests count once) and about 460 UI test methods.
+- Size by a source scan on 2026-12-31: 2368 Swift Testing functions (parameterized tests count once) and 493 UI test methods.
 - Config: the shared scheme `drinkpulse.xcodeproj/xcshareddata/xcschemes/drinkpulse.xcscheme`. There is no `.xctestplan` file; the scheme autocreates its plan. The unit test target has `parallelizable = "NO"`.
 
 **Assertion Library:**
@@ -129,7 +129,7 @@ final class FakeHealthStore: HealthWriting, @unchecked Sendable {
 }
 ```
 
-For one-off failures, pass a closure to the seam of the production code instead of a new double: the `save:` parameter of `ProfileSetupViewModel.save(in:save:)`, of `TemplateActions` and of `DrinkFormSave.insert`, or `using:` of `PersistenceFetch.all(_:in:using:)`.
+For one-off failures, pass a closure to the seam of the production code instead of a new double: the `save:` parameter of `ProfileSetupViewModel.save(in:save:)`, of `TemplateActions` and of `DrinkFormSave.insert` (which also has `addTemplate:`), or `using:` of `PersistenceFetch.all(_:in:using:)`.
 
 **What to Mock:**
 - The protocols in `drinkpulse/Services/`, the clock, free space, protected data, and file operations (`StoreFileOps`).
@@ -259,6 +259,7 @@ With `-dp_uitest`:
 | `-dp_uitest_hidden_types` | raw values joined by commas, or `all` | Hides these types in Add Drink |
 | `-dp_uitest_template_layout` | `ownSection`, `byCategory` | Layout of the templates |
 | `-dp_uitest_hide_recent` | `YES` | Hides Recent |
+| `-dp_uitest_template_save_failure` | `YES` | The save of a drink logged with Save as Template fails |
 | `-dp_uitest_recovery` | `readable`, `unreadable`, `several`, `handled`, `empty` | Seeds recovered copies; `readable` also has one template that can't be restored |
 | `-dp_uitest_recovery_health_failure` | `YES` | First Health save fails |
 | `-dp_uitest_force_store_failure` | `YES`, `unknown`, `lowspace`, `cannotopen`, `migrationfailed`, `corrupt`, `corruptunreadable`, `locked` | Startup error screen |

@@ -155,11 +155,11 @@ The coordinator throws only `StartupError`. `RollbackGate` allows one file restr
 
 1. `AddDrinkToolbarItem`, an empty state or a reminder tap presents `AddDrinkView`.
 2. `DrinkTypeListView` shows the rows of `DrinkListContent` and pushes `DrinkDetailInputView` through `AddDrinkRoute`. `DrinkFormSource` says what the form starts from: a type, a searched name, a past drink or a template.
-3. `save()` lets `DrinkFormSave` insert a `ConsumptionEvent`, ensure a unique `uuid` and link the template, then calls `HealthWriteHooks.write` and `drinkLogged` (`drinkpulse/Features/AddDrink/DrinkDetailInputView+Logic.swift:46`).
+3. `save()` lets `DrinkFormSave` insert a `ConsumptionEvent`, ensure a unique `uuid` and link the template, then calls `HealthWriteHooks.write` and `drinkLogged` (`drinkpulse/Features/AddDrink/DrinkDetailInputView+Logic.swift:48`).
 4. `@Query` in the screens delivers the new list, and `onChange` copies it into the view models.
 5. `RootShellView.playLogFeedback(for:)` plays the haptic (`drinkpulse/Features/Shell/RootShellView.swift:182`).
 
-Log Again and Delete go through `EventActions` (`drinkpulse/Features/History/EventActions.swift`), which saves explicitly. `DrinkDetailInputView.save()` saves explicitly only with the switch Save as Template (`drinkpulse/Features/AddDrink/DrinkFormSave.swift`), and a failure is only logged.
+Log Again and Delete go through `EventActions` (`drinkpulse/Features/History/EventActions.swift`), which saves explicitly. `DrinkDetailInputView.save()` saves explicitly only with the switch Save as Template (`drinkpulse/Features/AddDrink/DrinkFormSave.swift`). When that fails, an alert says so and its OK closes the sheet.
 
 ### Drink Templates
 

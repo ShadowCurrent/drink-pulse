@@ -246,7 +246,8 @@ belongs to a built-in type; there are no own categories. A type is a built-in ro
 - `events` — the drinks logged from it, optional because CloudKit requires it. `deleteRule: .nullify`: deleting a template keeps its drinks.
 - `uuid` and `modifiedDate` — identity and last-write-wins clock, as on `ConsumptionEvent`. `isFavorite` and `colorHex` were removed in `SchemaV7`.
 
-A volume or strength outside the import limits, which only a damaged drink or template can have, opens in the form as the default of its type.
+A volume or strength outside the import limits, which only a damaged drink or template can have, opens in the template form as the default of its type. In step 2 of Add
+Drink the same holds for a template, but not for a past drink, which opens with its stored values.
 
 ### What a template brings to a drink (domain rule, plan 0057)
 
