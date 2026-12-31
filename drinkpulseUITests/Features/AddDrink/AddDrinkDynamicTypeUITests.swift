@@ -134,7 +134,7 @@ final class AddDrinkDynamicTypeUITests: XCTestCase {
 
         app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: typed.count))
         XCTAssertEqual(focused.label, "Price")
-        XCTAssertEqual(focused.value as? String, "", "The label already says what the placeholder shows")
+        XCTAssertEqual(focused.value as? String, "Price (optional)", "The empty field reads its placeholder again")
         XCTAssertEqual(price.frame.height, emptyHeight, accuracy: 1)
         app.typeText("7")
         XCTAssertEqual(focused.value as? String, "7")
