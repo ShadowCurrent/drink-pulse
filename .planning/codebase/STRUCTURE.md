@@ -25,10 +25,11 @@ drinkpulse/                          # repository root
 │   │   ├── Insights/                # trends tab; YourDrinks/ statistics screen
 │   │   ├── History/                 # list, calendar, search, edit; Header/ in UIKit
 │   │   ├── AddDrink/                # two-step sheet
+│   │   ├── Templates/               # drink templates: values, actions, form sheet
 │   │   ├── Onboarding/              # first run
 │   │   ├── ProfileSetup/            # prompt and sheet when no profile exists
 │   │   ├── Recovery/                # screens and model of recovered copies
-│   │   └── Settings/                # form sections, Delete Data
+│   │   └── Settings/                # form sections, Delete Data; DrinkList/ screen
 │   ├── Services/                    # system capabilities behind protocols
 │   ├── DesignSystem/                # tokens, shared views, modifiers
 │   ├── Diagnostics/                 # view-load timing
@@ -50,7 +51,7 @@ drinkpulse/                          # repository root
 **`drinkpulse/Domain/`:**
 - Purpose: SwiftData models and rules without UI
 - Contains: `@Model` classes, enums, value types, `Type+Topic.swift` extensions
-- Key files: `ConsumptionEvent.swift`, `ConsumptionEvent+Day.swift`, `Calendar+Days.swift`, `UserProfile.swift`, `DrinkTemplate.swift`, `AlcoholUnit.swift`, `AlcoholDisplay.swift`, `GuidelineChoice+Limits.swift`, `RiskLevel.swift`
+- Key files: `ConsumptionEvent.swift`, `ConsumptionEvent+Day.swift`, `Calendar+Days.swift`, `UserProfile.swift`, `UserProfile+DrinkList.swift`, `TemplateLayout.swift`, `DrinkTemplate.swift`, `DrinkIdentity.swift`, `AlcoholUnit.swift`, `AlcoholDisplay.swift`, `GuidelineChoice+Limits.swift`, `RiskLevel.swift`
 
 **`drinkpulse/Domain/Persistence/`:**
 - Purpose: open the store safely and keep the data when that fails
@@ -62,7 +63,7 @@ drinkpulse/                          # repository root
 
 **`drinkpulse/Domain/DataTransfer/`:**
 - Purpose: plain records, JSON and CSV import, export, restore
-- Key files: `ExportBundle.swift`, `ExportRecord.swift`, `DataImporter.swift`, `DrinkControlImporter.swift`, `BackupExport.swift`, `RecoveredRecords.swift`, `CurrentData.swift`, `MergePlan.swift`, `RestoreMerge.swift`, `ImportValidation.swift`
+- Key files: `ExportBundle.swift`, `ExportRecord.swift`, `TemplateRecord.swift`, `ProfileRecord.swift`, `DataImporter.swift`, `DrinkControlImporter.swift`, `BackupExport.swift`, `RecoveredRecords.swift`, `CurrentData.swift`, `MergePlan.swift`, `RestoreMerge.swift`, `ImportValidation.swift`
 
 **`drinkpulse/Features/Shell/`:**
 - Purpose: everything around the tabs
@@ -78,19 +79,23 @@ drinkpulse/                          # repository root
 
 **`drinkpulse/Features/History/`:**
 - Purpose: past drinks as list and calendar, search, Edit Drink
-- Key files: `HistoryView.swift`, `HistoryViewModel.swift`, `HistoryListQueryView.swift`, `HistoryCalendarQueryView.swift`, `EditEventView.swift`, `EventActions.swift`, `Header/HistoryHostingController.swift`, `Components/DecoratedCalendar.swift`
+- Key files: `HistoryView.swift`, `HistoryViewModel.swift`, `HistoryListQueryView.swift`, `HistoryCalendarQueryView.swift`, `EditEventView.swift`, `EditEventView+Template.swift`, `EventActions.swift`, `Components/HistoryRowActions.swift`, `Header/HistoryHostingController.swift`, `Components/DecoratedCalendar.swift`
 
 **`drinkpulse/Features/AddDrink/`:**
 - Purpose: log a drink; also holds form parts and presets used by Edit Drink
-- Key files: `AddDrinkView.swift`, `DrinkTypeListView.swift`, `DrinkDetailInputView.swift`, `DrinkFormValues.swift`, `DrinkTypePreset.swift`
+- Key files: `AddDrinkView.swift`, `DrinkTypeListView.swift`, `DrinkListContent.swift`, `DrinkListSettings.swift`, `DrinkDetailInputView.swift`, `DrinkFormSource.swift`, `DrinkFormValues.swift`, `DrinkFormSave.swift`, `AddDrinkDraft.swift`, `DrinkTypePreset.swift`, `Components/SaveAsTemplateSection.swift`
+
+**`drinkpulse/Features/Templates/`:**
+- Purpose: everything about drink templates that Add Drink, History and Settings share
+- Key files: `TemplateValues.swift`, `TemplateContent.swift`, `TemplateActions.swift`, `TemplateFormSheet.swift`, `TemplateFormStart.swift`, `TemplateFormValues.swift`, `TemplateFormViewModel.swift`, `TemplateIconPicker.swift`, `TemplateText.swift`
 
 **`drinkpulse/Features/Insights/`:**
 - Purpose: charts and statistics
 - Key files: `InsightsView.swift`, `InsightsViewModel.swift` and its extensions, `InsightsPeriod.swift`, `YourDrinks/YourDrinksView.swift`, `YourDrinks/YourDrinksReport.swift`
 
 **`drinkpulse/Features/Settings/`:**
-- Purpose: one `Form`, one file per section in `Components/`
-- Key files: `SettingsView.swift`, `DeleteAllData.swift`, `Components/DataSection.swift`, `Components/RecoveredDataSection.swift`
+- Purpose: one `Form`, one file per section in `Components/`; `DrinkList/` holds the pushed Drink List screen and its row in the form
+- Key files: `SettingsView.swift`, `DrinkList/DrinkListView.swift`, `DeleteAllData.swift`, `Components/DataSection.swift`, `Components/RecoveredDataSection.swift`
 
 **`drinkpulse/Services/`:**
 - Purpose: adapters for HealthKit, notifications, protected data, disk space, pasteboard
@@ -108,7 +113,7 @@ drinkpulse/                          # repository root
 
 **`docs/`:**
 - Purpose: living docs, decisions and plans
-- Key files: `docs/architecture.md`, `docs/domain.md`, `docs/DEVLOG.md`, `docs/decisions/` (ADR 0001 to 0022), `docs/plans/INDEX.md`
+- Key files: `docs/architecture.md`, `docs/domain.md`, `docs/DEVLOG.md`, `docs/decisions/` (ADR 0001 to 0023), `docs/plans/INDEX.md`
 
 ## Key File Locations
 

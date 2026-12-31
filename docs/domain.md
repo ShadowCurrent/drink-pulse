@@ -718,7 +718,7 @@ A restore brings back a copy of the user's own data that an older version of the
   the user then changes the compared values in the app, it no longer matches and counts as new in
   the next restore (accepted by the owner, 2026-12-23). What a restore added itself is matched by its
   `uuid`, also after a change.
-- A copy can also be saved as a backup file (`drinkpulse-recovered-yyyy-MM-dd.json`) with the format
+- A copy can also be saved as a backup file (`drinkpulse-recovered-yyyy-MM-dd_HH-mm-ss.json`) with the format
   of the normal backup. A drink or template with an amount that JSON cannot hold is left out and
   counted.
 

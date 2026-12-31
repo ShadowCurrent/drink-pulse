@@ -257,7 +257,7 @@ Plans:
   2. A fresh install and an upgraded install end up with the same schema and indexes.
   3. The previous live shape is frozen as its own `SchemaV7` snapshot and the Phase 12 golden-hash and migration-plan tests pass with V8 added (no shipped version amended).
 **Owner decisions (discuss-phase)**: D13 (explicit approval before SchemaV8 reaches any device); C1 spike first (does `#Index` change the entity hash on the iOS 27.2 simulator; `hashModifier` needed); C10 (assert the indexed column, not the index name).
-**Note**: `SchemaV6` is the time zone of a drink (plan 0055, ADR-0022). The files in `.planning/research/` still say V5 to V6 for the index; read them as V7 to V8. `SchemaV7` is drink templates (plan 0057; the owner put it before phases 15 and 15.1 on 2026-12-30).
+**Note**: `SchemaV6` is the time zone of a drink (plan 0055, ADR-0022). The files in `.planning/research/` still say V5 to V6 for the index; read them as V7 to V8. `SchemaV7` is drink templates (plan 0057, ADR-0023; the owner put it before phases 15 and 15.1 on 2026-12-30).
 **Plans**: TBD
 
 ### Phase 18: Dashboard flash after Add Drink

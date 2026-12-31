@@ -228,7 +228,8 @@ the Dashboard flash are diagnosed and fixed.
 - Dashboard flash after Add Drink dismissal (audit L4, D1) diagnosed on a
   device and fixed
 - A3-1: `#Index` on `ConsumptionEvent.consumptionDate` as a new `SchemaV8`
-  plus `MigrationStage`, after the recovery hardening (`SchemaV6` is the time zone of a drink, plan 0055)
+  plus `MigrationStage`, after the recovery hardening (`SchemaV6` is the time zone of a drink, plan 0055;
+  `SchemaV7` is drink templates, plan 0057)
 
 **Key context:** the owner's device store was already lost once ("Cannot use
 staged migration with an unknown model version" after an amended
@@ -250,7 +251,7 @@ staged migration with an unknown model version" after an amended
 ## Future Milestone Ideas
 
 Not yet scoped: BAC estimate (gated on owner design approval), spending
-tracker, custom drink templates, monthly trend charts, widget/Watch
+tracker, monthly trend charts, widget/Watch
 companion, AI natural-language entry, PDF export, iPad layout, SwiftData
 performance work. Also outstanding from Cluster B triage but not in
 v1.3 scope: reserve vs-prev row height in Insights all-time hero card,
@@ -376,6 +377,9 @@ Milestone v1.5 Reliability Hardening (scoped requirements in
 - [ ] `HealthWriteHooks` save error handling (audit L2)
 - [x] Failing and flaky UI tests (audit L3) — Phase 13 (UIT-01..03; 2026-12-11)
 - [ ] Dashboard flash after Add Drink dismissal (audit L4, D1)
+- [ ] Drink list and drink templates (plan-0057, outside the milestone) — own
+      drinks as templates; types, templates and Recent can be hidden in Add
+      Drink. Built; the final review is open
 - [ ] A3-1 — `#Index` on `ConsumptionEvent.consumptionDate` as a new
       `SchemaV8` + `MigrationStage` (`SchemaV5` is already used by quick
       261127-l7y, `SchemaV6` by plan 0055, `SchemaV7` by plan 0057). Deferred out of Phase 07 by owner decision D-04.
@@ -509,7 +513,8 @@ Milestone v1.5 Reliability Hardening (scoped requirements in
 | Phase 11 D11-33: accept unmeasured final-tree coverage and the 90.06% Domain shortfall as debt | No Domain file changed since the last measurement | ⚠️ Revisit — re-measure at the next milestone |
 | Quick 261129-0u3: UIKit tab bar with outline icons and a filled selected icon (exception to SwiftUI-only; HIG Tab bars deviation) | The stock bar fills every icon; the owner verified the flattened-bitmap mechanism on a device | ⚠️ Revisit — owner device check and AGENTS.md wording pending; ADR-0014 (branch `try/uikit-tab-lens`) |
 | Quick 261129-ggr: UIKit-owned History header (segmented control, native search with scope bar, push and pop) replaces the 350 ms segment-swap delay (exception to SwiftUI-only) | A SwiftUI toolbar control loses the thumb animation when the content swap changes the bar; the owner approved the UIKit prototype on a device | ⚠️ Revisit — owner device checks and AGENTS.md wording pending; ADR-0015 |
-| Plan 0055 (ADR-0022): a drink keeps the time zone it was logged in; `SchemaV6` | The day of a drink must not change when the owner travels; the day is derived from the stored zone | ✓ Built, on the owner's iPhone since 2026-12-25 (one-way); the Phase 17 index becomes `SchemaV7` |
+| Plan 0055 (ADR-0022): a drink keeps the time zone it was logged in; `SchemaV6` | The day of a drink must not change when the owner travels; the day is derived from the stored zone | ✓ Built, on the owner's iPhone since 2026-12-25 (one-way); the Phase 17 index becomes `SchemaV8`, because plan 0057 took `SchemaV7` |
+| Plan 0057 (ADR-0023): drink list settings in the profile, templates under an existing type; `SchemaV7` | The settings belong to the backup and a later sync; own categories would change the statistics and give only a name and an icon | Built, not on the owner's iPhone yet (one-way; a backup export comes first) |
 
 ## Evolution
 
@@ -529,4 +534,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-20 after Phase 14*
+*Last updated: 2026-12-31, plan 0057*
