@@ -54,7 +54,7 @@ There is no Objective-C, C or C++ source.
 - Do not add UIKit elsewhere without owner approval.
 
 **Testing:**
-- Swift Testing - unit tests: 275 files in `drinkpulseTests/` import it. Use it for new unit tests.
+- Swift Testing - unit tests: 276 files in `drinkpulseTests/` import it. Use it for new unit tests.
 - XCTest / XCUITest - all UI tests in `drinkpulseUITests/`, and 2 files in `drinkpulseTests/`. No UI test file imports Swift Testing.
 
 **Build/Dev:**

@@ -34,20 +34,6 @@ struct TemplateFormStart: Identifiable, Equatable {
     }
 
     static func template(_ values: TemplateValues) -> TemplateFormStart {
-        let preset = DrinkTypePreset.preset(for: values.category)
-        return TemplateFormStart(id: values.uuid, origin: .template(values.uuid), content: TemplateContent(values).usable(
-            defaultVolumeMl: preset.defaultVolumeMl, defaultABV: preset.defaultABV))
-    }
-}
-
-private extension TemplateContent {
-    /// A damaged volume or strength becomes the default of the type, so that a damaged drink cannot
-    /// become a damaged template. A blank icon, which only an import can bring, becomes the type's.
-    func usable(defaultVolumeMl: Double, defaultABV: Double) -> TemplateContent {
-        var content = self
-        if !ImportValidation.isValidVolume(volumeMl) { content.volumeMl = defaultVolumeMl }
-        if !ImportValidation.isValidStrength(abv) { content.abv = defaultABV }
-        if DrinkIdentity.trimmedName(icon) == nil { content.icon = DrinkTypePreset.preset(for: category).icon }
-        return content
+        TemplateFormStart(id: values.uuid, origin: .template(values.uuid), content: .usable(values))
     }
 }

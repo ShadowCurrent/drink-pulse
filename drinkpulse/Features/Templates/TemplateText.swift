@@ -14,6 +14,7 @@ enum TemplateText {
     static var name: String { String(localized: "templates.name") }
     static var namePlaceholder: String { String(localized: "templates.namePlaceholder") }
     static var icon: String { String(localized: "templates.icon") }
+    static var notesPlaceholder: String { String(localized: "templates.notesPlaceholder") }
     static var optionalFooter: String { String(localized: "templates.optional.footer") }
     static var show: String { String(localized: "templates.show") }
 
@@ -27,12 +28,13 @@ enum TemplateText {
     static var switchFooter: String { String(localized: "templates.switch.footer") }
     static var switchNeedsName: String { String(localized: "templates.switch.needsName") }
 
-    /// The question before the form closes with changes. Its button is `UnsavedChangesText.discard`.
-    static var discardTitle: String { String(localized: "unsaved.template.title") }
-    static var discardMessage: String { String(localized: "unsaved.template.message") }
+    /// After a drink was logged and its template was not saved, or only later by the context itself.
+    static var switchFailedTitle: String { String(localized: "templates.switch.failed.title") }
+    static var switchFailedMessage: String { String(localized: "templates.switch.failed.message") }
 
     static var drinkListTitle: String { String(localized: "drinkList.title") }
     static var drinkListFooter: String { String(localized: "drinkList.footer") }
+    static var editHint: String { String(localized: "drinkList.template.editHint") }
     static var layout: String { String(localized: "drinkList.layout") }
     static func layoutName(_ layout: TemplateLayout) -> String {
         switch layout {

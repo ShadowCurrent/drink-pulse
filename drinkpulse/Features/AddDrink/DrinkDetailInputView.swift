@@ -38,6 +38,9 @@ struct DrinkDetailInputView: View {
     /// `onAppear` runs again when a pushed `.navigationLink` picker pops back (accessibility
     /// sizes); the form is filled only on the first appearance, so that never overwrites a choice.
     @State private var didAppear = false
+    @State var isSaved = false
+    /// The drink is logged, but the template of the switch may be missing.
+    @State var showsTemplateFailure = false
 
     init(preset: DrinkTypePreset, source: DrinkFormSource = .type, dismissSheet: DismissAction) {
         self.preset = preset
@@ -172,6 +175,11 @@ struct DrinkDetailInputView: View {
         }
         .onChange(of: abvStepPermille) { _, _ in syncAbvValues() }
         .onChange(of: unitSystem) { _, _ in resolveVolumeForUnit() }
+        .alert(TemplateText.switchFailedTitle, isPresented: $showsTemplateFailure) {
+            Button(String(localized: "action.ok"), role: .cancel) { dismissSheet() }
+        } message: {
+            Text(TemplateText.switchFailedMessage)
+        }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(role: .confirm) { save() }

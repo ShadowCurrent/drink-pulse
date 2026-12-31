@@ -21,7 +21,7 @@ struct DrinkPrefill: Equatable {
     let volumeMl: Double
     let abv: Double
     let customName: String?
-    /// Blank only from an import; the logged drink then gets the icon of its type.
+    /// Blank only for an imported past drink; the logged drink then gets the icon of its type.
     let icon: String
 
     init(volumeMl: Double, abv: Double, customName: String?, icon: String) {
@@ -35,7 +35,11 @@ struct DrinkPrefill: Equatable {
         self.init(volumeMl: drink.volumeMl, abv: drink.abv, customName: drink.customName, icon: drink.icon)
     }
 
+    /// Only usable values: a damaged template opens with the defaults of its type.
     init(_ template: TemplateValues) {
-        self.init(RecentDrink(template))
+        let content = TemplateContent.usable(template)
+        self.init(
+            volumeMl: content.volumeMl, abv: content.abv,
+            customName: DrinkIdentity.trimmedName(content.name), icon: content.icon)
     }
 }

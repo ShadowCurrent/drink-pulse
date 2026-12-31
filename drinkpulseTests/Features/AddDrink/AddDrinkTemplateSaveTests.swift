@@ -39,6 +39,15 @@ struct AddDrinkTemplateSaveTests {
         _ source: DrinkFormSource, _ category: DrinkCategory = .beer, savesTemplate: Bool = false,
         change: (inout DrinkFormValues) -> Void = { _ in }, save: TemplateActions.Save = { try $0.save() }
     ) -> ConsumptionEvent {
+        confirm(source, category, savesTemplate: savesTemplate, change: change, save: save).event
+    }
+
+    private func confirm(
+        _ source: DrinkFormSource, _ category: DrinkCategory = .beer, savesTemplate: Bool = false,
+        change: (inout DrinkFormValues) -> Void = { _ in },
+        addTemplate: DrinkFormSave.AddTemplate = TemplateActions.addOrShow,
+        save: TemplateActions.Save = { try $0.save() }
+    ) -> (event: ConsumptionEvent, isComplete: Bool) {
         var values = DrinkFormValues.start(
             preset: .preset(for: category), source: source, unitSystem: .metric, abvStepPermille: 5,
             profileCurrency: "EUR", now: DraftVisit.noon)
@@ -46,8 +55,8 @@ struct AddDrinkTemplateSaveTests {
         let form = DrinkFormSave(
             values: values, source: source, savesTemplate: savesTemplate, unitSystem: .metric, abvStepPermille: 5)
         let event = form.makeEvent()
-        form.insert(event, in: context, save: save)
-        return event
+        let isComplete = form.insert(event, in: context, addTemplate: addTemplate, save: save)
+        return (event, isComplete)
     }
 
     private func templates(in context: ModelContext? = nil) throws -> [DrinkTemplate] {
@@ -206,8 +215,24 @@ struct AddDrinkTemplateSaveTests {
         #expect(template.icon == DrinkTypePreset.beer.icon)
     }
 
-    @Test func switch_failedSave_keepsTheDrinkAndTheTemplate() throws {
-        log(recent(), savesTemplate: true, save: { _ in throw SaveError() })
+    @Test func insert_isComplete_whenNothingFails() {
+        #expect(confirm(recent()).isComplete, "Without the switch there is no template to miss")
+        #expect(confirm(recent(), savesTemplate: true) { $0.customName = " " }.isComplete)
+        #expect(confirm(recent(), savesTemplate: true).isComplete)
+        #expect(confirm(recent(), savesTemplate: true).isComplete, "The equal template is there already")
+    }
+
+    @Test func switch_failedTemplate_isReported_andTheDrinkIsSaved() throws {
+        let result = confirm(recent(), savesTemplate: true, addTemplate: { _, _ in throw SaveError() })
+        #expect(!result.isComplete)
+        #expect(!context.hasChanges, "The drink is saved all the same")
+        #expect(try events(in: ModelContext(container)).count == 1)
+        #expect(try templates(in: ModelContext(container)).isEmpty)
+    }
+
+    @Test func switch_failedSave_isReported_andKeepsTheDrinkAndTheTemplate() throws {
+        let result = confirm(recent(), savesTemplate: true, save: { _ in throw SaveError() })
+        #expect(!result.isComplete)
         #expect(context.hasChanges, "Nothing is rolled back")
         try context.save()
         #expect(try events(in: ModelContext(container)).count == 1)
@@ -215,6 +240,18 @@ struct AddDrinkTemplateSaveTests {
     }
 
     // MARK: - Exact values
+
+    /// Logging repairs nothing in the template itself.
+    @Test func damagedTemplate_logsTheDefaultsOfItsType() throws {
+        let template = DrinkTemplate(name: "Odd", category: .wine, defaultVolumeMl: -5, abv: 7, icon: "🍷")
+        context.insert(template)
+        let event = log(.template(TemplateValues(template)), .wine)
+        #expect(event.volumeMl == DrinkTypePreset.wine.defaultVolumeMl)
+        #expect(event.abv == DrinkTypePreset.wine.defaultABV)
+        #expect(event.template === template)
+        #expect(template.defaultVolumeMl == -5)
+        #expect(template.abv == 7)
+    }
 
     @Test func oddServing_isLoggedExactly() throws {
         let template = TemplateValues(try seedRed())

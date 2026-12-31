@@ -1,6 +1,6 @@
 import Foundation
 
-/// The values the serving wheels offer, shared by Add Drink step 2 and Edit Drink (plan 0047).
+/// The values the serving wheels offer on every drink and template form (plan 0047).
 enum DrinkServingOptions {
     /// The preset's servings for `unitSystem` (all of them if the unit system has none; the
     /// fine-grained custom list for `.custom`). A `keeping` volume that is not one of them is

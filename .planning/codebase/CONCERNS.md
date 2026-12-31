@@ -37,9 +37,9 @@ Choices settled in `AGENTS.md`, `docs/domain.md` or an accepted ADR are not list
 - Fix approach: Catch and log the error type.
 
 **Add Drink and Edit Drink rely on autosave [Confirmed]:**
-- Issue: `save()` inserts or changes the drink and closes the screen without `modelContext.save()`. Only the Health hook saves, and only with the Health switch on. Log Again and Delete do save explicitly. With the switch Save as Template (plan 0057) Add Drink does save, the drink and the template at once, but a failure is only logged.
-- Files: `drinkpulse/Features/AddDrink/DrinkDetailInputView+Logic.swift:46-57`, `drinkpulse/Features/AddDrink/DrinkFormSave.swift`, `drinkpulse/Features/History/EditEventView+Actions.swift:9-14`, compare `drinkpulse/Features/History/EventActions.swift:24-28`
-- Impact: The user is not told about a save failure, also not when it concerns a new template. **[Suspected]** A process killed right after logging could lose the drink; the autosave timing was not measured.
+- Issue: `save()` inserts or changes the drink and closes the screen without `modelContext.save()`. Only the Health hook saves, and only with the Health switch on. Log Again and Delete do save explicitly. With the switch Save as Template (plan 0057) Add Drink does save, the drink and the template at once, and an alert says when the template may be missing.
+- Files: `drinkpulse/Features/AddDrink/DrinkDetailInputView+Logic.swift:46-65`, `drinkpulse/Features/AddDrink/DrinkFormSave.swift`, `drinkpulse/Features/History/EditEventView+Actions.swift:9-14`, compare `drinkpulse/Features/History/EventActions.swift:24-28`
+- Impact: The user is not told when a drink could not be saved. The alert of the switch speaks of the template only. **[Suspected]** A process killed right after logging could lose the drink; the autosave timing was not measured.
 - Fix approach: Save explicitly in both places and handle the error in one shared way.
 
 **Save errors of Log Again and Delete are only logged [Confirmed]:**
@@ -67,7 +67,7 @@ Choices settled in `AGENTS.md`, `docs/domain.md` or an accepted ADR are not list
 - Fix approach: Put new hooks in `drinkpulse/UITestSeed+<Area>.swift`, and extract one helper that reads an argument.
 
 **Files close to the 300-line limit [Confirmed]:**
-- Files: `drinkpulse/UITestSeed.swift` (291), `drinkpulse/Features/Shell/RootShellView.swift` (290), `drinkpulse/Features/AddDrink/AddDrinkDraft.swift` (285); in `drinkpulseTests/`: `Domain/DataTransfer/RestoreMergeTests.swift` (299), `Domain/Persistence/RecordDeduplicatorTests.swift` (298), `Domain/DataTransfer/TemplateTransferTests.swift` (297), `Domain/Persistence/MigrationV6ToV7Tests.swift` (294), `Features/AddDrink/AddDrinkDraftTemplateTests.swift` (290)
+- Files: `drinkpulse/UITestSeed.swift` (291), `drinkpulse/Features/Shell/RootShellView.swift` (290), `drinkpulse/Features/AddDrink/AddDrinkDraft.swift` (292); in `drinkpulseTests/`: `Domain/DataTransfer/RestoreMergeTests.swift` (299), `Domain/Persistence/RecordDeduplicatorTests.swift` (298), `Domain/DataTransfer/TemplateTransferTests.swift` (297), `Domain/Persistence/MigrationV6ToV7Tests.swift` (294), `Features/AddDrink/AddDrinkDraftTemplateTests.swift` (290)
 - Impact: No file breaks the limit, but the next change to one of these probably will.
 - Fix approach: Split before adding code. `RootShellView` can move its notification and UI-test parts into extensions.
 
@@ -90,11 +90,11 @@ Choices settled in `AGENTS.md`, `docs/domain.md` or an accepted ADR are not list
 - Trigger: Type or paste a price with a grouping separator.
 - Fix approach: Parse with the locale, or mark the field as invalid before saving. Rest of WR-04 in `.planning/todos/pending/2026-11-13-triage-deferred-phase-09-review-findings.md`.
 
-**A second tap on Save could log a drink twice [Suspected]:**
-- Symptoms: Two identical drinks.
-- Files: `drinkpulse/Features/AddDrink/DrinkDetailInputView+Logic.swift:46-57` (no re-entry guard, confirmed)
-- Trigger: A fast double tap while the sheet closes. Not reproduced.
-- Fix approach: A `didSave` flag and a UI test with a double tap (IN-02 in the same todo).
+**A second tap on Save in Add Drink has a guard but no test [Confirmed]:**
+- Symptoms: None known. Two identical drinks were suspected and never reproduced; since plan 0057 `isSaved` stops a second save.
+- Files: `drinkpulse/Features/AddDrink/DrinkDetailInputView+Logic.swift:46-65`
+- Trigger: A fast double tap while the sheet closes.
+- Fix approach: A UI test with a double tap (IN-02 in the same todo).
 
 **Screen flash after closing Add Drink [Recorded, planned as Phase 18]:**
 - Symptoms: The owner sees the screen flicker for about one second on an iPhone 15 Pro Max after closing Add Drink and changing the tab. The cause is unknown.
@@ -282,7 +282,7 @@ None of these is measured on a device.
 - Priority: High
 
 **Failure paths of import and of saving a drink:**
-- What's not tested: A failed fetch or save in the importers, Add Drink, Edit Drink and `EventActions`. These places have no injection point for a failure, unlike `RestoreMerge` and `DeleteAllData`. The exception is Add Drink with the switch Save as Template (`DrinkFormSave.insert(_:in:save:)`).
+- What's not tested: A failed fetch or save in the importers, Add Drink, Edit Drink and `EventActions`. These places have no injection point for a failure, unlike `RestoreMerge` and `DeleteAllData`. The exception is Add Drink with the switch Save as Template (`DrinkFormSave.insert(_:in:addTemplate:save:)`, and `-dp_uitest_template_save_failure` for the UI test).
 - Files: `drinkpulse/Domain/DataTransfer/DataImporter.swift`, `drinkpulse/Domain/DataTransfer/DrinkControlImporter.swift`, `drinkpulse/Features/History/EventActions.swift`
 - Risk: Silent loss or doubled drinks.
 - Priority: High

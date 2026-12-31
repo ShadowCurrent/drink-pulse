@@ -450,7 +450,8 @@ fails; quick 261205-fjy)
 - Templates in step 2 (plan 0057): a template fills the form with all its values, price and notes included. In `AddDrinkDraft` what a template brings never leaves
   its form; only a price or note the user changed there follows to other forms, and price and currency are one pick. `DrinkFormSave` stores the drink with the icon
   of its source and the link to the template; with the switch Save as Template (`SaveAsTemplateSection`) it also calls `TemplateActions.addOrShow` and saves both at once.
-  A failure of that save is only logged, and the drink stays in the context. Without the switch Add Drink has no save of its own: autosave stores the drink, with
+  When the template or that save fails, nothing is rolled back, so the drink stays in the context, and an alert says that the template may be missing; its OK closes
+  the sheet. A saved template opens here and in the template form with the same values (`TemplateContent.usable`). Without the switch Add Drink has no save of its own: autosave stores the drink, with
   Apple Health on also the save of `HealthWriteHooks`, and a failure is not noticed.
 - Save as Template from a logged drink (plan 0057): the row actions of History (list, search results and calendar day) and a toolbar button of Edit Drink
   (`EditEventView+Template`) open `TemplateFormSheet` with `TemplateFormStart.drink`. This is a value, so the sheet does not need the drink any more. In History the

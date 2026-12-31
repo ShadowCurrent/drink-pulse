@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The drink types in their four family sections (D0047-1), filtered by `query`. Shared by the Add
-/// Drink search and Edit Drink's type list; the caller builds each row.
+/// All drink types in their four family sections (D0047-1), filtered by `query`; hidden types are included.
+/// The caller builds each row.
 struct DrinkTypeSections<Row: View>: View {
     let query: String
     @ViewBuilder let row: (DrinkTypePreset) -> Row

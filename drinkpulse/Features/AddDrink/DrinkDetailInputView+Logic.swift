@@ -43,16 +43,24 @@ extension DrinkDetailInputView {
         abvValue = DrinkServingOptions.nearest(abvValue, in: values)
     }
 
+    /// The drink is stored once: after the first confirm the form only waits to be closed, by itself or by
+    /// the OK of the alert.
     func save() {
+        guard !isSaved else { return }
+        isSaved = true
         let form = DrinkFormSave(
             values: formValues, source: source, savesTemplate: savesTemplate.wrappedValue,
             unitSystem: unitSystem, abvStepPermille: abvStepPermille)
         let event = form.makeEvent()
+        var isComplete = true
         withMotion(reduceMotion: reduceMotion) {
-            form.insert(event, in: modelContext)
+            isComplete = form.insert(event, in: modelContext, save: {
+                if UITestSeed.failsTemplateSave { throw CocoaError(.fileWriteUnknown) }
+                try $0.save()
+            })
         }
         HealthWriteHooks.write(event, in: modelContext, using: healthService)
         drinkLogged(event)
-        dismissSheet()
+        if isComplete { dismissSheet() } else { showsTemplateFailure = true }
     }
 }

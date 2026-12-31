@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Edit Drink's type list: the Add Drink sections without Recent or search, with a checkmark on
-/// the current type (HIG Lists and tables: a list of options marks the chosen row).
+/// The list that changes the type of a drink or a template: the sections of Add Drink without Recent or
+/// search, hidden types included, with a checkmark on the current type (HIG Lists and tables: a list of
+/// options marks the chosen row).
 struct DrinkTypeSelectionView: View {
     let current: DrinkCategory
     /// Called on every tap with the new category, or nil when the row is the current type;

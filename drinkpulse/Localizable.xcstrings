@@ -122,7 +122,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All drinks are hidden. Search for a drink, or show drinks again in Settings > Drink List."
+            "value" : "All types and templates are hidden. Search for a drink, or show them again in Settings > Drink List."
           }
         }
       }
@@ -678,7 +678,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hidden drinks don't appear in Add Drink. You can still find them with the search."
+            "value" : "Hidden types and templates can still appear in Recent and in search results."
           }
         }
       }
@@ -723,6 +723,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recent"
+          }
+        }
+      }
+    },
+    "drinkList.template.editHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the template editor"
           }
         }
       }
@@ -5920,6 +5931,17 @@
         }
       }
     },
+    "templates.notesPlaceholder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. From the shop on the corner"
+          }
+        }
+      }
+    },
     "templates.optional.footer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5971,6 +5993,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show in Add Drink"
+          }
+        }
+      }
+    },
+    "templates.switch.failed.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The template may not have been saved. If it isn't in My Templates, you can create it from this drink in History."
+          }
+        }
+      }
+    },
+    "templates.switch.failed.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Save Template"
           }
         }
       }
@@ -6149,18 +6193,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your changes to this template are not saved."
-          }
-        }
-      }
-    },
-    "unsaved.template.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discard Changes?"
+            "value" : "The changes to this template haven’t been saved."
           }
         }
       }
