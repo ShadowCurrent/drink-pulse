@@ -44,7 +44,7 @@ last_mapped_at: 2026-12-25
 - `// MARK: - Topic` separates sections in longer files.
 
 **Linting:**
-- No SwiftLint or SwiftFormat. The checks are the compiler (zero warnings) and the 300-line command in `AGENTS.md`. No Swift file in the repo is over 300 lines. `drinkpulse/Features/Shell/RootShellView.swift` (290) and `drinkpulse/UITestSeed.swift` (289) are near the limit, so split them before you add code.
+- No SwiftLint or SwiftFormat. The checks are the compiler (zero warnings) and the 300-line command in `AGENTS.md`. No Swift file in the repo is over 300 lines. `drinkpulse/Features/Shell/RootShellView.swift` (290) and `drinkpulse/UITestSeed.swift` (291) are near the limit, so split them before you add code.
 
 **Compiler settings** (`drinkpulse.xcodeproj/project.pbxproj`):
 - `SWIFT_VERSION = 6.0`, `SWIFT_APPROACHABLE_CONCURRENCY = YES`, `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES` (import every module whose members a file uses).
@@ -127,6 +127,9 @@ func save(
 - New editable model fields call `touch()` in their mutator. Settings controls use `UserProfile.touchingBinding(_:)` (`drinkpulse/Features/Settings/UserProfile+TouchingBinding.swift`).
 - Every stored property is optional or has a default. Frozen schemas live in `drinkpulse/Domain/Persistence/Schemas/`; `SchemaV7` points at the live classes. Never edit an older `SchemaVN`.
 - After an `await` or a delete, check `isRemoved` (`drinkpulse/Domain/PersistentModel+Removed.swift`) before you touch a model object.
+- Read the templates of a query only through `TemplateValues.all(_:)`, and give views, routes and drafts the value, never the model. Write them only through `TemplateActions` (`drinkpulse/Features/Templates/`).
+- Compare drinks with `DrinkIdentity`, never field by field.
+- In a list grouped by day, use `DaySection.calendarDay` as the identity, not a start of day.
 - Enums that decode from backups fall back to a safe case for an unknown value (`AlcoholUnit.init(from:)`).
 
 ## Error Handling
@@ -135,7 +138,7 @@ func save(
 - Errors are typed enums or structs: `ImportError` (`drinkpulse/Domain/DataTransfer/ImportError.swift`), `StartupError`, `BackupError`, `RecoveredCopyError`, `StoreRollback.RollbackError`. User-visible errors conform to `LocalizedError` with a localized `errorDescription`.
 - A user action that fails shows a message. View state holds it (`exportError`, `importError`) and an alert presents it.
 - Never turn a failed read into a valid-looking result in a data export. `DataSection.startExport()` presents the exporter only when both fetches succeeded.
-- After a failed insert, call `context.rollback()`, but flush earlier edits first so the rollback cannot drop them (`ProfileSetupViewModel.save`).
+- After a failed insert, call `context.rollback()`, but flush earlier edits first so the rollback cannot drop them (`ProfileSetupViewModel.save`, `TemplateActions`).
 - Apple Health writes are best effort: `HealthService` logs the failure and does not throw. Bulk removal counts failures and returns `HealthBulkRemoval`.
 - For a fetch that may fall back to empty, use `PersistenceFetch.all(_:in:)`, which logs the failure, instead of `try?`.
 - There are no empty `catch` blocks, no `print` calls and no `fatalError` in the app target. No force unwrap or `try!` was found outside previews and preview data.
@@ -146,7 +149,7 @@ func save(
 
 **Patterns:**
 - Types: `private static let logger = Logger(subsystem: "com.drinkpulse.app", category: "EventActions")`. Nonisolated files: `private nonisolated let log = Logger(...)` at file scope.
-- Existing categories include `startup`, `persistence`, `performance`, `Shell`, `HealthService`, `RecoveredData`, `DeleteAllData` and `DataTransfer`. Reuse one when the area matches.
+- Existing categories include `startup`, `persistence`, `performance`, `Shell`, `HealthService`, `RecoveredData`, `DeleteAllData`, `DataTransfer`, `AddDrink` and `TemplateActions`. Reuse one when the area matches.
 - Log the error type, not its text. Mark only non-personal values `.public`:
 
 ```swift
@@ -187,7 +190,7 @@ Self.logger.error("Profile save failed, \(step): \(String(describing: type(of: e
 
 **Barrel Files:** Not applicable.
 
-**UI-test hooks in app code:** All hooks go through `UITestSeed` (`drinkpulse/UITestSeed.swift` and its extensions). They compile in `#if DEBUG`, and the `#else` branch has a stub with the same API. Add both branches for a new hook. See `.planning/codebase/TESTING.md`.
+**UI-test hooks in app code:** All hooks go through `UITestSeed` (`drinkpulse/UITestSeed.swift` and its extensions). They compile in `#if DEBUG`, and the `#else` branch has a stub with the same API. Add both branches for a hook that production code calls. See `.planning/codebase/TESTING.md`.
 
 ## Commits
 

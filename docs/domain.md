@@ -235,17 +235,52 @@ optional ml hint (`VolumeOption.label(in:)`).
 ## Entities
 
 ### DrinkTemplate
-Reusable preset created by the user (future feature). Fields mirror
-a `ConsumptionEvent` snapshot. Editing a template must never alter
-past events — the relationship uses `deleteRule: .nullify`. Carries a stable
-`uuid` and a `modifiedDate` (plan-0023), same identity/LWW role as on
-`ConsumptionEvent`.
+A drink the user saved to log it again with little typing (plan 0057, [ADR-0023](decisions/0023-drink-list-and-templates.md)). It always
+belongs to a built-in type; there are no own categories. A type is a built-in row (`DrinkTypePreset`), a template is a stored record.
+
+- `name`, `category`, `icon`, `defaultVolumeMl`, `abv` — always set. The form does not save without a name; only an import can bring a blank one,
+  and the type's name is shown then.
+- `price: Double?`, `priceCurrency: String?`, `notes: String?` — optional. Filled in means "use it for every drink from this template". A currency is
+  stored only with a price.
+- `isArchived: Bool` — the template is hidden in Add Drink. The search and Settings > Drink List still show it.
+- `events` — the drinks logged from it, optional because CloudKit requires it. `deleteRule: .nullify`: deleting a template keeps its drinks.
+- `uuid` and `modifiedDate` — identity and last-write-wins clock, as on `ConsumptionEvent`. `isFavorite` and `colorHex` were removed in `SchemaV7`.
+
+A volume or strength outside the import limits, which only a damaged drink or template can have, opens in the form as the default of its type.
+
+### What a template brings to a drink (domain rule, plan 0057)
+
+| Value | Drink logged from the template |
+|-------|--------------------------------|
+| Type and icon | taken over; they cannot be changed in Add Drink |
+| Name, volume, strength, price with currency, notes | filled in; a change on the form is for this drink only |
+| Date and count | never part of a template: now, and 1 |
+
+- The drink stores its own copy of every value and a link to the template. Editing, hiding or deleting a template never changes a logged drink.
+- In the other direction, a template made from a drink never gets its price, notes, date or count.
+- No calculation, guideline or statistic knows templates. A drink from a template of type Custom counts as a mixed drink, as every Custom drink does.
+- Log Again copies the link. A backup file and a restore do not hold it, and nothing visible depends on it.
+- A drink that is saved together with a new template (the switch in Add Drink) is not linked to it.
+
+### Equal drinks (domain rule, plan 0057)
+
+`DrinkIdentity` is the one rule for "the same drink": same type, same volume, same strength by `AlcoholStrength.comparisonKey`, same trimmed name
+ignoring case. No name and a blank name are the same. Date, count, price, notes and icon do not matter.
+
+| Used by | Effect |
+|---------|--------|
+| Recent | lists each drink once and leaves out one that equals a visible template |
+| Search in Add Drink | leaves out a past drink that equals a listed template, also a hidden one |
+| Switch Save as Template in Add Drink | creates no second equal template; when only hidden ones are equal, one is shown again |
+
+The template form does not use it: there the user may save a template equal to another one.
 
 ### ConsumptionEvent
 Single logged drink. Captures a snapshot of its display fields
 (category, icon) at insert time so the record is self-contained.
-`template` is an optional back-reference; nil means the event was logged
-ad-hoc or the template was later deleted. (The deprecated `name` snapshot was
+`template` is an optional back-reference. Nil says nothing about the origin: the
+drink was logged without a template, saved together with a new one, imported or
+restored, or its template was deleted. (The deprecated `name` snapshot was
 **removed in plan-0023 / SchemaV2** — the display name is derived from
 category + volume; see "Naming".)
 
@@ -284,7 +319,7 @@ Additional fields:
   for display). Seeded from the profile currency at entry, overridable per event.
   Never affects any calculation. Currency choices: `CurrencyCatalog.common`
   (a short common list, not full ISO 4217).
-- `notes: String?` — free-text note; scaffolded for a future notes feature, not yet in UI.
+- `notes: String?` — free-text note, entered in Add and Edit Drink.
 - `location: String?` — venue or place name; scaffolded for future use, not yet in UI.
 - `healthKitUUID: UUID?` — device-local cache of the Apple Health sample this event
   was written to (plan-0036, SchemaV4; additive optional → lightweight migration).
@@ -351,11 +386,21 @@ Holds: `bodyWeightKg`, `biologicalSex`,
 `guidelineChoice`, `weeklyGoalGrams`, `unitSystem`
 (metric / usCustomary / imperial), `currency`, `abvPrecisionPermille`
 (5 = 0.5 % steps, 1 = 0.1 % steps), `alcoholUnit`
-(grams / standardDrinks; default standardDrinks), and `modifiedDate` (LWW clock,
-plan-0023). Date of birth was removed on 2026-11-27 (quick 261127-l7y;
+(grams / standardDrinks; default standardDrinks), the drink list settings below, and
+`modifiedDate` (LWW clock, plan-0023). Date of birth was removed on 2026-11-27 (quick 261127-l7y;
 `SchemaV5`, the lightweight `v4ToV5` stage drops the stored value): no calculation
 used it. Legacy version-2 backups that still carry the key import unchanged (the
 key is ignored).
+
+Drink list settings (plan 0057, `SchemaV7`), changed in Settings > Drink List:
+
+| Stored | Meaning | Default |
+|--------|---------|---------|
+| `hiddenTypesRaw: String` | types that Add Drink does not list, as raw values of `DrinkCategory` joined by commas. Read `hiddenTypes`, write `setHidden`. An unknown value is ignored and kept; `cognac` counts as `brandy`, whose row it shares | empty |
+| `templateLayoutRaw: String` | `ownSection` (My Templates after Recent) or `byCategory` (each template after the row of its type). An unknown value works as `ownSection` | `ownSection` |
+| `showsRecent: Bool` | the Recent section in Add Drink | `true` |
+
+They change only the list of Add Drink without a search. Every other list of types, and the search, shows all types. Without a profile the defaults apply.
 
 All `UserProfile` / `ConsumptionEvent` / `DrinkTemplate` attributes carry an
 **inline default** (CloudKit materializes records without running `init`).
@@ -578,9 +623,10 @@ The JSON backup is a versioned `ExportBundle`. The current version is **2**.
 
 ```
 ExportBundle {
-  version: Int          // 1 = events only; 2 = events + profile
+  version: Int          // 1 = events only; 2 = events, templates and profile
   exportedAt: Date      // ISO 8601
   events: [ExportRecord]
+  templates: [TemplateRecord]?  // left out when there are none
   profile: ProfileRecord?  // nil in v1; present in v2
 }
 ```
@@ -590,7 +636,7 @@ ExportBundle {
 | Imported file version | Behaviour |
 |-----------------------|-----------|
 | 1 | Imports events; no profile update. |
-| 2 | Imports events; upserts profile (overwrite-in-place if one exists). |
+| 2 | Imports events and templates; upserts profile (overwrite-in-place if one exists). |
 | ≥ 3 (future) | Throws `ImportError.unsupportedVersion` — user must update app. |
 
 Per-event `quantity` was added in plan-0025 as an **optional** field (the bundle is
@@ -673,11 +719,10 @@ A restore brings back a copy of the user's own data that an older version of the
   the user then changes the compared values in the app, it no longer matches and counts as new in
   the next restore (accepted by the owner, 2026-12-23). What a restore added itself is matched by its
   `uuid`, also after a change.
-- A copy can also be saved as a backup file (`drinkpulse-recovered-yyyy-MM-dd.json`) with the format
+- A copy can also be saved as a backup file (`drinkpulse-recovered-yyyy-MM-dd_HH-mm-ss.json`) with the format
   of the normal backup. A drink or template with an amount that JSON cannot hold is left out and
   counted.
 
 ### Fresh export
 
 The export reads the store at the moment the user asks for it, so the file always holds the current drinks, templates and profile.
-Regeneration runs in `.task(id: contentSignature)` in `DataSection`.

@@ -20,13 +20,13 @@ Choices settled in `AGENTS.md`, `docs/domain.md` or an accepted ADR are not list
 
 **Import hides fetch failures and does not save [Confirmed]:**
 - Issue: A failed fetch of the stored drinks or templates counts as an empty store (`try?` with `?? []`, no comment). Neither importer calls `save()`, so success is reported before the data is on disk, and nothing is rolled back.
-- Files: `drinkpulse/Domain/DataTransfer/DataImporter.swift:33`, `:136`, `:96`; `drinkpulse/Domain/DataTransfer/DrinkControlImporter.swift:23`, `:45`; `drinkpulse/Features/Settings/Components/DataSection.swift:172`, `:193`
+- Files: `drinkpulse/Domain/DataTransfer/DataImporter.swift:33`, `:143`, `:93`; `drinkpulse/Domain/DataTransfer/DrinkControlImporter.swift:23`, `:45`; `drinkpulse/Features/Settings/Components/DataSection.swift:178`, `:199`
 - Impact: After a failed fetch, a second import can add every drink again. JSON drinks with a `uuid` are cleaned up by the launch sweep, but CSV drinks and old records without a `uuid` stay doubled. A later save failure is never shown.
 - Fix approach: Throw on a failed fetch, save once, roll back and report on failure. Follow `drinkpulse/Domain/DataTransfer/RestoreMerge.swift:33-62`, which already works this way. Test both failure branches.
 
 **Imported drinks do not reach Apple Health [Confirmed]:**
 - Issue: The importers insert and overwrite drinks without a Health call. A backfill is offered only when the Health switch is turned on, and after a restore of recovered data.
-- Files: `drinkpulse/Features/Settings/Components/DataSection.swift:163-194`, `drinkpulse/Domain/DataTransfer/DataImporter.swift:50-59`, `drinkpulse/Features/Settings/Components/HealthSection.swift:73-88`
+- Files: `drinkpulse/Features/Settings/Components/DataSection.swift:169-200`, `drinkpulse/Domain/DataTransfer/DataImporter.swift:50-59`, `drinkpulse/Features/Settings/Components/HealthSection.swift:73-88`
 - Impact: With the switch on, Health misses new imported drinks and keeps the old amount of updated ones.
 - Fix approach: Return the added and changed drinks from the importers. Reuse the question that the restore asks (`drinkpulse/Features/Recovery/RecoveredDataModel+Health.swift`). A changed drink needs `HealthService.update`, because `backfill` keeps an existing sample as it is (`drinkpulse/Services/HealthService.swift:118-121`).
 
@@ -37,9 +37,9 @@ Choices settled in `AGENTS.md`, `docs/domain.md` or an accepted ADR are not list
 - Fix approach: Catch and log the error type.
 
 **Add Drink and Edit Drink rely on autosave [Confirmed]:**
-- Issue: `save()` inserts or changes the drink and closes the screen without `modelContext.save()`. Only the Health hook saves, and only with the Health switch on. Log Again and Delete do save explicitly.
-- Files: `drinkpulse/Features/AddDrink/DrinkDetailInputView+Logic.swift:46-68`, `drinkpulse/Features/History/EditEventView+Actions.swift:9-14`, compare `drinkpulse/Features/History/EventActions.swift:24-28`
-- Impact: A save failure cannot be shown to the user. **[Suspected]** A process killed right after logging could lose the drink; the autosave timing was not measured.
+- Issue: `save()` inserts or changes the drink and closes the screen without `modelContext.save()`. Only the Health hook saves, and only with the Health switch on. Log Again and Delete do save explicitly. With the switch Save as Template (plan 0057) Add Drink does save, the drink and the template at once, but a failure is only logged.
+- Files: `drinkpulse/Features/AddDrink/DrinkDetailInputView+Logic.swift:46-57`, `drinkpulse/Features/AddDrink/DrinkFormSave.swift`, `drinkpulse/Features/History/EditEventView+Actions.swift:9-14`, compare `drinkpulse/Features/History/EventActions.swift:24-28`
+- Impact: The user is not told about a save failure, also not when it concerns a new template. **[Suspected]** A process killed right after logging could lose the drink; the autosave timing was not measured.
 - Fix approach: Save explicitly in both places and handle the error in one shared way.
 
 **Save errors of Log Again and Delete are only logged [Confirmed]:**
@@ -50,39 +50,30 @@ Choices settled in `AGENTS.md`, `docs/domain.md` or an accepted ADR are not list
 
 **A failed file selection is ignored [Confirmed]:**
 - Issue: Both import handlers return silently on `.failure` from the file importer. The per-row reasons in `ImportResult.errors` are never shown; the alert gives only a count.
-- Files: `drinkpulse/Features/Settings/Components/DataSection.swift:164`, `:179`, `:198-207`; `drinkpulse/Domain/DataTransfer/ImportResult.swift`
+- Files: `drinkpulse/Features/Settings/Components/DataSection.swift:170`, `:185`; `drinkpulse/Domain/DataTransfer/ImportResult.swift`, `ImportResult+Message.swift` in the same folder
 - Impact: The user cannot tell which rows failed or why.
 - Fix approach: Show the import error for `.failure`. Show the reasons, or remove the unused field.
 
 **Number formatting ignores the locale [Confirmed, todo pending]:**
-- Issue: `String(format:)` appears 61 times in 22 production files. Some uses fill localized templates and are fine. The root for amounts is `AlcoholUnit.formattedValue`.
+- Issue: `String(format:)` appears 61 times in 23 production files. Some uses fill localized templates and are fine. The root for amounts is `AlcoholUnit.formattedValue`.
 - Files: `drinkpulse/Domain/AlcoholUnit.swift:46-48`, `.planning/todos/pending/2026-12-06-app-wide-locale-aware-number-formatting.md`
 - Impact: Polish and German users see "2.5" instead of "2,5".
 - Fix approach: Format styles with a locale. This touches the calculation module, so propose it to the owner first.
 
 **UI-test hooks inside production code [Confirmed]:**
 - Issue: `UITestSeed` is used by the app entry, shell, Settings, Add Drink, motion helpers and three services. Release builds use a stub that must keep the same API.
-- Files: `drinkpulse/UITestSeed.swift:268-289` (stub), `drinkpulse/Features/Shell/RootShellView.swift:67-104`, `:263-279`, `drinkpulse/Services/HealthService.swift:26-28`
+- Files: `drinkpulse/UITestSeed.swift:269-291` (stub), `drinkpulse/Features/Shell/RootShellView.swift:67-104`, `:263-279`, `drinkpulse/Services/HealthService.swift:26-28`
 - Impact: Every new hook used in production code needs a Release counterpart. The argument parsing is repeated for each flag.
 - Fix approach: Put new hooks in `drinkpulse/UITestSeed+<Area>.swift`, and extract one helper that reads an argument.
 
 **Files close to the 300-line limit [Confirmed]:**
-- Files: `drinkpulseTests/Domain/Persistence/RecordDeduplicatorTests.swift` (298), `drinkpulse/Features/Shell/RootShellView.swift` (290), `drinkpulse/UITestSeed.swift` (289)
+- Files: `drinkpulse/UITestSeed.swift` (291), `drinkpulse/Features/Shell/RootShellView.swift` (290), `drinkpulse/Features/AddDrink/AddDrinkDraft.swift` (285); in `drinkpulseTests/`: `Domain/DataTransfer/RestoreMergeTests.swift` (299), `Domain/Persistence/RecordDeduplicatorTests.swift` (298), `Domain/DataTransfer/TemplateTransferTests.swift` (297), `Domain/Persistence/MigrationV6ToV7Tests.swift` (294), `Features/AddDrink/AddDrinkDraftTemplateTests.swift` (290)
 - Impact: No file breaks the limit, but the next change to one of these probably will.
 - Fix approach: Split before adding code. `RootShellView` can move its notification and UI-test parts into extensions.
 
-**`DrinkTemplate` has no user interface [Confirmed]:**
-- Issue: Outside of previews only the JSON import and the restore create templates. No feature reads `isFavorite` or `isArchived`.
-- Files: `drinkpulse/Domain/DrinkTemplate.swift`, `drinkpulse/Domain/DataTransfer/DataImporter.swift:151`
-- Impact: Migration, backup, restore and deduplication all carry an entity the user cannot see.
-- Fix approach: Ask the owner whether templates are still planned. Removing the entity is one-way.
-
 **Documentation drift [Confirmed]:**
 - `AGENTS.md:198` names a `dietaryAlcohol` write. That type does not exist (ADR-0011); the code writes `numberOfAlcoholicBeverages` (`drinkpulse/Services/HealthKitAdapter.swift:6`).
-- `docs/domain.md:675-680` ("Export regeneration") describes a content signature. No such code exists; an export is built on each tap (`drinkpulse/Features/Settings/Components/DataSection.swift:127-143`).
-- `docs/domain.md:671` gives the recovered file name without the time that `drinkpulse/Domain/DataTransfer/BackupExport.swift:72-82` adds.
-- `docs/domain.md:579-586` leaves `templates` out of the bundle format, although `BackupExport.swift:57` writes it.
-- `.claude/context/open-questions.md` still lists two test files over 300 lines and the start of the finished native UI port. Its line numbers for silent fetches are out of date.
+- `.claude/context/open-questions.md` still lists two test files over 300 lines and the start of the finished native UI port.
 
 ## Known Bugs
 
@@ -101,7 +92,7 @@ Choices settled in `AGENTS.md`, `docs/domain.md` or an accepted ADR are not list
 
 **A second tap on Save could log a drink twice [Suspected]:**
 - Symptoms: Two identical drinks.
-- Files: `drinkpulse/Features/AddDrink/DrinkDetailInputView+Logic.swift:46-68` (no re-entry guard, confirmed)
+- Files: `drinkpulse/Features/AddDrink/DrinkDetailInputView+Logic.swift:46-57` (no re-entry guard, confirmed)
 - Trigger: A fast double tap while the sheet closes. Not reproduced.
 - Fix approach: A `didSave` flag and a UI test with a double tap (IN-02 in the same todo).
 
@@ -134,12 +125,12 @@ Choices settled in `AGENTS.md`, `docs/domain.md` or an accepted ADR are not list
 
 **An unused export path can still write the history to a temporary file [Confirmed]:**
 - Risk: `writeTempFile()` leaves a file behind that nothing removes. According to `.claude/context/open-questions.md` no screen uses this path.
-- Files: `drinkpulse/Domain/DataTransfer/BackupExport.swift:49-54`, `:64-68`
+- Files: `drinkpulse/Domain/DataTransfer/BackupExport.swift:50-55`, `:65-69`
 - Recommendations: Remove the `Transferable` path, or return data instead of a file.
 
 **Import files have no size limit [Confirmed]:**
 - Risk: The whole file is read and decoded on the main actor. A very large file can freeze or end the app. Values are validated (`drinkpulse/Domain/DataTransfer/ImportValidation.swift`).
-- Files: `drinkpulse/Features/Settings/Components/DataSection.swift:167`, `:182`
+- Files: `drinkpulse/Features/Settings/Components/DataSection.swift:173`, `:188`
 - Recommendations: Check the size before reading.
 
 **Personal files in the working folder [Confirmed]:**
@@ -164,13 +155,13 @@ None of these is measured on a device.
 - Improvement path: Fetch by `uuid` with a predicate. The sweep already logs its duration; read it on the iPhone first.
 
 **Import compares each row with every stored drink [Confirmed]:**
-- Files: `drinkpulse/Domain/DataTransfer/DataImporter.swift:61-66`, `:99-109`; `drinkpulse/Domain/DataTransfer/DrinkControlImporter.swift:29-38`
+- Files: `drinkpulse/Domain/DataTransfer/DataImporter.swift:61-66`, `:102-112`; `drinkpulse/Domain/DataTransfer/DrinkControlImporter.swift:29-38`
 - Cause: A linear search per row, for CSV files and for old JSON records without a `uuid`.
 - Improvement path: Group the stored drinks by second once.
 
 **Name search runs in memory on every keystroke [Confirmed]:**
 - Problem: Add Drink fetches all named drinks and matches them in memory. Edit Drink loads every named drink for its suggestions.
-- Files: `drinkpulse/Features/AddDrink/Components/AddDrinkSearchResults.swift:12-22`, `:26-27`, `:41-44`; `drinkpulse/Features/History/HistorySearchResultsQueryView.swift:36-62`; `drinkpulse/Features/History/Components/CustomNameSuggestionSection.swift:7-16`
+- Files: `drinkpulse/Features/AddDrink/Components/AddDrinkSearchResults.swift:21-25`, `:28-34`; `drinkpulse/Features/History/HistorySearchResultsQueryView.swift:36-62`; `drinkpulse/Features/History/Components/CustomNameSuggestionSection.swift:12`
 - Improvement path: Measure on an iPhone with a large history. If it stutters, cache the folded names.
 
 **Chart data is recomputed while scrubbing [Confirmed]:**
@@ -201,6 +192,12 @@ None of these is measured on a device.
 **Duplicate templates and their drinks:**
 - Files: `drinkpulse/Domain/Persistence/RecordDeduplicator.swift`
 - Why fragile: a duplicate template is deleted without moving its drinks to the one that stays, so they lose the link. Nothing visible depends on the link. Settle it before sync is enabled.
+
+**A drink without a stored time zone changes its day with the phone [Confirmed]:**
+- Files: `drinkpulse/Domain/ConsumptionEvent+Day.swift`, `drinkpulse/Features/History/HistoryViewModel.swift`, `drinkpulse/Features/History/Components/HistoryRowActions.swift`
+- Why fragile: Such a drink follows the zone of the phone, so a zone change can move it to another day. Its row then belongs to another section, and a template form opened from the row closes without a question. Typed text is lost. Reproduced in the History list with the dataset `nozone`; the search results were not tried. `DaySection.calendarDay` fixes all other cases.
+- Safe modification: Keep `calendarDay` as the identity of a section.
+- Test coverage: `drinkpulseTests/Features/History/HistoryOwnDayTests.swift` and `drinkpulseUITests/Features/History/SaveAsTemplateUITests.swift`, both only for drinks with a stored zone.
 
 **Default time zone of a drink:**
 - Files: `drinkpulse/Domain/ConsumptionEvent.swift:32-34`
@@ -234,7 +231,7 @@ None of these is measured on a device.
 - Safe modification: Use the calendar of the view model.
 
 **Failed fetches look like empty data:**
-- Files: `drinkpulse/Domain/Persistence/PersistenceFetch.swift:15-27`, `drinkpulse/Domain/DataTransfer/DataImporter.swift:164-171`, `drinkpulse/Features/Settings/Components/HealthSection.swift:106`
+- Files: `drinkpulse/Domain/Persistence/PersistenceFetch.swift:15-27`, `drinkpulse/Domain/DataTransfer/DataImporter.swift:171-179`, `drinkpulse/Features/Settings/Components/HealthSection.swift:106`
 - Why fragile: `PersistenceFetch.all` logs the error and returns an empty list. In the profile import that inserts a second profile, and the next sweep keeps the one with the newest `modifiedDate`, which may be the old one.
 - Safe modification: Use it only where empty is a safe answer. Throw everywhere else.
 
@@ -255,7 +252,7 @@ None of these is measured on a device.
 **Third-party packages:** Not detected.
 
 **iOS 27 and Xcode behaviour:**
-- Risk: Workarounds for the toolbar defect in the History header, for `dismissalConfirmationDialog` (no effect on a sheet swipe in the iOS 27.3 simulator) and for a wheel picker crash on a type change (`drinkpulse/Features/History/EditEventView.swift:143-146`). FB25692723 keeps UI tests on XCTest.
+- Risk: Workarounds for the toolbar defect in the History header, for `dismissalConfirmationDialog` (no effect on a sheet swipe in the iOS 27.3 simulator) and for a wheel picker crash on a type change (`drinkpulse/Features/History/EditEventView.swift:145-148`). FB25692723 keeps UI tests on XCTest.
 - Impact: Each new iOS or Xcode can break a workaround or make it unnecessary.
 - Migration plan: Go through this list on every new release.
 
@@ -285,7 +282,7 @@ None of these is measured on a device.
 - Priority: High
 
 **Failure paths of import and of saving a drink:**
-- What's not tested: A failed fetch or save in the importers, Add Drink, Edit Drink and `EventActions`. These places have no injection point for a failure, unlike `RestoreMerge` and `DeleteAllData`.
+- What's not tested: A failed fetch or save in the importers, Add Drink, Edit Drink and `EventActions`. These places have no injection point for a failure, unlike `RestoreMerge` and `DeleteAllData`. The exception is Add Drink with the switch Save as Template (`DrinkFormSave.insert(_:in:save:)`).
 - Files: `drinkpulse/Domain/DataTransfer/DataImporter.swift`, `drinkpulse/Domain/DataTransfer/DrinkControlImporter.swift`, `drinkpulse/Features/History/EventActions.swift`
 - Risk: Silent loss or doubled drinks.
 - Priority: High

@@ -12,6 +12,9 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 ### Add Drink
 - Drink-type list in family sections (Beer & Cider, Wine, Spirits, Mixed & Other) with search
   and up to three Recent drinks that reopen with their serving and strength
+- My Templates: own drinks saved with name, icon, serving and strength, and optionally price and notes; one tap opens the filled-in form
+- The list can be shortened: hidden types, templates and Recent stay out of it, and the search still finds every type and template
+- Save as Template on the form logs the drink and keeps it as a template
 - The same search finds drinks you named before, across your whole history, and reopens them with
   their usual volume, strength and name; the matching part of a name is bold, also in the History search
 - When the search finds no drink or type with exactly that name, the searched text can be logged as a new drink: pick its
@@ -36,7 +39,7 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 - Consumption events grouped by day, newest first, with each day's drink count and total
 - A drink stays on the day and at the time of the time zone it was logged in, also after a flight
 - Drinks with 0 % and up to 0.5 % carry a small "0.0%" or "≤0.5%" label
-- Tap to open Edit Drink (pushed, with Log Again and Delete); swipe right to Log Again, swipe left to Delete; long-press for Log Again / Delete
+- Tap to open Edit Drink (pushed, with Save as Template, Log Again and Delete); swipe right to Log Again or save as a template, swipe left to Delete; long-press for Log Again / Save as Template / Delete
 - Leaving Edit Drink with unsaved changes asks first
 - Search the list by drink name across your whole history, with All / Named / Unnamed scopes
 - Calendar view with a risk mark per day (system calendar)
@@ -57,6 +60,7 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 - Alcohol display unit: grams or standard drinks (the UK reads "units")
 - Currency (default for new drink prices; overridable per drink)
 - ABV picker precision
+- Drink List: which types and templates Add Drink shows, templates in their own section or next to their type, Recent on or off; create, edit and delete templates
 - Notifications: opt-in log reminder with a time and weekday picker and opt-in weekly summary (both off by default)
 - Apple Health: opt-in write-back of logged drinks as Alcohol Consumption (off by default; also offered during onboarding; 0 % drinks are not written)
 - Data: export all data (JSON), import DrinkPulse backup, import from DrinkControl, delete data (only the drinks, or the drinks and the profile, after which setup starts again; recovered copies and backups go with both)
@@ -100,7 +104,8 @@ drinkpulse/
 │   ├── Features/
 │   │   ├── Shell/               # RootShellView — UIKit tab bar (reselect, visibility), UserProfile guard
 │   │   ├── Onboarding/          # First-run setup (cover over the shell)
-│   │   ├── AddDrink/            # Type list (Recent, search) + drum-roll pickers
+│   │   ├── AddDrink/            # Drink list (Recent, templates, types, search) + drum-roll pickers
+│   │   ├── Templates/           # Drink templates: form, icon picker, rules (used by Add Drink, History, Settings)
 │   │   ├── Dashboard/
 │   │   │   ├── Components/      # TodayHeroCard, HeroGauge, GuidelineLimitsCard, ThisWeekCard, GuidelineAlertCard, …
 │   │   │   ├── DashboardView.swift
@@ -108,7 +113,7 @@ drinkpulse/
 │   │   ├── History/             # Event list, pushed Edit Drink
 │   │   ├── ProfileSetup/        # Prompt and short sheet when no profile exists
 │   │   ├── Insights/            # Period charts, guideline comparison, health metrics, YourDrinks/
-│   │   └── Settings/            # Settings Form: profile, guideline, preferences, notifications, Health, data
+│   │   └── Settings/            # Settings Form: profile, guideline, preferences, Drink List, notifications, Health, data
 │   ├── Services/                # Platform-capability wrappers behind protocols (ReminderService)
 │   └── drinkpulseApp.swift      # App entry point, ModelContainer setup
 ├── drinkpulse.xcodeproj/

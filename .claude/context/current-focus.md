@@ -2,11 +2,18 @@
 
 _Update this file at the end of every session._
 
-## In progress: plan 0057, drink list and drink templates (2026-12-30)
+## In progress: plan 0057, drink list and drink templates (2026-12-31, final phase)
 
-Hide types on Add Drink and save own drinks as templates, with `SchemaV7`. The owner approved the plan on 2026-12-30; it is frozen. The work is on the
-branch `plan-0057-drink-templates`, in the waves of `docs/plans/0057-drink-templates/plan.md`. State and deviations are in `execution.md` in the same folder.
-No `SchemaV7` build goes on the owner's iPhone before the plan is finished and a backup is exported.
+The user hides types on Add Drink and saves own drinks as templates: in Settings > Drink List, in Add Drink, from a History row and from Edit Drink. Tasks 1 to 7 are
+merged on the branch `plan-0057-drink-templates`; local commits, not pushed. Rules in `docs/domain.md`, structure in `docs/architecture.md`, decision in ADR 0023, log in
+`docs/plans/0057-drink-templates/execution.md`.
+
+- **Now:** Task 8, the accessibility audits with small fixes, and the docs.
+- **Next:** the final review by two independent reviewers, its fixes, then the retrospective and the status in `docs/plans/INDEX.md`. The plan is not completed before that.
+- **No `SchemaV7` build goes on the owner's iPhone before the plan is finished and a backup is exported.** V7 is one-way.
+- Tests: all unit tests passed after Task 7 (2358 Swift Testing, 8 XCTest). The owner chose unit tests plus scoped UI tests, one class at a time, and no full suite.
+- To tell the owner at the end: Recent looks at the 50 newest drinks only, so it can be short or empty for someone who logs mostly from templates; two older, rare
+  cases in which a rollback uses an outdated backup are in `.planning/codebase/CONCERNS.md`; a drink without a stored time zone can close an open template form when the zone changes.
 
 ## Plan 0056 completed: log a drink under a searched name (2026-12-29)
 
@@ -25,7 +32,7 @@ and its finding is fixed: the 7-day and 30-day amounts always cover exactly 7 an
 ("The day of a drink"), decision in ADR 0022 (Accepted), log and `retrospective.md` in `docs/plans/0055-drink-time-zone/`.
 
 - **`SchemaV6` is on the owner's iPhone since 2026-12-25** (Debug build of `dc302027`, installed at the owner's request). The owner reports that the
-  app works after the update. V6 is now frozen: every change of the model needs `SchemaV7`. An older build cannot open the store any more.
+  app works after the update. V6 is now frozen; plan 0057 took `SchemaV7`, so the next change of the model needs `SchemaV8`. An older build cannot open the store any more.
 - A backup made before the update has no zones. Import it only while the phone is on Polish or German time, because its drinks get the zone of the
   phone. The owner was asked to export a new one after the update; not confirmed.
 - Next, for the owner: check the cases in `plan.md` ("Owner hand-check") and row 12 in `execution.md` by hand.

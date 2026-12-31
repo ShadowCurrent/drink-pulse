@@ -13,16 +13,17 @@ backend. CloudKit sync through SwiftData is planned, not enabled (see
 
 ```
 drinkpulse/
-├── Domain/                   # SwiftData models + pure-Swift domain types; Calendar+Days.swift = shared day-list helper (Today, Insights); DrinkStatistics/ = figures of Your Drinks
+├── Domain/                   # SwiftData models + pure-Swift domain types; Calendar+Days.swift = shared day-list helper (Today, Insights); DrinkStatistics/ = figures of Your Drinks; DrinkIdentity = "the same drink"
 ├── Features/
 │   ├── Shell/                # RootShellView, UIKitTabShell + ShellTabBarController + TabSymbolImage + TabReselect/TabReselectScroller + TabBarVisibility (UIKit tab bar, ADR-0014), ShellEnvironment, first-run onboarding cover, haptics
 │   ├── Dashboard/            # Today tab (type names stay Dashboard*): hero, tiles, limits, week chart
-│   ├── AddDrink/             # Two-step log-a-drink flow
+│   ├── AddDrink/             # Two-step log-a-drink flow: the user's drink list, then the form
+│   ├── Templates/            # Drink templates: values, the only writer, form sheet, icon picker (used by Add Drink, History, Settings)
 │   ├── History/              # Past events grouped by day; Header/ = UIKit-owned bar, search and push/pop (ADR-0015)
 │   ├── ProfileSetup/         # Prompt and short sheet for "drinks but no profile" (Today, Insights, Settings)
 │   ├── Recovery/             # Recovered copies: model above the screens, one pushed screen for every state
 │   ├── Insights/             # Trends tab: area chart, weekday bars, health metrics; YourDrinks/ = card and pushed statistics screen
-│   └── Settings/             # Form: profile, guideline, preferences, notifications, Health, privacy, data
+│   └── Settings/             # Form: profile, guideline, preferences, drink list, notifications, Health, privacy, data; DrinkList/ = pushed Drink List screen
 ├── Services/                 # Platform-capability wrappers behind protocols (notifications, …)
 ├── DesignSystem/             # Tokens, shared components, modifiers
 ├── Diagnostics/              # Dev-only #if DEBUG instrumentation (view-load timing, …)
@@ -299,7 +300,9 @@ fails; quick 261205-fjy)
   A start of day is an instant of one zone, so whatever keeps one has to work it out again: Insights
   rebuilds its amounts per day, and `HistoryCalendarPosition` moves the selected day and the visible month
   (today stays today, another day keeps its year, month and day). `DecoratedCalendar` gets a new identity
-  per zone. The zone of the phone is always the one of `Calendar.current` or of the passed calendar, never `TimeZone.current`.
+  per zone. The sections of the History list and of its search results are identified by `DaySection.calendarDay` (era, year,
+  month, day), not by the start of day: another instant would be another section, its rows would lose their state, and a template
+  form opened from a row would close and lose what was typed (plan 0057). The zone of the phone is always the one of `Calendar.current` or of the passed calendar, never `TimeZone.current`.
 - **Zone in UI tests**: `TZ` in the launch environment sets the zone of the app, and `-dp_uitest_switch_zone <identifier>`
   switches it in the running app when it comes back from the background (`UITestSeed+TimeZone`). Dataset `tomorrow` is a drink
   logged in Kiritimati (dated tomorrow on a phone in Honolulu), `nozone` a drink without a stored zone.
@@ -411,19 +414,19 @@ fails; quick 261205-fjy)
   type choice of a searched name).
   Today and Settings use it for recovered copies (`RecoveredDataRoute`).
 - Add Drink (plan 0047): step 1 `DrinkTypeListView` is a `List` with Recent (newest 50 events,
-  `RecentDrinks.make`, at most 3 distinct drinks, hidden while searching) and the four family
+  `RecentDrinks.make`, at most 3 distinct drinks, hidden while searching), the user's templates and the four family
   sections of `DrinkTypeSections` (`DrinkTypeGroup`; one explicit `Section` per group, never a
   `ForEach` of sections), and a `Button(role: .cancel)`. The search field is always visible:
   `.searchable(.navigationBarDrawer(displayMode: .always))` with an inline title (with a large title
   it opens collapsed on iOS 27.3), without autocorrection, because its text can become a drink's name.
-  While searching, `AddDrinkSearchResults` is the content of the list: "From your history", the matching
+  While searching, `AddDrinkSearchResults` is the content of the list: the matching templates, "From your history", the matching
   types, then the offer below. "From your history" lists past drinks whose own name matches, from the whole
   history (`HistorySearchFilter`, scope `.named`). `HistoryDrinkMatches.make` groups them by category, trimmed
   name ignoring case, and exact strength; a row shows its most frequent volume (the most recently
   used one on a tie). Rows named exactly like the phrase come first, then the others, each part newest
-  first, at most 10 in all. In every search result row (types, "From your
+  first, at most 10 in all. In every search result row (templates, types, "From your
   history", History List search) the first match in the name is bold: `AttributedString(_:emphasizing:)`
-  (`DesignSystem/`). Every name search (types, "From your history", History List search, the
+  (`DesignSystem/`). Every name search (templates, types, "From your history", History List search, the
   custom-name suggestions in Edit Drink) and the bold part use one match, `SearchTextMatcher`
   (`Domain/`, quick 261220-umx): first `localizedStandardRange(of:)` (case, diacritics, locale),
   then text and query folded by the ICU `de-ASCII` transform, so a spelled-out umlaut matches
@@ -447,6 +450,16 @@ fails; quick 261205-fjy)
 - Templates in step 2 (plan 0057): a template fills the form with all its values, price and notes included. In `AddDrinkDraft` what a template brings never leaves
   its form; only a price or note the user changed there follows to other forms, and price and currency are one pick. `DrinkFormSave` stores the drink with the icon
   of its source and the link to the template; with the switch Save as Template (`SaveAsTemplateSection`) it also calls `TemplateActions.addOrShow` and saves both at once.
+  A failure of that save is only logged, and the drink stays in the context. Without the switch Add Drink has no save of its own: autosave stores the drink, with
+  Apple Health on also the save of `HealthWriteHooks`, and a failure is not noticed.
+- Save as Template from a logged drink (plan 0057): the row actions of History (list, search results and calendar day) and a toolbar button of Edit Drink
+  (`EditEventView+Template`) open `TemplateFormSheet` with `TemplateFormStart.drink`. This is a value, so the sheet does not need the drink any more. In History the
+  modifier of the row (`historyRowActions`) owns the sheet and fetches the profile on the tap, because a query in every row would be costly. In the
+  list and the search results, a row whose section gets another identity closes its open form. In the calendar day the form stayed open when a zone change moved the row out
+  of the selected day. Edit Drink passes the values on the screen, saved or not, and neither saves nor changes the drink. `SaveAsTemplateLook` holds
+  the symbol and the swipe colour, so that Log Again keeps the only accent of the row.
+- Known limit: a drink without a stored time zone follows the zone of the phone (`docs/domain.md`), so a zone change can move it to another day. Its row then belongs to
+  another section, and a template form opened from it closes. In the list and the search results `calendarDay` covers all other cases.
 - Log a drink under a searched name (plan 0056): `AddDrinkSearchOffer.make` decides from the trimmed phrase and
   all matching names, of types, templates and past drinks, what comes after the results. Nothing matches:
   `LogAsTypeSection`, all types under "Log “…” as".
@@ -455,10 +468,10 @@ fails; quick 261205-fjy)
   by the rules of the name search (`SearchTextMatcher.isWholeMatch`: "zywiec" is "Żywiec", "Weis" is not "Weiß"). One
   `@Query` feeds the rows and the offer, so the offer also knows the names past the 10 listed rows.
 - Step 2 is `DrinkDetailInputView(preset:source:dismissSheet:)`. `DrinkFormSource` says what the form starts from:
-  `.type` (the type's defaults), `.searchedName` (the same defaults with the phrase as the name) or `.pastDrink` (volume,
-  strength and name of a Recent or history row, `DrinkPrefill`). `DrinkFormValues.start` builds the starting values.
+  `.type` (the type's defaults), `.searchedName` (the same defaults with the phrase as the name), `.pastDrink` (volume,
+  strength and name of a Recent or history row, `DrinkPrefill`) or `.template` (the same plus price and notes, `TemplateValues`). `DrinkFormValues.start` builds the starting values.
 - Stored strength (owner decision 2026-12-18): the stored ABV is the truth and is never rounded; the
-  precision setting only decides which other values the wheels offer. On step 2 (from a past drink) and in
+  precision setting only decides which other values the wheels offer. On step 2 (from a past drink or a template) and in
   Edit Drink the exact starting value is selected and stays an option until save or leave, also after
   another pick or a precision change (`DrinkServingOptions.abvValues(keeping:)`). `AlcoholStrength`
   (`Domain/`) is the only formatter (full value, at least one decimal, at most six, which drops
@@ -469,9 +482,10 @@ fails; quick 261205-fjy)
   save through the same `saved…` values, so the comparison and Save cannot drift apart.
 - Add Drink draft: `AddDrinkView` owns `AddDrinkDraft` (`@Observable`, in memory only) until the sheet closes; the list and step 2
   read it from the environment. Going back to the list never asks. The same type, the same type with the same searched name, or the
-  same Recent / history row again shows everything as it was; another type takes its own defaults plus every field the user changed;
+  same Recent / history row or template again shows everything as it was; another type takes its own defaults plus every field the user changed;
   a row wins with its volume, strength and name, but only on its own form: Beer at 12 %, then a row, then Beer shows 12 % again.
   While the draft remembers any change, also one the open form does not show, the close button asks.
+  In these rules a template counts as a row; what is different for its price and notes stands under "Templates in step 2".
 - Names in the draft: at most one for all plain types, one per searched phrase and one per Recent / history row, newest last. A plain type shows
   the newest, and a name changed there replaces those of the types and rows. A row's name put back, cleared or given only a space leaves
   the names typed elsewhere. The form of a searched name shows the phrase, or the name the user corrected it to for that phrase; a name typed
@@ -521,7 +535,7 @@ fails; quick 261205-fjy)
   (the event's stable `uuid`; a fresh event's `persistentModelID` is temporary and changes on
   save), resolved by `EditEventDestination` with a live `@Query` on the `uuid` ("Drink
   Deleted" placeholder if it is gone). Edit has Back (the system button without changes, its own
-  asking button with changes), a confirm button, Log Again (logs
+  asking button with changes), Save as Template, a confirm button, Log Again (logs
   the stored drink, discards unsaved edits) and Delete Drink (`confirmationDialog`), and pushes
   its type list through the History navigator (a UIKit push; Save, Log Again and Delete pop).
 - History container (plan 0045): an inset-grouped `List` with one `Section` per day; the header
@@ -532,9 +546,9 @@ fails; quick 261205-fjy)
   unfetched drink can still belong to, in any zone, is held back until the next page (`HistoryViewModel.listPage`), so
   no shown day is partial. Accepted exception: when that would hold back the whole page, only the day of the oldest fetched drink is
   hidden, and a shown day can lack a drink from a zone further east until the next page loads. Rows (`HistoryEventRow`) are `Button`s that ask the UIKit navigator to push Edit, with
-  `historyRowActions`: leading swipe Log Again (no full swipe), trailing swipe Delete (full swipe,
-  no confirmation, removes the Health sample), context menu Log Again + confirmed Delete, and the
-  same two VoiceOver actions. Log Again and Delete run through `EventActions` (shared with
+  `historyRowActions`: leading swipe Log Again, then Template (no full swipe), trailing swipe Delete (full swipe,
+  no confirmation, removes the Health sample), context menu Log Again, Save as Template + confirmed Delete, and the
+  same three VoiceOver actions. Log Again and Delete run through `EventActions` (shared with
   Edit Drink; Log Again also writes the copy to Apple Health, plan 0047). Both modes use `brandListBackground()` / `brandRowBackground()` and
   an explicit soft top scroll edge effect (also on the search results): the automatic style blurs only the status bar while the
   header holds nothing but glass controls, and a hard one leaves a stuck band under the bar. The calendar mode is `DecoratedCalendar`, a
@@ -672,7 +686,7 @@ the test targets carried it).
   default of the property, `Europe/Berlin`. Apple does not document that, so `MigrationV5ToV6Tests` pins it
   ([ADR-0022](decisions/0022-drinks-keep-their-time-zone.md)). It is one-way: an older build cannot open a V6 store.
   `v6ToV7` (plan 0057) is lightweight and one-way as well: it adds the drink list settings and the price, currency and notes of a template, removes
-  `isFavorite` and `colorHex`, and makes `DrinkTemplate.events` optional. `MigrationV6ToV7Tests` pins that every link and default survives.
+  `isFavorite` and `colorHex`, and makes `DrinkTemplate.events` optional ([ADR-0023](decisions/0023-drink-list-and-templates.md)). `MigrationV6ToV7Tests` pins that every link and default survives.
 - **Snapshot-on-divergence rule** (ADR-0009): **a shape change must bump the
   version and freeze the prior shape — never edit a shipped `VersionedSchema` in
   place.** Doing so keeps the version number but changes the schema hash, so an
@@ -918,14 +932,16 @@ test target; no production file changed in Phase 12.
 `Domain/DataTransfer/` contains the manual JSON backup/restore layer:
 
 - `ExportBundle` — versioned container (`version: Int`). **v1**: events only.
-  **v2**: events + optional `ProfileRecord`. Import must support both versions;
+  **v2**: events + optional `ProfileRecord` + optional `[TemplateRecord]`. Import must support both versions;
   future unknown versions throw `ImportError.unsupportedVersion`.
 - `ExportRecord` — one drink. Carries its time zone under the optional key `timeZone` (plan 0055). `importData`, `importCSV` and
   `RestoreMerge.apply` have a last parameter `zone`, the zone of the phone by default, for records without one; the rules are in
   `docs/domain.md` ("Version compatibility", "Restore rule").
+- `TemplateRecord` — one template, hidden or not, with price, currency and notes as optional keys (plan 0057). The link of a drink to its
+  template is not exported.
 - `ProfileRecord` — `Codable` mirror of `UserProfile`'s stored fields (no SwiftData
   dependency). Deserialized and applied to the live profile via `apply(to:)`.
-- `BackupExport` — snapshot of events + optional profile. Mapping to value
+- `BackupExport` — snapshot of events + templates + optional profile. Mapping to value
   records is cheap and eager; the JSON encode is deferred to `encoded()`. `init(records:)` makes
   the backup file of a recovered copy, with its own file name (`drinkpulse-recovered-…`).
 - `BackupDocument` — `FileDocument` wrapping a `BackupExport`, used by the
@@ -935,11 +951,11 @@ test target; no production file changed in Phase 12.
   disk only on an actual save. `.fileExporter`'s `onCompletion` gives a real
   success/failure result, which drives the "Export complete" confirmation
   (`ShareLink` offers no such callback). Pure SwiftUI — no UIKit.
-- `DataImporter` — decodes v1 or v2 bundles, deduplicates events, and upserts the
+- `DataImporter` — decodes v1 or v2 bundles, deduplicates events and templates, and upserts the
   profile (overwrite-in-place if one exists, insert if none). Typed `ImportError`
   cases are propagated to the UI — no silent swallowing.
 - `ImportValidation` — the limits both importers check before storing a value
-  (`docs/domain.md`, "Import limits"). A rejected drink counts as failed in the result alert.
+  (`docs/domain.md`, "Import limits"). A rejected drink or template counts as failed in the result alert.
 - `RecoveredRecords`, `CurrentData`, `MergePlan`, `RestoreMerge` — the restore of a recovered copy;
   see "Recovered data (Phase 15)".
 

@@ -24,7 +24,8 @@ last_mapped_at: 2026-12-25
 │ StoreOpenCoordinator →       │  ├──────────┬─────────┬─────────┬─────────┤
 │ ModelContainer+MigrationPlan │  │Dashboard │Insights │History  │Settings │
 └──────────────┬───────────────┘  ├──────────┴─────────┴─────────┴─────────┤
-               │                  │ AddDrink (sheet), Onboarding (cover),  │
+               │                  │ AddDrink, Templates (sheets),          │
+               │                  │ Onboarding (cover),                    │
                │                  │ ProfileSetup (sheet), Recovery (pushed)│
                │                  └──────┬──────────────────────┬──────────┘
                │                         │ @Query / modelContext│
@@ -58,6 +59,8 @@ last_mapped_at: 2026-12-25
 | `DashboardViewModel` | Today's totals, limits, risk, streaks | `drinkpulse/Features/Dashboard/DashboardViewModel.swift` |
 | `InsightsViewModel` | Period totals, charts, trends, Your Drinks | `drinkpulse/Features/Insights/InsightsViewModel.swift` |
 | `HistoryViewModel` | Day sections, pagination, calendar data | `drinkpulse/Features/History/HistoryViewModel.swift` |
+| `DrinkListContent` | Rows of the Add Drink list and its search from events, templates and list settings | `drinkpulse/Features/AddDrink/DrinkListContent.swift` |
+| `TemplateActions` | The only writer of a template from the UI | `drinkpulse/Features/Templates/TemplateActions.swift` |
 | `RecoveredDataModel` | State and operations of every recovered copy | `drinkpulse/Features/Recovery/RecoveredDataModel.swift` |
 | `ProfileSetupViewModel` | Inserts a profile only if none exists | `drinkpulse/Features/ProfileSetup/ProfileSetupViewModel.swift` |
 | `MergePlan` / `RestoreMerge` | Decide and apply an insert-only restore | `drinkpulse/Domain/DataTransfer/MergePlan.swift`, `drinkpulse/Domain/DataTransfer/RestoreMerge.swift` |
@@ -90,7 +93,7 @@ last_mapped_at: 2026-12-25
 - Location: `drinkpulse/Features/`
 - Depends on: Domain, Services, DesignSystem, and some views of other features
 - Used by: `RootShellView`
-- Cross-feature reuse that exists today: History and Add Drink share form parts; Profile Setup reuses `SexChoice`, `OnboardingChoiceRow` and `OnboardingCard`; Today, Insights and Settings show entry points of Recovery and Profile Setup.
+- Cross-feature reuse that exists today: History and Add Drink share form parts; Add Drink, History and Settings use `Features/Templates/`; Profile Setup reuses `SexChoice`, `OnboardingChoiceRow` and `OnboardingCard`; Today, Insights and Settings show entry points of Recovery and Profile Setup.
 
 **Domain:**
 - Purpose: models, calculations, statistics, persistence, import and export.
@@ -151,12 +154,23 @@ The coordinator throws only `StartupError`. `RollbackGate` allows one file restr
 ### Logging a Drink
 
 1. `AddDrinkToolbarItem`, an empty state or a reminder tap presents `AddDrinkView`.
-2. `DrinkTypeListView` pushes `DrinkDetailInputView` through `AddDrinkRoute`.
-3. `save()` inserts a `ConsumptionEvent`, ensures a unique `uuid`, calls `HealthWriteHooks.write` and `drinkLogged` (`drinkpulse/Features/AddDrink/DrinkDetailInputView+Logic.swift:46`).
+2. `DrinkTypeListView` shows the rows of `DrinkListContent` and pushes `DrinkDetailInputView` through `AddDrinkRoute`. `DrinkFormSource` says what the form starts from: a type, a searched name, a past drink or a template.
+3. `save()` lets `DrinkFormSave` insert a `ConsumptionEvent`, ensure a unique `uuid` and link the template, then calls `HealthWriteHooks.write` and `drinkLogged` (`drinkpulse/Features/AddDrink/DrinkDetailInputView+Logic.swift:46`).
 4. `@Query` in the screens delivers the new list, and `onChange` copies it into the view models.
 5. `RootShellView.playLogFeedback(for:)` plays the haptic (`drinkpulse/Features/Shell/RootShellView.swift:182`).
 
-Log Again and Delete go through `EventActions` (`drinkpulse/Features/History/EventActions.swift`), which saves explicitly. `DrinkDetailInputView.save()` has no explicit save of its own.
+Log Again and Delete go through `EventActions` (`drinkpulse/Features/History/EventActions.swift`), which saves explicitly. `DrinkDetailInputView.save()` saves explicitly only with the switch Save as Template (`drinkpulse/Features/AddDrink/DrinkFormSave.swift`), and a failure is only logged.
+
+### Drink Templates
+
+Rules in `docs/domain.md`, decision in ADR-0023.
+
+- `UserProfile` stores the settings of the list: hidden types, layout, Recent (`drinkpulse/Domain/UserProfile+DrinkList.swift`). `DrinkListSettings` is their value; without a profile it holds the defaults.
+- Views read templates with `@Query` and turn them into values only through `TemplateValues.all(_:)` (`drinkpulse/Features/Templates/TemplateValues.swift`).
+- `TemplateFormSheet` is the one form. `TemplateFormStart` says what it starts from: empty, a drink or a template. It opens from Settings > Drink List, from the row actions of History and from the toolbar of Edit Drink.
+- `TemplateActions` creates, updates, hides and deletes: it saves earlier edits first, then its own change, rolls back only that and throws `Failure.saveFailed`. `addOrShow`, used by the switch in Add Drink, neither saves nor rolls back.
+- `DrinkIdentity` (`drinkpulse/Domain/DrinkIdentity.swift`) decides whether two drinks are the same.
+- A drink keeps its own copy of all values. Nothing visible reads the link to its template.
 
 ### The Day of a Drink
 
@@ -167,6 +181,7 @@ A drink belongs to the calendar day of the zone it was logged in. "Today" is the
 - **Fetching:** a predicate compares instants only. Widen the range by `Calendar.zoneMargin` (two days) on both sides, then filter with `day(in:)` in memory. Used in `HistoryCalendarQueryView.swift`, `WeeklySummaryService.swift`, `LogFeedback.swift`; `DashboardViewModel.swift:64` uses the margin to narrow its array.
 - **Future days:** after a flight west a drink can be dated ahead. `Calendar.lastDay(now:drinkDays:)` extends the shown range by at most two days.
 - **Display:** format a day with `inZone(of:)` (`drinkpulse/DesignSystem/FormatStyle+Zone.swift`) and a time in the drink's zone (`drinkpulse/Features/History/Components/EventRowStrings.swift`).
+- **Identity of a section:** the History list and the search results use `DaySection.calendarDay` (era, year, month, day), because the start of day is another instant in another zone, and a new identity would close a form opened from a row.
 - **Editing:** `EditEventView` sets the date picker to the drink's zone and never changes the stored zone.
 - **Refresh:** screens take "now" and the calendar from `onCurrentDateChange` and `\.dateSource` (`drinkpulse/DesignSystem/CurrentDateRefresh.swift`): app active, day changed, time zone changed.
 - **Transfer:** the JSON key is `timeZone`. A new drink without it gets the phone's zone; an import without it leaves the zone of an existing drink unchanged. `DrinkControlImporter` reads its wall times in the zone it is given and stores that zone.
@@ -240,6 +255,10 @@ A drink belongs to the calendar day of the zone it was logged in. "Today" is the
 - Purpose: snapshots and finished figures for the statistics screen.
 - Examples: `drinkpulse/Domain/DrinkStatistics/LoggedDrink.swift`, `drinkpulse/Features/Insights/YourDrinks/YourDrinksReport.swift`
 
+**`TemplateValues` and `TemplateFormStart`:**
+- Purpose: carry a template or the start of a form without holding a model that can be deleted meanwhile.
+- Examples: `drinkpulse/Features/Templates/TemplateValues.swift`, `drinkpulse/Features/Templates/TemplateFormStart.swift`
+
 ## Entry Points
 
 **App:**
@@ -266,7 +285,7 @@ A drink belongs to the calendar day of the zone it was logged in. "Today" is the
 - **Global state:** `ReminderService.shared`, `RollbackGate.shared`, `ShellStartup.hasSeeded` and `UserDefaults`.
 - **Tab hosts:** each tab is its own `UIHostingController` and does not inherit the environment of `RootShellView`. Add every new `@Entry` that tab content reads to `ShellEnvironment`.
 - **Circular dependencies:** one module, so the compiler does not enforce layers. Known upward references: `Domain/ConsumptionEvent.swift` uses `DrinkTypePreset` (`Features/AddDrink/`), `Services/WeeklySummaryService.swift` uses `InsightsPeriod` (`Features/Insights/`). History and Add Drink use each other's types.
-- **Deleted models:** SwiftData traps when an unloaded attribute of a removed object is read. Read a profile through `ifNotRemoved` (`drinkpulse/Domain/PersistentModel+Removed.swift`) and check `isDetached` for rows built from a query.
+- **Deleted models:** SwiftData traps when an unloaded attribute of a removed object is read. Read a profile through `ifNotRemoved` (`drinkpulse/Domain/PersistentModel+Removed.swift`), check `isDetached` for rows built from a query, and read templates only through `TemplateValues.all(_:)`.
 - **CloudKit readiness:** sync is off. Model properties still need defaults or optionals and must not be unique; editable records keep `modifiedDate` and call `touch()`.
 - **Store files:** only `Domain/Persistence/` moves or deletes them. `ContainerLoader` and views never do.
 
@@ -308,7 +327,7 @@ A drink belongs to the calendar day of the zone it was logged in. "Today" is the
 
 **Patterns:**
 - Typed throws in persistence and restore: `StartupError`, `StoreStateFile.SaveError`, `StoreRollback.RollbackError`, `RestoreError`.
-- Multi-step writes save earlier edits first, then change, save once and call `rollback()` on failure: `RestoreMerge`, `ProfileSetupViewModel`, `DeleteAllData`.
+- Multi-step writes save earlier edits first, then change, save once and call `rollback()` on failure: `RestoreMerge`, `ProfileSetupViewModel`, `TemplateActions`, `DeleteAllData`.
 - Saves are passed as a closure, so tests can make them fail.
 - When evidence is missing, the persistence code keeps files and reports instead of deleting.
 - `PersistenceFetch.all` logs a failed fetch and returns an empty list; use it only where an empty list is harmless.

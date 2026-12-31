@@ -59,7 +59,7 @@ The app has no backend and makes no network request: `drinkpulse/` contains no `
 - `StoreBootstrap.cloudKitContainerID` (`iCloud.com.drinkpulse.app`) is declared but not referenced anywhere.
 - Caution: `StoreBootstrap.productionConfiguration` does not pass `cloudKitDatabase`, so the default `.automatic` applies. Per Apple's SwiftData documentation, `.automatic` syncs with the first container in the app's entitlements. Adding an iCloud container entitlement would therefore turn sync on with no code change. Treat that entitlement as the switch, and ask the owner first.
 - Scratch and recovery stores pass `.none` explicitly (`CurrentSchemaDigest.swift`, `Recovery/RecoveredCopyReader.swift`). Do the same for any new secondary store.
-- Schema readiness: there is no unique attribute, and stored properties have defaults or are optional. `DrinkTemplate.events` is a non-optional to-many relationship, while Apple's documentation says CloudKit requires all relationships to be optional. Check this before enabling sync.
+- Schema readiness: there is no unique attribute, and stored properties have defaults or are optional. All relationships are optional since `SchemaV7`, as Apple's documentation requires for CloudKit; `MigrationV6ToV7Tests` pins it.
 
 **File Storage:**
 - Local files in the app container only.

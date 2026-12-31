@@ -11,7 +11,7 @@ last_mapped_at: 2026-12-25
 **Runner:**
 - Unit tests (`drinkpulseTests/`): Swift Testing. XCTest remains in two files: `drinkpulseTests/Performance/ScreenComputePerformanceTests.swift` (`measure`) and `drinkpulseTests/Features/History/HistoryViewModelTests.swift` (which also uses Swift Testing).
 - UI tests (`drinkpulseUITests/`): XCTest with XCUIAutomation. `AGENTS.md` gives the reason (FB25692723) and says when to try Swift Testing again.
-- Size by a source scan on the analysis date: about 2050 Swift Testing functions (parameterized tests count once) and about 400 UI test methods.
+- Size by a source scan on 2026-12-31: about 2360 Swift Testing functions (parameterized tests count once) and about 460 UI test methods.
 - Config: the shared scheme `drinkpulse.xcodeproj/xcshareddata/xcschemes/drinkpulse.xcscheme`. There is no `.xctestplan` file; the scheme autocreates its plan. The unit test target has `parallelizable = "NO"`.
 
 **Assertion Library:**
@@ -129,7 +129,7 @@ final class FakeHealthStore: HealthWriting, @unchecked Sendable {
 }
 ```
 
-For one-off failures, pass a closure to the seam of the production code instead of a new double: the `save:` parameter of `ProfileSetupViewModel.save(in:save:)`, or `using:` of `PersistenceFetch.all(_:in:using:)`.
+For one-off failures, pass a closure to the seam of the production code instead of a new double: the `save:` parameter of `ProfileSetupViewModel.save(in:save:)`, of `TemplateActions` and of `DrinkFormSave.insert`, or `using:` of `PersistenceFetch.all(_:in:using:)`.
 
 **What to Mock:**
 - The protocols in `drinkpulse/Services/`, the clock, free space, protected data, and file operations (`StoreFileOps`).
@@ -172,7 +172,7 @@ All in `drinkpulseTests/Domain/Persistence/`:
 
 | Helper | Purpose |
 |--------|---------|
-| `MigrationFixtures` and its `+LegacyV2V3`, `+V4`, `+V5`, `+V6` files | Seed a real store file for each version: `seedV1Store(at:)` to `seedV6Store(at:)`. V1 to V5 use the frozen snapshots, V6 uses the live classes. |
+| `MigrationFixtures` and its `+LegacyV2V3`, `+V4`, `+V5`, `+V6`, `+V7` files | Seed a real store file for each version: `seedV1Store(at:)` to `seedV7Store(at:)`. V1 to V6 use the frozen snapshots, V7 uses the live classes. `seedV6StoreWithManyLinks(at:)` has 40 drinks linked to 3 templates. |
 | `StoredProfileValues`, `StoredTemplateValues`, `EventValues` (`MigrationFixtureValues.swift`) | Plain copies of model values, for comparison across opens |
 | `MigrationFixtures+Throwing.swift` | Plans whose stage throws: `ThrowingWillMigratePlan`, `ThrowingDidMigratePlan`, `InterruptedFirstMigrationPlan` |
 | `MigrationFixtures+Killed.swift` | `KilledFirstMigrationPlan`, `KilledSecondMigrationPlan`; `KilledProcessImage` keeps the files that a killed process would leave |
@@ -216,7 +216,7 @@ final class ExportUITests: XCTestCase {
 - `Shell/UITestCalendar.swift`: the calendar the app runs under. Use it instead of `Calendar.current` for week and month math.
 - `Shell/AuditLaunch.swift`, `Shell/AccessibilityAuditSupport.swift`: accessibility audits (see below).
 - `Shell/ScreenSharpness.swift`, `Settings/ScreenColour.swift`: pixel checks on screenshots.
-- `Onboarding/OnboardingWalk.swift`, `Recovery/RecoveryUITestCase.swift` (base class), `AddDrink/AddDrinkSheetQueries.swift`, `History/HistoryUITestElements.swift`, `Settings/FormSwitchSupport.swift` (`tapSwitch(_:)`).
+- `Onboarding/OnboardingWalk.swift`, `Recovery/RecoveryUITestCase.swift` (base class), `AddDrink/AddDrinkSheetQueries.swift`, `History/HistoryUITestElements.swift`, `Settings/FormSwitchSupport.swift` (`tapSwitch(_:)`), `Settings/DrinkListQueries.swift` (`dpDrinkList(_:)` launches with the dataset `templates`; also used by the tests of the template form).
 
 **Queries:** prefer accessibility identifiers. The app's own English text is safe. Match system controls by identifier or position, never by label.
 
@@ -271,7 +271,7 @@ System arguments in use: `-AppleLanguages` and `-AppleLocale` (through `dpMake`)
 
 Most hooks check `UITestSeed.isActive`. `-dp_force_onboarding` and `-dp_uitest_pending_open_insights` do not, so always pass `-dp_uitest` with them.
 
-**To add a hook:** put a static property in a `UITestSeed+Topic.swift` file, guard it with `isActive`, document the argument with `///`, and add the same member to the `#else` branch.
+**To add a hook:** put a static property in a `UITestSeed+Topic.swift` file, guard it with `isActive`, document the argument with `///`, and add the same member to the `#else` branch if code outside `#if DEBUG` calls it. Arguments that only `seedFixtures` reads, such as those in `UITestSeed+Templates.swift`, need no Release stub.
 
 **Probes:** one-point elements that exist only in test mode: `dp_health_sample_count` and `dp_shell_state` (`drinkpulse/Features/Shell/RootShellView.swift`), `dp_motion.<site>` (`drinkpulse/DesignSystem/DPMotionProbe.swift`).
 

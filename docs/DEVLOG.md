@@ -8098,3 +8098,55 @@ simulator, iOS 27.3: all unit tests (2128 results), `UnsavedChangesUITests` (8),
 has 100 % line coverage; no compiler warnings. The tests ran with `xcodebuild`, because Xcode MCP cannot run a whole test target. No Apple API changed.
 
 **Full suite:** The owner chose the unit tests plus the UI classes of the changed area.
+
+## 2026-12-31 01:10 — Drink list and drink templates (plan 0057, Tasks 1 to 7)
+
+**What changed and why:** Add Drink listed 16 types, and most people drink a few of them. The user can now shorten the list and save own drinks as templates.
+- **Settings > Drink List** hides types, templates and Recent, and places the templates in My Templates or after the row of their type. The search still finds everything, templates first.
+- **A template** has a name, type, icon and serving, and optionally a price and notes. It is made in Settings, with the switch Save as Template in Add Drink, from a History
+  row or from Edit Drink. A tap in Add Drink opens the form with all its values.
+- **`SchemaV7`** stores the settings in `UserProfile` and adds price, currency and notes to `DrinkTemplate`. `isFavorite` and `colorHex` are gone, and `DrinkTemplate.events` is optional.
+  Backup, import and restore carry the new values; older files import as before.
+- Drinks logged from Recent, the search or a template keep their icon, and Edit Drink shows the stored one.
+
+**Key decisions (ADR 0023, rules in `docs/domain.md`):**
+- The settings are fields of the profile, so backup and a later sync include them. Rejected: `@AppStorage` (no migration, but in neither of them).
+- A template belongs to an existing type. Rejected: own categories (the type is behind the sections and the statistics; the gain is a name and an icon) and built-in types as stored rows (a
+  sync would duplicate them).
+- Templates travel as values, read only through `TemplateValues.all(_:)`. Reading a deleted model ends the app, and a list can hold one for one render.
+- `DrinkIdentity` is the one rule for equal drinks. It keeps Recent and the search free of doubles and stops the switch from creating a second equal template.
+- What a template brings stays on its form in the Add Drink draft, and price and currency are one pick. Rejected: two picks (8 EUR typed on a template became 8 USD on Beer).
+- The template form is always a sheet, with type and icon as pushed pages. In Add Drink a switch saves the template. Rejected: a second sheet over Add Drink.
+- A failed save with the switch is not rolled back, because that would drop the drink.
+- The sections of History are identified by year, month and day. The start of day is another instant in another time zone, so a zone change closed an open form.
+
+**Sources:** Apple documentation in Xcode, 2026-12-30 and 2026-12-31. It shows no availability for these; all compile for iOS 27.0.
+- SwiftData: `MigrationStage.lightweight(fromVersion:toVersion:)` for the stage. "Syncing model data across a person's devices" ("Define a CloudKit compatible schema"): relationships must be optional.
+  `ModelContext.rollback()` discards pending inserts, so earlier edits are saved first and the switch never rolls back; `insert(_:)` and `autosaveEnabled` for the same save.
+- Apple does not document that defaults fill existing rows or that links survive a migration. `MigrationV6ToV7Tests` pins both on real store files.
+- Foundation: `JSONEncoder.encode(_:)` throws for infinity and NaN, so a backup leaves such values out. `localizedStandardCompare(_:)` for the order of templates.
+- SwiftUI: `ForEach` (constant number of views per element, stable ids), `Section` with a footer, `interactiveDismissDisabled(_:)` (stops the swipe, not a dismissal by code),
+  `navigationDestination(item:destination:)` (outside lazy containers), `GridItem.adaptive` (icons at large text sizes), `swipeActions(edge:allowsFullSwipe:content:)`,
+  `sheet(item:onDismiss:content:)`, and `ToolbarSpacer`, new in the app, which separates the template button from the confirm button.
+- HIG: Sheets (one sheet at a time), SF Symbols (outline in toolbars, fill in swipe actions).
+
+**Verification:** iPhone 18 Pro simulator, iOS 27.3. Tests were written first and failed before the code. After the merge of Task 7 all unit tests passed: 2358 Swift Testing and 8 XCTest. A
+V6 store written by the code before the change opened with every drink and link. UI tests of the changed areas passed, one class at a time: `DrinkListStep1UITests` 9,
+`AddDrinkTypeListUITests` 10, `AddDrinkSearchedNameUITests` 8, `AddDrinkTemplateUITests` 8, `AddDrinkFlowUITests` 9, `UnsavedChangesUITests` 8, `DrinkListUITests` 5, `TemplateFormUITests` 6,
+`SettingsUITests` 8, `DrinkServingRowsUITests` 2, `CustomNameAutocompleteUITests` 1, `SaveAsTemplateUITests` 11, `HistorySwipeActionsUITests` 6, `EditDrinkPushUITests` 6, `UnsavedEditUITests` 4,
+`HistorySearchUITests` 11, `RecoveredDataUITests` 10 (plus 2 expected audit failures), `ExportUITests` 7 and `CSVImportUITests` 3. `xcodebuild` was used for whole folders, repetitions, coverage and the
+Release build, which Xcode MCP lacks.
+
+**Full suite:** The owner chose unit tests plus scoped UI tests, no full suite (2026-12-30).
+
+**Known limits:**
+- `SchemaV7` is one-way. It is not on the owner's iPhone; a backup export comes first. An older build cannot import a new backup that holds templates.
+- Recent looks at the 50 newest drinks only, so it can be short or empty for someone who logs mostly from templates.
+- The switch alone is no change, so closing Add Drink does not ask. With the switch, a failed save is only logged. Without it, Add Drink does
+  not save explicitly, so a failure is neither logged nor shown.
+- A drink without a stored time zone can move to another day when the zone changes. A template form opened from its row then closes and typed text is lost (`CONCERNS.md`).
+- In the template form, a strength that the user picks and that equals the default of the type follows a type change.
+- A template with more than 500 characters of notes, which only an import can bring, has no test in Add Drink.
+
+**Open:** The accessibility audits (Task 8) and the final review; both get their own entry. On a device: whether VoiceOver lists both "Template" and "Save as Template" on a History row
+(`open-questions.md`).
