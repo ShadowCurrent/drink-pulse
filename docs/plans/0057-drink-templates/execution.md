@@ -176,3 +176,30 @@ Append-only. Never edit or delete previous entries.
 ### Review
 - One important finding: the currency of a template stayed on other drinks after its price was deleted. Three small ones. All fixed and re-reviewed. One new small point, a currency picked on a template that is forgotten in a
   rare sequence, goes to Task 8.
+
+## 2026-12-31 — Task 7: History and Edit Drink
+
+### Done
+- A past drink can be saved as a template from a History row (swipe, context menu, accessibility action; in the list, the search results and the calendar day) and from Edit Drink. Edit Drink shows the stored icon
+  (`32c6f984`, `a1c602c9`, `96faaac4`, merged `a085c1cd`).
+- Symbol `bookmark` in both places, a neutral slate behind it in the swipe. SwiftUI toolbar items and `ToolbarSpacer` reach the UIKit-hosted bar; no UIKit change.
+
+### Sources
+- Xcode documentation, 2026-12-31 (no availability shown; all compile for iOS 27.0): SwiftUI `ToolbarSpacer` (new in the app, splits the bar into groups), `swipeActions(edge:allowsFullSwipe:content:)`,
+  `sheet(item:onDismiss:content:)`. HIG, SF Symbols: outline in toolbars, fill in swipe actions.
+
+### Deviations from plan
+- **Bug found by the review and fixed here:** a change of the time zone gave every History section, and so every row, a new identity. A form opened from the list or the search results closed and lost what was typed.
+  Sections are identified by `calendarDay` (year, month, day) now. This changed `HistoryViewModel`, `HistoryListQueryView` and `HistorySearchResultsQueryView`, which were outside the task.
+- The House Lager drink of the UI test dataset has a price and notes, so that a test proves that they stay out of a template.
+
+### Known limits
+- A drink without a stored zone can move to another day when the zone changes. A form opened from its row still closes then, and typed text is lost (`CONCERNS.md`).
+- At AX5 Delete in the context menu is reached by scrolling the menu. Whether VoiceOver lists both "Template" and "Save as Template" needs a device; the check planned in 0045 covers it.
+
+### Verification
+- Red: 32 issues in 8 unit tests, 8 of 8 UI tests; for the zone fix one unit test and two UI tests. Green: 228 unit tests, `SaveAsTemplateUITests` 11, `HistorySwipeActionsUITests` 6, `EditDrinkPushUITests` 6, `UnsavedEditUITests` 4,
+  `EditDrinkAccessibilityAuditUITests` 3, `HistorySearchUITests` 11. After the merge all of `drinkpulseTests`: 2358 Swift Testing and 8 XCTest tests. Looked at swipe, menu, toolbar and form in light, dark and AX5.
+
+### Review
+- Approved, nothing important, four small points. All settled and re-reviewed.
