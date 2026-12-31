@@ -4,6 +4,16 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ---
 
+## Drink list and drink templates (plan 0057, 2026-12-31)
+
+1. **On a device, VoiceOver on a History row:** are both "Template" (the swipe action) and "Save as Template" (the accessibility action) listed? Apple's documentation
+   does not say whether swipe actions appear as custom actions, and the simulator has no rotor. If both appear, one has to go. Same check as for Log Again and
+   Delete, see "History device checks (plan 0045)".
+2. **Recent looks at the 50 newest drinks only** and leaves out drinks that equal a visible template, so it can show fewer than three rows, or none. Accepted for now; the
+   owner decides after using it.
+3. The template form blocks a swipe down while it has changes and asks nothing, as Add Drink does. The recheck of `dismissalConfirmationDialog` on every new iOS
+   (see "Unsaved changes: two rechecks") covers this form too.
+
 ## Drinks keep their time zone (plan 0055, 2026-12-25)
 
 1. The golden V6 digest was measured on the simulator only and not compared with the store on the owner's iPhone (V6 installed 2026-12-25, works).
@@ -440,7 +450,7 @@ VoiceOver reads calendar decorations as SF Symbol names ("Small circle badge, fi
 level (unverified on a device). The two audit findings once listed here were closed in 13-13 and 13-14.
 
 **To resolve**: device checks from plan 0045 ("Device check (owner)"): swipe feel,
-VoiceOver row actions (manual actions kept; never doubled), decorated days, calendar paging and
+VoiceOver row actions (manual actions kept; never doubled; since plan 0057 also Save as Template), decorated days, calendar paging and
 Today, search drawer and edge effect, row-build cost while scrolling many pages.
 
 ## Plan 0044 gate run and review deferred (owner, 2026-11-21)
@@ -641,8 +651,8 @@ on the device; the History UI tests are updated by quick task 261129-ggs.
 - (a) An equal `modifiedDate` keeps the first record the store returns. With CloudKit sync on, two devices could each
   keep a different copy of an equal-stamp pair and both deletes could sync, removing both copies. A deterministic
   tie-break is needed before sync is enabled (sync conflict resolution is proposed, not implemented, without the owner).
-- (c) Silent optional-try fetches remain outside this item: `DataImporter.swift` lines 30 and 122,
-  `DrinkControlImporter.swift` line 20, `HealthSection.swift` line 106, `RootShellView.swift` line 247
+- (c) Silent optional-try fetches remain outside this item: `DataImporter.swift` lines 33 and 143,
+  `DrinkControlImporter.swift` line 23, `HealthSection.swift` line 106, `RootShellView.swift` line 274
   (`DataSection.swift` was audit item S1).
 - (d) The tie tests assume that two consecutive unsorted fetches of an unchanged in-memory context return one order
   (checked in every tie test by `fetchInStoreOrder`). That says nothing about the on-disk store or a CloudKit-synced

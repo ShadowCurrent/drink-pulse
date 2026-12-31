@@ -39,7 +39,7 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 - Consumption events grouped by day, newest first, with each day's drink count and total
 - A drink stays on the day and at the time of the time zone it was logged in, also after a flight
 - Drinks with 0 % and up to 0.5 % carry a small "0.0%" or "≤0.5%" label
-- Tap to open Edit Drink (pushed, with Log Again and Delete); swipe right to Log Again or save as a template, swipe left to Delete; long-press for Log Again / Save as Template / Delete
+- Tap to open Edit Drink (pushed, with Save as Template, Log Again and Delete); swipe right to Log Again or save as a template, swipe left to Delete; long-press for Log Again / Save as Template / Delete
 - Leaving Edit Drink with unsaved changes asks first
 - Search the list by drink name across your whole history, with All / Named / Unnamed scopes
 - Calendar view with a risk mark per day (system calendar)
