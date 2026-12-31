@@ -264,8 +264,11 @@ final class AddDrinkDraft {
         guard values.savedPrice != opened.savedPrice || values.currency != opened.currency else { return }
         let isCurrencyPicked = values.currency != baseline.currency
         if let amount = values.savedPrice, amount != baseline.savedPrice {
+            // Put back to the template's currency, the earlier pick of this form no longer counts.
+            let isPutBack = !isCurrencyPicked && values.currency != opened.currency
+            let earlier = picks.prices.last { !isPutBack || $0.source != visit.source }
+            let picked = isCurrencyPicked ? values.currency : earlier?.value.pickedCurrency
             picks.prices.removeAll { $0.source == visit.source }
-            let picked = isCurrencyPicked ? values.currency : picks.prices.last?.value.pickedCurrency
             picks.prices.append(.init(source: visit.source, value: .init(
                 text: values.priceText, amount: amount, currency: values.currency, pickedCurrency: picked)))
             return
