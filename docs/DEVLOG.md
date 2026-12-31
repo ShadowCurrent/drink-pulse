@@ -8195,3 +8195,9 @@ limiting the count on import, which would change history.
 **Full suite:** Proposed to the owner, not recommended for this change alone. The recommendation to run it before the next release build stands.
 
 **Open:** Nothing.
+
+## 2026-12-31 14:58 — Follow-up: imported count in Edit Drink
+
+**Full suite:** The owner chose no full suite for `1bcacdf1`; the scoped tests of the previous entry stand.
+
+**Project file:** During that work an `explicitFolders` entry for `Features/Templates` appeared in the `drinkpulseUITests` group of `project.pbxproj`, probably written by Xcode. The owner decided to keep it.

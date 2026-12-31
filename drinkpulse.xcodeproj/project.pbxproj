@@ -55,6 +55,9 @@
 		};
 		DEADBEEF000000000000A003 /* drinkpulseUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFolders = (
+				Features/Templates,
+			);
 			path = drinkpulseUITests;
 			sourceTree = "<group>";
 		};
