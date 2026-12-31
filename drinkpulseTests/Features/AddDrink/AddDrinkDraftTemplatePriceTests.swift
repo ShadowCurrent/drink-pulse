@@ -164,4 +164,23 @@ struct AddDrinkDraftTemplatePriceTests {
         #expect(beer.notes.isEmpty)
         #expect(!draft.hasChanges)
     }
+
+    @Test(arguments: ["", "7.5"])
+    func aCurrencyPickedBeforeThePrice_stays_whenThatPriceIsRemovedOnItsTemplate(price: String) {
+        draft.visit(red) { $0.currency = "JPY" }
+        draft.visit(.beer)
+        draft.visit(red) { $0.priceText = "9" }
+        draft.visit(red) { $0.priceText = price }
+        let wine = draft.visit(.wine)
+        #expect(wine.priceText.isEmpty)
+        #expect(wine.currency == "JPY")
+    }
+
+    @Test func aCurrencyPickedBeforeThePrice_goes_whenAnotherOneIsPutBackWithThePrice() {
+        draft.visit(red) { $0.currency = "JPY" }
+        draft.visit(red) { $0.priceText = "9"; $0.currency = "GBP" }
+        draft.visit(red) { $0.priceText = ""; $0.currency = "PLN" }
+        #expect(draft.visit(.wine).currency == nil)
+        #expect(!draft.hasChanges)
+    }
 }
