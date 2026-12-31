@@ -61,7 +61,7 @@ struct TemplateFormSheet: View {
         .confirmationDialog(UnsavedChangesText.editTitle, isPresented: $asksToDiscard, titleVisibility: .visible) {
             Button(UnsavedChangesText.discard, role: .destructive) { dismiss() }
         } message: {
-            Text(UnsavedChangesText.editMessage)
+            Text(UnsavedChangesText.templateMessage)
         }
     }
 

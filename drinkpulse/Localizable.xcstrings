@@ -6187,6 +6187,17 @@
         }
       }
     },
+    "unsaved.template.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The changes to this template haven’t been saved."
+          }
+        }
+      }
+    },
     "volume.format.flOz" : {
       "comment" : "Serving volume in fluid ounces, one decimal place. %.1f is the oz value.",
       "extractionState" : "manual",

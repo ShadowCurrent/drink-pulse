@@ -31,6 +31,8 @@ struct TemplateTextTests {
             (TemplateText.switchFailedMessage,
              "The template may not have been saved. If it isn't in My Templates, "
                 + "you can create it from this drink in History."),
+            (UnsavedChangesText.editTitle, "Discard Your Changes?"),
+            (UnsavedChangesText.templateMessage, "The changes to this template haven’t been saved."),
             (TemplateText.drinkListTitle, "Drink List"),
             (TemplateText.drinkListFooter,
              "Hidden types and templates can still appear in Recent and in search results."),

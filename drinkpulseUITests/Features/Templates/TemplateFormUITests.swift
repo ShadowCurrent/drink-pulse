@@ -100,7 +100,8 @@ final class TemplateFormUITests: XCTestCase {
 
         cancel.tapWhenHittable()
         XCTAssertTrue(app.discardChangesButton.waitForExistence(timeout: 5), "Unsaved changes ask first")
-        XCTAssertTrue(app.staticTexts["Discard Your Changes?"].exists, "in the words of Edit Drink")
+        XCTAssertTrue(app.staticTexts["Discard Your Changes?"].exists, "with the title of Edit Drink")
+        XCTAssertTrue(app.staticTexts["The changes to this template haven’t been saved."].exists)
         app.cancelDiscardByTappingOutside()
         XCTAssertEqual(nameField.value as? String, "Porch Wine")
         cancel.tapWhenHittable()
