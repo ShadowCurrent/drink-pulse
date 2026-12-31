@@ -92,4 +92,47 @@ final class AddDrinkDynamicTypeUITests: XCTestCase {
                        ["BackButton", "drinkForm.confirm"],
                        "Step 2 offers Back and confirm only, also at AX5 (HIG multi-step sheet)")
     }
+
+    /// The empty field has two lines for its placeholder, a typed price only those it needs. The change of
+    /// height must not cost the focus or a digit, so the field is tapped once only.
+    func test_priceField_atAX5_keepsTheFocusAndEveryDigit_whenItsHeightChanges() {
+        launchAndOpenAddDrinkAtAX5()
+        let beer = app.buttons["addDrink.type.beer"]
+        app.scrollUntilHittable(beer)
+        beer.tapWhenHittable()
+        XCTAssertTrue(app.navigationBars["Beer"].waitForExistence(timeout: 10))
+        let price = app.textFields["Price (optional)"]
+        app.scrollUntilHittable(price)
+        let emptyHeight = price.frame.height
+        attachPrice("price-empty")
+
+        price.tap()
+        // Not by the placeholder: the wrapping field loses it with the first digit.
+        let focused = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
+        var typed = ""
+        for digit in "123456789.50" {
+            app.typeText(String(digit))
+            typed.append(digit)
+            XCTAssertEqual(focused.value as? String, typed)
+            if typed.count == 1 {
+                XCTAssertGreaterThan(emptyHeight, focused.frame.height * 1.5, "Only the empty field has two lines")
+                attachPrice("price-one-digit")
+            }
+        }
+        attachPrice("price-long")
+
+        app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: typed.count))
+        XCTAssertEqual(price.value as? String, "Price (optional)")
+        XCTAssertEqual(price.frame.height, emptyHeight, accuracy: 1)
+        app.typeText("7")
+        XCTAssertEqual(focused.value as? String, "7")
+    }
+
+    private func attachPrice(_ name: String) {
+        let picture = XCTAttachment(screenshot: app.screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        add(picture)
+    }
 }
