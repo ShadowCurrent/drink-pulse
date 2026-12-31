@@ -124,7 +124,7 @@ final class AddDrinkDynamicTypeUITests: XCTestCase {
             app.typeText(String(digit))
             typed.append(digit)
             XCTAssertEqual(focused.value as? String, typed)
-            XCTAssertEqual(focused.label, "Price (optional)", "VoiceOver names the field, not only the number")
+            XCTAssertEqual(focused.label, "Price", "VoiceOver names the field, not only the number")
             if typed.count == 1 {
                 XCTAssertGreaterThan(emptyHeight, focused.frame.height * 1.5, "Only the empty field has two lines")
                 attachPrice("price-one-digit")
@@ -133,11 +133,23 @@ final class AddDrinkDynamicTypeUITests: XCTestCase {
         attachPrice("price-long")
 
         app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: typed.count))
-        XCTAssertEqual(focused.label, "Price (optional)")
+        XCTAssertEqual(focused.label, "Price")
         XCTAssertEqual(focused.value as? String, "", "The label already says what the placeholder shows")
         XCTAssertEqual(price.frame.height, emptyHeight, accuracy: 1)
         app.typeText("7")
         XCTAssertEqual(focused.value as? String, "7")
+    }
+
+    func test_priceField_keepsItsLabel_afterTyping() {
+        launchAndOpenAddDrink(contentSizeCategory: nil)
+        openBeer()
+        let price = app.textFields["Price (optional)"]
+        app.scrollUntilHittable(price)
+        XCTAssertEqual(price.label, "Price")
+        price.tap()
+        app.typeText("12")
+        XCTAssertEqual(focusedField.value as? String, "12")
+        XCTAssertEqual(focusedField.label, "Price", "VoiceOver names the field, not only the number")
     }
 
     func test_notesField_keepsItsLabel_afterTyping() {

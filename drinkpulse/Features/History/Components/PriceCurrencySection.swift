@@ -13,6 +13,8 @@ struct PriceCurrencySection: View {
         Section {
             DPAdaptiveStack(spacing: 12) {
                 priceField
+                    // Without it a filled field has no name, only its number.
+                    .accessibilityLabel(String(localized: "addDrink.price"))
                     .keyboardType(.decimalPad)
                     .focused($isFieldFocused)
                     .keyboardDismissButton($isFieldFocused)
@@ -60,8 +62,6 @@ struct PriceCurrencySection: View {
         if dynamicTypeSize.isAccessibilitySize {
             TextField(String(localized: "addDrink.pricePlaceholder"), text: $priceText, axis: .vertical)
                 .lineLimit(2, reservesSpace: priceText.isEmpty)
-                // A vertical-axis field reports its placeholder only while it is empty.
-                .accessibilityLabel(String(localized: "addDrink.pricePlaceholder"))
         } else {
             TextField(String(localized: "addDrink.pricePlaceholder"), text: $priceText)
         }
