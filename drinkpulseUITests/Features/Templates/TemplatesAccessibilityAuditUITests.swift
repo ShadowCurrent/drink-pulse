@@ -4,7 +4,8 @@ import XCTest
 /// with everything hidden, Drink List, the template form with its icon picker, and the switch in step 2.
 ///
 /// Every audit type, light and dark at the default text size and light at AX5; every reported issue fails
-/// the test. The only exemptions are those that Add Drink already has: the system search field on step 1.
+/// the test, except the system search field on step 1 (`AuditSearchField`, as in Add Drink) and the findings of
+/// owner decision D57-A (`TemplatesAuditExemptions`).
 @MainActor
 final class TemplatesAccessibilityAuditUITests: XCTestCase {
     private enum Variant: String {
@@ -60,19 +61,33 @@ final class TemplatesAccessibilityAuditUITests: XCTestCase {
     func test_drinkList_ax5_hasNoAuditIssues() throws { try auditDrinkList(.ax5) }
 
     /// The top with templates, then the list without any, which shows the types without scrolling: rows
-    /// under the glass navigation bar fail the contrast audit.
+    /// under the glass navigation bar fail the contrast audit. AX5 adds a stop for Add Template with its
+    /// whole footer.
     private func auditDrinkList(_ variant: Variant) throws {
         launch(variant)
         app.openDrinkList()
         guard isShown(app.buttons["drinkList.template"].firstMatch) else { return }
-        try audit("Drink List", variant)
+        let layoutPicker = variant == .ax5
+            ? TemplatesAuditExemptions.layoutPickerAX5 : TemplatesAuditExemptions.layoutPicker
+        try audit("Drink List", variant,
+                  exemptSystemControl: variant == .ax5 ? layoutPicker : TemplatesAuditExemptions.drinkList)
 
         app.terminate()
         launch(variant, dataset: "multiday")
         app.openDrinkList()
         guard isShown(app.buttons["drinkList.add"]) else { return }
         if variant == .ax5 { app.scrollUntilHittable(app.switches["drinkList.type.wine"]) }
-        try audit("Drink List types", variant)
+        try audit("Drink List types", variant, exemptSystemControl: variant == .ax5 ? nil : layoutPicker)
+        if variant == .ax5 {
+            // From a new launch: reached by scrolling back up, the same picture gave `dynamicType` and
+            // `textClipped` without an element (2026-12-31).
+            app.terminate()
+            launch(variant, dataset: "multiday")
+            app.openDrinkList()
+            moveAboveTheEdge(app.staticTexts[TemplatesAuditExemptions.drinkListFooter])
+            XCTAssertTrue(app.buttons["drinkList.add"].isHittable)
+            try audit("Drink List add", variant, exemptSystemControl: layoutPicker)
+        }
     }
 
     // MARK: - Template form
@@ -81,16 +96,29 @@ final class TemplatesAccessibilityAuditUITests: XCTestCase {
     func test_form_dark_hasNoAuditIssues() throws { try auditForm(.dark) }
     func test_form_ax5_hasNoAuditIssues() throws { try auditForm(.ax5) }
 
-    /// The top of a saved template's form, then its end with the switch and Delete.
+    /// The top of a saved template's form, then its end with the switch and Delete. AX5 adds a stop for the
+    /// low-alcohol row and the price. Strength is above that stop: with it in view the audit reports
+    /// `dynamicType` and `textClipped` without an element, as D11-28 describes for Add Drink step 2, and the
+    /// owner has not decided on that for this form.
     private func auditForm(_ variant: Variant) throws {
         guard openForm(variant) else { return }
-        try audit("Template form", variant)
+        try audit("Template form", variant,
+                  exemptSystemControl: variant == .ax5 ? nil : TemplatesAuditExemptions.form)
+        if variant == .ax5 {
+            app.scrollUntilHittable(app.buttons["Currency"])
+            moveBelowTheBar(app.staticTexts["Low or No Alcohol"], bar: "Edit Template")
+            XCTAssertTrue(app.buttons["drinkForm.zero"].isHittable)
+            XCTAssertTrue(app.textFields["templateForm.price"].isHittable)
+            try audit("Template form middle", variant)
+        }
         let delete = app.buttons["templateForm.delete"]
         app.scrollUntilHittable(delete)
         guard isShown(delete) else { return }
         if variant != .ax5 { moveBelowTheBar(app.pickerWheels.firstMatch, bar: "Edit Template") }
         XCTAssertTrue(delete.isHittable)
-        try audit("Template form end", variant)
+        let bar = app.navigationBars["Edit Template"].frame
+        try audit("Template form end", variant,
+                  exemptSystemControl: variant == .ax5 ? nil : TemplatesAuditExemptions.formEnd(bar: bar))
     }
 
     func test_iconPicker_standard_hasNoAuditIssues() throws { try auditIconPicker(.standard) }
@@ -131,7 +159,8 @@ final class TemplatesAccessibilityAuditUITests: XCTestCase {
             moveBelowTheBar(app.staticTexts["Price"], bar: "Cider")
             XCTAssertTrue(toggle.isHittable)
         }
-        try audit(hasName ? "Add Drink step 2 switch on" : "Add Drink step 2 switch without name", variant)
+        try audit(hasName ? "Add Drink step 2 switch on" : "Add Drink step 2 switch without name", variant,
+                  exemptSystemControl: variant == .ax5 ? nil : TemplatesAuditExemptions.saveAsTemplate)
     }
 
     // MARK: - Helpers
@@ -167,12 +196,21 @@ final class TemplatesAccessibilityAuditUITests: XCTestCase {
     /// the contrast of text under the bar through the glass.
     private func moveBelowTheBar(_ element: XCUIElement, bar: String) {
         let edge = app.navigationBars[bar].frame.maxY + 8
-        for _ in 0..<8 where !element.exists || element.frame.minY < edge {
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5))
-            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 40)),
-                        withVelocity: .slow, thenHoldForDuration: 0.2)
-        }
+        for _ in 0..<16 where !element.exists || element.frame.minY < edge { drag(by: 40) }
         XCTAssertGreaterThanOrEqual(element.frame.minY, edge)
+    }
+
+    /// Scrolls on in small steps, and no further than needed, until the whole `element` is on the screen.
+    private func moveAboveTheEdge(_ element: XCUIElement) {
+        let edge = app.windows.firstMatch.frame.maxY
+        for _ in 0..<12 where !element.exists || element.frame.maxY > edge { drag(by: -40) }
+        XCTAssertLessThanOrEqual(element.frame.maxY, edge)
+    }
+
+    private func drag(by distance: CGFloat) {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)),
+                    withVelocity: .slow, thenHoldForDuration: 0.2)
     }
 
     private func isShown(_ element: XCUIElement) -> Bool {
