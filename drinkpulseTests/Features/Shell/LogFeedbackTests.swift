@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import SwiftUI
 import Testing
 @testable import drinkpulse
@@ -50,6 +51,23 @@ import Testing
         let todayDrink = beer(hoursAgo: 0)
         let yesterday = beer(ml: 1000, hoursAgo: 48)
         #expect(feedback(today: [todayDrink], logged: yesterday, profile: femaleWHOGrams) == .success)
+    }
+
+    @Test func test_feedbackFromTheStore_countsTheUnsavedDrink() throws {
+        let container = try ModelContainer(
+            for: ConsumptionEvent.self, DrinkTemplate.self, UserProfile.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let context = container.mainContext
+        context.autosaveEnabled = false
+        let drinks = (0..<2).map { _ in
+            ConsumptionEvent(consumptionDate: .now, volumeMl: 250, abv: 0.04, category: .beer, icon: "🍺")
+        }
+        context.insert(femaleWHOGrams)
+        context.insert(drinks[0])
+        #expect(LogFeedback.feedback(for: drinks[0], in: context) == .success)
+        context.insert(drinks[1])
+        #expect(LogFeedback.feedback(for: drinks[1], in: context) == .warning)
     }
 
     /// Plan 0055: 02:00 on Wednesday in Istanbul, logged with the phone in New York on Tuesday evening.

@@ -174,11 +174,17 @@ struct WeekBarEntry: Identifiable {
     }
 
     private var alcoholFreeDayRule: AlcoholFreeDayRule {
-        AlcoholFreeDayRule(firstEventDate: events.map { $0.day(in: calendar) }.min(), now: now, calendar: calendar)
+        AlcoholFreeDayRule(firstEventDate: firstDay, now: now, calendar: calendar)
+    }
+
+    private var firstDay: Date? {
+        if let reusedDailySums { return reusedDailySums.firstDay }
+        return events.map { $0.day(in: calendar) }.min()
     }
 
     /// Display-unit grams per own day of the drinks, built once per access.
     private var gramsByDay: [Date: Double] {
+        if let reusedDailySums { return reusedDailySums.gramsByDay }
         let density = modeDensity
         var map: [Date: Double] = [:]
         for event in events {
@@ -188,6 +194,18 @@ struct WeekBarEntry: Identifiable {
     }
 
     var soberDaysThisMonth: Int { soberDaysThisMonthDates.count }
+
+    /// Set only while `reusingDailySums` runs.
+    @ObservationIgnored private var reusedDailySums: (gramsByDay: [Date: Double], firstDay: Date?)?
+
+    /// Runs `work` with the daily sums and the first day built once. Only `now` may change in it: the sums
+    /// do not follow a change of the drinks, the profile or the calendar. They end with `work`, because an
+    /// edit changes a drink in place, which a lasting cache would not see.
+    func reusingDailySums<Result>(_ work: () -> Result) -> Result {
+        reusedDailySums = (gramsByDay, firstDay)
+        defer { reusedDailySums = nil }
+        return work()
+    }
 
     // MARK: - Display helpers
 

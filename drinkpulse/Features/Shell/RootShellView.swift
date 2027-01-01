@@ -1,6 +1,5 @@
 import SwiftUI
 import SwiftData
-import OSLog
 
 /// Drives the logging haptic: a new value per logged drink.
 private struct LogPulse: Equatable {
@@ -9,15 +8,16 @@ private struct LogPulse: Equatable {
 }
 
 struct RootShellView: View {
-    private static let logger = Logger(subsystem: "com.drinkpulse.app", category: "Shell")
-
     @State private var selectedTab: AppTab = .home
     @State private var showAddDrink = false
     @State private var logPulse: LogPulse?
     @State private var warmTapArmed = UITestSeed.armWarmWeeklySummaryTap
+    @State private var warmReminderTapArmed = UITestSeed.armWarmReminderTap
+    @State private var warmLink = UITestSeed.warmLink
     @State private var hasEnteredBackground = false
     /// Recovered copies, above every screen that shows them. Read after the first frame.
     @State private var recoveredData = RecoveredDataModel.live()
+    @State private var openForms = OpenForms()
     /// First run: onboarding is a full-screen cover over the shell (D0048-1).
     @State private var showsOnboarding = Self.startsWithOnboarding
     /// False while the first-run cover is up; Today's entrance plays when it turns true (D0048-12).
@@ -69,38 +69,31 @@ struct RootShellView: View {
                     // UI-test probe inside the cover (the shell under it is not queryable): the
                     // shell's tab and Add Drink sheet state, so a test can pin D0048-3.
                     let shellState: String = "tab=\(selectedTab) sheet=\(showAddDrink)"
-                    Color.clear
-                        .frame(width: 1, height: 1)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityIdentifier("dp_shell_state")
-                        .accessibilityLabel(shellState)
+                    UITestProbe(identifier: "dp_shell_state", label: shellState)
                 }
             }
         }
         .overlay(alignment: .topLeading) {
             if UITestSeed.isActive {
-                // One point, non-text element: a 1 point Text is reported by the accessibility
-                // audit (contrast, dynamicType). The label carries the Health sample count.
-                let sampleCountLabel: String = "\(healthSampleCount)"
-                Color.clear
-                    .frame(width: 1, height: 1)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityIdentifier("dp_health_sample_count")
-                    .accessibilityLabel(sampleCountLabel)
+                UITestProbe(identifier: "dp_health_sample_count", label: "\(healthSampleCount)")
             }
         }
+        .onOpenURL(perform: openLink)
         .onAppear {
             ShellStartup.run(context: modelContext)
             openPendingScreens()
             deleteProfileMidSessionIfUITest()
         }
+        .refreshesWidgetSummary()
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {
                 hasEnteredBackground = true
             }
             if phase == .active {
                 if hasEnteredBackground { UITestSeed.switchZoneIfRequested() }
+                deliverWarmLinkIfNeeded()
                 deliverArmedWarmTapIfNeeded()
+                deliverArmedReminderTapIfNeeded()
                 Task { await reminderService.scheduleIfEnabled() }
                 Task { await weeklySummaryService.scheduleIfEnabled(context: modelContext) }
             }
@@ -112,10 +105,7 @@ struct RootShellView: View {
             for await _ in NotificationCenter.default.notifications(
                 named: NotificationActionHandler.didTapReminder
             ) {
-                // Under a cover the pending flag stays set (D0048-3).
-                guard !isCovered else { continue }
-                pendingAddDrink = false
-                showAddDrink = true
+                requestAddDrink()
             }
         }
         .task {
@@ -142,6 +132,7 @@ struct RootShellView: View {
             addDrink: AddDrinkAction { showAddDrink = true },
             drinkLogged: DrinkLoggedAction { playLogFeedback(for: $0) },
             recoveredData: recoveredData,
+            openForms: openForms,
             restartOnboarding: OnboardingRestartAction(action: restartOnboarding),
             replayOnboarding: OnboardingReplayAction(action: replayOnboarding)
         )
@@ -152,6 +143,7 @@ struct RootShellView: View {
             addDrink: AddDrinkAction { showAddDrink = true },
             drinkLogged: DrinkLoggedAction { playLogFeedback(for: $0) },
             recoveredData: recoveredData,
+            openForms: openForms,
             restartOnboarding: OnboardingRestartAction(action: restartOnboarding)
         )
         #endif
@@ -177,26 +169,8 @@ struct RootShellView: View {
         )
     }
 
-    /// One haptic per logged drink: `.warning` when it takes today over the daily limit.
-    /// The fetch sees the unsaved insert (`FetchDescriptor.includePendingChanges` is `true`).
     private func playLogFeedback(for event: ConsumptionEvent) {
-        let now = Date.now
-        let calendar = Calendar.current
-        let start = LogFeedback.fetchStart(now: now, calendar: calendar)
-        let feedback: SensoryFeedback
-        do {
-            let recent = try modelContext.fetch(FetchDescriptor<ConsumptionEvent>(
-                predicate: #Predicate { $0.consumptionDate >= start }
-            ))
-            let profile = try modelContext.fetch(FetchDescriptor<UserProfile>()).first
-            feedback = LogFeedback.feedback(
-                todayEvents: recent, logged: event, profile: profile, now: now, calendar: calendar
-            )
-        } catch {
-            Self.logger.error("Log feedback fetch failed: \(String(describing: type(of: error)), privacy: .public)")
-            feedback = .success
-        }
-        logPulse = LogPulse(id: UUID(), feedback: feedback)
+        logPulse = LogPulse(id: UUID(), feedback: LogFeedback.feedback(for: event, in: modelContext))
     }
 
     /// Onboarding shows at launch on a fresh install, or when a UI test forces it.
@@ -248,9 +222,21 @@ struct RootShellView: View {
         openInsightsIfPending()
     }
 
+    private func openLink(_ url: URL) {
+        guard WidgetLink.isAddDrink(url) else { return }
+        requestAddDrink()
+    }
+
+    /// The widget's link and the reminder both end here; `AddDrinkRequest` has the rule.
+    private func requestAddDrink() {
+        pendingAddDrink = true
+        openAddDrinkIfPending()
+    }
+
     private func openAddDrinkIfPending() {
-        guard pendingAddDrink, !isCovered else { return }
-        pendingAddDrink = false
+        guard AddDrinkRequest.opensNow(
+            isPending: &pendingAddDrink, isCovered: isCovered, isFormOpen: openForms.isFormOpen
+        ) else { return }
         showAddDrink = true
     }
 
@@ -267,6 +253,21 @@ struct RootShellView: View {
         warmTapArmed = false
         let center = UITestNotificationCenter()
         Task { await center.deliverTap(identifier: WeeklySummaryService.weeklySummaryIdentifier) }
+    }
+
+    /// UI-test only: the same for one tap on the daily reminder.
+    private func deliverArmedReminderTapIfNeeded() {
+        guard warmReminderTapArmed, hasEnteredBackground else { return }
+        warmReminderTapArmed = false
+        let center = UITestNotificationCenter()
+        Task { await center.deliverTap(identifier: ReminderService.reminderIdentifier) }
+    }
+
+    /// UI-test only: the widget's link, as the system would deliver it to the running app.
+    private func deliverWarmLinkIfNeeded() {
+        guard hasEnteredBackground, let url = warmLink else { return }
+        warmLink = nil
+        openLink(url)
     }
 
     private func deleteProfileMidSessionIfUITest() {

@@ -44,6 +44,7 @@ struct ProfileSetupSheet: View {
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
         }
+        .countsAsOpenForm()
     }
 
     private var failure: some View {

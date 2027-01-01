@@ -40,6 +40,7 @@ struct TemplateFormSheet: View {
         // A swipe cannot ask, so with changes it does nothing, as in Add Drink. On the stack, so that it
         // holds on the pushed pages too.
         .interactiveDismissDisabled(vm.hasChanges)
+        .countsAsOpenForm()
         .onChange(of: profileCurrency, initial: true) { _, currency in vm.values.profileCurrency = currency }
         .onChange(of: vm.isFinished) { _, isFinished in if isFinished { dismiss() } }
         .alert(TemplateText.saveFailedTitle, isPresented: $vm.saveFailed) {

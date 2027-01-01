@@ -8201,3 +8201,59 @@ limiting the count on import, which would change history.
 **Full suite:** The owner chose no full suite for `1bcacdf1`; the scoped tests of the previous entry stand.
 
 **Project file:** During that work an `explicitFolders` entry for `Features/Templates` appeared in the `drinkpulseUITests` group of `project.pbxproj`, probably written by Xcode. The owner decided to keep it.
+
+## 2027-01-01 09:27 — Widget prototype with sample data (plan 0058, draft)
+
+**What changed and why:** The owner wants to see three Home Screen widgets before the real work. Branch `widgets-prototype` has a widget extension with sample data and an Add Drink link; `RootShellView` handles the link with the
+existing `pendingAddDrink` flag.
+
+**Decisions:** Owner: widgets only inform, and the app will write a summary file to an App Group. Rejected: a shared SwiftData store. The prototype has no App Group, because SwiftData would copy the store into it (`groupContainer: .automatic`).
+
+**Sources:** Apple documentation in Xcode, 2027-01-01: WidgetKit "Creating a widget extension", `TimelineProvider`, "Displaying the right widget background", "Optimizing your widget for accented rendering mode and Liquid Glass";
+"Adopting SwiftData for a Core Data app" (store copied to the group container); HIG Widgets. All compile for iOS 27.0.
+
+**Verification:** Builds without warnings. iPhone 18 Pro simulator, iOS 27.3: the three sizes on the Home Screen, the large one also in Dark; the small + link opens Add Drink, and waits under onboarding. No tests were written or run (owner's request).
+
+**Open:** The owner's opinion on the look. Tinted and clear Home Screens were not checked.
+
+## 2027-01-01 10:36 — Plan 0058 written: Home Screen widgets
+
+**What changed and why:** The owner approved the look of the prototype. `design.md` holds the approved design, `plan.md` the seven tasks. No code changed.
+
+**Decisions:** Owner: the summary file stays (no shared store), it covers 30 days without a "last opened" note, and the plan runs in a new session with the Superpowers workflow of plan 0057. In the plan: one listener for
+`ModelContext.didSave` instead of a call at every write; the link scheme stays unregistered; the Data Protection entitlement goes to the extension only. Rejected: 7 days, and a note after 3 days without opening the app.
+
+**Sources:** Apple documentation in Xcode, 2027-01-01: `ModelContext.didSave`, `autosaveEnabled`, `ModelConfiguration.GroupContainer.none`, WidgetKit "Hide sensitive content" and "Linking to specific app scenes from your widget or Live Activity",
+`XCUIApplication.open(_:)`.
+
+**Open:** The owner's approval of `plan.md`. Whether `open(_:)` delivers an unregistered scheme is checked in Task 6, which has a fallback.
+
+## 2027-01-01 14:29 — Plan 0058 completed: Home Screen widgets
+
+**What changed and why:** The Today widget (small, medium, large) shows the amounts of today and of the last 7 days against the limit, a week chart and an Add Drink link. The app writes a summary file for 30 days to the App Group
+`group.com.haniewicz.drinkpulse`; the widget only reads it. The SwiftData store stays in the app container (`groupContainer: .none`).
+
+**Decisions:** Owner: `DashboardViewModel` may reuse its daily sums while the summary is built (rejected: a higher time limit, or computing day by day); Add Drink from the widget or the reminder is ignored while a form is open
+(rejected: open it later). Ruling: each activation of the app reloads the widget once, which deviates from `design.md`. Structure in ADR 0024, all rulings in `execution.md`.
+
+**Regression found and fixed:** The listener for `ModelContext.didSave` kept the context of other stores alive. It passes on only the signal now (`6c9f6cd9`).
+
+**Sources:** Apple documentation in Xcode, 2027-01-01: WidgetKit "Keeping a widget up to date", `WidgetCenter.reloadTimelines(ofKind:)` (iOS 14.0), `ScenePhase` (iOS 14.0), `ModelContext.didSave` (iOS 17.0), SwiftUI `onOpenURL(perform:)` (iOS 14.0),
+Combine `receive(on:options:)`. More per task in `execution.md`.
+
+**Verification:** All unit tests: 2492 of 2492. `WidgetLinkUITests` 11 of 11, before `6c9f6cd9`. The Home Screen was checked on a new simulator, also before `6c9f6cd9`: numbers equal Today in all sizes.
+
+**Full suite:** Proposed to the owner and recommended, because the store location and shared code are affected. No answer yet.
+
+**Open:** Checks on the owner's iPhone (backup first; locked screen, StandBy, VoiceOver). `StoreDiskUsageTests` was unstable before this plan, cause unknown. The `explicitFolders` entry keeps the UI tests in `Features/Templates` from
+running; the owner decides.
+
+## 2027-01-01 14:46 — Plan 0058 merged
+
+**What changed and why:** The owner asked to merge plan 0058 into `gsd/v1.5-reliability-hardening` and to push that branch.
+
+**Verification:** `WidgetLinkUITests` repeated on the final code: 11 of 11. The target branch had not moved, so the merged code is the tested code.
+
+**Full suite:** Not run. It was recommended; the owner asked for the merge without answering that question.
+
+**Open:** Unchanged from the previous entry, with the decision about `explicitFolders`.

@@ -67,7 +67,7 @@ Choices settled in `AGENTS.md`, `docs/domain.md` or an accepted ADR are not list
 - Fix approach: Put new hooks in `drinkpulse/UITestSeed+<Area>.swift`, and extract one helper that reads an argument.
 
 **Files close to the 300-line limit [Confirmed]:**
-- Files: `drinkpulse/UITestSeed.swift` (291), `drinkpulse/Features/Shell/RootShellView.swift` (290), `drinkpulse/Features/AddDrink/AddDrinkDraft.swift` (292); in `drinkpulseTests/`: `Domain/DataTransfer/RestoreMergeTests.swift` (299), `Domain/Persistence/RecordDeduplicatorTests.swift` (298), `Domain/DataTransfer/TemplateTransferTests.swift` (297), `Domain/Persistence/MigrationV6ToV7Tests.swift` (294), `Features/AddDrink/AddDrinkDraftTemplateTests.swift` (290)
+- Files: `drinkpulse/UITestSeed.swift` (291), `drinkpulse/Features/Shell/RootShellView.swift` (281), `drinkpulse/Features/AddDrink/AddDrinkDraft.swift` (292); in `drinkpulseTests/`: `Domain/DataTransfer/RestoreMergeTests.swift` (299), `Domain/Persistence/RecordDeduplicatorTests.swift` (298), `Domain/DataTransfer/TemplateTransferTests.swift` (297), `Domain/Persistence/MigrationV6ToV7Tests.swift` (294), `Features/AddDrink/AddDrinkDraftTemplateTests.swift` (290)
 - Impact: No file breaks the limit, but the next change to one of these probably will.
 - Fix approach: Split before adding code. `RootShellView` can move its notification and UI-test parts into extensions.
 

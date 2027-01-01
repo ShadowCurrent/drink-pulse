@@ -2,6 +2,16 @@
 
 _Update this file at the end of every session._
 
+## Plan 0058 completed: Home Screen widgets (2027-01-01)
+
+The Today widget in three sizes reads a summary file that the app writes to an App Group; the store stays in the app container. Structure in `docs/architecture.md`, decision in ADR 0024, log and
+`retrospective.md` in `docs/plans/0058-home-screen-widgets/`. Merged into
+`gsd/v1.5-reliability-hardening` and pushed on 2027-01-01.
+
+- All unit tests passed (2492). The full suite was recommended and has not been run; the owner asked for the merge without choosing.
+- **Next, for the owner:** export a backup, install on the iPhone, compare drinks and profile, check the locked screen and StandBy, review `927a2667` (`DashboardViewModel`).
+- Open: `StoreDiskUsageTests` is unstable since before this plan; `explicitFolders` in `project.pbxproj` keeps the UI tests in `Features/Templates` from running.
+
 ## Plan 0057 completed: drink list and drink templates (2026-12-31)
 
 The user hides types on Add Drink and saves own drinks as templates: in Settings > Drink List, in Add Drink, from a History row and from Edit Drink. The final review is done and its

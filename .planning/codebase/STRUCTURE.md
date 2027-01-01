@@ -16,6 +16,7 @@ drinkpulse/                          # repository root
 │   ├── Domain/                      # models, calculations, shared rules
 │   │   ├── DataTransfer/            # export, import, restore values and merge
 │   │   ├── DrinkStatistics/         # figures of the Your Drinks screen
+│   │   ├── Widget/                  # summary, its file, link (also in the widget target)
 │   │   └── Persistence/             # store open, backup, rollback, diagnosis
 │   │       ├── Recovery/            # listing and reading recovered copies
 │   │       └── Schemas/             # SchemaV1 to SchemaV7
@@ -36,6 +37,7 @@ drinkpulse/                          # repository root
 │   ├── Assets.xcassets, AppIcon.icon
 │   ├── Localizable.xcstrings        # string catalog
 │   ├── Info.plist, PrivacyInfo.xcprivacy, drinkpulse.entitlements
+├── DrinkPulseWidgets/               # widget extension: provider, views, own entitlements
 ├── drinkpulseTests/                 # unit tests, mirror the app tree
 ├── drinkpulseUITests/               # UI tests by feature
 ├── drinkpulse.xcodeproj/            # one project, shared scheme `drinkpulse`
@@ -124,7 +126,7 @@ drinkpulse/                          # repository root
 
 **Configuration:**
 - `drinkpulse.xcodeproj/project.pbxproj`: targets and build settings
-- `drinkpulse/Info.plist`, `drinkpulse/drinkpulse.entitlements` (HealthKit), `drinkpulse/PrivacyInfo.xcprivacy`
+- `drinkpulse/Info.plist`, `drinkpulse/drinkpulse.entitlements` (HealthKit, App Group), `DrinkPulseWidgets/DrinkPulseWidgets.entitlements` (App Group, Data Protection), `drinkpulse/PrivacyInfo.xcprivacy`
 - `drinkpulse/DesignSystem/AppStorageKeys.swift`: all `UserDefaults` keys of the app settings
 - `.mcp.json`, `.claude/settings.json`: agent tools
 
@@ -194,7 +196,7 @@ drinkpulse/                          # repository root
 - Shared helpers without UI: `drinkpulse/Domain/`
 - Shared view helpers: `drinkpulse/DesignSystem/`
 
-All three targets are file-system-synchronized: a new file in the right folder needs no edit of `project.pbxproj`. Keep Swift files at or under 300 lines.
+All four targets are file-system-synchronized: a new file in the right folder needs no edit of `project.pbxproj`. Only a file that the widget needs too goes into the exception set of `DrinkPulseWidgetsExtension`. Keep Swift files at or under 300 lines.
 
 ## Special Directories
 

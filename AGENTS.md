@@ -166,8 +166,11 @@ Privacy is the product promise, and consumption, notes, body metrics and goals a
 
 - Everything stays on the device. The only permitted network traffic is SwiftData's CloudKit sync. No
   analytics, crash reporters or attribution SDKs.
-- Do not weaken file protection or write app data outside the app container. Export files hold the full
-  history: never upload or cache them automatically.
+- Do not weaken file protection or write app data outside the app container. The one exception is the
+  widget's summary file in the App Group (ADR-0024): amounts, limits and day counts only. Export files
+  hold the full history: never upload or cache them automatically.
+- Keep `groupContainer: .none` in the production `ModelConfiguration`, and in every new on-disk one without
+  an explicit URL. Why: the app has an App Group, and SwiftData's default would open an empty store there.
 - Log with `os.Logger`, subsystem `com.drinkpulse.app`, one `category` per area; no `print` in
   production code. Log identifiers, counts, enum cases and error categories, never drink contents,
   notes, body metrics, prices, personal timestamps or whole models. Never mark user data `.public`.
@@ -207,7 +210,8 @@ type or a relationship).
 - **Every bug fix has a regression test that failed before the fix.** Why: it proves the cause was found.
 - **Test files mirror the source tree**: `drinkpulse/Domain/AlcoholUnit.swift` →
   `drinkpulseTests/Domain/AlcoholUnitTests.swift`; UI tests go in `drinkpulseUITests/Features/<X>/`. All
-  three targets are file-system-synchronized, so a new file needs no `project.pbxproj` edit.
+  four targets are file-system-synchronized, so a new file needs no `project.pbxproj` edit. Exception: a
+  file that the widget needs too goes into the exception set of `DrinkPulseWidgetsExtension`.
 - **Unit tests use Swift Testing**; leave existing XCTest tests as they are. Names describe behaviour:
   `test_pureAlcohol_returnsZero_whenABVIsZero`. Fake the service protocol, not anything below it; test
   domain calculations with real inputs.
