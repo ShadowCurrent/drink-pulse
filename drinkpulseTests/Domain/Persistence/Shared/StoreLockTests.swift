@@ -101,7 +101,7 @@ final class StoreLockTests {
         let pipe = Pipe()
         let pipeURL = URL(filePath: "/dev/fd/\(pipe.fileHandleForReading.fileDescriptor)")
         // Without this, Swift may close the pipe as soon as its number is read.
-        withExtendedLifetime(pipe) {
+        _ = withExtendedLifetime(pipe) {
             #expect(throws: StoreLockError.failed(ENOTSUP)) {
                 try StoreLock.tryAcquire(.shared, at: pipeURL, creating: false)
             }
