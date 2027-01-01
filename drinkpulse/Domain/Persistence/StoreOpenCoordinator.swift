@@ -36,6 +36,13 @@ struct StoreOpenCoordinator {
         if let journal = state.journal, wasKilledDuringMigration(journal) {
             state = try restoreAfterKill(journal, state: state)
         }
+        guard env.ops.exists(env.storeURL) || (state.journal == nil && state.failure == nil) else {
+            // Both are written only for an existing store, so an open would create an empty one in its place.
+            log.fault("Store open blocked — the state names a store, and there is none")
+            throw failure(.unknown, state: state)
+        }
+        // The open goes on with the migration that a leftover journal names.
+        if state.journal != nil { try requireExclusiveAccess(state: state) }
         var retryRecorded = false
         if state.journal == nil {
             retryRecorded = try prepareMigration(load: load, state: &state, recordingRetry: usesRetry)

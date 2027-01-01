@@ -43,7 +43,8 @@ struct StoreBootstrap {
             schema: schema, configuration: configuration, protectedData: protectedData,
             backupRoot: backupRoot,
             recoveryRoot: recoveryRoot ?? defaultRecoveryRoot() ?? URL.applicationSupportDirectory
-                .appendingPathComponent("RecoveredStores", isDirectory: true)
+                .appendingPathComponent("RecoveredStores", isDirectory: true),
+            holdsExclusiveAccess: true
         )
         return try StoreOpenCoordinator(env: environment).open()
     }

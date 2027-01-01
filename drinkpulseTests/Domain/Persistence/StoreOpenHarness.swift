@@ -40,6 +40,7 @@ final class StoreOpenHarness {
     var verifyCopy: @Sendable (URL) -> Bool = { QuiescentStoreReader.quickCheck($0) == .ok }
     var gate = RollbackGate()
     var lastStageIsCustom = false
+    var holdsExclusiveAccess = true
     private(set) var openCalls = 0
     private(set) var stateSeenByOpen: [StoreState?] = []
     private(set) var stateWrites = 0
@@ -92,7 +93,8 @@ final class StoreOpenHarness {
             },
             now: { Date(timeIntervalSince1970: 1_800_000_000) },
             rollbackGate: gate,
-            lastStageIsCustom: lastStageIsCustom
+            lastStageIsCustom: lastStageIsCustom,
+            holdsExclusiveAccess: holdsExclusiveAccess
         )
     }
 

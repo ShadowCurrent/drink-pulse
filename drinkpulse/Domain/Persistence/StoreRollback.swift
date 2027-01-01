@@ -12,6 +12,8 @@ struct StoreRollback {
     let env: StoreOpenEnvironment
 
     enum RollbackError: Error, Equatable {
+        /// A widget could read the files at the same time; nothing was changed.
+        case accessMissing
         /// The state file could not be written; no file was moved after the failed write.
         case stateSaveFailed
         /// The live set could not be moved into the evidence folder; it stays at the live paths.
@@ -26,6 +28,7 @@ struct StoreRollback {
     /// stays `rollingBack`, so the next process restores before any container exists. With
     /// `restoreNow` true, on success `state` holds the marker and no journal, saved in one write.
     func run(journal: MigrationJournal, state: inout StoreState, restoreNow: Bool) throws(RollbackError) {
+        guard env.holdsExclusiveAccess else { throw .accessMissing }
         let afterKill = journal.processWasKilled == true
         // After a kill no container of this process exists yet, so the migration that follows may
         // still be rolled back if it fails.

@@ -36,6 +36,9 @@ struct StoreOpenEnvironment {
     /// metadata already names the new schema (measured on iOS 27.2, plan 14-05), so a throw there
     /// leaves a store that looks migrated; the completed-migration guard must not apply then.
     var lastStageIsCustom = false
+    /// True while no widget can read the store: the app holds the exclusive lock, or the store is at the
+    /// old place. Without it no backup, restore or rollback starts (ADR 0025).
+    var holdsExclusiveAccess: Bool
 
     var fileSet: StoreFileSet { StoreFileSet(storeURL: storeURL) }
     var stateURL: URL { StoreStateFile.url(forStore: storeURL) }
@@ -49,7 +52,8 @@ struct StoreOpenEnvironment {
         configuration: ModelConfiguration,
         protectedData: any ProtectedDataProviding,
         backupRoot: URL,
-        recoveryRoot: URL
+        recoveryRoot: URL,
+        holdsExclusiveAccess: Bool
     ) -> StoreOpenEnvironment {
         StoreOpenEnvironment(
             storeURL: configuration.url,
@@ -69,7 +73,8 @@ struct StoreOpenEnvironment {
             writeState: { data, url in try data.write(to: url, options: .atomic) },
             now: { Date() },
             rollbackGate: .shared,
-            lastStageIsCustom: MigrationPlan.lastStageIsCustom
+            lastStageIsCustom: MigrationPlan.lastStageIsCustom,
+            holdsExclusiveAccess: holdsExclusiveAccess
         )
     }
 }

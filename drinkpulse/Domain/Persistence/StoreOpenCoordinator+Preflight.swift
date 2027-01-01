@@ -62,6 +62,7 @@ extension StoreOpenCoordinator {
             load: load, storeExists: true, currentAppSchema: env.currentAppSchema, fileDigest: digest
         ) else { return false }
         log.info("Store migration pending — reason: \(String(describing: reason), privacy: .public)")
+        try requireExclusiveAccess(state: state)
 
         let set = env.fileSet
         let storeBytes = set.totalBytes(using: env.ops)

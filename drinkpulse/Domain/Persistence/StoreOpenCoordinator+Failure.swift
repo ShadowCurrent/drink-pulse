@@ -63,6 +63,8 @@ extension StoreOpenCoordinator {
             // The restore waits for the next process: the failed container may still hold SQLite
             // handles that delete the live `-wal` by name when they close (final review I2).
             try StoreRollback(env: env).run(journal: journal, state: &next, restoreNow: false)
+        } catch .accessMissing {
+            return accessMissing(state: next)
         } catch .stateSaveFailed {
             let locked = !env.isProtectedDataAvailable()
             return failure(locked ? .locked : .unknown, StartupDiagnostics(openError: kind), state: next)
@@ -80,6 +82,8 @@ extension StoreOpenCoordinator {
         } else {
             do {
                 try StoreRollback(env: env).run(journal: journal, state: &next, restoreNow: true)
+            } catch .accessMissing {
+                return accessMissing(state: next)
             } catch .stateSaveFailed {
                 let locked = !env.isProtectedDataAvailable()
                 return failure(locked ? .locked : .unknown, state: next)

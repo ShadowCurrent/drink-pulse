@@ -36,6 +36,8 @@ extension StoreOpenCoordinator {
         next.journal = marked
         do {
             try StoreRollback(env: env).run(journal: marked, state: &next, restoreNow: true)
+        } catch .accessMissing {
+            throw accessMissing(state: state)
         } catch .stateSaveFailed {
             let locked = !env.isProtectedDataAvailable()
             throw failure(locked ? .locked : .unknown, state: next)

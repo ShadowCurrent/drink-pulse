@@ -58,7 +58,7 @@ final class E2EStore {
         let configuration = ModelConfiguration(schema: schema, url: storeURL)
         var env = StoreOpenEnvironment.production(
             schema: schema, configuration: configuration, protectedData: SystemProtectedData(),
-            backupRoot: backupRoot, recoveryRoot: recoveryRoot
+            backupRoot: backupRoot, recoveryRoot: recoveryRoot, holdsExclusiveAccess: true
         )
         env.build = build
         env.ops = ops
