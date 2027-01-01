@@ -204,3 +204,44 @@ Approved, no Critical or Important finding. Five small ones are **not fixed yet*
 | `StartupError`, `ContainerLoader`, `StoreCopyExport` | right: the store that failed, tested for the group |
 | `RecoveredCopyReader`, `RecoveredDataModel*` | right: the store inside a recovered copy |
 | Tests | right: temporary folders, or they pin the two places |
+
+## 2027-01-02 — Task 6: file protection, background tasks, UI test of the move; Stage A reviewed
+
+### Done
+- **Protection class.** Each successful open in the group ends with `FileProtection.apply`: folder, main file, `-wal`, `-shm`, state file, lock and marker get `completeUntilFirstUserAuthentication`.
+- **Background tasks.** `BackgroundTaskProviding` in `Services/`. Every open runs inside one, begun before the wait for the lock and ended after its release. A second one covers the time from `.inactive` until 2 s after `.background`, and the first work of the shell.
+- **Return to the foreground.** A return from the background while an open was running was lost. It now brings one more attempt.
+- **Developer check.** "Check on Locked iPhone" in Settings > Developer waits 20 s and then reads the store (Debug only, for the one installation).
+- **UI tests** over real files: `-dp_uitest_store_move <seed|keep|busy>` and `StoreMoveUITests` with the three cases of the plan, and a fourth for Delete Data with a restart.
+
+### Rulings
+- The protocol has only an asynchronous `run`, because all work under the lock is asynchronous. The plan showed a synchronous one.
+- The class is applied only in the group, as the last step of an open, after the last atomic write, which makes a new file.
+- No explicit save when the app goes to the background. SwiftData saves on its own around that moment, and the 2 s are for it. Apple does not document the exact moment.
+- Delete Data has no background task of its own. A kill during it is covered by its intent.
+
+### Real kills
+- The Debug app on the iPhone 18 Pro simulator, with 3003 made-up drinks that were almost all only in the `-wal` (86 KB main file, 519 KB `-wal`). Each round restored the files, started the app, sent SIGKILL 0 to 80 ms after the lock file appeared, started it again and compared all rows of the three tables.
+- **60 rounds with 90 kills (every second round had two in a row), 0 lost or changed rows.** The old store was unchanged after the kills of every round, no round left a folder of an interrupted move or made a recovered copy, and each ended with the comparison `equal`.
+- State after the first kill: before the copy 3, during the copy 7, after the rename without a receipt 8, with a receipt but without a marker 13, complete 29. An earlier run of 8 rounds with kills at any moment of the launch had the same result.
+- CLI (`simctl`), because Xcode MCP cannot kill a process at a chosen moment.
+
+### Review of Stage A
+Approved by a fresh reviewer, no Critical or Important finding. Three small ones, all fixed:
+1. Delete Data removed the old store last. A process that ended before that left it without the intent. It is now the first removal after the save.
+2. A shell that appears while the app is already in the background had no background task, because no change of the phase comes.
+3. The UI test of Delete Data cleared another backup folder than the one its launch had written, so it did not check the backup.
+
+**Accepted limit:** a process that ends between the save of Delete Data and the next statement still leaves the old store without the intent. Writing the intent before the save would be worse: a save that fails would then cost the old store.
+
+### Sources
+Xcode documentation, 2027-01-02: `beginBackgroundTask(withName:expirationHandler:)` and `endBackgroundTask(_:)` (UIKit, iOS 4), "Extending your app's background execution time" (begin early, one end for each begin), `ModelContext.autosaveEnabled` (SwiftData, iOS 17).
+
+### Verification of Task 6
+- iPhone 18 Pro simulator, 46 classes around the store, the launch and Delete Data, with `StoreMoveUITests`: 1054 runs, 1 failed. The cause was the first version of fix 2, which also refreshed the widget. Narrowed to the background task alone; after that the two shell classes and `DeleteAllDataUITests` passed, 40 runs, 0 failed.
+  The case list of the large run was compared with the sources: nothing is missing.
+- Each of the three fixes with unit tests (two for finding 2) failed before the change. Finding 3 is a correction of the test itself.
+- Line coverage of the 13 changed app files: 97.6 %. `FileProtection` is at 62 % in that run: the simulator does not report a class, so its copy cannot run there. A test for the failure to set a class came after it.
+- No compiler warnings in Debug with the tests and in Release (CLI: Xcode MCP has no Release build). The Release binary contains no launch argument or drink name of the new test hook.
+
+**Full suite:** recommended, because shared persistence code changed. Waiting for the owner's choice.

@@ -57,7 +57,11 @@ struct WidgetSummaryRefresh: ViewModifier {
                 }
             }
             // The store opens first, so the scene is often active before the shell appears.
-            .onAppear { if scenePhase == .active { becameActive() } }
+            .onAppear {
+                if scenePhase == .active { becameActive() }
+                // No change of the phase comes then. Only the time: the first work of the shell can save.
+                if scenePhase == .background { backgroundTask.didLeave() }
+            }
     }
 
     /// The saves of every context, so that none is missed. On the main queue, because a context can also save

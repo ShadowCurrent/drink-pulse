@@ -22,6 +22,7 @@ struct UITestStoreMove {
     private var group: URL { root.appending(path: "Group", directoryHint: .isDirectory) }
     var location: StoreLocation { StoreLocation(groupRoot: group, appSupport: appSupport) }
     var recoveryRoot: URL { appSupport.appending(path: "RecoveredStores", directoryHint: .isDirectory) }
+    var backupRoot: URL { appSupport.appending(path: "PreMigrationBackups", directoryHint: .isDirectory) }
 }
 
 #if DEBUG
@@ -52,8 +53,7 @@ extension UITestStoreMove {
         }
         var pipeline = StoreOpenPipeline.production(
             schema: schema, protectedData: protectedData, location: location, appSupport: appSupport,
-            backupRoot: appSupport.appending(path: "PreMigrationBackups", directoryHint: .isDirectory),
-            recoveryRoot: recoveryRoot
+            backupRoot: backupRoot, recoveryRoot: recoveryRoot
         )
         if mode == .busy { pipeline.placement.openLockTimeout = .milliseconds(500) }
         return try await pipeline.open()

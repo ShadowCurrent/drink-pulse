@@ -7,9 +7,8 @@ _Update this file at the end of every session._
 The owner decided after the trial: the SwiftData store moves to the App Group, so that configurable widgets can query the history, for example "beer on weekends". The simulator trial is not repeated.
 Results in `docs/DEVLOG.md` (2027-01-01, 19:49), decisions and open points in `open-questions.md`.
 
-1. **In progress: plan 0059, branch `plan-0059-store-in-app-group`, local only.** Tasks 1 to 4 are done and reviewed. Task 5 is built and approved, but its five small findings are not fixed.
-   **Next:** fix them (list in `docs/plans/0059-store-in-app-group/execution.md`, entry "Task 5"), a short second review, then Task 6. Ledger, rulings and reports: `.superpowers/sdd/plan/` (not in git). A fresh agent and a fresh reviewer
-   per task, one task at a time. The app now moves its store at launch: do not install this branch on the iPhone before the plan is finished. Push, the full suite and the one installation each need the owner's approval.
+1. **In progress: plan 0059, branch `plan-0059-store-in-app-group`, local only.** Stage A, the move (tasks 1 to 6), is done and reviewed. **Next:** the owner decides about the full suite, then Stage B, the widget, starts with Task 7 (the reader).
+   Log and rulings: `docs/plans/0059-store-in-app-group/execution.md`. The app now moves its store at launch: do not install this branch on the iPhone before the plan is finished. Push, the full suite and the one installation each need the owner's approval.
 2. No separate test app on the iPhone. The checks run on the real app, after the owner has made a new backup right before the installation.
 3. The move runs by itself at the first launch after the update, without an export, an import or any step of the user. The backup of the owner is only an emergency plan: the code has to be as safe as if there were none.
 

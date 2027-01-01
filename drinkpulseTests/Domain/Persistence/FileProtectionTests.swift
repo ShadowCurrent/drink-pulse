@@ -37,4 +37,13 @@ struct FileProtectionTests {
             #expect(try MoveFixture.files(in: folder) == ["default.store": Data("main".utf8)])
         }
     }
+
+    /// A class that cannot be set must not stop a launch.
+    @Test func test_setUntilFirstUnlock_ofAMissingFile_changesNothing() throws {
+        try StoreFailureFixture.withTemporaryDirectory { folder in
+            FileProtection.setUntilFirstUnlock(folder.appending(path: "default.store"))
+            let files = try MoveFixture.files(in: folder)
+            #expect(files.isEmpty)
+        }
+    }
 }

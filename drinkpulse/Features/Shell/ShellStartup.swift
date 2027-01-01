@@ -12,7 +12,10 @@ enum ShellStartup {
     /// is empty then, and the deleted fixture must not come back.
     private static var hasSeeded = false
 
-    static func run(context: ModelContext) {
+    /// The store can open after the app went to the background, and the task of the open is over then.
+    static func run(context: ModelContext, backgroundTasks: any BackgroundTaskProviding = SystemBackgroundTasks.shared) {
+        let task = BackgroundTask("Shell startup", provider: backgroundTasks)
+        defer { task.end() }
         seedIfUITest(context: context)
         let clock = ContinuousClock()
         let start = clock.now

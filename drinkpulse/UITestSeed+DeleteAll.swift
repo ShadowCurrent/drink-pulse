@@ -41,10 +41,13 @@ extension UITestSeed {
 
     /// The backup root of a UI test: a temporary folder, so Delete All Data never reaches the
     /// backups of the installed app. Nil outside of a UI test.
-    nonisolated static let backupRoot: URL? = isActive
-        ? FileManager.default.temporaryDirectory
+    static let backupRoot: URL? = {
+        guard isActive else { return nil }
+        // The backup that a launch over real files makes before its migration.
+        if let storeMove { return storeMove.backupRoot }
+        return FileManager.default.temporaryDirectory
             .appendingPathComponent("UITestPreMigrationBackups", isDirectory: true)
-        : nil
+    }()
 
     /// Called between the save and the removal of the folders. For `copies` and `both`, the first
     /// call puts a folder without write permission into the recovery root, which keeps its file and
@@ -71,7 +74,7 @@ extension UITestSeed {
 extension UITestSeed {
     nonisolated static let deleteAllFailure: UITestDeleteAllFailure? = nil
     nonisolated static let slowsDeleteAll = false
-    nonisolated static let backupRoot: URL? = nil
+    static let backupRoot: URL? = nil
     static func deleteAllDidSave() {}
 }
 #endif

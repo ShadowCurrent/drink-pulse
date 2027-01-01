@@ -8393,3 +8393,16 @@ Where the code does not follow yet, the rule says "until plan 0059" or "from pla
 **Full suite:** Not run and not recommended, because no code changed.
 
 **Open:** what only an iPhone can answer (ADR 0025, "To be confirmed on an iPhone before the release").
+
+## 2027-01-02 00:55 — Plan 0059: the move of the store is complete (Stage A)
+
+**What changed and why:** The five small findings of Task 5 are fixed, and Task 6 is done: the store files get their protection class at each open, opening and the last save run in background tasks, a return to the app during an open is no longer lost, and the move has UI tests over real files.
+Delete Data now removes the old store before every other copy, so that a process that ends early cannot leave it unnoticed.
+
+**Checks:** 90 kills during the move in 60 rounds, no lost or changed row. A fresh reviewer approved Stage A; the three small findings are fixed. Numbers, rulings and Apple sources are in `docs/plans/0059-store-in-app-group/execution.md`.
+
+**Rejected:** an explicit save when the app goes to the background (SwiftData saves by itself, and the background task leaves it 2 s); writing the intent of Delete Data before its save (a failed save would then cost the old store).
+
+**Full suite:** Recommended, not run. Waiting for the owner's choice.
+
+**Open:** Stage B (the widget, tasks 7 to 9). Protection classes, the end of a suspended app and iPhone backups can only be checked on the iPhone. Do not install this branch before the plan is finished.

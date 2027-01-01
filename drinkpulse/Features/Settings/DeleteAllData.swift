@@ -103,13 +103,14 @@ enum DeleteAllData {
         if scope == .everything { resetOnboarding() }
         didSave()
 
-        // Each step runs, also after another one failed.
+        // Each step runs, also after another one failed. The old store is first: its removal begins by writing
+        // down what the user wants, and until then a process that ends would leave it, or offer it as a copy.
         let removed = [
+            removeOldStore(),
             RecoveredScratch.sweep(tempRoot: tempRoot),
             BackupExport.removeTemporaryFiles(in: tempRoot),
             StoreBootstrap.clearRecoveredStores(root: recoveryRoot),
             StoreBootstrap.clearPreMigrationBackups(root: backupRoot),
-            removeOldStore(),
         ]
         let copiesRemain = removed.contains(false)
         logger.notice("Delete all done: \(events.count) events, health incomplete: \(healthIncomplete), copies remain: \(copiesRemain)")

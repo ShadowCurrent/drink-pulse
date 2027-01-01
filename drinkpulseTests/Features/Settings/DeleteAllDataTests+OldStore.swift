@@ -74,6 +74,24 @@ extension DeleteAllDataTests {
         #expect(removals == 1)
     }
 
+    /// The removal writes down what the user wants. A process that ends before that leaves the whole history
+    /// at the old place, so no other step comes first.
+    @Test func run_removesTheOldStore_beforeEveryOtherCopy() async throws {
+        var fx = try makeFixture()
+        defer { fx.folders.remove() }
+        let (folders, before) = (fx.folders, fx.folders.temporaryNames)
+        var isUntouched: Bool?
+        fx.removeOldStore = {
+            isUntouched = folders.exists(folders.recovery) && folders.exists(folders.backup)
+                && folders.temporaryNames.sorted() == before.sorted()
+            return true
+        }
+
+        #expect(await fx.run() == Self.complete)
+        #expect(!before.isEmpty)
+        #expect(isUntouched == true)
+    }
+
     // MARK: - Whole launches
 
     /// The delete as Settings runs it, on the store that this launch has open.

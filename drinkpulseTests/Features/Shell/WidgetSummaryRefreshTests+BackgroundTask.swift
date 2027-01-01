@@ -18,4 +18,14 @@ extension WidgetSummaryRefreshTests {
         #expect(backgroundTasks.running == 0)
         #expect(backgroundTasks.events.count == 2)
     }
+
+    /// The store opened while the app was already in the background, so no change of the phase comes.
+    @Test func windowThatAppearsInTheBackground_hasABackgroundTask() async throws {
+        defer { closeWindows() }
+        let phase = try await showWindow(.background, makeService(file: file))
+        #expect(backgroundTasks.events == [.begin("Save and refresh")])
+        try await set(phase, .active)
+        #expect(backgroundTasks.running == 0)
+        #expect(backgroundTasks.wrongEnds == 0)
+    }
 }
