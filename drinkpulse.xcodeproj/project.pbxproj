@@ -67,13 +67,6 @@
 			);
 			target = 4FE489C730E7992F001948ED /* DrinkPulseWidgetsExtension */;
 		};
-		B87EB10D5DC04EBE9790B3F2 /* Exceptions for "drinkpulse" folder in "drinkpulse" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-			);
-			target = 4FD1C6FC2FB844AE003FD1F6 /* drinkpulse */;
-		};
 		4FE489E030E79931001948ED /* Exceptions for "drinkpulse" folder in "DrinkPulseWidgetsExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -83,14 +76,25 @@
 				DesignSystem/DPPercent.swift,
 				"DesignSystem/RiskLevel+Status.swift",
 				"DesignSystem/RiskLevel+Tone.swift",
+				Domain/Persistence/Shared/StoreLocation.swift,
+				Domain/Persistence/Shared/StoreLock.swift,
+				Domain/Persistence/Shared/StoreReadyMarker.swift,
+				Domain/Persistence/Shared/StoreSchemaName.swift,
 				Domain/RiskLevel.swift,
 				Domain/Widget/WidgetLink.swift,
-				"Domain/Widget/WidgetSummary+Sample.swift",
 				Domain/Widget/WidgetSummary.swift,
+				"Domain/Widget/WidgetSummary+Sample.swift",
 				Domain/Widget/WidgetSummaryFile.swift,
 				Localizable.xcstrings,
 			);
 			target = 4FE489C730E7992F001948ED /* DrinkPulseWidgetsExtension */;
+		};
+		B87EB10D5DC04EBE9790B3F2 /* Exceptions for "drinkpulse" folder in "drinkpulse" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 4FD1C6FC2FB844AE003FD1F6 /* drinkpulse */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
