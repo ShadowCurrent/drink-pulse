@@ -30,14 +30,11 @@ struct WidgetSummaryRefresh: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            // Of every context, so that no save is missed. On the main queue, because a context can also
-            // save on another thread.
-            .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave).receive(on: DispatchQueue.main)) { _ in
-                schedule()
-            }
-            // Also when the app becomes active.
+            .onReceive(Self.saves) { schedule(isInBackground: scenePhase == .background) }
+            // Also when the app becomes active. In the background with the delay: nothing was deleted, and
+            // the next activation refreshes and reloads anyway.
             .onCurrentDateChange { _, _ in schedule() }
-            .onChange(of: onboardingDone) { schedule() }
+            .onChange(of: onboardingDone) { schedule(isInBackground: scenePhase == .background) }
             .onChange(of: scenePhase) {
                 switch scenePhase {
                 case .active:
@@ -54,14 +51,28 @@ struct WidgetSummaryRefresh: ViewModifier {
             .onAppear { if scenePhase == .active { becameActive() } }
     }
 
+    /// The saves of every context, so that none is missed. On the main queue, because a context can also save
+    /// on another thread.
+    ///
+    /// Only the signal, never the notification: it holds the context, and the queue and SwiftUI would keep
+    /// that. A store that is opened for a moment, as for a recovered copy, would then stay open while its
+    /// files are moved or deleted.
+    ///
+    /// `nonisolated`, because `map` runs on the thread of the save. A closure of the main actor would trap there.
+    nonisolated private static var saves: some Publisher<Void, Never> {
+        NotificationCenter.default.publisher(for: ModelContext.didSave)
+            .map { _ in () }
+            .receive(on: DispatchQueue.main)
+    }
+
     private func becameActive() {
         service.reloadWithNextRefresh()
         schedule()
     }
 
-    private func schedule() {
+    private func schedule(isInBackground: Bool = false) {
         service.scheduleRefresh(context: modelContext, onboardingDone: { isOnboardingDone }, dates: dateSource,
-                                isInBackground: scenePhase == .background)
+                                isInBackground: isInBackground)
     }
 
     private var isOnboardingDone: Bool { defaults.bool(forKey: AppStorageKeys.onboardingDone) }
