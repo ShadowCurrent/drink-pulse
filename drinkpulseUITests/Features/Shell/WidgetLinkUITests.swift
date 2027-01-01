@@ -1,6 +1,6 @@
 import XCTest
 
-/// The Add Drink link of the widget. `XCUIApplication.open(_:)` always starts the app again, so it covers the
+/// The Add Drink link of the widget, and the tap on the reminder, which follows the same rule. `XCUIApplication.open(_:)` always starts the app again, so it covers the
 /// cold start. For a running app the hook `-dp_uitest_warm_link` hands the URL to the same handler.
 ///
 /// XCTest, not Swift Testing: FB25692723 (see "UI tests" in AGENTS.md).
@@ -82,17 +82,23 @@ final class WidgetLinkUITests: XCTestCase {
 
     func test_link_withAChangedTemplateForm_isIgnored() throws {
         launchDrinkListWithWarmLink()
-        openNewTemplate()
-        let strength = app.pickerWheels.element(boundBy: 1)
-        strength.adjust(toPickerWheelValue: "6.5%")
+        assertAChangedTemplateFormStays()
+    }
+
+    func test_reminderTap_withAChangedTemplateForm_isIgnored() throws {
+        app = .dpDrinkList(warmReminderTap)
+        assertAChangedTemplateFormStays()
+    }
+
+    /// Without this one, the test above could pass with a tap that never arrives.
+    func test_reminderTap_withoutAForm_opensAddDrink() throws {
+        makeApp(["-dp_onboarding_done", "YES"] + warmReminderTap)
+        app.launch()
+        XCTAssertTrue(today.waitForExistence(timeout: 10), "Today should be shown")
 
         leaveAndReturn()
 
-        XCTAssertFalse(templateBar.waitForNonExistence(timeout: 3), "The link must not replace the form")
-        XCTAssertEqual(strength.value as? String, "6.5%", "The changed strength should stay")
-        app.buttons["templateForm.cancel"].firstMatch.tapWhenHittable()
-        app.discardChangesButton.tapWhenHittable()
-        assertNothingOpens(over: app.buttons["drinkList.add"])
+        XCTAssertTrue(addDrinkBar.waitForExistence(timeout: 10), "The reminder should open Add Drink")
     }
 
     /// Nothing is changed here. The History bar belongs to UIKit, so its rows get the environment of the
@@ -146,6 +152,21 @@ final class WidgetLinkUITests: XCTestCase {
     // MARK: - Helpers
 
     private var templateBar: XCUIElement { app.navigationBars["New Template"] }
+    private let warmReminderTap = ["-dp_uitest_warm_reminder_tap", "YES"]
+
+    private func assertAChangedTemplateFormStays() {
+        openNewTemplate()
+        let strength = app.pickerWheels.element(boundBy: 1)
+        strength.adjust(toPickerWheelValue: "6.5%")
+
+        leaveAndReturn()
+
+        XCTAssertFalse(templateBar.waitForNonExistence(timeout: 3), "Add Drink must not replace the form")
+        XCTAssertEqual(strength.value as? String, "6.5%", "The changed strength should stay")
+        app.buttons["templateForm.cancel"].firstMatch.tapWhenHittable()
+        app.discardChangesButton.tapWhenHittable()
+        assertNothingOpens(over: app.buttons["drinkList.add"])
+    }
 
     /// `element` takes taps again, so the form is gone; Add Drink then has time to appear.
     private func assertNothingOpens(over element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {

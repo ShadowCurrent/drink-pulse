@@ -12,6 +12,7 @@ struct RootShellView: View {
     @State private var showAddDrink = false
     @State private var logPulse: LogPulse?
     @State private var warmTapArmed = UITestSeed.armWarmWeeklySummaryTap
+    @State private var warmReminderTapArmed = UITestSeed.armWarmReminderTap
     @State private var warmLink = UITestSeed.warmLink
     @State private var hasEnteredBackground = false
     /// Recovered copies, above every screen that shows them. Read after the first frame.
@@ -92,6 +93,7 @@ struct RootShellView: View {
                 if hasEnteredBackground { UITestSeed.switchZoneIfRequested() }
                 deliverWarmLinkIfNeeded()
                 deliverArmedWarmTapIfNeeded()
+                deliverArmedReminderTapIfNeeded()
                 Task { await reminderService.scheduleIfEnabled() }
                 Task { await weeklySummaryService.scheduleIfEnabled(context: modelContext) }
             }
@@ -251,6 +253,14 @@ struct RootShellView: View {
         warmTapArmed = false
         let center = UITestNotificationCenter()
         Task { await center.deliverTap(identifier: WeeklySummaryService.weeklySummaryIdentifier) }
+    }
+
+    /// UI-test only: the same for one tap on the daily reminder.
+    private func deliverArmedReminderTapIfNeeded() {
+        guard warmReminderTapArmed, hasEnteredBackground else { return }
+        warmReminderTapArmed = false
+        let center = UITestNotificationCenter()
+        Task { await center.deliverTap(identifier: ReminderService.reminderIdentifier) }
     }
 
     /// UI-test only: the widget's link, as the system would deliver it to the running app.
