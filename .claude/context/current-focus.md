@@ -2,6 +2,11 @@
 
 _Update this file at the end of every session._
 
+## Plan 0058 ready for approval: Home Screen widgets (2027-01-01)
+
+Design approved, `plan.md` written in `docs/plans/0058-home-screen-widgets/`; the owner still has to approve the plan. Then it runs in a new session with
+`superpowers:subagent-driven-development`, as its section "How to run this plan" says. The prototype with sample data is on `widgets-prototype`. Local commits, not pushed.
+
 ## Plan 0057 completed: drink list and drink templates (2026-12-31)
 
 The user hides types on Add Drink and saves own drinks as templates: in Settings > Drink List, in Add Drink, from a History row and from Edit Drink. The final review is done and its

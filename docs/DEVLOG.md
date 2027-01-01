@@ -8215,3 +8215,15 @@ existing `pendingAddDrink` flag.
 **Verification:** Builds without warnings. iPhone 18 Pro simulator, iOS 27.3: the three sizes on the Home Screen, the large one also in Dark; the small + link opens Add Drink, and waits under onboarding. No tests were written or run (owner's request).
 
 **Open:** The owner's opinion on the look. Tinted and clear Home Screens were not checked.
+
+## 2027-01-01 10:36 — Plan 0058 written: Home Screen widgets
+
+**What changed and why:** The owner approved the look of the prototype. `design.md` holds the approved design, `plan.md` the seven tasks. No code changed.
+
+**Decisions:** Owner: the summary file stays (no shared store), it covers 30 days without a "last opened" note, and the plan runs in a new session with the Superpowers workflow of plan 0057. In the plan: one listener for
+`ModelContext.didSave` instead of a call at every write; the link scheme stays unregistered; the Data Protection entitlement goes to the extension only. Rejected: 7 days, and a note after 3 days without opening the app.
+
+**Sources:** Apple documentation in Xcode, 2027-01-01: `ModelContext.didSave`, `autosaveEnabled`, `ModelConfiguration.GroupContainer.none`, WidgetKit "Hide sensitive content" and "Linking to specific app scenes from your widget or Live Activity",
+`XCUIApplication.open(_:)`.
+
+**Open:** The owner's approval of `plan.md`. Whether `open(_:)` delivers an unregistered scheme is checked in Task 6, which has a fallback.
