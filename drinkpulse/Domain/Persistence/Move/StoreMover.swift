@@ -192,5 +192,5 @@ nonisolated struct StoreMover {
         guard flush == 0 else { throw posixError(flushCode) }
     }
 
-    private static func posixError(_ code: Int32) -> POSIXError { POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO) }
+    static func posixError(_ code: Int32) -> POSIXError { POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO) }
 }
