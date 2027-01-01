@@ -52,6 +52,14 @@ extension LaunchFixture {
         followUp.afterOpen(isNew: isNew, isUnusedCopy: isUnusedCopy)
     }
 
+    /// What Delete Data removes of the move while the app has the store at `live` open.
+    func removal(live: URL?, ops: StoreFileOps? = nil, hasAppGroup: Bool = true) -> OldStoreRemoval {
+        OldStoreRemoval(
+            location: hasAppGroup ? location : nil, liveStoreURL: live, ops: ops ?? self.ops, now: now,
+            write: write, flush: flush
+        )
+    }
+
     /// Confirmed, with one more launch, and three days old: the next launch removes the old store.
     func makeDue() throws {
         try makeMovedStore()

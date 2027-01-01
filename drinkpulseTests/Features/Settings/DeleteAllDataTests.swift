@@ -52,6 +52,7 @@ struct DeleteAllDataTests {
         let folders: Folders
         let flag = Flag()
         let saved = Flag()
+        var removeOldStore: () -> Bool = { true }
 
         /// The delete with the folders of this fixture.
         @discardableResult
@@ -61,6 +62,7 @@ struct DeleteAllDataTests {
             await DeleteAllData.run(
                 scope, in: context, healthService: withHealth ? service : nil,
                 recoveryRoot: folders.recovery, backupRoot: folders.backup, tempRoot: folders.temp,
+                removeOldStore: removeOldStore,
                 suspendRecovery: {},
                 resetOnboarding: { flag.set(folders) },
                 didSave: { saved.set(folders) },
@@ -223,7 +225,7 @@ struct DeleteAllDataTests {
         let outcome = await DeleteAllData.run(
             .everything, in: context, healthService: HealthService(store: FakeHealthStore()),
             recoveryRoot: folders.recovery, backupRoot: folders.backup, tempRoot: folders.temp,
-            suspendRecovery: {}, resetOnboarding: { flags += 1 }
+            removeOldStore: { true }, suspendRecovery: {}, resetOnboarding: { flags += 1 }
         )
 
         #expect(outcome == Self.complete)

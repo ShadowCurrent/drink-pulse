@@ -232,7 +232,7 @@ final class WidgetSummaryServiceTests {
     private func deleteData(_ scope: DeleteAllData.Scope, _ service: WidgetSummaryService) async -> DeleteAllData.Outcome {
         await DeleteAllData.run(
             scope, in: context, healthService: nil, recoveryRoot: folder.appending(path: "recovered"),
-            backupRoot: folder.appending(path: "backups"), tempRoot: folder,
+            backupRoot: folder.appending(path: "backups"), tempRoot: folder, removeOldStore: { true },
             suspendRecovery: {},
             resetOnboarding: {
                 self.onboardingDone = false

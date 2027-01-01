@@ -80,7 +80,7 @@ struct DeleteAllDataSection: View {
         isDeleting = true
         self.scope = scope
         Task {
-            // A UI test always gets temporary folders, so it never reaches those of the app.
+            // A UI test always gets temporary folders and no old store, so it never reaches those of the app.
             let outcome = await DeleteAllData.run(
                 scope,
                 in: modelContext,
@@ -88,6 +88,9 @@ struct DeleteAllDataSection: View {
                 recoveryRoot: UITestSeed.isActive ? UITestSeed.recoveryRoot : StoreBootstrap.defaultRecoveryRoot(),
                 backupRoot: UITestSeed.isActive ? UITestSeed.backupRoot : PreMigrationBackup.defaultRoot(),
                 tempRoot: .temporaryDirectory,
+                removeOldStore: {
+                    UITestSeed.isActive || OldStoreRemoval.production(container: modelContext.container).run()
+                },
                 suspendRecovery: { await recoveredData?.suspend() },
                 resetOnboarding: { UserDefaults.standard.set(false, forKey: AppStorageKeys.onboardingDone) },
                 didSave: { UITestSeed.deleteAllDidSave() },

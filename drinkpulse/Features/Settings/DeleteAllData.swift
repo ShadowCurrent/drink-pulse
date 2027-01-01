@@ -24,11 +24,12 @@ import OSLog
 ///    folders, so that a process that ends in between starts with onboarding and not with an app
 ///    without a profile.
 /// 6. Remove the temporary recovery folders, backup files that an older build left next to them, the
-///    recovered copies and the migration backups. What cannot be removed is reported; running the
-///    delete again removes the rest.
+///    recovered copies, the migration backups, and what the move into the App Group left behind: the old
+///    store and the folders of interrupted moves (`OldStoreRemoval`, ADR-0025). What cannot be removed is
+///    reported; running the delete again removes the rest.
 ///
-/// The live store and its state file stay. The state file holds no drinks, and the next launch needs
-/// it to recognize the store.
+/// The live store and its state file stay, also when the live store is still at the old place. The state
+/// file holds no drinks, and the next launch needs it to recognize the store.
 @MainActor
 enum DeleteAllData {
     enum Scope: CaseIterable, Sendable {
@@ -41,7 +42,8 @@ enum DeleteAllData {
     enum Outcome: Equatable {
         /// App data is gone. `healthRemovalIncomplete` asks the view to warn that some Health
         /// samples could not be removed (owner decision 2026-12-05: Health never blocks the delete).
-        /// `copiesRemain`: some recovered copies, backups or temporary copies are still on disk.
+        /// `copiesRemain`: some recovered copies, backups or temporary copies, or the old store, are still
+        /// on disk.
         case deleted(healthRemovalIncomplete: Bool, copiesRemain: Bool)
         /// Nothing was deleted (or it was rolled back). The copies and the flag are untouched.
         case storeFailed
@@ -49,8 +51,8 @@ enum DeleteAllData {
 
     private static let logger = Logger(subsystem: "com.drinkpulse.app", category: "DeleteAllData")
 
-    /// The folders have no default values, so a test cannot reach those of the app by accident. The
-    /// caller resumes what `suspendRecovery` stopped. `didSave` runs for both scopes, after
+    /// The folders and `removeOldStore` have no default values, so a test cannot reach those of the app by
+    /// accident. `removeOldStore` returns whether nothing is left. The caller resumes what `suspendRecovery` stopped. `didSave` runs for both scopes, after
     /// `resetOnboarding` and before the folders are removed.
     static func run(
         _ scope: Scope,
@@ -59,6 +61,7 @@ enum DeleteAllData {
         recoveryRoot: URL?,
         backupRoot: URL?,
         tempRoot: URL,
+        removeOldStore: () -> Bool,
         suspendRecovery: () async -> Void,
         resetOnboarding: () -> Void,
         didSave: () -> Void = {},
@@ -105,6 +108,7 @@ enum DeleteAllData {
             BackupExport.removeTemporaryFiles(in: tempRoot),
             StoreBootstrap.clearRecoveredStores(root: recoveryRoot),
             StoreBootstrap.clearPreMigrationBackups(root: backupRoot),
+            removeOldStore(),
         ]
         let copiesRemain = removed.contains(false)
         logger.notice("Delete all done: \(events.count) events, health incomplete: \(healthIncomplete), copies remain: \(copiesRemain)")

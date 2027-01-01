@@ -23,7 +23,8 @@ extension LaunchFixture {
     /// are closed when this returns.
     func launch(
         plan: any SchemaMigrationPlan.Type = MigrationPlan.self, build: BuildIdentity = LaunchFixture.build,
-        hasAppGroup: Bool = true, gate: RollbackGate = RollbackGate(), onOpened: (ModelContainer) throws -> Void = { _ in }
+        hasAppGroup: Bool = true, gate: RollbackGate = RollbackGate(),
+        onOpened: (ModelContainer) async throws -> Void = { _ in }
     ) async throws -> Launch {
         var launch = Launch()
         do {
@@ -35,7 +36,7 @@ extension LaunchFixture {
                 }
             ).open()
             launch.storeURL = container.configurations.first?.url
-            try onOpened(container)
+            try await onOpened(container)
             launch.records = try .take(from: container.mainContext)
         } catch let error as StartupError {
             launch.error = error

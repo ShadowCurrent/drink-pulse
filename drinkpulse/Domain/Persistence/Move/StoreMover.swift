@@ -95,13 +95,19 @@ nonisolated struct StoreMover {
         }
     }
 
-    /// True when an interrupted move left a folder with the main file in it, or when nobody can tell. Without
-    /// the source and the target that file could be the last copy.
+    /// True when an interrupted move left a folder, or when nobody can tell.
+    func hasLeftover() -> Bool { hasLeftover { _ in true } }
+
+    /// The same for a folder with the main file in it. Without the source and the target that file could be
+    /// the last copy.
     func hasLeftoverWithStore() -> Bool {
+        hasLeftover { ops.exists($0.appending(path: source.lastPathComponent)) }
+    }
+
+    private func hasLeftover(where matches: (URL) -> Bool) -> Bool {
         do {
             return try ops.listDirectory(parent).contains { name in
-                name.hasPrefix(incomingPrefix)
-                    && ops.exists(parent.appending(path: name).appending(path: source.lastPathComponent))
+                name.hasPrefix(incomingPrefix) && matches(parent.appending(path: name))
             }
         } catch {
             log.error("Store move: leftovers not listed: \(Self.type(of: error), privacy: .public)")

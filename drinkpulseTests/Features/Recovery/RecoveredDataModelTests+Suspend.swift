@@ -54,7 +54,8 @@ extension RecoveredDataModelTests {
 
             let outcome = await DeleteAllData.run(
                 .everything, in: harness.context, healthService: nil, recoveryRoot: harness.fixture.root, backupRoot: nil,
-                tempRoot: harness.fixture.scratchRoot, suspendRecovery: harness.model.suspend, resetOnboarding: {},
+                tempRoot: harness.fixture.scratchRoot, removeOldStore: { true },
+                suspendRecovery: harness.model.suspend, resetOnboarding: {},
                 save: { _ in throw Harness.SaveFailure() }
             )
             #expect(outcome == .storeFailed)

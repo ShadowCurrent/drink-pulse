@@ -257,7 +257,7 @@ final class WidgetSummaryRefreshTests {
         var reloadsBefore = 0
         let outcome = await DeleteAllData.run(
             scope, in: context, healthService: nil, recoveryRoot: folder.appending(path: "recovered"),
-            backupRoot: folder.appending(path: "backups"), tempRoot: folder,
+            backupRoot: folder.appending(path: "backups"), tempRoot: folder, removeOldStore: { true },
             suspendRecovery: {
                 phase.value = .background
                 // `try?`: only a cancelled test ends the wait early.

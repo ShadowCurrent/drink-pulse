@@ -114,7 +114,8 @@ extension DeleteAllDataTests {
         await DeleteAllData.run(
             .everything, in: harness.context, healthService: healthService, recoveryRoot: harness.fixture.root,
             backupRoot: harness.fixture.root.deletingLastPathComponent().appendingPathComponent("PreMigrationBackups"),
-            tempRoot: harness.fixture.scratchRoot, suspendRecovery: harness.model.suspend, resetOnboarding: {}
+            tempRoot: harness.fixture.scratchRoot, removeOldStore: { true },
+            suspendRecovery: harness.model.suspend, resetOnboarding: {}
         )
     }
 
