@@ -1,7 +1,8 @@
 # 0024 — Widget summary file in an App Group
 
-**Status**: Accepted  
-**Date**: 2027-01-01
+**Status**: Superseded by [ADR-0025](0025-store-in-the-app-group.md)  
+**Date**: 2027-01-01  
+**Superseded**: 2027-01-01
 
 ## Context
 

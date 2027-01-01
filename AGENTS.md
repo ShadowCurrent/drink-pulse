@@ -166,11 +166,16 @@ Privacy is the product promise, and consumption, notes, body metrics and goals a
 
 - Everything stays on the device. The only permitted network traffic is SwiftData's CloudKit sync. No
   analytics, crash reporters or attribution SDKs.
-- Do not weaken file protection or write app data outside the app container. The one exception is the
-  widget's summary file in the App Group (ADR-0024): amounts, limits and day counts only. Export files
-  hold the full history: never upload or cache them automatically.
-- Keep `groupContainer: .none` in the production `ModelConfiguration`, and in every new on-disk one without
-  an explicit URL. Why: the app has an App Group, and SwiftData's default would open an empty store there.
+- Do not weaken file protection. App data stays in the app container and in the App Group, which only the
+  app and its widget can read (ADR-0025). The widget only reads, fetches only the fields it needs, logs no
+  contents and shows none on a locked iPhone. Export files hold the full history: never upload or cache
+  them automatically.
+- Every on-disk `ModelConfiguration` gets an explicit URL; until plan 0059 has moved the store, the
+  production one keeps `groupContainer: .none`. Why: SwiftData's default picks a place by entitlement and
+  would open an empty store.
+- From plan 0059 on, code that moves, replaces or migrates store files holds the exclusive `StoreLock`.
+  Only the app migrates; the extension opens with `allowsSave: false`, without a `MigrationPlan`, and only
+  after the ready marker. Why: a restore while the widget read left no store at the live path.
 - Log with `os.Logger`, subsystem `com.drinkpulse.app`, one `category` per area; no `print` in
   production code. Log identifiers, counts, enum cases and error categories, never drink contents,
   notes, body metrics, prices, personal timestamps or whole models. Never mark user data `.public`.
@@ -189,6 +194,8 @@ type or a relationship).
   with "Cannot use staged migration with an unknown model version" and fall into store recovery. It has
   already cost real data. Only exception: the owner writes that the current migration should be amended,
   because no device has installed it.
+- **A new schema also changes `StoreSchemaName.current`** (from plan 0059 on). Why: the widget opens only a
+  store of its own schema.
 - **Plan the migration before shipping.** Wiping the store is acceptable in development only, must be
   called out, and is never the App Store strategy.
 - **Stay ready for CloudKit and HealthKit, even while sync is off.** Why: an incompatible model is a

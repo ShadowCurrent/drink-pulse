@@ -8377,3 +8377,19 @@ is an assumption; no number was found in the Apple documentation.
 **Full suite:** Not run and not recommended, because no code changed.
 
 **Open:** the questions in plan 0059, and everything that only an iPhone can answer (`.claude/context/open-questions.md`).
+
+## 2027-01-01 20:37 — Plan 0059 and ADR 0025 approved
+
+**What changed and why:** Only docs. The owner approved the plan and the ADR; the work starts in a new session. ADR 0025 is accepted and replaces ADR 0024. AGENTS.md has the new rules for privacy, the store location, the lock and the schema name.
+Where the code does not follow yet, the rule says "until plan 0059" or "from plan 0059 on".
+
+**Decisions of the owner:** the old store is removed 3 days after the confirmation and 2 later launches (30 days were proposed); one installation with the move and the widget (two were proposed); the widget shows the number of drinks and days;
+`beginBackgroundTask` behind a protocol; disk bounds of 5.5 x and 4 x while the old store exists; a blocking screen when a moved store is missing; a fresh agent and reviewer per task.
+
+**Consequence:** with one installation a problem has two possible causes. The checklist therefore adds the new widget to the Home Screen only after the checks of the move, and puts most of these on the first day, while the old store exists.
+
+**Sources:** in ADR 0025 and plan 0059.
+
+**Full suite:** Not run and not recommended, because no code changed.
+
+**Open:** what only an iPhone can answer (ADR 0025, "To be confirmed on an iPhone before the release").

@@ -1,8 +1,8 @@
 # 0025 — The store lives in the App Group
 
-**Status**: Proposed (draft of 2027-01-01, waits for the owner)  
+**Status**: Accepted  
 **Date**: 2027-01-01  
-**Supersedes**: [ADR-0024](0024-widget-summary-file-in-an-app-group.md), once accepted. Amends [ADR-0017](0017-store-recovery-safety-net.md), decisions 1, 3 and 6.
+**Supersedes**: [ADR-0024](0024-widget-summary-file-in-an-app-group.md). Amends [ADR-0017](0017-store-recovery-safety-net.md), decisions 1, 3 and 6.
 
 ## Context
 

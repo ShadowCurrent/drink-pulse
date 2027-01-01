@@ -6,7 +6,7 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ## Store in the App Group, free widgets and App Intents (2027-01-01)
 
-Order of work: `current-focus.md`. Nothing here is implemented.
+Order of work: `current-focus.md`. Nothing here is implemented. ADR 0025 (accepted) and plan 0059 settle the conditions below.
 
 **Decided by the owner (2027-01-01, after the trial):**
 - The store moves to the App Group. The simulator trial is not repeated.
@@ -18,7 +18,7 @@ Order of work: `current-focus.md`. Nothing here is implemented.
 **Answered by the trial on the simulator (2027-01-01, numbers in `docs/DEVLOG.md`):** the widget reads reliably while the app writes, needs little memory and time when it filters in the query and reads in
 batches, does not migrate with `allowsSave: false`, and the move keeps every drink also when it is interrupted. Backup, migration and restore need a lock between the processes.
 
-**Conditions for the move; ADR 0025 (draft) has to settle them:**
+**Conditions for the move; settled in ADR 0025:**
 1. The widget opens the store with `allowsSave: false` and without a `MigrationPlan`. Never `true`: SwiftData then migrates the store by itself, without a plan and without the backup of the app.
 2. The app publishes a marker "ready, schema N"; without a match the widget does not open the store. Apple does not document that `allowsSave: false` prevents a migration, so the marker is the real guard.
 3. Move, migration, backup, restore and rollback take an exclusive lock between processes (`flock` worked), and the widget takes a shared one for each short read. To settle: what the app does when it does not get the
@@ -42,7 +42,7 @@ batches, does not migrate with `allowsSave: false`, and the move keeps every dri
 
 **The owner decides:**
 1. ~~Move the store or not?~~ Decided on 2027-01-01, see above.
-2. Which 2 or 3 widgets come first, and what can be chosen in them?
+2. ~~Which widget comes first?~~ "Drinks by Day", plan 0059. Which ones follow is open.
 3. Which drink data may Siri get, and must the iPhone be unlocked? Suggested: `requiresLocalDeviceAuthentication`. The system default allows an intent on a locked iPhone.
 
 ## Drink list and drink templates (plan 0057, 2026-12-31)

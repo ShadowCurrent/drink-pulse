@@ -5,6 +5,7 @@
 **Status**: draft
 **Size**: large
 **Created**: 2027-01-01
+**Approved**: 2027-01-01 by the owner; the work starts in a new session
 
 **Goal:** The SwiftData store moves by itself and without loss into the App Group, and one configurable widget reads it.
 
@@ -13,7 +14,7 @@ which schema is ready. The existing `StoreOpenCoordinator` stays and works at th
 
 **Tech Stack:** Swift 6, SwiftData, WidgetKit, App Intents (widget configuration only), Swift Testing (unit), XCTest (UI). iOS 27.0, Xcode 27.3.
 
-**Spec:** [ADR-0025](../../decisions/0025-store-in-the-app-group.md) (draft). It holds the rules and reasons; this plan does not repeat them.
+**Spec:** [ADR-0025](../../decisions/0025-store-in-the-app-group.md), accepted 2027-01-01. It holds the rules and reasons; this plan does not repeat them.
 
 ## Context
 
@@ -33,7 +34,7 @@ Decision and evidence: `docs/DEVLOG.md`, 2027-01-01, 19:49 and 20:02. The store 
 
 ## Global Constraints
 
-- `AGENTS.md` wins over this plan. It changes in Task 1, with the acceptance of ADR 0025, not earlier. Read a source file in full before changing it.
+- `AGENTS.md` wins over this plan. It has the rules of ADR 0025 since 2027-01-01; Task 9 removes the words "until plan 0059" and "from plan 0059 on". Read a source file in full before changing it.
 - App Group `group.com.haniewicz.drinkpulse`. Names: `Store/default.store`, `Store.incoming-<id>`, `store.lock`, `store-ready.json` in the group; `store-move.json` in Application Support.
 - No change to the calculation module. Task 8 adds a count beside it; the owner checks that count by hand.
 - Apple documentation through Xcode MCP before using or changing an Apple API. Builds and tests through Xcode MCP on the iPhone 18 Pro simulator.
@@ -103,7 +104,7 @@ Tests mirror these paths.
 
   The wait polls with `LOCK_NB` every 50 ms, off the main thread. `deinit` releases. Only the app creates the file.
 
-- [ ] Branch `plan-0059-store-in-app-group` from `gsd/v1.5-reliability-hardening`. Status in-progress, `Frozen:`, `execution.md`, `INDEX.md`. ADR 0025 to Accepted, ADR 0024 to Superseded (status lines only), and the AGENTS.md text below. Commit.
+- [ ] Branch `plan-0059-store-in-app-group` from `gsd/v1.5-reliability-hardening`. Status in-progress, `Frozen:`, `execution.md`, `INDEX.md`. Commit. (ADR 0025 and AGENTS.md were already changed on 2027-01-01.)
 - [ ] Failing tests `StoreLocationTests`, `StoreReadyMarkerTests` (also: `StoreSchemaName.current` equals the name of `MigrationPlan.schemas.last`), `StoreLockTests`: two shared locks at once; exclusive excludes shared and the other way round; `.busy` after the timeout and not before; release by `release()` and by `deinit`; `.missing` when
       `creating` is false and there is no file. `flock` works per open file, so two locks in one process are a real test; the trial covered killed processes.
 - [ ] Implement, run, commit.
@@ -258,14 +259,6 @@ after it from the widget.
 can use it; (4) only if both are damaged, import the backup of the owner. Never install an older build as a repair.
 
 A6 makes an unencrypted copy of the history on the Mac; delete that backup afterwards. It shows that the store is in the backup, not that it comes back. A real restore needs a second or an erased iPhone; it is a check before the App Store release.
-
-## AGENTS.md, with the acceptance of ADR 0025
-
-- *Privacy and logging*, second bullet: "Do not weaken file protection. App data stays in the app container and in the App Group, which only the app and its widget can read (ADR-0025). The widget only reads, fetches only the fields it needs, logs no contents
-  and shows none on a locked iPhone. Export files hold the full history: never upload or cache them automatically."
-- Third bullet: "Every on-disk `ModelConfiguration` gets an explicit URL. Why: SwiftData's default picks a place by entitlement and would open an empty store. Code that moves, replaces or migrates store files holds the exclusive `StoreLock`. Only the app
-  migrates; the extension opens with `allowsSave: false`, without a `MigrationPlan`, and only after the ready marker."
-- *SwiftData schema changes*: "A new schema also changes `StoreSchemaName.current`."
 
 ## Decisions of the owner (2027-01-01)
 
