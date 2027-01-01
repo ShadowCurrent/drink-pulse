@@ -95,6 +95,20 @@ nonisolated struct StoreMover {
         }
     }
 
+    /// True when an interrupted move left a folder with the main file in it, or when nobody can tell. Without
+    /// the source and the target that file could be the last copy.
+    func hasLeftoverWithStore() -> Bool {
+        do {
+            return try ops.listDirectory(parent).contains { name in
+                name.hasPrefix(incomingPrefix)
+                    && ops.exists(parent.appending(path: name).appending(path: source.lastPathComponent))
+            }
+        } catch {
+            log.error("Store move: leftovers not listed: \(Self.type(of: error), privacy: .public)")
+            return true
+        }
+    }
+
     // MARK: - Steps
 
     /// Twice the store size, at least 50 MB.

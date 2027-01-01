@@ -31,5 +31,7 @@ nonisolated struct StoreLocation: Sendable {
     // Of use in the app only: the widget has an Application Support of its own.
 
     var oldStoreURL: URL { appSupport.appending(path: "default.store", directoryHint: .notDirectory) }
-    var receiptURL: URL { appSupport.appending(path: "store-move.json", directoryHint: .notDirectory) }
+    /// The app looks for the receipt next to the old store too, when there is no App Group.
+    static let receiptName = "store-move.json"
+    var receiptURL: URL { appSupport.appending(path: Self.receiptName, directoryHint: .notDirectory) }
 }

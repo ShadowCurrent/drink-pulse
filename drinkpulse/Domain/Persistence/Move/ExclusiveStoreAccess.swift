@@ -1,0 +1,54 @@
+import Foundation
+import OSLog
+
+private nonisolated let log = Logger(subsystem: "com.drinkpulse.app", category: "persistence")
+
+/// The exclusive lock of one open of the app (ADR 0025). Taken once and kept until `release()`, so that
+/// one hold covers the move and the migration after it.
+final class ExclusiveStoreAccess {
+    enum Failure: Error, Equatable {
+        case lock(StoreLockError)
+        /// The iPhone was locked during the wait.
+        case deviceLocked
+        /// The widget would go on to trust files that are about to change.
+        case markerNotRemoved
+
+        var diagnosis: StoreDiagnosis {
+            switch self {
+            case .lock(.busy): .storeBusy
+            case .deviceLocked: .locked
+            case .lock, .markerNotRemoved: .unknown
+            }
+        }
+    }
+
+    private var lock: StoreLock?
+
+    var isHeld: Bool { lock != nil }
+
+    /// Waits for the lock and then removes the marker. An error means that no store file may change.
+    func begin(
+        at location: StoreLocation, timeout: Duration, isProtectedDataAvailable: () -> Bool
+    ) async throws(Failure) {
+        if lock == nil {
+            do {
+                lock = try await StoreLock.acquire(.exclusive, at: location.lockURL, creating: true, timeout: timeout)
+            } catch {
+                log.error("Store lock not acquired: \(String(describing: error), privacy: .public)")
+                throw .lock(error)
+            }
+        }
+        guard isProtectedDataAvailable() else { throw .deviceLocked }
+        do {
+            try StoreReadyMarker.remove(at: location.markerURL)
+        } catch {
+            log.error("Store ready marker not removed: \(String(describing: type(of: error)), privacy: .public)")
+            throw .markerNotRemoved
+        }
+    }
+
+    func release() {
+        lock?.release()
+        lock = nil
+    }
+}
