@@ -52,8 +52,9 @@ enum DeleteAllData {
     private static let logger = Logger(subsystem: "com.drinkpulse.app", category: "DeleteAllData")
 
     /// The folders and `removeOldStore` have no default values, so a test cannot reach those of the app by
-    /// accident. `removeOldStore` returns whether nothing is left. The caller resumes what `suspendRecovery` stopped. `didSave` runs for both scopes, after
-    /// `resetOnboarding` and before the folders are removed.
+    /// accident. `removeOldStore` returns whether nothing is left. The caller resumes what
+    /// `suspendRecovery` stopped. `didSave` runs for both scopes, after `resetOnboarding` and before the
+    /// folders are removed.
     static func run(
         _ scope: Scope,
         in context: ModelContext,
