@@ -79,6 +79,7 @@ import Foundation
         limit.map { finite(vm.fraction(consumedGrams: grams, limitGrams: $0)) }
     }
 
-    /// `JSONEncoder` throws for infinity and NaN, so one such number would block the whole summary.
+    /// `JSONEncoder` throws for infinity and NaN, so one such number would block the whole summary. 0 is a
+    /// deliberate choice: an amount that is not finite counts as 0 in `alcoholGrams(density:)`, too.
     private static func finite(_ value: Double) -> Double { value.isFinite ? value : 0 }
 }
