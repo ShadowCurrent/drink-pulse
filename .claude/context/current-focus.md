@@ -2,17 +2,15 @@
 
 _Update this file at the end of every session._
 
-## Direction: move the store to the App Group before the release (2027-01-01)
+## Decided: the store moves to the App Group before the release (2027-01-01)
 
-The owner wants configurable widgets that query the history freely, for example "beer on weekends in the last quarter". The direction is to move the SwiftData store to the App Group before the
-App Store release. The simulator trial succeeded with conditions, and the recommendation is to move, but only after the checks on an iPhone. It is not final: ADR 0024 and the privacy rule in
-AGENTS.md stay in force until the owner decides and a new ADR replaces ADR 0024. Siri and Shortcuts do not need the move. Results in `docs/DEVLOG.md` (last entry of 2027-01-01), conditions and open points in
-`open-questions.md`.
+The owner decided after the trial: the SwiftData store moves to the App Group, so that configurable widgets can query the history, for example "beer on weekends". The simulator trial is not repeated.
+Results in `docs/DEVLOG.md` (2027-01-01, 19:49), decisions and open points in `open-questions.md`.
 
-1. Done 2027-01-01: cause of the unstable `StoreDiskUsageTests` found, tests fixed.
-2. Done 2027-01-01: throwaway trial on the simulator, a real widget that reads the store in the App Group. The trial code is deleted.
-3. **Next, the owner decides:** go on with the move or not. If yes, the checks on the iPhone come first, with a separate test app and synthetic data, so the history on the iPhone is not touched.
-4. Only then a plan and a new ADR, with the owner's approval.
+1. **Now:** plan 0059 and ADR 0025, which replaces ADR 0024. Both are drafts that wait for the owner. No code changes before the approval. Until ADR 0025 is accepted, ADR 0024 and the privacy rule in
+   AGENTS.md stay in force; AGENTS.md changes together with the acceptance.
+2. No separate test app on the iPhone. The checks run on the real app, after the owner has made a new backup right before the installation.
+3. The move runs by itself at the first launch after the update, without an export, an import or any step of the user. The backup of the owner is only an emergency plan: the code has to be as safe as if there were none.
 
 ## Plan 0058 completed: Home Screen widgets (2027-01-01)
 

@@ -8359,3 +8359,21 @@ is an assumption; no number was found in the Apple documentation.
 **Full suite:** Not run and not recommended, because no project code changed.
 
 **Open:** The owner decides about the move. AGENTS.md and ADR 0024 are unchanged; a new ADR and a plan come only after that decision.
+
+## 2027-01-01 20:02 — The owner decides: the store moves to the App Group
+
+**What changed and why:** Only docs. The owner decided after the trial of 19:49.
+
+**Decisions of the owner:**
+- The store moves. The simulator trial is not repeated.
+- The privacy consent stands: the full history may be in the App Group for the app and its widget. The widget only reads, fetches only the fields it needs, logs no contents and shows none on a locked iPhone. The store stays in iPhone
+  backups.
+- No separate test app on the iPhone. This replaces the earlier recommendation to check with synthetic data first. The checks run on the real app; the owner has a copy of the data and makes a new one right before the installation.
+- The move runs by itself at the first launch after the update, without export, import or any step of the user. The copy is only an emergency plan; the code has to be as safe as if it did not exist.
+- The Today widget stays on the summary file for now; one simple configurable widget reads the store.
+
+**Order:** plan 0059 and a draft of ADR 0025 (replaces ADR 0024) first, then the approval, then code. AGENTS.md changes together with the acceptance of ADR 0025.
+
+**Full suite:** Not run and not recommended, because no code changed.
+
+**Open:** the questions in plan 0059, and everything that only an iPhone can answer (`.claude/context/open-questions.md`).
