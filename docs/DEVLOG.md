@@ -8319,3 +8319,43 @@ deferred restore.
 ## 2027-01-01 19:10 — Full suite skipped after the disk test fix
 
 **Decision:** The owner skips further tests for `3598aea0`. Next, in a new session: where the store lives, starting with the trial of step 2 in `current-focus.md`.
+
+## 2027-01-01 19:49 — Trial: a widget reads the store in the App Group
+
+**What changed and why:** No code changed. A throwaway trial (step 2 in `current-focus.md`) checked whether the store can move to the App Group. At the owner's request it ran in the main checkout without commits and on the
+existing iPhone 18 Pro simulator (iOS 27.3), not in a worktree and on a new simulator as first planned. It was a separate small app with its own bundle id and App Group, built from the real `Domain/` code; its code and the app are deleted.
+A real widget on the Home Screen read synthetic drinks in its own process (Release build). Built with the CLI, because Xcode MCP offers no fixed output path for scripted launches and kills. Row contents were compared with a
+separate reader (Python and SQLite).
+
+**Result: succeeded with conditions.**
+
+| Question | Result |
+|---|---|
+| 1. Read while the app writes | 1139 reads with a new container each (they saw 698 different states; the writer finished before the last reads), 75 reads in 25 new processes, 75 reads through one open container: 0 errors, 0 half transactions, 0 missing committed drinks |
+| 2. "Beer on weekends", 5000 drinks, 30 cold processes each | All correct. Filter in the predicate: p95 85 ms, peak 15.8 MB. In batches of 500: p95 88 ms, 9.9 MB. All drinks fetched: p95 about 125 ms, 22.3 MB |
+| 2. The same with 20000 drinks, 4 runs each | Predicate 252 ms, 37.6 MB; batches 432 ms, 10.8 MB; all drinks about 425 ms, 64 MB |
+| 3. Store on V6, widget on V7, no plan | `allowsSave: false`: 5 of 5 refused, store byte-identical. `allowsSave: true`: 5 of 5 migrated the store. With the marker: 5 of 5 did not open it. 10 of 10 migrations of the app while the widget polled were clean |
+| 4. Move of 5300 drinks, all still in the `-wal` | 16 kills (after each of 8 steps, twice) and 105 kills at random moments, about a quarter killed again in the repair: after the next launch 121 of 121 complete and identical. The move took about 20 ms |
+| 5. Without a lock | Migration and backup with the store open in the widget: no damage seen. Restore: failed in 2 of 2 runs with a busy widget (after 14 cycles and in the first), and **no store was left at the live path**; the backup was intact |
+| 5. With `flock` | 60 of 60 restores while the widget read 17692 times: 0 errors, 0 old results, longest wait 0.83 s. A killed process released the lock. A suspended widget kept it; the app gave up after the 5 s limit, without a hang |
+| 6. `-wal` and `-shm` | With `allowsSave: false` the widget creates a missing `-shm`. Without a `-wal` it cannot open the store and creates nothing. The app keeps both files when it closes the store |
+
+**Other findings:**
+- iOS ended the widget about 30 s after the start of a timeline.
+- WidgetKit allows one requested reload each time the app comes to the foreground and throttles the rest.
+- `propertiesToFetch` saved no memory. A predicate on `category` works.
+- The expected stale read after a restore did not happen with SwiftData. The plain SQLite test on the Mac had shown it for a writer.
+- The recovery code does not compile in the extension, because `UIApplication.shared` is not available there.
+
+**Not shown by the simulator:** file protection (a file of the widget got the default class despite its entitlement), the locked screen, "File Lock" terminations, the real memory limit, iPhone backups. The 30 MB used as the limit
+is an assumption; no number was found in the Apple documentation.
+
+**Recommendation:** move the store, after the checks on an iPhone and under the conditions in `.claude/context/open-questions.md`. Reasons: no drink was lost, reads are fast, and every problem found has a tested guard. A protection class or a
+"File Lock" termination that cannot be avoided on the iPhone would reverse it. Rejected: `allowsSave: true` in the widget (it migrates), a move without a lock, and relying on `allowsSave: false` alone.
+
+**Sources:** Apple documentation in Xcode, 2027-01-01: `ModelConfiguration.init(_:schema:isStoredInMemoryOnly:allowsSave:groupContainer:cloudKitDatabase:)`, `ModelConfiguration.GroupContainer`, "Keeping a widget up to date",
+`AppIntentTimelineProvider`, "EXC_CRASH (SIGKILL)" (`0xdead10cc`), "Reducing terminations in your app" (File Lock).
+
+**Full suite:** Not run and not recommended, because no project code changed.
+
+**Open:** The owner decides about the move. AGENTS.md and ADR 0024 are unchanged; a new ADR and a plan come only after that decision.

@@ -5,13 +5,13 @@ _Update this file at the end of every session._
 ## Direction: move the store to the App Group before the release (2027-01-01)
 
 The owner wants configurable widgets that query the history freely, for example "beer on weekends in the last quarter". The direction is to move the SwiftData store to the App Group before the
-App Store release. It is not final: ADR 0024 stays in force until the trial in step 2 succeeds and a new ADR replaces it. Siri and Shortcuts do not need the move. Findings in
-`docs/DEVLOG.md` (2027-01-01 16:31), undecided points in `open-questions.md`.
+App Store release. The simulator trial succeeded with conditions, and the recommendation is to move, but only after the checks on an iPhone. It is not final: ADR 0024 and the privacy rule in
+AGENTS.md stay in force until the owner decides and a new ADR replaces ADR 0024. Siri and Shortcuts do not need the move. Results in `docs/DEVLOG.md` (last entry of 2027-01-01), conditions and open points in
+`open-questions.md`.
 
-1. Done 2027-01-01: the cause of the unstable `StoreDiskUsageTests` is found and the tests are fixed. It does not block the move, but the recovery code assumes that only one process has the store
-   open. Diagnosis in `docs/DEVLOG.md` (last entry of 2027-01-01), consequences in `open-questions.md`.
-2. **Next:** throwaway trial in a separate worktree and on a new simulator: a widget that reads the store in the App Group.
-3. Checks on the owner's iPhone, after an export of the data.
+1. Done 2027-01-01: cause of the unstable `StoreDiskUsageTests` found, tests fixed.
+2. Done 2027-01-01: throwaway trial on the simulator, a real widget that reads the store in the App Group. The trial code is deleted.
+3. **Next, the owner decides:** go on with the move or not. If yes, the checks on the iPhone come first, with a separate test app and synthetic data, so the history on the iPhone is not touched.
 4. Only then a plan and a new ADR, with the owner's approval.
 
 ## Plan 0058 completed: Home Screen widgets (2027-01-01)

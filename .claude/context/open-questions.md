@@ -8,31 +8,36 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 Direction and order of work: `current-focus.md`. Nothing here is implemented.
 
-**The trial has to answer:**
-1. Does a widget read the store reliably while the app writes to it?
-2. Memory and time of the widget with about 5000 drinks and a query such as "beer on weekends".
-3. What does the widget do when the store waits for a migration after an update? It should not migrate the history itself.
-4. Does moving an existing store keep every drink, also when the move is interrupted?
-5. What happens when the widget has the store open while the app migrates, makes a backup or restores? In a small test with plain SQLite on the Mac, a second process wrote to a store that had been
-   moved: the write succeeded but landed in the moved file, so it was missing in the live store. A reader could show old data in the same way.
+**Answered by the trial on the simulator (2027-01-01, numbers in `docs/DEVLOG.md`):** the widget reads reliably while the app writes, needs little memory and time when it filters in the query and reads in
+batches, does not migrate with `allowsSave: false`, and the move keeps every drink also when it is interrupted. Backup, migration and restore need a lock between the processes.
 
-**The new ADR has to settle (from the diagnosis of `StoreDiskUsageTests`, 2027-01-01):**
-1. The widget only reads (`allowsSave: false`), never migrates, and copies what it needs into plain values before it lets go of the store. `allowsSave: false` is not documented to prevent a migration,
-   so the app has to publish a "ready, schema N" marker and the widget does not open the store without a match.
-2. Moving, backup, migration and restore need exclusive access between processes. Today `StoreRollback`, `PreMigrationBackup` and `QuiescentStoreReader` (`immutable=1`) rely on a single process.
-3. The one-time move happens before any container opens: copy, verify, switch, and keep the old store until the new one is confirmed.
-4. Drinks added from a widget are written by the process of the app: an intent with `allowedExecutionTargets` set to `.main`. This needs no shared store. Not tested with a button in a widget.
+**Conditions for the move; the new ADR has to settle them:**
+1. The widget opens the store with `allowsSave: false` and without a `MigrationPlan`. Never `true`: SwiftData then migrates the store by itself, without a plan and without the backup of the app.
+2. The app publishes a marker "ready, schema N"; without a match the widget does not open the store. Apple does not document that `allowsSave: false` prevents a migration, so the marker is the real guard.
+3. Move, migration, backup, restore and rollback take an exclusive lock between processes (`flock` worked), and the widget takes a shared one for each short read. To settle: what the app does when it does not get the
+   lock, for example because iOS suspended the widget while it held it.
+4. The move runs before any container opens: copy the main file and the `-wal` into a temporary folder, compare, then rename the folder once. The old store stays until the new one is confirmed. To settle: when
+   it is removed, and that an older build would open the old store.
+5. The widget reads `-wal` stores only. Without a `-wal` file a store cannot be opened with `allowsSave: false`. The widget then shows "open the app" and never 0.
+6. The widget filters in the predicate and reads in batches (500 at a time), because `propertiesToFetch` saved no memory. It finishes well below 30 s, when iOS ends it.
+7. The widget shares the models, not the recovery code: `SystemProtectedData` uses `UIApplication.shared`, which an extension cannot use.
+8. Drinks added from a widget are written by the process of the app: an intent with `allowedExecutionTargets` set to `.main`. Not tested with a button in a widget.
 
-If the trial fails, the store stays and the summary file gets a fixed set of periods and categories.
+If the owner decides against the move, the store stays and the summary file gets a fixed set of periods and categories.
 
 **Only an iPhone can answer:**
 1. Locked iPhone: an App Intent with the app closed (`StoreOpenCoordinator` is expected to refuse) and with the app in the background; the widget.
-2. Does iOS end the app for a "File Lock" when it goes to the background with the store in the App Group?
-3. App Intents with Background App Refresh off, in Low Power Mode, and after the app was swiped away in the app switcher. Apple does not document these cases.
-4. Real Siri, Apple Intelligence and Shortcuts; the cold start in a Release build; the widget after a drink was added while the app was closed.
+2. File protection. The simulator ignores the Data Protection entitlement of the widget. The widget does create a missing `-shm`. If that file gets `NSFileProtectionComplete`, the app could lose access to the store
+   in the background on a locked iPhone.
+3. Does iOS end the app for a "File Lock" (`0xdead10cc`) when it goes to the background with the store or the lock file in the App Group?
+4. The real memory limit of the widget and real times with 5000 and 20000 drinks.
+5. Is the store in the App Group part of an iPhone backup, and does it come back after a restore?
+6. App Intents with Background App Refresh off, in Low Power Mode, and after the app was swiped away in the app switcher. Apple does not document these cases.
+7. Real Siri, Apple Intelligence and Shortcuts; the cold start in a Release build; the widget after a drink was added while the app was closed.
 
 **The owner decides:**
-1. May the full history be in the App Group? It changes the privacy rule in AGENTS.md and ADR 0024.
+1. Move the store or not? The owner agreed in advance (2027-01-01, only if the trial succeeds) that the full history may be in the App Group for the app and its widget: the widget only reads, fetches only the
+   fields it needs, logs no contents and shows none on a locked iPhone, and the store stays in iPhone backups. To confirm, because the trial succeeded with conditions. It changes AGENTS.md and ADR 0024.
 2. Which 2 or 3 widgets come first, and what can be chosen in them?
 3. Which drink data may Siri get, and must the iPhone be unlocked? Suggested: `requiresLocalDeviceAuthentication`. The system default allows an intent on a locked iPhone.
 
