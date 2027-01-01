@@ -15,7 +15,7 @@ struct AmountsRow: View {
     private func column(_ title: String, _ amount: WidgetSummary.Amount?) -> some View {
         HStack(alignment: .center, spacing: 8) {
             // No spacer: it would take half of the width from a text that can shrink.
-            AmountText(title: title, amount: amount).frame(maxWidth: .infinity, alignment: .leading)
+            AmountText(title: title, isInRow: true, amount: amount).frame(maxWidth: .infinity, alignment: .leading)
             if LimitRing.isShown(for: amount) { LimitRing(fraction: amount?.fraction, diameter: 52) }
         }
         .frame(maxWidth: .infinity)
@@ -26,6 +26,9 @@ struct AmountsRow: View {
 struct AmountText: View {
     let title: String
     var showsTitle = true
+    /// Beside another amount: the line keeps its full height when a long amount shrinks, so that the texts
+    /// and the rings of both columns stay level.
+    var isInRow = false
     /// Nil in the placeholder.
     let amount: WidgetSummary.Amount?
 
@@ -44,14 +47,17 @@ struct AmountText: View {
         VStack(alignment: .leading, spacing: 0) {
             if showsTitle { Text(verbatim: title).font(.subheadline.weight(.semibold)) }
             Group {
-                Text(verbatim: amount?.text ?? "00.0 g")
-                    .font(.title.bold())
-                    .fontDesign(.rounded)
-                    .monospacedDigit()
-                    // "104.5 units" beside a ring at the largest text size. The priority keeps it the
-                    // largest text when the height is short, too.
-                    .minimumScaleFactor(0.4)
-                    .layoutPriority(1)
+                ZStack(alignment: .leadingFirstTextBaseline) {
+                    if isInRow { Text(verbatim: "0").hidden() }
+                    Text(verbatim: amount?.text ?? "00.0 g")
+                }
+                .font(.title.bold())
+                .fontDesign(.rounded)
+                .monospacedDigit()
+                // "104.5 units" beside a ring at the largest text size. The priority keeps it the
+                // largest text when the height is short, too.
+                .minimumScaleFactor(0.4)
+                .layoutPriority(1)
                 Text(verbatim: detail).font(.caption)
             }
             .redacted(reason: amount == nil ? .placeholder : [])
