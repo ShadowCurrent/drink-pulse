@@ -13,13 +13,19 @@ struct StorePlacementTests {
         case opening, rollingBack, failed, unreadable
         /// The same four with the main file away, as in the middle of a rollback.
         case openingWithoutMain, rollingBackWithoutMain, failedWithoutMain, unreadableWithoutMain
+        case settledWithoutMain
 
         static let settledOnes: [Old] = [.neverStated, .settled]
-        static let unsettledOnes: [Old] = allCases.filter { $0 != .none && !settledOnes.contains($0) }
+        /// A store existed, it is gone, and no state says how to go on.
+        static let vanishedOnes: [Old] = [.settledWithoutMain, .unreadableWithoutMain]
+        static let unsettledOnes: [Old] = allCases.filter {
+            $0 != .none && !settledOnes.contains($0) && !vanishedOnes.contains($0)
+        }
 
         private var hasMain: Bool {
             switch self {
-            case .none, .openingWithoutMain, .rollingBackWithoutMain, .failedWithoutMain, .unreadableWithoutMain: false
+            case .none, .openingWithoutMain, .rollingBackWithoutMain, .failedWithoutMain, .unreadableWithoutMain,
+                 .settledWithoutMain: false
             default: true
             }
         }
@@ -32,7 +38,7 @@ struct StorePlacementTests {
             }
             switch self {
             case .none, .neverStated: break
-            case .settled: try fixture.save(StorePlacementTests.settledState, forStore: url)
+            case .settled, .settledWithoutMain: try fixture.save(StorePlacementTests.settledState, forStore: url)
             case .opening, .openingWithoutMain:
                 try fixture.save(StoreState(journal: StorePlacementTests.journal(.opening)), forStore: url)
             case .rollingBack, .rollingBackWithoutMain:
@@ -185,14 +191,6 @@ struct StorePlacementTests {
         try await LaunchFixture.with { try await Self.expect(Self.inGroup, unchanged: $0) }
     }
 
-    /// The state file says nothing that is still to be done, and without a store it is only a remainder.
-    @Test func settledStateWithoutAStore_isANewInstallation() async throws {
-        try await LaunchFixture.with { fixture in
-            try fixture.save(Self.settledState, forStore: fixture.location.oldStoreURL)
-            try await Self.expect(Self.inGroup, unchanged: fixture)
-        }
-    }
-
     /// A new store would let the next cleanup delete the last copy.
     @Test(arguments: [Old.none, .openingWithoutMain, .failedWithoutMain, .unreadableWithoutMain], [
         (hasFolder: false, isFirstOpen: true), (hasFolder: true, isFirstOpen: true), (hasFolder: false, isFirstOpen: false)
@@ -250,7 +248,8 @@ struct StorePlacementTests {
         try await LaunchFixture.with { fixture in
             try old.write(to: fixture)
             if hasReceipt { try fixture.write("receipt", to: fixture.location.receiptURL) }
-            try await Self.expect(hasReceipt ? Self.lost : Self.atTheOldPlace, unchanged: fixture, hasAppGroup: false)
+            let isLost = hasReceipt || Old.vanishedOnes.contains(old)
+            try await Self.expect(isLost ? Self.lost : Self.atTheOldPlace, unchanged: fixture, hasAppGroup: false)
         }
     }
 
@@ -264,7 +263,8 @@ struct StorePlacementTests {
             if hasFolder {
                 try FileManager.default.createDirectory(at: fixture.location.storeFolder, withIntermediateDirectories: true)
             }
-            try await Self.expect(old == .none ? Self.inGroup : Self.atTheOldPlace, unchanged: fixture, isFirstOpen: false)
+            let expected = old == .none ? Self.inGroup : Old.vanishedOnes.contains(old) ? Self.lost : Self.atTheOldPlace
+            try await Self.expect(expected, unchanged: fixture, isFirstOpen: false)
         }
     }
 

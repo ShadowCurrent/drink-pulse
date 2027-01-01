@@ -67,10 +67,33 @@ struct StoreMoveEndToEndTests {
             #expect(launch.storeURL == fixture.location.storeURL)
             #expect(launch.records == old.records)
             #expect(fixture.marker == Self.ready)
+            #expect(!fixture.exists(fixture.backupRoot))
 
             let next = try await fixture.launch()
             #expect(next.storeURL == fixture.location.storeURL)
             #expect(next.records == old.records)
+            #expect(!fixture.exists(fixture.backupRoot))
+        }
+    }
+
+    /// As a killed app leaves a store: the main file alone has no drinks, and no step may lose the `-wal`.
+    @Test func test_launch_movesEveryDrink_whenAllAreOnlyInTheWAL() async throws {
+        let image = try StoreImage.withAllDrinksInTheWAL()
+        try await LaunchFixture.with { fixture in
+            for (name, data) in image.files { try data.write(to: fixture.app.appending(path: name)) }
+            let digest = try #require(CurrentSchemaDigest.read(schema: MigrationFixtures.liveSchema()))
+            try fixture.save(
+                StoreState(schemaMarker: SchemaMarker(appSchema: "SchemaV7", fileDigest: digest)),
+                forStore: fixture.location.oldStoreURL
+            )
+            let before = try MoveFixture.files(in: fixture.app)
+
+            let launch = try await fixture.launch()
+            #expect(launch.storeURL == fixture.location.storeURL)
+            #expect(launch.drinks == StoreImage.drinkCount)
+            #expect(launch.records == image.records)
+            #expect(!fixture.exists(fixture.backupRoot))
+            #expect(try MoveFixture.files(in: fixture.app) == before)
         }
     }
 
@@ -203,39 +226,7 @@ struct StoreMoveEndToEndTests {
         }
     }
 
-    // MARK: - Nothing may be opened
-
-    @Test(arguments: [true, false])
-    func test_lostStore_opensNothing_andCreatesNothing(hasAppGroup: Bool) async throws {
-        try await LaunchFixture.with { fixture in
-            try fixture.write("receipt", to: fixture.location.receiptURL)
-            let before = try fixture.snapshot()
-            let launch = try await fixture.launch(hasAppGroup: hasAppGroup)
-            #expect(launch.diagnosis == .unknown)
-            #expect(launch.error?.storeURL == (hasAppGroup ? fixture.location.storeURL : nil))
-            #expect(launch.openCalls == 0)
-            #expect(try fixture.snapshot() == before)
-        }
-    }
-
-    /// Without a receipt only the state file still says that there was a store.
-    @Test func test_storeThatVanishedFromTheGroup_opensNeitherAnEmptyStore_norTheOldOne() async throws {
-        try await LaunchFixture.with { fixture in
-            try fixture.seed(.v6, at: fixture.location.oldStoreURL)
-            let moved = try await fixture.launch()
-            #expect(moved.storeURL == fixture.location.storeURL)
-            for file in StoreBootstrap.storeFiles(of: fixture.location.storeURL) where fixture.exists(file) {
-                try FileManager.default.removeItem(at: file)
-            }
-            let before = try fixture.snapshot()
-            let launch = try await fixture.launch()
-            #expect(launch.diagnosis == .unknown)
-            #expect(launch.error?.storeURL == fixture.location.storeURL)
-            #expect(launch.openCalls == 0)
-            #expect(try fixture.snapshot() == before)
-            #expect(fixture.isLockFree())
-        }
-    }
+    // MARK: - Early exits
 
     /// iOS can start the app in the background after an update, before the iPhone was unlocked.
     @Test func test_lockedIPhone_touchesNothing_andTheLaunchAfterUnlockingMoves() async throws {

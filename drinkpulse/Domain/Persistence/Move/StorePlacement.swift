@@ -19,7 +19,9 @@ enum StorePlacement: Equatable {
         var ops: StoreFileOps
         var capacity: any StorageCapacityProviding
         /// How long the move waits for a widget. The old store works too, so this is short.
-        var lockTimeout: Duration
+        var moveLockTimeout: Duration
+        /// How long everything waits that the app cannot open without: a migration, a restore, the first store.
+        var openLockTimeout: Duration
     }
 
     /// Decides and, if it is due, moves the old store. Changes files in the group only with `access`, which it
@@ -39,12 +41,39 @@ enum StorePlacement: Equatable {
             ).run()
         } else {
             let receiptURL = oldStoreURL.deletingLastPathComponent().appending(path: StoreLocation.receiptName)
-            placement = environment.ops.exists(receiptURL) ? .lost : .old(oldStoreURL)
+            let isLost = environment.ops.exists(receiptURL) || OldStore.look(at: oldStoreURL, ops: environment.ops) == .vanished
+            placement = isLost ? .lost : .old(oldStoreURL)
         }
         guard environment.isProtectedDataAvailable() else {
             throw StartupError(diagnosis: .locked, diagnostics: .empty, storeURL: nil)
         }
         return placement
+    }
+}
+
+/// What the files at the old place say. The app writes a state file only for a store that existed, so one
+/// without a main file is never a new installation.
+private enum OldStore {
+    case none
+    case settled
+    /// The coordinator has to go on with it. In a rollback the main file can be away: it comes back from
+    /// the backup.
+    case unsettled
+    /// A journal or a failure marker and no main file, outside a rollback. The coordinator blocks it.
+    case unsettledWithoutStore
+    /// No main file, and no state that says how to go on.
+    case vanished
+
+    static func look(at storeURL: URL, ops: StoreFileOps) -> OldStore {
+        let hasMainFile = ops.exists(storeURL)
+        switch StoreStateFile.load(at: StoreStateFile.url(forStore: storeURL)) {
+        case .fresh: return hasMainFile ? .settled : .none
+        case .unreadable: return hasMainFile ? .unsettled : .vanished
+        case .loaded(let state):
+            if case .rollingBack = state.journal?.phase { return .unsettled }
+            guard state.journal == nil, state.failure == nil else { return hasMainFile ? .unsettled : .unsettledWithoutStore }
+            return hasMainFile ? .settled : .vanished
+        }
     }
 }
 
@@ -91,28 +120,34 @@ private struct StorePlacementDecision {
             case .loaded(let state) where state.journal != nil: return .decided(group)
             // The app writes this file only for a store that existed, so a first launch was not cut off here.
             case .loaded, .unreadable: return .decided(.lost)
-            case .fresh: break
+            case .fresh: guard isStoreFolderEmpty() else { return .decided(.lost) }
             }
         }
         if ops.exists(location.receiptURL) { return .decided(.lost) }
 
-        let hasOldMainFile = ops.exists(oldStoreURL)
-        var isSettled = true
-        var isRollingBack = false
-        switch StoreStateFile.load(at: StoreStateFile.url(forStore: oldStoreURL)) {
-        case .fresh: break
-        case .unreadable: isSettled = false
-        case .loaded(let state):
-            isSettled = state.journal == nil && state.failure == nil
-            if case .rollingBack = state.journal?.phase { isRollingBack = true }
+        let oldStore = OldStore.look(at: oldStoreURL, ops: ops)
+        switch oldStore {
+        case .vanished: return .decided(.lost)
+        // A leftover of a move is then the last copy.
+        case .none, .unsettledWithoutStore: if mover().hasLeftoverWithStore() { return .decided(.lost) }
+        case .settled, .unsettled: break
         }
-        // A pending rollback puts the main file back from the backup, so a leftover is not the last copy.
-        if !hasOldMainFile, !isRollingBack, mover().hasLeftoverWithStore() { return .decided(.lost) }
-        // In a rollback the main file can be away, so an unsettled state counts as a store too.
-        let hasOldStore = hasOldMainFile || !isSettled
-        if hasFolder { return .emptyFolder(hasOldStore: hasOldStore) }
-        guard hasOldStore else { return .decided(group) }
-        return isSettled ? .movable : .decided(old)
+        if hasFolder { return .emptyFolder(hasOldStore: oldStore != .none) }
+        switch oldStore {
+        case .none: return .decided(group)
+        case .settled: return .movable
+        case .unsettled, .unsettledWithoutStore, .vanished: return .decided(old)
+        }
+    }
+
+    /// A cut-off first launch leaves nothing in the folder. Anything else may be the rest of a store.
+    private func isStoreFolderEmpty() -> Bool {
+        do {
+            return try ops.listDirectory(location.storeFolder).isEmpty
+        } catch {
+            log.error("Store folder could not be listed: \(String(describing: type(of: error)), privacy: .public)")
+            return false
+        }
     }
 
     private func answerWithoutChanges(_ finding: Finding) -> StorePlacement {
@@ -155,11 +190,12 @@ private struct StorePlacementDecision {
     }
 
     /// False when the old store can be used instead: a move that cannot be done never blocks (ADR 0025,
-    /// decision 6). A marker that stays does no harm then, because there is no store next to it.
+    /// decision 6). A marker that stays does no harm then, because there is no store next to it. Without an
+    /// old store the app has nothing else to open, so it waits longer.
     private func beginAccess(orUseOldStore hasOldStore: Bool) async throws(StartupError) -> Bool {
         do {
             try await access.begin(
-                at: location, timeout: environment.lockTimeout,
+                at: location, timeout: hasOldStore ? environment.moveLockTimeout : environment.openLockTimeout,
                 isProtectedDataAvailable: environment.isProtectedDataAvailable
             )
             return true

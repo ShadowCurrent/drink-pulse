@@ -42,8 +42,8 @@ extension StoreBootstrapTests {
             == appSupport.appending(path: "default.store").standardizedFileURL)
         #expect(!pipeline.placement.isProtectedDataAvailable())
         #expect(pipeline.placement.rollbackGate === RollbackGate.shared)
-        #expect(pipeline.placement.lockTimeout == .seconds(2))
-        #expect(pipeline.openLockTimeout == .seconds(5))
+        #expect(pipeline.placement.moveLockTimeout == .seconds(2))
+        #expect(pipeline.placement.openLockTimeout == .seconds(5))
 
         for holdsExclusiveAccess in [true, false] {
             let environment = pipeline.makeEnvironment(Self.url, holdsExclusiveAccess)

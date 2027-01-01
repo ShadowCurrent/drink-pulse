@@ -91,6 +91,39 @@ extension StorePlacementTests {
         }
     }
 
+    /// Without an old store the app has nothing else to open, so it waits as long as for a migration.
+    @Test func lockBusy_withOnlyAnEmptyFolder_waitsAsLongAsTheOpen() async throws {
+        try await LaunchFixture.with { fixture in
+            try Self.makeFolder(fixture)
+            fixture.moveLockTimeout = .milliseconds(1)
+            fixture.openLockTimeout = .seconds(30)
+            let widget = try StoreLock.tryAcquire(.shared, at: fixture.location.lockURL, creating: true)
+            let reading = Task {
+                try await Task.sleep(for: .milliseconds(200))
+                widget.release()
+            }
+            #expect(await fixture.resolve() == .success(Self.inGroup(fixture)))
+            try await reading.value
+            #expect(!fixture.exists(fixture.location.storeFolder))
+        }
+    }
+
+    @Test(arguments: [true, false])
+    func lockBusy_withAnOldStore_waitsOnlyAsLongAsTheMove(hasFolder: Bool) async throws {
+        try await LaunchFixture.with { fixture in
+            try Old.settled.write(to: fixture)
+            if hasFolder { try Self.makeFolder(fixture) }
+            fixture.moveLockTimeout = .milliseconds(1)
+            fixture.openLockTimeout = .seconds(30)
+            try await fixture.whileAWidgetReads {
+                let duration = try await ContinuousClock().measure {
+                    try await Self.expect(Self.atTheOldPlace, unchanged: fixture)
+                }
+                #expect(duration < .seconds(15))
+            }
+        }
+    }
+
     @Test func lockFails_withOnlyAnEmptyFolder_isUnknown() async throws {
         try await LaunchFixture.with { fixture in
             try Self.makeFolder(fixture)

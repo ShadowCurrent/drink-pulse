@@ -179,14 +179,13 @@ extension StoreMoveEndToEndTests {
         try await LaunchFixture.with { fixture in
             _ = try await Self.openOnceAtTheOldPlace(fixture)
             try fixture.makeTheMarkerStay()
-            let names = try fixture.names(in: fixture.group)
             let stayed = try await fixture.launch(onOpened: fixture.addDrink)
             #expect(stayed.storeURL == fixture.location.oldStoreURL)
             #expect(stayed.drinks == 3)
-            #expect(try fixture.names(in: fixture.group) == names)
-            #expect(fixture.isLockFree())
+            #expect(stayed.wasLockFreeDuringOpen == true)
+            #expect(try fixture.names(in: fixture.group) == ["store-ready.json", "store.lock"])
 
-            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: fixture.group.path)
+            try fixture.letTheMarkerGo()
             let moved = try await fixture.launch()
             #expect(moved.storeURL == fixture.location.storeURL)
             #expect(moved.records == stayed.records)

@@ -24,14 +24,16 @@ final class ExclusiveStoreAccess {
 
     private var lock: StoreLock?
 
+    /// The lock is taken and the marker is gone.
     var isHeld: Bool { lock != nil }
 
     /// Waits for the lock and then removes the marker. An error means that no file in the group may
-    /// change.
+    /// change; a lock taken by this call is free again then. A hold from before stays until `release()`.
     func begin(
         at location: StoreLocation, timeout: Duration, isProtectedDataAvailable: () -> Bool
     ) async throws(Failure) {
-        if lock == nil {
+        let wasHeld = isHeld
+        if !wasHeld {
             do {
                 lock = try await StoreLock.acquire(.exclusive, at: location.lockURL, creating: true, timeout: timeout)
             } catch {
@@ -39,6 +41,15 @@ final class ExclusiveStoreAccess {
                 throw .lock(error)
             }
         }
+        do {
+            try prepare(location, isProtectedDataAvailable: isProtectedDataAvailable)
+        } catch {
+            if !wasHeld { release() }
+            throw error
+        }
+    }
+
+    private func prepare(_ location: StoreLocation, isProtectedDataAvailable: () -> Bool) throws(Failure) {
         guard isProtectedDataAvailable() else { throw .deviceLocked }
         do {
             try StoreReadyMarker.remove(at: location.markerURL)

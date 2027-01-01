@@ -11,8 +11,6 @@ struct StoreOpenPipeline {
     var location: StoreLocation?
     var oldStoreURL: URL
     var placement: StorePlacement.Environment
-    /// How long a migration, a restore or the first store waits for a widget.
-    var openLockTimeout: Duration
     /// The coordinator's environment for a store URL, and whether the app has exclusive access to it.
     var makeEnvironment: (_ storeURL: URL, _ holdsExclusiveAccess: Bool) -> StoreOpenEnvironment
 
@@ -44,7 +42,7 @@ struct StoreOpenPipeline {
         if !access.isHeld, isNew || coordinator(location.storeURL, holdsExclusiveAccess: false).needsExclusiveAccess() {
             do {
                 try await access.begin(
-                    at: location, timeout: openLockTimeout,
+                    at: location, timeout: placement.openLockTimeout,
                     isProtectedDataAvailable: placement.isProtectedDataAvailable
                 )
             } catch {
@@ -99,9 +97,8 @@ extension StoreOpenPipeline {
             oldStoreURL: location?.oldStoreURL ?? appSupport.appending(path: "default.store", directoryHint: .notDirectory),
             placement: StorePlacement.Environment(
                 isProtectedDataAvailable: { protectedData.isAvailable }, rollbackGate: .shared, ops: .live,
-                capacity: SystemStorageCapacity(), lockTimeout: .seconds(2)
+                capacity: SystemStorageCapacity(), moveLockTimeout: .seconds(2), openLockTimeout: .seconds(5)
             ),
-            openLockTimeout: .seconds(5),
             makeEnvironment: { url, holdsExclusiveAccess in
                 StoreOpenEnvironment.production(
                     schema: schema, configuration: StoreBootstrap.productionConfiguration(schema: schema, url: url),

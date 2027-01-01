@@ -50,7 +50,7 @@ extension LaunchFixture {
     ) -> StoreOpenPipeline {
         StoreOpenPipeline(
             location: hasAppGroup ? location : nil, oldStoreURL: location.oldStoreURL,
-            placement: placementEnvironment(gate: gate), openLockTimeout: lockTimeout,
+            placement: placementEnvironment(gate: gate),
             makeEnvironment: { [self] url, holdsExclusiveAccess in
                 let schema = MigrationFixtures.liveSchema()
                 let configuration = ModelConfiguration(schema: schema, url: url)

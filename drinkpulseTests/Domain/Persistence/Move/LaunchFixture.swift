@@ -15,7 +15,8 @@ final class LaunchFixture {
     var protectedData = FakeProtectedData(available: true)
     var ops: StoreFileOps = .live
     var capacity: any StorageCapacityProviding = MutableCapacity(100_000_000_000)
-    var lockTimeout: Duration = .milliseconds(60)
+    var moveLockTimeout: Duration = .milliseconds(60)
+    var openLockTimeout: Duration = .milliseconds(60)
 
     var app: URL { root.appending(path: "App", directoryHint: .isDirectory) }
     var group: URL { root.appending(path: "Group", directoryHint: .isDirectory) }
@@ -35,7 +36,12 @@ final class LaunchFixture {
             path: "launch-\(UUID().uuidString)", directoryHint: .isDirectory
         )
         let fixture = LaunchFixture(root: root)
-        defer { StoreFailureFixture.restorePermissionsThenRemove(root) }
+        defer {
+            // `try?`: most tests have no marker here, and a flag that stays shows in the check below.
+            try? fixture.letTheMarkerGo()
+            StoreFailureFixture.restorePermissionsThenRemove(root)
+            #expect(!fixture.exists(root), "the temporary folder stayed")
+        }
         for folder in [fixture.app, fixture.group] {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         }
@@ -103,11 +109,15 @@ final class LaunchFixture {
         )
     }
 
-    /// Writes a marker that the app cannot remove. Nothing else in the group folder can change either.
+    /// Writes a marker that the app cannot remove. Everything else in the group can change, so that only the
+    /// marker can stop a move.
     func makeTheMarkerStay() throws {
         try StoreReadyMarker(schema: "SchemaV6").write(to: location.markerURL)
-        #expect(isLockFree(), "creates the lock file, which a read-only folder would not allow")
-        try StoreFailureFixture.setReadOnly(group)
+        try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: location.markerURL.path)
+    }
+
+    func letTheMarkerGo() throws {
+        try FileManager.default.setAttributes([.immutable: false], ofItemAtPath: location.markerURL.path)
     }
 
     // MARK: - Placement
@@ -115,7 +125,8 @@ final class LaunchFixture {
     func placementEnvironment(gate: RollbackGate) -> StorePlacement.Environment {
         StorePlacement.Environment(
             isProtectedDataAvailable: { [protectedData] in protectedData.isAvailable },
-            rollbackGate: gate, ops: ops, capacity: capacity, lockTimeout: lockTimeout
+            rollbackGate: gate, ops: ops, capacity: capacity,
+            moveLockTimeout: moveLockTimeout, openLockTimeout: openLockTimeout
         )
     }
 
