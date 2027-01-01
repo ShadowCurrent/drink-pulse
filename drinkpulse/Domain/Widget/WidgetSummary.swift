@@ -50,3 +50,54 @@ nonisolated struct WidgetSummary: Codable, Equatable, Sendable {
         return days.filter { $0.end > now }
     }
 }
+
+nonisolated extension WidgetSummary.Day {
+    /// Days of this week over the daily limit; nil without a limit.
+    var daysOverLimit: Int? {
+        guard limitHeight != nil else { return nil }
+        return week.compactMap(\.fraction).count { RiskLevel.isOverLimit(pct: $0) }
+    }
+
+    /// `AttributedString`, because only it applies the inflection.
+    static func spokenDaysOverLimit(_ count: Int) -> AttributedString {
+        AttributedString(localized: "widget.week.accessibilityValue",
+                         defaultValue: "^[\(count) day](inflect: true) over the daily limit")
+    }
+}
+
+nonisolated enum WidgetContent: Equatable, Sendable {
+    case day(WidgetSummary.Day)
+    /// There is no day to show: the user has to open the app.
+    case outdated
+    /// Shape without any value. It also stands for the content on a locked iPhone.
+    case placeholder
+}
+
+/// What the widget shows from `now` on, and when. The provider only translates it for WidgetKit.
+nonisolated struct WidgetEntryPlan: Equatable, Sendable {
+    nonisolated struct Entry: Equatable, Sendable {
+        var date: Date
+        var content: WidgetContent
+    }
+
+    private static let retryInterval: TimeInterval = 15 * 60
+
+    /// Ascending, never empty.
+    var entries: [Entry]
+    /// Nil: wait for the app, which reloads the widget after every change.
+    var retryAfter: Date?
+
+    init(_ result: WidgetSummaryFile.ReadResult, now: Date) {
+        switch result {
+        case .summary(let summary):
+            let days = summary.days(from: now)
+            entries = days.map { Entry(date: max($0.start, now), content: .day($0)) }
+                + [Entry(date: days.last?.end ?? now, content: .outdated)]
+        case .missing:
+            entries = [Entry(date: now, content: .outdated)]
+        case .unreadable:
+            entries = [Entry(date: now, content: .outdated)]
+            retryAfter = now + Self.retryInterval
+        }
+    }
+}

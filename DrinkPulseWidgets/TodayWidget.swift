@@ -3,11 +3,11 @@ import WidgetKit
 
 struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "TodayWidget", intent: SampleStateIntent.self, provider: SampleProvider()) { entry in
+        StaticConfiguration(kind: "TodayWidget", provider: TodayProvider()) { entry in
             TodayWidgetView(entry: entry)
         }
-        .configurationDisplayName("Today")
-        .description("Your alcohol today and in the last 7 days.")
+        .configurationDisplayName(String(localized: "dashboard.section.today"))
+        .description(String(localized: "widget.today.description"))
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
@@ -15,7 +15,15 @@ struct TodayWidget: Widget {
 struct TodayWidgetView: View {
     @Environment(\.widgetFamily) private var family
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.redactionReasons) private var redactionReasons
     let entry: TodayEntry
+
+    /// The Data Protection entitlement hides the content of a locked iPhone. If the system redacts an
+    /// entry in another way, show the same placeholder: redaction covers only texts, and the ring and
+    /// the bars would still show the level.
+    private var shownContent: WidgetContent {
+        redactionReasons.isDisjoint(with: [.privacy, .placeholder]) ? entry.content : .placeholder
+    }
 
     var body: some View {
         content
@@ -31,45 +39,55 @@ struct TodayWidgetView: View {
 
     @ViewBuilder
     private var content: some View {
-        if entry.isOutdated {
-            OutdatedView()
-        } else {
-            switch family {
-            case .systemSmall: SmallView(entry: entry)
-            case .systemLarge: LargeView(entry: entry)
-            default: MediumView(entry: entry)
-            }
+        switch shownContent {
+        case .day(let day): sized(day)
+        case .placeholder: sized(nil)
+        case .outdated: OutdatedView()
+        }
+    }
+
+    /// Without a day: the placeholder.
+    @ViewBuilder
+    private func sized(_ day: WidgetSummary.Day?) -> some View {
+        switch family {
+        case .systemSmall: SmallView(day: day)
+        case .systemLarge: LargeView(day: day)
+        default: MediumView(day: day)
         }
     }
 }
 
 private struct SmallView: View {
-    let entry: TodayEntry
+    let day: WidgetSummary.Day?
+
+    private var title: String { String(localized: "dashboard.section.today") }
+    private var hasRing: Bool { LimitRing.isShown(for: day?.today) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top) {
-                if let limit = entry.dailyLimit {
-                    LimitRing(fraction: entry.todayGrams / limit, diameter: 56)
+                if hasRing {
+                    LimitRing(fraction: day?.today.fraction, diameter: 56)
                 } else {
-                    Text("Today").font(.subheadline.weight(.semibold))
+                    // `AmountText` reads the title.
+                    Text(verbatim: title).font(.subheadline.weight(.semibold)).accessibilityHidden(true)
                 }
                 Spacer(minLength: 0)
                 AddDrinkLink(isCompact: true)
             }
             Spacer(minLength: 4)
-            AmountText(title: entry.dailyLimit == nil ? nil : "Today", grams: entry.todayGrams, limit: entry.dailyLimit)
+            AmountText(title: title, showsTitle: hasRing, amount: day?.today)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }
 
 private struct MediumView: View {
-    let entry: TodayEntry
+    let day: WidgetSummary.Day?
 
     var body: some View {
         VStack(spacing: 0) {
-            AmountsRow(entry: entry)
+            AmountsRow(day: day)
             Spacer(minLength: 4)
             AddDrinkLink()
         }
@@ -77,59 +95,27 @@ private struct MediumView: View {
 }
 
 private struct LargeView: View {
-    let entry: TodayEntry
+    let day: WidgetSummary.Day?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            AmountsRow(entry: entry)
-            WeekChart(entry: entry)
-            HStack {
-                Label("Alcohol-free streak", systemImage: "leaf.fill")
-                Spacer()
-                Text("^[\(entry.streakDays) day](inflect: true)")
-                    .fontWeight(.semibold)
-                    .monospacedDigit()
-                    .privacySensitive()
-            }
-            .font(.subheadline)
+            AmountsRow(day: day)
+            WeekChart(day: day)
+            AlcoholFreeRow(day: day)
             AddDrinkLink()
         }
     }
 }
 
-/// Shown when the summary of the app has no more days: 30 days after the app was last open.
+/// Shown when there is no summary, or when it has no more days: 30 days after the app was last open.
 private struct OutdatedView: View {
     var body: some View {
         VStack(spacing: 6) {
-            Image(systemName: "arrow.clockwise").font(.title2)
-            Text("Open DrinkPulse to update")
+            Image(systemName: "arrow.clockwise").font(.title2).accessibilityHidden(true)
+            Text(String(localized: "widget.outdated"))
                 .font(.subheadline)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
-}
-
-#Preview("Small", as: .systemSmall) { TodayWidget() } timeline: {
-    TodayEntry(state: .withinLimit)
-    TodayEntry(state: .overLimit)
-    TodayEntry(state: .alcoholFree)
-    TodayEntry(state: .noProfile)
-    TodayEntry(state: .outdated)
-}
-
-#Preview("Medium", as: .systemMedium) { TodayWidget() } timeline: {
-    TodayEntry(state: .withinLimit)
-    TodayEntry(state: .overLimit)
-    TodayEntry(state: .alcoholFree)
-    TodayEntry(state: .noProfile)
-    TodayEntry(state: .outdated)
-}
-
-#Preview("Large", as: .systemLarge) { TodayWidget() } timeline: {
-    TodayEntry(state: .withinLimit)
-    TodayEntry(state: .overLimit)
-    TodayEntry(state: .alcoholFree)
-    TodayEntry(state: .noProfile)
-    TodayEntry(state: .outdated)
 }

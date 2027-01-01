@@ -1,80 +1,133 @@
-import Charts
 import SwiftUI
 import WidgetKit
 
-/// Today and the last 7 days side by side (medium and large).
+/// Today and the last 7 days side by side (medium and large). Without a day: the placeholder.
 struct AmountsRow: View {
-    let entry: TodayEntry
+    let day: WidgetSummary.Day?
 
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
-            column("Today", grams: entry.todayGrams, limit: entry.dailyLimit)
-            column("7 Days", grams: entry.sevenDayGrams, limit: entry.weeklyLimit)
+            column(String(localized: "dashboard.section.today"), day?.today)
+            column(String(localized: "dashboard.overview.days7"), day?.sevenDays)
         }
     }
 
-    private func column(_ title: String, grams: Double, limit: Double?) -> some View {
+    private func column(_ title: String, _ amount: WidgetSummary.Amount?) -> some View {
         HStack(alignment: .center, spacing: 8) {
-            AmountText(title: title, grams: grams, limit: limit)
-            Spacer(minLength: 0)
-            if let limit { LimitRing(fraction: grams / limit, diameter: 52) }
+            // No spacer: it would take half of the width from a text that can shrink.
+            AmountText(title: title, amount: amount).frame(maxWidth: .infinity, alignment: .leading)
+            if LimitRing.isShown(for: amount) { LimitRing(fraction: amount?.fraction, diameter: 52) }
         }
         .frame(maxWidth: .infinity)
     }
 }
 
+/// VoiceOver reads the title, the amount, the limit and the percent here, as one element.
 struct AmountText: View {
-    let title: String?
-    let grams: Double
-    let limit: Double?
+    let title: String
+    var showsTitle = true
+    /// Nil in the placeholder.
+    let amount: WidgetSummary.Amount?
+
+    private var detail: String {
+        guard let limit = amount?.limitText else { return String(localized: "widget.pureAlcohol") }
+        return String(format: String(localized: "widget.limit"), limit)
+    }
+
+    private var spokenText: String {
+        guard let amount else { return title }
+        return [title, amount.text, detail, amount.fraction.map(DPPercent.limitText)]
+            .compactMap(\.self).joined(separator: ", ")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let title { Text(title).font(.subheadline.weight(.semibold)) }
-            Text("\(Int(grams)) g")
-                .font(.title.bold())
-                .fontDesign(.rounded)
-                .monospacedDigit()
-                .privacySensitive()
-            Text(limit.map { "of \(Int($0)) g limit" } ?? "pure alcohol").font(.caption)
+            if showsTitle { Text(verbatim: title).font(.subheadline.weight(.semibold)) }
+            Group {
+                Text(verbatim: amount?.text ?? "00.0 g")
+                    .font(.title.bold())
+                    .fontDesign(.rounded)
+                    .monospacedDigit()
+                    // "104.5 units" beside a ring at the largest text size. The priority keeps it the
+                    // largest text when the height is short, too.
+                    .minimumScaleFactor(0.4)
+                    .layoutPriority(1)
+                Text(verbatim: detail).font(.caption)
+            }
+            .redacted(reason: amount == nil ? .placeholder : [])
         }
         .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .accessibilityElement(children: .combine)
+        .minimumScaleFactor(0.5)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: spokenText))
     }
 }
 
-/// The 240° arc of the Today hero, with the percent of the limit inside.
+/// The 240° arc of the Today hero, with the percent of the limit inside. Without a fraction: an empty
+/// track in a neutral colour, so that it does not look like 0 %.
 struct LimitRing: View {
-    let fraction: Double
+    @Environment(\.colorScheme) private var scheme
+    let fraction: Double?
     let diameter: CGFloat
 
-    private var tone: Color { RiskLevel.from(pct: fraction).heroTone }
     private let sweep = 240.0 / 360
     private let stroke = StrokeStyle(lineWidth: 6, lineCap: .round)
 
+    /// The placeholder has a ring; an amount without a limit has none.
+    static func isShown(for amount: WidgetSummary.Amount?) -> Bool {
+        amount == nil || amount?.fraction != nil
+    }
+
     var body: some View {
         ZStack {
-            Circle().trim(from: 0, to: sweep).stroke(tone.opacity(0.2), style: stroke)
-                .rotationEffect(.degrees(60))
-            if fraction > 0 {
-                Circle().trim(from: 0, to: sweep * min(fraction, 1)).stroke(tone, style: stroke)
-                    .rotationEffect(.degrees(60))
-                    .widgetAccentable()
+            if let fraction {
+                let tone = RiskLevel.from(pct: fraction).heroTone
+                arc(to: 1, tone.opacity(0.2))
+                if fraction > 0 {
+                    arc(to: min(fraction, 1), tone).widgetAccentable()
+                }
+                Text(verbatim: DPPercent.limitText(fraction))
+                    .font(.caption.weight(.semibold))
+                    .fontDesign(.rounded)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(8)
+            } else {
+                arc(to: 1, Brand.ink(for: scheme).opacity(0.15))
             }
-            Text(verbatim: DPPercent.limitText(fraction))
-                .font(.caption.weight(.semibold))
-                .fontDesign(.rounded)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(8)
         }
         .frame(width: diameter, height: diameter)
-        .privacySensitive()
-        .accessibilityElement()
-        .accessibilityLabel("Limit")
-        .accessibilityValue(DPPercent.limitText(fraction))
+        // `AmountText` reads the percent.
+        .accessibilityHidden(true)
+    }
+
+    private func arc(to end: Double, _ color: Color) -> some View {
+        Circle().trim(from: 0, to: sweep * end).stroke(color, style: stroke).rotationEffect(.degrees(60))
+    }
+}
+
+/// The alcohol-free streak, or the alcohol-free days of this month while there is no streak.
+struct AlcoholFreeRow: View {
+    let day: WidgetSummary.Day?
+
+    private var hasStreak: Bool { (day?.streakDays ?? 0) > 0 }
+    private var days: Int { (hasStreak ? day?.streakDays : day?.alcoholFreeDaysThisMonth) ?? 0 }
+
+    var body: some View {
+        HStack {
+            Label(hasStreak ? String(localized: "dashboard.streak.current")
+                            : String(localized: "dashboard.streak.soberThisMonth"), systemImage: "leaf.fill")
+            Spacer()
+            // With the specifier, because Xcode guesses "%@" here and adds a second key to the catalog.
+            Text("^[\(days, specifier: "%lld") day](inflect: true)")
+                .fontWeight(.semibold)
+                .monospacedDigit()
+        }
+        .font(.subheadline)
+        .redacted(reason: day == nil ? .placeholder : [])
+        .accessibilityElement(children: .combine)
+        .accessibilityHidden(day == nil)
     }
 }
 
@@ -95,53 +148,14 @@ struct AddDrinkLink: View {
                         .frame(width: 36, height: 36)
                         .background(fill, in: .circle)
                 } else {
-                    Label("Add Drink", systemImage: "plus")
+                    Label(String(localized: "addDrink.title"), systemImage: "plus")
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .background(fill, in: .capsule)
                 }
             }
             .foregroundStyle(.white)
-            .accessibilityLabel("Add Drink")
+            .accessibilityLabel(String(localized: "addDrink.title"))
         }
-    }
-}
-
-/// The calendar week, as This Week on Today: bars in the risk tone and a dashed daily limit.
-struct WeekChart: View {
-    @Environment(\.colorScheme) private var scheme
-    let entry: TodayEntry
-
-    private var top: Double { max(entry.week.map(\.grams).max() ?? 0, entry.dailyLimit ?? 0, 1) }
-
-    var body: some View {
-        Chart {
-            ForEach(entry.week) { item in
-                BarMark(x: .value("Day", item.day, unit: .day), y: .value("Grams", max(item.grams, top * 0.05)),
-                        width: .ratio(0.6))
-                    .foregroundStyle(color(for: item))
-                    .cornerRadius(4)
-            }
-            if let limit = entry.dailyLimit {
-                RuleMark(y: .value("Daily limit", limit))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                    .foregroundStyle(Brand.ink(for: scheme).opacity(0.6))
-            }
-        }
-        .chartYScale(domain: 0...top)
-        .chartYAxis(.hidden)
-        .chartXAxis {
-            AxisMarks(values: .stride(by: .day)) {
-                AxisValueLabel(format: .dateTime.weekday(.narrow), centered: true)
-                    .foregroundStyle(Brand.ink(for: scheme))
-            }
-        }
-        .privacySensitive()
-    }
-
-    private func color(for item: DayAmount) -> Color {
-        guard item.grams > 0 else { return Brand.ink(for: scheme).opacity(item.isFuture ? 0.06 : 0.15) }
-        guard let limit = entry.dailyLimit else { return Brand.accent }
-        return RiskLevel.from(pct: item.grams / limit).heroTone
     }
 }

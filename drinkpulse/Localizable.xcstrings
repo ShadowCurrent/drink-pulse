@@ -21,9 +21,6 @@
         }
       }
     },
-    "%@ g" : {
-
-    },
     "%@: %@" : {
       "localizations" : {
         "en" : {
@@ -49,9 +46,6 @@
           }
         }
       }
-    },
-    "^[%@ day](inflect: true)" : {
-
     },
     "^[%lld day](inflect: true)" : {
 
@@ -3141,9 +3135,6 @@
         }
       }
     },
-    "Open DrinkPulse to update" : {
-
-    },
     "profileSetup.action" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6053,9 +6044,6 @@
     "This week" : {
 
     },
-    "Today" : {
-
-    },
     "unit.day" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6348,6 +6336,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "DrinkPulse"
+          }
+        }
+      }
+    },
+    "widget.limit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "of %@ limit"
+          }
+        }
+      }
+    },
+    "widget.outdated" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open DrinkPulse to update"
+          }
+        }
+      }
+    },
+    "widget.pureAlcohol" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pure alcohol"
+          }
+        }
+      }
+    },
+    "widget.today.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your alcohol today and in the last 7 days."
+          }
+        }
+      }
+    },
+    "widget.week.accessibilityLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This week"
+          }
+        }
+      }
+    },
+    "widget.week.accessibilityValue" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld day](inflect: true) over the daily limit"
           }
         }
       }
