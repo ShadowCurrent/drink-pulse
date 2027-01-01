@@ -115,3 +115,44 @@ This also changes rulings 1 and 2 of the entry before Task 3. The reason is the 
 
 ### Sources
 - SwiftData `ModelConfiguration.init(_:schema:url:allowsSave:cloudKitDatabase:)` (Xcode documentation): `cloudKitDatabase` is `.automatic` by default.
+
+## 2027-01-01 — Task 4: receipt, confirmation, end of the old store
+
+### Done
+- `StoreMoveReceipt`, `OldStoreRetention` (the pure rule), `StoreFingerprint`, `StoreRecordCounts` and `StoreMoveFollowUp`, which the pipeline calls before and after the open. Commits `e696b296`, `7b731258`, `3edec53f`, `b41e27c4`.
+- The receipt has more fields than the plan: the result of the comparison, `removalStartedAt` and `copyFolderName`. They let the next launch finish a removal or a copy that was cut off.
+
+### How it differs from the plan
+1. **Counts are read after the rename, not before it.** One place makes the receipt, also after a kill. This needs proof that the old store is still the one that moved: the old main file and `-wal` are compared byte by byte with the new ones before the
+   first open. If they differ, an older build was there in between, and the old store becomes a recovered copy.
+2. **The receipt is written only after the rename was forced to disk.** Otherwise a loss of power could leave a receipt without a store, and the app would block.
+3. **The comparison counts only while nobody has used the new store.** If its result could not be saved, a later launch stores "unreadable" and the old store stays until Delete Data. The price: a kill between a migration at the new place and the saved
+   result keeps the old store for good. On the iPhone of the owner no migration is pending.
+
+### Found and fixed in older code
+- `StoreBootstrap.recoverStore`: when a move failed after the file had arrived, the cleanup could delete the folder with the main file in it. It now removes only an empty folder. The rollback of a failed migration uses it too.
+
+### Review
+- One Important finding, caused by a ruling of the main session: without the byte comparison, a drink edited in an older build before the receipt existed would have been deleted after 3 days. Fixed as in point 1. Four small findings fixed.
+
+### Disk, 3000 drinks, move and failing migration
+| | Measured | Bound |
+|---|---|---|
+| Peak | 5.38 to 5.39 x | 5.5 x |
+| Persistent | 3.57 x | 4.0 x |
+
+Little room is left at the peak. A task that adds a copy has to measure again.
+
+### Verification
+- iPhone 18 Pro simulator: 26 classes, 439 tests in 846 runs, 0 failed. No compiler warnings in a build with the tests. New files at 100 %. 18 deliberate errors in the code were each found.
+- Xcode MCP ended several runs with an unknown outcome or a result bundle without some of the cases. **The proof is the case list in the bundle, compared with the sources,** not the count and not the presence of `Info.plist`.
+
+### Known limits
+- A kill while the old store moves into the recovered copies, between main file and `-wal`, followed by a start of an older build: drinks that were only in that `-wal` are lost. Both have to happen within milliseconds and with an old build.
+- Restoring an iPhone backup can change file times. The old store then becomes a recovered copy without need.
+
+### Open, before the release
+- `PrivacyInfo.xcprivacy` probably needs the file time reason `C617.1`, and an entry for free disk space, which was missing before this plan. Task 9 checks it on developer.apple.com.
+
+### Sources
+- lstat(2), rmdir(2) (man pages); `sqlite3_busy_timeout` (SQLite); `NSPrivacyAccessedAPITypes` (Xcode documentation, which does not list the reasons).
