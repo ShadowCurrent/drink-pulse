@@ -4,6 +4,29 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ---
 
+## Store in the App Group, free widgets and App Intents (2027-01-01)
+
+Direction and order of work: `current-focus.md`. Nothing here is implemented.
+
+**The trial has to answer:**
+1. Does a widget read the store reliably while the app writes to it?
+2. Memory and time of the widget with about 5000 drinks and a query such as "beer on weekends".
+3. What does the widget do when the store waits for a migration after an update? It should not migrate the history itself.
+4. Does moving an existing store keep every drink, also when the move is interrupted?
+
+If the trial fails, the store stays and the summary file gets a fixed set of periods and categories.
+
+**Only an iPhone can answer:**
+1. Locked iPhone: an App Intent with the app closed (`StoreOpenCoordinator` is expected to refuse) and with the app in the background; the widget.
+2. Does iOS end the app for a "File Lock" when it goes to the background with the store in the App Group?
+3. App Intents with Background App Refresh off, in Low Power Mode, and after the app was swiped away in the app switcher. Apple does not document these cases.
+4. Real Siri, Apple Intelligence and Shortcuts; the cold start in a Release build; the widget after a drink was added while the app was closed.
+
+**The owner decides:**
+1. May the full history be in the App Group? It changes the privacy rule in AGENTS.md and ADR 0024.
+2. Which 2 or 3 widgets come first, and what can be chosen in them?
+3. Which drink data may Siri get, and must the iPhone be unlocked? Suggested: `requiresLocalDeviceAuthentication`. The system default allows an intent on a locked iPhone.
+
 ## Drink list and drink templates (plan 0057, 2026-12-31)
 
 1. **On a device, VoiceOver on a History row:** are both "Template" (the swipe action) and "Save as Template" (the accessibility action) listed? Apple's documentation

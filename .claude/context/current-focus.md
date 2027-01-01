@@ -2,6 +2,17 @@
 
 _Update this file at the end of every session._
 
+## Direction: move the store to the App Group before the release (2027-01-01)
+
+The owner wants configurable widgets that query the history freely, for example "beer on weekends in the last quarter". The direction is to move the SwiftData store to the App Group before the
+App Store release. It is not final: ADR 0024 stays in force until the trial in step 2 succeeds and a new ADR replaces it. Siri and Shortcuts do not need the move. Findings in
+`docs/DEVLOG.md` (2027-01-01 16:31), undecided points in `open-questions.md`.
+
+1. **Next session: find the cause of the unstable `StoreDiskUsageTests`.** SQLite logs "vnode renamed while in use". Diagnosis only, no code change without the owner's approval.
+2. Throwaway trial in a separate worktree and on a new simulator: a widget that reads the store in the App Group.
+3. Checks on the owner's iPhone, after an export of the data.
+4. Only then a plan and a new ADR, with the owner's approval.
+
 ## Plan 0058 completed: Home Screen widgets (2027-01-01)
 
 The Today widget in three sizes reads a summary file that the app writes to an App Group; the store stays in the app container. Structure in `docs/architecture.md`, decision in ADR 0024, log and

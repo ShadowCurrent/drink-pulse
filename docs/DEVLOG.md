@@ -8257,3 +8257,31 @@ running; the owner decides.
 **Full suite:** Not run. It was recommended; the owner asked for the merge without answering that question.
 
 **Open:** Unchanged from the previous entry, with the decision about `explicitFolders`.
+
+## 2027-01-01 16:31 — App Intents trial, and the direction for the store
+
+**What changed and why:** No code changed. A throwaway trial checked whether App Intents need the store in the App Group. The worktree and the simulator are deleted. The code in
+`.superpowers/trials/app-intents/trial.patch` is the first version, without the corrections made during the trial; do not repeat the trial from it.
+
+**Measured** (new iPhone 18 Pro simulator, iOS 27.3, Debug build, `AppIntentsTesting`):
+- An intent in the app target ran in the process of the app with the app closed (no scene), in the background and on screen. The store stayed in the app container. "Last drink" returned the drink
+  that an earlier intent added, also in a new process.
+- Cold start of the whole intent: 1.06 to 1.21 s with 1 drink and 1.09 to 1.11 s with about 5000, five runs each. Opening the store took 22 to 38 ms of that.
+- The open Today screen showed the added drink without a reload.
+- The widget file was not updated when the app was closed, because there is no `RootShellView`. It was updated when the app was in the background with a scene. A direct call of
+  `WidgetSummaryService.shared.refresh` in the intent updated it in 3 of 3 runs, in about 115 ms with about 5000 drinks.
+
+**Not shown by the simulator:** file protection on a locked iPhone, real Siri and Apple Intelligence, real times.
+
+**Decisions:** App Intents alone do not justify moving the store. The owner wants widgets that query the history freely, and for that a shared store is clearly better than a summary file that has to hold every
+combination in advance. Direction: move the store before the App Store release, if a trial succeeds. ADR 0024 stays in force until then. Fallback: a larger summary file with fixed periods and categories.
+Known costs: a one-time move of the history, changes in the recovery code, models and calculations shared with the extension, possible "File Lock" terminations, and the full history outside the app container.
+
+**For a later App Intents plan:** one `ModelContainer` for the scene and the intents (two were not tested); the intent has to call the Apple Health write and the widget refresh itself; an intent can be the first to open the
+store after an update and so start a migration in the background (not tested).
+
+**Sources:** Apple documentation in Xcode, 2027-01-01: "Testing your App Intents code", "Configuring the runtime behavior of your app intents", `AppIntent.authenticationPolicy`,
+`IntentAuthenticationPolicy.requiresLocalDeviceAuthentication`, "Adopting App Intents to support system experiences" (`allowedExecutionTargets`), `UIApplication.backgroundRefreshStatus`, "Reducing terminations in your app" (File Lock).
+
+**Open:** Next is the cause of the unstable `StoreDiskUsageTests`, in a new session. The questions are in `open-questions.md`. Unchanged: the decision about `explicitFolders`, the full suite after plan 0058, and the check of the
+widget on the owner's iPhone.
