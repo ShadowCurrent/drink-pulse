@@ -8201,3 +8201,17 @@ limiting the count on import, which would change history.
 **Full suite:** The owner chose no full suite for `1bcacdf1`; the scoped tests of the previous entry stand.
 
 **Project file:** During that work an `explicitFolders` entry for `Features/Templates` appeared in the `drinkpulseUITests` group of `project.pbxproj`, probably written by Xcode. The owner decided to keep it.
+
+## 2027-01-01 09:27 — Widget prototype with sample data (plan 0058, draft)
+
+**What changed and why:** The owner wants to see three Home Screen widgets before the real work. Branch `widgets-prototype` has a widget extension with sample data and an Add Drink link; `RootShellView` handles the link with the
+existing `pendingAddDrink` flag.
+
+**Decisions:** Owner: widgets only inform, and the app will write a summary file to an App Group. Rejected: a shared SwiftData store. The prototype has no App Group, because SwiftData would copy the store into it (`groupContainer: .automatic`).
+
+**Sources:** Apple documentation in Xcode, 2027-01-01: WidgetKit "Creating a widget extension", `TimelineProvider`, "Displaying the right widget background", "Optimizing your widget for accented rendering mode and Liquid Glass";
+"Adopting SwiftData for a Core Data app" (store copied to the group container); HIG Widgets. All compile for iOS 27.0.
+
+**Verification:** Builds without warnings. iPhone 18 Pro simulator, iOS 27.3: the three sizes on the Home Screen, the large one also in Dark; the small + link opens Add Drink, and waits under onboarding. No tests were written or run (owner's request).
+
+**Open:** The owner's opinion on the look. Tinted and clear Home Screens were not checked.

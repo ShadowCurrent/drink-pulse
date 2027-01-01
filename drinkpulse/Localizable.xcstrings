@@ -21,6 +21,9 @@
         }
       }
     },
+    "%@ g" : {
+
+    },
     "%@: %@" : {
       "localizations" : {
         "en" : {
@@ -46,6 +49,9 @@
           }
         }
       }
+    },
+    "^[%@ day](inflect: true)" : {
+
     },
     "^[%lld day](inflect: true)" : {
 
@@ -3135,6 +3141,9 @@
         }
       }
     },
+    "Open DrinkPulse to update" : {
+
+    },
     "profileSetup.action" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6042,6 +6051,9 @@
       }
     },
     "This week" : {
+
+    },
+    "Today" : {
 
     },
     "unit.day" : {

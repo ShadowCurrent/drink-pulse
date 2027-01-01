@@ -89,6 +89,12 @@ struct RootShellView: View {
                     .accessibilityLabel(sampleCountLabel)
             }
         }
+        // Prototype: the widget's Add Drink link. Under a cover the pending flag waits, as for a reminder.
+        .onOpenURL { url in
+            guard url.scheme == "drinkpulse", url.host() == "add-drink" else { return }
+            pendingAddDrink = true
+            openAddDrinkIfPending()
+        }
         .onAppear {
             ShellStartup.run(context: modelContext)
             openPendingScreens()

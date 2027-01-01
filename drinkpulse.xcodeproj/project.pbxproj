@@ -6,7 +6,20 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		4FE489CB30E79930001948ED /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4FE489CA30E79930001948ED /* WidgetKit.framework */; };
+		4FE489CD30E79930001948ED /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4FE489CC30E79930001948ED /* SwiftUI.framework */; };
+		4FE489D830E79931001948ED /* DrinkPulseWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4FE489C830E7992F001948ED /* DrinkPulseWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
+		4FE489D630E79931001948ED /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4FD1C6F52FB844AE003FD1F6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4FE489C730E7992F001948ED;
+			remoteInfo = DrinkPulseWidgetsExtension;
+		};
 		5FBE431B60576D313FCBEE84 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 4FD1C6F52FB844AE003FD1F6 /* Project object */;
@@ -23,19 +36,57 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		4FE489DD30E79931001948ED /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				4FE489D830E79931001948ED /* DrinkPulseWidgetsExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		061D01E2634732C34447E0A3 /* drinkpulseTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = drinkpulseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4FD1C6FD2FB844AE003FD1F6 /* drinkpulse.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = drinkpulse.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4FE489C830E7992F001948ED /* DrinkPulseWidgetsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DrinkPulseWidgetsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		4FE489CA30E79930001948ED /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = /System/Library/Frameworks/WidgetKit.framework; sourceTree = "<absolute>"; };
+		4FE489CC30E79930001948ED /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = /System/Library/Frameworks/SwiftUI.framework; sourceTree = "<absolute>"; };
 		DEADBEEF000000000000A002 /* drinkpulseUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = drinkpulseUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		4FE489DC30E79931001948ED /* Exceptions for "DrinkPulseWidgets" folder in "DrinkPulseWidgetsExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 4FE489C730E7992F001948ED /* DrinkPulseWidgetsExtension */;
+		};
 		B87EB10D5DC04EBE9790B3F2 /* Exceptions for "drinkpulse" folder in "drinkpulse" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
 			target = 4FD1C6FC2FB844AE003FD1F6 /* drinkpulse */;
+		};
+		4FE489E030E79931001948ED /* Exceptions for "drinkpulse" folder in "DrinkPulseWidgetsExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Assets.xcassets,
+				DesignSystem/Brand.swift,
+				"DesignSystem/Color+Adaptive.swift",
+				DesignSystem/DPPercent.swift,
+				"DesignSystem/RiskLevel+Status.swift",
+				"DesignSystem/RiskLevel+Tone.swift",
+				Domain/RiskLevel.swift,
+				Localizable.xcstrings,
+			);
+			target = 4FE489C730E7992F001948ED /* DrinkPulseWidgetsExtension */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -44,8 +95,17 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				B87EB10D5DC04EBE9790B3F2 /* Exceptions for "drinkpulse" folder in "drinkpulse" target */,
+				4FE489E030E79931001948ED /* Exceptions for "drinkpulse" folder in "DrinkPulseWidgetsExtension" target */,
 			);
 			path = drinkpulse;
+			sourceTree = "<group>";
+		};
+		4FE489CE30E79930001948ED /* DrinkPulseWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				4FE489DC30E79931001948ED /* Exceptions for "DrinkPulseWidgets" folder in "DrinkPulseWidgetsExtension" target */,
+			);
+			path = DrinkPulseWidgets;
 			sourceTree = "<group>";
 		};
 		C48A39BE464BF2F80B793D6D /* drinkpulseTests */ = {
@@ -78,6 +138,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4FE489C530E7992F001948ED /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4FE489CD30E79930001948ED /* SwiftUI.framework in Frameworks */,
+				4FE489CB30E79930001948ED /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DEADBEEF000000000000A005 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -93,6 +162,8 @@
 			children = (
 				4FD1C6FF2FB844AE003FD1F6 /* drinkpulse */,
 				DEADBEEF000000000000A003 /* drinkpulseUITests */,
+				4FE489CE30E79930001948ED /* DrinkPulseWidgets */,
+				4FE489C930E7992F001948ED /* Frameworks */,
 				4FD1C6FE2FB844AE003FD1F6 /* Products */,
 				C48A39BE464BF2F80B793D6D /* drinkpulseTests */,
 			);
@@ -104,8 +175,18 @@
 				4FD1C6FD2FB844AE003FD1F6 /* drinkpulse.app */,
 				061D01E2634732C34447E0A3 /* drinkpulseTests.xctest */,
 				DEADBEEF000000000000A002 /* drinkpulseUITests.xctest */,
+				4FE489C830E7992F001948ED /* DrinkPulseWidgetsExtension.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		4FE489C930E7992F001948ED /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				4FE489CA30E79930001948ED /* WidgetKit.framework */,
+				4FE489CC30E79930001948ED /* SwiftUI.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -119,10 +200,12 @@
 				4FD1C6FA2FB844AE003FD1F6 /* Frameworks */,
 				4FD1C6FB2FB844AE003FD1F6 /* Resources */,
 				4FD1C7202FB90000003FD1F6 /* Embed Git Commit (Debug) */,
+				4FE489DD30E79931001948ED /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				4FE489D730E79931001948ED /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				4FD1C6FF2FB844AE003FD1F6 /* drinkpulse */,
@@ -131,6 +214,28 @@
 			productName = drinkpulse;
 			productReference = 4FD1C6FD2FB844AE003FD1F6 /* drinkpulse.app */;
 			productType = "com.apple.product-type.application";
+		};
+		4FE489C730E7992F001948ED /* DrinkPulseWidgetsExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4FE489D930E79931001948ED /* Build configuration list for PBXNativeTarget "DrinkPulseWidgetsExtension" */;
+			buildPhases = (
+				4FE489C430E7992F001948ED /* Sources */,
+				4FE489C530E7992F001948ED /* Frameworks */,
+				4FE489C630E7992F001948ED /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4FE489CE30E79930001948ED /* DrinkPulseWidgets */,
+			);
+			name = DrinkPulseWidgetsExtension;
+			packageProductDependencies = (
+			);
+			productName = DrinkPulseWidgetsExtension;
+			productReference = 4FE489C830E7992F001948ED /* DrinkPulseWidgetsExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		9DE95302EA237DDAF52D6037 /* drinkpulseTests */ = {
 			isa = PBXNativeTarget;
@@ -181,11 +286,14 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2650;
+				LastSwiftUpdateCheck = 2730;
 				LastUpgradeCheck = 2650;
 				TargetAttributes = {
 					4FD1C6FC2FB844AE003FD1F6 = {
 						CreatedOnToolsVersion = 26.5;
+					};
+					4FE489C730E7992F001948ED = {
+						CreatedOnToolsVersion = 27.3;
 					};
 					DEADBEEF000000000000A001 = {
 						CreatedOnToolsVersion = 26.5;
@@ -210,12 +318,20 @@
 				4FD1C6FC2FB844AE003FD1F6 /* drinkpulse */,
 				9DE95302EA237DDAF52D6037 /* drinkpulseTests */,
 				DEADBEEF000000000000A001 /* drinkpulseUITests */,
+				4FE489C730E7992F001948ED /* DrinkPulseWidgetsExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		4FD1C6FB2FB844AE003FD1F6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4FE489C630E7992F001948ED /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -276,6 +392,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4FE489C430E7992F001948ED /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		DEADBEEF000000000000A004 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -286,6 +409,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		4FE489D730E79931001948ED /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4FE489C730E7992F001948ED /* DrinkPulseWidgetsExtension */;
+			targetProxy = 4FE489D630E79931001948ED /* PBXContainerItemProxy */;
+		};
 		DEADBEEF000000000000A00A /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = drinkpulse;
@@ -503,6 +631,69 @@
 			};
 			name = Release;
 		};
+		4FE489DA30E79931001948ED /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DrinkPulseWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = DrinkPulse;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.haniewicz.drinkpulse.DrinkPulseWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		4FE489DB30E79931001948ED /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = NXXRPVVLH8;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DrinkPulseWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = DrinkPulse;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.haniewicz.drinkpulse.DrinkPulseWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		BE51034143DDD3B2C0530131 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -569,6 +760,15 @@
 			buildConfigurations = (
 				4FD1C70B2FB844AF003FD1F6 /* Debug */,
 				4FD1C70C2FB844AF003FD1F6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4FE489D930E79931001948ED /* Build configuration list for PBXNativeTarget "DrinkPulseWidgetsExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4FE489DA30E79931001948ED /* Debug */,
+				4FE489DB30E79931001948ED /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
