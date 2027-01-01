@@ -76,3 +76,42 @@ The launch table leaves some cases open. Decided in favour of "never an empty st
 3. No store in either place and no receipt, but an incoming folder with a main file: blocking screen, because that folder could be the last copy.
 4. The marker is removed only under the lock. An ordinary launch leaves it and writes it only if it says something else, so that the widget does not blink.
 5. While protected data is unavailable no place is decided at all.
+
+## 2027-01-01 — Task 3: placement and the lock in the open pipeline
+
+### Done
+- `StorePlacement` decides the place and runs the move, `ExclusiveStoreAccess` holds the lock for one open and removes the marker, `StoreOpenPipeline` joins placement, lock, coordinator and marker. `makeOpen` only calls it.
+- The coordinator refuses a backup, a migration, a restore and a rollback without exclusive access (`storeBusy`). New blocking screen "Your history is in use".
+- **From here on the app moves the store at launch.** Commits `0bf7f33f` to `f479909f`.
+- **Do not install this state:** until Task 4 writes receipts, a group that is missing after a move leads to the old store.
+
+### The launch table as built
+It differs from the frozen table in `plan.md` in these rows, each time towards "never an empty or an older store while another one may exist":
+
+| Case | `plan.md` | As built |
+|---|---|---|
+| `Store` without its main file, no receipt | removed, decided again | only if the folder is empty. With a journal: the group, the coordinator goes on. With any other content, or not listable: blocking screen |
+| No `Store`, state file at the old place without a main file | new installation | a rollback goes on; a journal or failure marker reaches the coordinator, which blocks; everything else: blocking screen |
+| No store anywhere, an incoming folder with a main file | new installation | blocking screen |
+
+This also changes rulings 1 and 2 of the entry before Task 3. The reason is the same for all: the app writes the state file only for a store that existed.
+
+### Further decisions
+- The marker cannot be removed and there is an old store: the app opens the old one (ADR 0025, decision 6). Without one: blocking screen.
+- The coordinator blocks when a journal or a failure marker names a store that is not there. Before, it opened an empty one.
+- Without an old store, everything waits 5 s for the lock; 2 s apply only while the old store is an alternative.
+- The first open runs in a task of its own, because a wait for the lock that SwiftUI cancels would look like a store in use.
+- `productionConfiguration(schema:url:)` keeps `cloudKitDatabase: .automatic`, the value that the old call had by default. A test pins it.
+- `StoreBootstrap.makeContainer` had no caller in the app any more and moved into the test helpers.
+
+### Review
+- No Critical or Important finding. Nine small ones: seven are fixed. The lost return to the foreground during an open goes to Task 6, diagnostics that tell the causes apart go to Task 5.
+- Three tests for the marker could not show that the marker stopped the work; they now lock only the marker itself.
+
+### Verification
+- iPhone 18 Pro simulator: all 17 classes around the open, 279 tests in 582 runs, 0 failed. No compiler warnings in a build with the tests. `StorePlacement` and `ExclusiveStoreAccess` at 100 %.
+- The app itself, started by the tests, moved its own store in the simulator. The old files are still there.
+- The new screen has no UI test yet (Task 6).
+
+### Sources
+- SwiftData `ModelConfiguration.init(_:schema:url:allowsSave:cloudKitDatabase:)` (Xcode documentation): `cloudKitDatabase` is `.automatic` by default.
