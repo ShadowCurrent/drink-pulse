@@ -1,4 +1,5 @@
 import Foundation
+import Testing
 @testable import drinkpulse
 
 /// Measures bytes on disk under one directory for the REC-16 disk-usage tests (plan 14-05).
@@ -16,6 +17,8 @@ final class DiskUsageMeter: @unchecked Sendable {
     let excludedNames: Set<String>
     private let lock = NSLock()
     private var peak: Int64 = 0
+    /// Runs in `sample()` between measuring and recording; a test makes a sample late with it.
+    var beforeRecording: () -> Void = {}
 
     init(directory: URL, excludedNames: Set<String>) {
         self.directory = directory
@@ -40,6 +43,7 @@ final class DiskUsageMeter: @unchecked Sendable {
 
     func sample() {
         let current = total()
+        beforeRecording()
         lock.withLock { peak = max(peak, current) }
     }
 
@@ -69,19 +73,25 @@ final class DiskUsageMeter: @unchecked Sendable {
         return wrapped
     }
 
-    /// Runs `body` while a detached poller samples every 2 ms.
+    /// Runs `body` while a poller thread samples every 2 ms. Returns after the poller has ended,
+    /// so a late sample never counts for the next peak window.
     func whileSampling<T>(_ body: () throws -> T) rethrows -> T {
         let running = RunningFlag()
-        let poller = Task.detached { [self] in
+        let ended = DispatchSemaphore(value: 0)
+        let poller = Thread { [self] in
             while running.isRunning {
                 sample()
-                try? await Task.sleep(for: .milliseconds(2)) // Cancellation only ends the poll early.
+                usleep(2_000)
             }
+            ended.signal()
         }
+        // The caller waits for the poller, so it must not run at a lower priority.
+        poller.qualityOfService = .userInteractive
+        poller.start()
         sample()
         defer {
             running.stop()
-            poller.cancel()
+            if ended.wait(timeout: .now() + 10) == .timedOut { Issue.record("the disk poller did not end") }
             sample()
         }
         return try body()

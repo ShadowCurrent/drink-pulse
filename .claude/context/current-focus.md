@@ -8,8 +8,9 @@ The owner wants configurable widgets that query the history freely, for example 
 App Store release. It is not final: ADR 0024 stays in force until the trial in step 2 succeeds and a new ADR replaces it. Siri and Shortcuts do not need the move. Findings in
 `docs/DEVLOG.md` (2027-01-01 16:31), undecided points in `open-questions.md`.
 
-1. **Next session: find the cause of the unstable `StoreDiskUsageTests`.** SQLite logs "vnode renamed while in use". Diagnosis only, no code change without the owner's approval.
-2. Throwaway trial in a separate worktree and on a new simulator: a widget that reads the store in the App Group.
+1. Done 2027-01-01: the cause of the unstable `StoreDiskUsageTests` is found and the tests are fixed. It does not block the move, but the recovery code assumes that only one process has the store
+   open. Diagnosis in `docs/DEVLOG.md` (last entry of 2027-01-01), consequences in `open-questions.md`.
+2. **Next:** throwaway trial in a separate worktree and on a new simulator: a widget that reads the store in the App Group.
 3. Checks on the owner's iPhone, after an export of the data.
 4. Only then a plan and a new ADR, with the owner's approval.
 
@@ -21,7 +22,7 @@ The Today widget in three sizes reads a summary file that the app writes to an A
 
 - All unit tests passed (2492). The full suite was recommended and has not been run; the owner asked for the merge without choosing.
 - **Next, for the owner:** export a backup, install on the iPhone, compare drinks and profile, check the locked screen and StandBy, review `927a2667` (`DashboardViewModel`).
-- Open: `StoreDiskUsageTests` is unstable since before this plan; `explicitFolders` in `project.pbxproj` keeps the UI tests in `Features/Templates` from running.
+- Open: `explicitFolders` in `project.pbxproj` keeps the UI tests in `Features/Templates` from running.
 
 ## Plan 0057 completed: drink list and drink templates (2026-12-31)
 

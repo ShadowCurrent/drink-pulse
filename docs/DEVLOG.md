@@ -8285,3 +8285,33 @@ store after an update and so start a migration in the background (not tested).
 
 **Open:** Next is the cause of the unstable `StoreDiskUsageTests`, in a new session. The questions are in `open-questions.md`. Unchanged: the decision about `explicitFolders`, the full suite after plan 0058, and the check of the
 widget on the owner's iPhone.
+
+## 2027-01-01 19:02 — Cause of the unstable `StoreDiskUsageTests` found, tests fixed
+
+**What changed and why:** Only test code and docs. The owner approved waiting for the close in the tests and a new test of a store that is open during a rollback. The bounds 4.5 and 3.0 are unchanged, and so is the app code.
+
+**Cause:** SwiftData and Core Data can close the SQLite connections shortly after a container is released or its `init` has thrown, mostly on a busy Mac. The tests assumed an immediate close. Three variants:
+- The failed container is still open when `StoreRollback` moves its files. The `-wal` is not emptied, so the evidence is about 1 x S larger and the next retry peaks at about 5.5. SQLite logs "vnode renamed while in use".
+- The seed store is still open at the first launch, so the migration starts with a filled `-wal`: peaks of 4.59 and 4.85.
+- The disk meter did not wait for its poller, so a late sample counted for the next window.
+
+**Evidence:** Under CPU load 4 of 185 repetitions failed, without load 0 of 37. Forcing each variant gave the known failures; one value, 3.7780410766601564, equals an old failure of `370287de` digit for digit. Some older values, for example 5.23, were not
+assigned to a variant. A healthy peak is about 4.41, so the margin to 4.5 is small.
+
+**Is data at risk?** No loss or damage was found. The app really moves files that SQLite may have open, but only after a failed migration, with a verified backup, and the next process restores it. `StoreOpenDuringRollbackTests` holds the store open, with the
+drinks in the `-wal` only, and lets it close between two moves or after the rollback: evidence, backup and restored store keep all 300 drinks. Such a launch can need about 1 x S more than the 4.5 x S that `StoragePreflight` asks for; its 50 MB minimum covers
+that up to about 8 MB of store. Not checked on a device.
+
+**Verification:** The three regression tests failed before the fix (5.58 and 3.79; open seed store; late sample) and pass after it. Under CPU load 540 of 540 test runs passed (9 cases, 60 repetitions; CLI, because Xcode MCP has no `-test-iterations`).
+Scoped run in Xcode: 18 of 18, no warnings. Checked with deliberate faults in the app code, undone afterwards: a rollback that leaves the `-wal` behind fails the new test; a restore in the same process does **not**, so that test does not guard the
+deferred restore.
+
+**For the App Group:** the instability does not block the move, but backup, restore and rollback assume one process. Consequences in `.claude/context/open-questions.md`.
+
+**Decisions:** Rejected: higher bounds (they would hide real growth), and a wait in the app code (no harm was shown; exclusive access belongs in the App Group plan).
+
+**Sources:** Apple documentation in Xcode, 2027-01-01: `ModelConfiguration.allowsSave`, "Adopting App Intents to support system experiences" (`allowedExecutionTargets`).
+
+**Full suite:** Not run. Not recommended for this change, because only tests of the store changed. The owner decides.
+
+**Open:** The trial of step 2 in `current-focus.md`.

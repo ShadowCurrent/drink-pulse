@@ -13,6 +13,15 @@ Direction and order of work: `current-focus.md`. Nothing here is implemented.
 2. Memory and time of the widget with about 5000 drinks and a query such as "beer on weekends".
 3. What does the widget do when the store waits for a migration after an update? It should not migrate the history itself.
 4. Does moving an existing store keep every drink, also when the move is interrupted?
+5. What happens when the widget has the store open while the app migrates, makes a backup or restores? In a small test with plain SQLite on the Mac, a second process wrote to a store that had been
+   moved: the write succeeded but landed in the moved file, so it was missing in the live store. A reader could show old data in the same way.
+
+**The new ADR has to settle (from the diagnosis of `StoreDiskUsageTests`, 2027-01-01):**
+1. The widget only reads (`allowsSave: false`), never migrates, and copies what it needs into plain values before it lets go of the store. `allowsSave: false` is not documented to prevent a migration,
+   so the app has to publish a "ready, schema N" marker and the widget does not open the store without a match.
+2. Moving, backup, migration and restore need exclusive access between processes. Today `StoreRollback`, `PreMigrationBackup` and `QuiescentStoreReader` (`immutable=1`) rely on a single process.
+3. The one-time move happens before any container opens: copy, verify, switch, and keep the old store until the new one is confirmed.
+4. Drinks added from a widget are written by the process of the app: an intent with `allowedExecutionTargets` set to `.main`. This needs no shared store. Not tested with a button in a widget.
 
 If the trial fails, the store stays and the summary file gets a fixed set of periods and categories.
 

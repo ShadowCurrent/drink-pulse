@@ -51,13 +51,15 @@ enum ThrowingDidMigratePlan: SchemaMigrationPlan {
         fromVersion: SchemaV6.self,
         toVersion: SchemaV7.self,
         willMigrate: nil,
-        didMigrate: { context in
-            let events = try context.fetch(FetchDescriptor<ConsumptionEvent>())
-            for event in events {
-                event.modifiedDate = Date(timeIntervalSince1970: 2_000_000)
-            }
-            try context.save()
-            throw ThrowingStageError()
-        }
+        didMigrate: { context in try saveChangeAndThrow(context) }
     )
+
+    nonisolated static func saveChangeAndThrow(_ context: ModelContext) throws {
+        let events = try context.fetch(FetchDescriptor<ConsumptionEvent>())
+        for event in events {
+            event.modifiedDate = Date(timeIntervalSince1970: 2_000_000)
+        }
+        try context.save()
+        throw ThrowingStageError()
+    }
 }

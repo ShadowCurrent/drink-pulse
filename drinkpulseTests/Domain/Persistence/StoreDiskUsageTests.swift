@@ -44,12 +44,21 @@ struct StoreDiskUsageTests {
     ) throws {
         try E2EStore.with { store in
             try seed(store.storeURL, eventCount)
+            try #require(StoreHandles.waitUntilClosed(under: store.directory), "the seed store stayed open")
             let meter = DiskUsageMeter(
                 directory: store.directory,
                 excludedNames: [StoreStateFile.url(forStore: store.storeURL).lastPathComponent]
             )
             store.ops = meter.instrumented(.live)
-            store.aroundOpen = { open in try meter.whileSampling(open) }
+            store.aroundOpen = { open in
+                try meter.whileSampling {
+                    do { return try open() } catch {
+                        // The app moves the files as soon as this throws, even if SQLite has them open.
+                        #expect(StoreHandles.waitUntilClosed(under: store.directory), "the failed store stayed open")
+                        throw error
+                    }
+                }
+            }
             let storeSize = StoreFileSet(storeURL: store.storeURL).totalBytes(using: .live)
             try #require(storeSize > 1_000_000, "seeded store too small for S to dominate fixed overhead")
             try body(Run(store: store, meter: meter, baseline: meter.total(), storeSize: storeSize))
@@ -104,6 +113,36 @@ struct StoreDiskUsageTests {
             #expect(run.store.folders(in: run.store.backupRoot).count == 1)
             #expect(run.store.folders(in: run.store.recoveryRoot).count == 1)
             #expect(run.finalFactor <= Self.persistentBound, "after three retries: persistent extra above the REC-16 bound")
+        }
+    }
+
+    // MARK: - Late close
+
+    /// A store that is still open when its files are moved or measured keeps its `-wal`, which adds
+    /// about 1 x S and breaks the bounds. Both tests force what otherwise happens on a busy Mac only.
+    @Test func seedStoreThatClosesLate_isClosedBeforeTheFirstLaunch() throws {
+        HeldStore.shared.releaseAutomatically(after: 0.5)
+        try Self.withRun(seed: { url, events in
+            try Self.seedLargeV4Store(at: url, events: events)
+            let schema = Schema(versionedSchema: SchemaV4.self)
+            HeldStore.shared.hold(
+                try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
+            )
+        }) { run in
+            #expect(StoreHandles.openFiles(under: run.store.directory).isEmpty)
+        }
+    }
+
+    @Test func failedStoreThatClosesLate_isClosedBeforeItsFilesMove() throws {
+        HeldStore.shared.releaseAutomatically(after: 0.5)
+        try Self.withRun { run in
+            for (index, build) in Self.builds.prefix(2).enumerated() {
+                let (failed, failPeak) = run.launchFactor(plan: HoldingDidMigratePlan.self, build: build)
+                #expect(failed.openCalls == 1, "retry \(index + 1) did not migrate")
+                #expect(failPeak <= Self.peakBound, "retry \(index + 1): peak extra above the REC-16 peak bound")
+                _ = run.launchFactor(plan: HoldingDidMigratePlan.self, build: build)
+            }
+            #expect(run.finalFactor <= Self.persistentBound, "persistent extra above the REC-16 bound")
         }
     }
 

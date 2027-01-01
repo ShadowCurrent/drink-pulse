@@ -822,7 +822,14 @@ REC-15, REC-16). All types live in `Domain/Persistence/` unless noted.
   persistent extra use within 3 x (one backup plus one evidence folder, which holds the migrated
   store with its `-wal`). The meter counts files under the store directory only, sampled every
   2 ms and after every file operation; files written elsewhere (the container `tmp/`, SQLite temp
-  files) and growth shorter than one sample are not counted.
+  files) and growth shorter than one sample are not counted. The bounds hold for a store that is
+  closed when a launch starts and when its files move. SwiftData may close it a little later, so the
+  tests wait for that (`StoreHandles`). A store that starts with a filled `-wal` (after the app was
+  killed), or that is still open when a failed migration is moved away, can use about 1 x more.
+- **Late close during a rollback**: the app moves the files of a failed migration at once, also when
+  SQLite still has them open. `StoreOpenDuringRollbackTests` holds the store open on purpose and checks
+  that the evidence, the backup and the restored store keep every drink. This covers connections of the
+  app's own process only; a second process, such as a widget, would need a lock between processes.
 
 ### Recovered data (Phase 15)
 
