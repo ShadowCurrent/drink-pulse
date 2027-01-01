@@ -16,6 +16,7 @@ extension LaunchFixture {
         var wasLockFreeDuringOpen: Bool?
 
         var diagnosis: StoreDiagnosis? { error?.diagnostics.diagnosis }
+        var blockedStep: StartupDiagnostics.BlockedStep? { error?.diagnostics.blockedStep }
         var drinks: Int? { records?.snapshot.eventCount }
     }
 
@@ -45,9 +46,9 @@ extension LaunchFixture {
         return launch
     }
 
-    private func pipeline(
-        plan: any SchemaMigrationPlan.Type, build: BuildIdentity, hasAppGroup: Bool, gate: RollbackGate,
-        willOpen: @escaping () -> Void
+    func pipeline(
+        plan: any SchemaMigrationPlan.Type = MigrationPlan.self, build: BuildIdentity = LaunchFixture.build,
+        hasAppGroup: Bool = true, gate: RollbackGate, willOpen: @escaping () -> Void
     ) -> StoreOpenPipeline {
         StoreOpenPipeline(
             location: hasAppGroup ? location : nil, oldStoreURL: location.oldStoreURL,

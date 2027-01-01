@@ -41,6 +41,11 @@ nonisolated struct StartupError: Error, Equatable, Sendable {
         self.storeURL = storeURL
     }
 
+    /// A launch that stopped before it opened a store, for a reason that only the diagnostics name.
+    init(blockedAt step: StartupDiagnostics.BlockedStep, storeURL: URL?) {
+        self.init(diagnosis: .unknown, diagnostics: StartupDiagnostics(blockedStep: step), storeURL: storeURL)
+    }
+
     /// A `StartupError` passes through unchanged; any other error becomes `unknown` with its
     /// category kept in the diagnostics.
     init(underlying: any Error) {

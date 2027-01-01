@@ -169,7 +169,7 @@ private struct StorePlacementDecision {
             return true
         } catch {
             log.error("Empty store folder not removed: \(String(describing: type(of: error)), privacy: .public)")
-            guard hasOldStore else { throw StartupError(diagnosis: .unknown, diagnostics: .empty, storeURL: location.storeURL) }
+            guard hasOldStore else { throw StartupError(blockedAt: .emptyFolderNotRemoved, storeURL: location.storeURL) }
             return false
         }
     }
@@ -206,7 +206,7 @@ private struct StorePlacementDecision {
             case .deviceLocked:
                 break
             }
-            throw StartupError(diagnosis: error.diagnosis, diagnostics: .empty, storeURL: location.storeURL)
+            throw error.startupError(storeURL: location.storeURL)
         }
     }
 

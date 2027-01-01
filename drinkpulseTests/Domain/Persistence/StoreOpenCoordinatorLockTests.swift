@@ -141,6 +141,7 @@ struct StoreOpenCoordinatorLockTests {
             let before = harness.snapshot()
             let error = try #require(harness.launchError())
             #expect(error.diagnostics.diagnosis == .unknown)
+            #expect(error.diagnostics.blockedStep == .stateWithoutStore)
             #expect(harness.openCalls == 0)
             #expect(harness.snapshot() == before)
         }

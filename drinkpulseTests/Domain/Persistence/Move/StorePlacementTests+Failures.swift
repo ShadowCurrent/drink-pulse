@@ -8,16 +8,22 @@ extension StorePlacementTests {
 
     private struct Injected: Error {}
 
-    private static func diagnosis(_ result: Result<StorePlacement, StartupError>) -> StoreDiagnosis? {
-        if case .failure(let error) = result { return error.diagnostics.diagnosis }
+    private static func diagnostics(_ result: Result<StorePlacement, StartupError>) -> StartupDiagnostics? {
+        if case .failure(let error) = result { return error.diagnostics }
         return nil
     }
 
+    private static func diagnosis(_ result: Result<StorePlacement, StartupError>) -> StoreDiagnosis? {
+        diagnostics(result)?.diagnosis
+    }
+
     private static func expect(
-        _ expected: StoreDiagnosis, unchanged fixture: LaunchFixture, sourceLocation: SourceLocation = #_sourceLocation
+        _ expected: StoreDiagnosis, step: StartupDiagnostics.BlockedStep? = nil, unchanged fixture: LaunchFixture,
+        sourceLocation: SourceLocation = #_sourceLocation
     ) async throws {
         let before = try fixture.snapshot()
-        #expect(await diagnosis(fixture.resolve()) == expected, sourceLocation: sourceLocation)
+        let expectedDiagnostics = StartupDiagnostics(diagnosis: expected, blockedStep: step)
+        #expect(await diagnostics(fixture.resolve()) == expectedDiagnostics, sourceLocation: sourceLocation)
         #expect(try fixture.snapshot() == before, sourceLocation: sourceLocation)
     }
 
@@ -128,7 +134,7 @@ extension StorePlacementTests {
         try await LaunchFixture.with { fixture in
             try Self.makeFolder(fixture)
             try fixture.makeTheLockFail()
-            try await Self.expect(.unknown, unchanged: fixture)
+            try await Self.expect(.unknown, step: .lockFailed, unchanged: fixture)
         }
     }
 
@@ -149,7 +155,7 @@ extension StorePlacementTests {
         try await LaunchFixture.with { fixture in
             try Self.makeFolder(fixture)
             try fixture.makeTheMarkerStay()
-            try await Self.expect(.unknown, unchanged: fixture)
+            try await Self.expect(.unknown, step: .markerNotRemoved, unchanged: fixture)
         }
     }
 
@@ -181,7 +187,7 @@ extension StorePlacementTests {
         try await LaunchFixture.with { fixture in
             try Self.makeFolder(fixture)
             fixture.ops.remove = { _ in throw Injected() }
-            try await Self.expect(.unknown, unchanged: fixture)
+            try await Self.expect(.unknown, step: .emptyFolderNotRemoved, unchanged: fixture)
         }
     }
 

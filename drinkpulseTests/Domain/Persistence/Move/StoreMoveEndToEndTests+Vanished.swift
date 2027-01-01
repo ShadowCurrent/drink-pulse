@@ -13,6 +13,7 @@ extension StoreMoveEndToEndTests {
             let before = try fixture.snapshot()
             let launch = try await fixture.launch(hasAppGroup: hasAppGroup)
             #expect(launch.diagnosis == .unknown)
+            #expect(launch.blockedStep == .storeLost)
             #expect(launch.error?.storeURL == (hasAppGroup ? fixture.location.storeURL : nil))
             #expect(launch.openCalls == 0)
             #expect(try fixture.snapshot() == before)
@@ -32,6 +33,7 @@ extension StoreMoveEndToEndTests {
             let before = try fixture.snapshot()
             let launch = try await fixture.launch()
             #expect(launch.diagnosis == .unknown)
+            #expect(launch.blockedStep == .storeLost)
             #expect(launch.error?.storeURL == fixture.location.storeURL)
             #expect(launch.openCalls == 0)
             #expect(try fixture.snapshot() == before)
@@ -47,6 +49,7 @@ extension StoreMoveEndToEndTests {
             let before = try fixture.snapshot()
             let launch = try await fixture.launch(hasAppGroup: hasAppGroup)
             #expect(launch.diagnosis == .unknown)
+            #expect(launch.blockedStep == .storeLost)
             #expect(launch.openCalls == 0)
             #expect(try fixture.snapshot() == before)
         }

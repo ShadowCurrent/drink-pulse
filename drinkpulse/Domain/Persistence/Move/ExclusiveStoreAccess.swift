@@ -13,11 +13,12 @@ final class ExclusiveStoreAccess {
         /// The widget would go on to trust files that are about to change.
         case markerNotRemoved
 
-        var diagnosis: StoreDiagnosis {
+        func startupError(storeURL: URL) -> StartupError {
             switch self {
-            case .lock(.busy): .storeBusy
-            case .deviceLocked: .locked
-            case .lock, .markerNotRemoved: .unknown
+            case .lock(.busy): StartupError(diagnosis: .storeBusy, diagnostics: .empty, storeURL: storeURL)
+            case .deviceLocked: StartupError(diagnosis: .locked, diagnostics: .empty, storeURL: storeURL)
+            case .lock: StartupError(blockedAt: .lockFailed, storeURL: storeURL)
+            case .markerNotRemoved: StartupError(blockedAt: .markerNotRemoved, storeURL: storeURL)
             }
         }
     }

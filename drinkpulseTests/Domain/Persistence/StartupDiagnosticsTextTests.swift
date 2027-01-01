@@ -13,7 +13,8 @@ struct StartupDiagnosticsTextTests {
             schemaComparison: .knownToApp,
             marker: .init(kind: .migrationFailed, sameBuild: true),
             freeSpace: .from50To500MB,
-            spaceVsBound: .belowBound
+            spaceVsBound: .belowBound,
+            blockedStep: .storeLost
         )
     }
 
@@ -62,6 +63,7 @@ struct StartupDiagnosticsTextTests {
             "marker: migration-failed same-build=yes",
             "free-space: 50-500MB",
             "space-vs-bound: below-bound",
+            "blocked-step: store-lost",
         ]
         for line in expected { #expect(text.contains(line), "missing \(line)") }
     }
@@ -72,7 +74,21 @@ struct StartupDiagnosticsTextTests {
         #expect(text.contains("diagnosis: none"))
         #expect(text.contains("probe: none"))
         #expect(text.contains("marker: none"))
+        #expect(text.contains("blocked-step: none"))
         #expect(text.contains("open-error: other"))
+    }
+
+    /// All of them give the variant `unknown`, so only this line tells them apart.
+    @Test(arguments: [
+        (StartupDiagnostics.BlockedStep.storeLost, "store-lost"), (.lockFailed, "lock-failed"),
+        (.markerNotRemoved, "marker-not-removed"), (.storeFolderNotCreated, "store-folder-not-created"),
+        (.emptyFolderNotRemoved, "empty-folder-not-removed"), (.stateWithoutStore, "state-without-store"),
+    ])
+    func render_namesTheBlockedStep(_ step: StartupDiagnostics.BlockedStep, _ name: String) {
+        let error = Self.error(.unknown, diagnostics: StartupDiagnostics(blockedStep: step))
+        let text = StartupDiagnosticsText.render(error: error, app: Self.app)
+        #expect(text.contains("variant: unknown"))
+        #expect(text.hasSuffix("\nblocked-step: \(name)"))
     }
 
     @Test func render_isDeterministic() {

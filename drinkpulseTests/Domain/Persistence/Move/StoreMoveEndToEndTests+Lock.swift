@@ -21,6 +21,7 @@ extension StoreMoveEndToEndTests {
             let before = try fixture.snapshot()
             let launch = try await fixture.launch(build: build)
             #expect(launch.diagnosis == .storeBusy)
+            #expect(launch.blockedStep == nil)
             #expect(launch.error?.storeURL == fixture.location.storeURL)
             #expect(launch.openCalls == 0)
             #expect(try fixture.snapshot() == before)
@@ -106,6 +107,7 @@ extension StoreMoveEndToEndTests {
             let before = try fixture.snapshot()
             let launch = try await fixture.launch()
             #expect(launch.diagnosis == .unknown)
+            #expect(launch.blockedStep == .lockFailed)
             #expect(launch.openCalls == 0)
             #expect(try fixture.snapshot() == before)
         }
@@ -168,6 +170,7 @@ extension StoreMoveEndToEndTests {
             let before = try fixture.snapshot()
             let launch = try await fixture.launch()
             #expect(launch.diagnosis == .unknown)
+            #expect(launch.blockedStep == .markerNotRemoved)
             #expect(launch.openCalls == 0)
             #expect(try fixture.snapshot() == before)
             #expect(fixture.isLockFree())

@@ -31,7 +31,7 @@ struct StoreOpenPipeline {
             return try await openInGroup(location, access: access)
         case (.lost, _), (.group, nil):
             log.fault("Store open blocked — a store existed, and it is not where it should be")
-            throw StartupError(diagnosis: .unknown, diagnostics: .empty, storeURL: location?.storeURL)
+            throw StartupError(blockedAt: .storeLost, storeURL: location?.storeURL)
         }
     }
 
@@ -48,7 +48,7 @@ struct StoreOpenPipeline {
                     isProtectedDataAvailable: placement.isProtectedDataAvailable
                 )
             } catch {
-                throw StartupError(diagnosis: error.diagnosis, diagnostics: .empty, storeURL: location.storeURL)
+                throw error.startupError(storeURL: location.storeURL)
             }
         }
         if isNew { try makeStoreFolder(location) }
@@ -80,7 +80,7 @@ struct StoreOpenPipeline {
             try placement.ops.makeDirectory(location.storeFolder)
         } catch {
             log.error("Store folder not created: \(String(describing: type(of: error)), privacy: .public)")
-            throw StartupError(diagnosis: .unknown, diagnostics: .empty, storeURL: location.storeURL)
+            throw StartupError(blockedAt: .storeFolderNotCreated, storeURL: location.storeURL)
         }
     }
 

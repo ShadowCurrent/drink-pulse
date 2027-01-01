@@ -35,6 +35,7 @@ nonisolated enum StartupDiagnosticsText {
             "marker: \(facts.marker.map(markerText) ?? none)",
             "free-space: \(facts.freeSpace.map(freeSpaceText) ?? none)",
             "space-vs-bound: \(facts.spaceVsBound.map(boundText) ?? none)",
+            "blocked-step: \(facts.blockedStep.map(stepText) ?? none)",
         ]
         return lines.joined(separator: "\n")
     }
@@ -84,6 +85,17 @@ nonisolated enum StartupDiagnosticsText {
         switch bound {
         case .belowBound: "below-bound"
         case .atOrAboveBound: "at-or-above-bound"
+        }
+    }
+
+    private static func stepText(_ step: StartupDiagnostics.BlockedStep) -> String {
+        switch step {
+        case .storeLost: "store-lost"
+        case .lockFailed: "lock-failed"
+        case .markerNotRemoved: "marker-not-removed"
+        case .storeFolderNotCreated: "store-folder-not-created"
+        case .emptyFolderNotRemoved: "empty-folder-not-removed"
+        case .stateWithoutStore: "state-without-store"
         }
     }
 }

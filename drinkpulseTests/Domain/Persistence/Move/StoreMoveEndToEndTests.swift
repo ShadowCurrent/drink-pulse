@@ -253,6 +253,7 @@ struct StoreMoveEndToEndTests {
             fixture.ops.makeDirectory = { _ in throw Injected() }
             let launch = try await fixture.launch()
             #expect(launch.diagnosis == .unknown)
+            #expect(launch.blockedStep == .storeFolderNotCreated)
             #expect(launch.openCalls == 0)
             #expect(fixture.isLockFree())
         }

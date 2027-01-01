@@ -10,6 +10,7 @@ nonisolated struct StartupDiagnostics: Equatable, Sendable {
     var marker: MarkerSummary? = nil
     var freeSpace: FreeSpaceBucket? = nil
     var spaceVsBound: SpaceVsBound? = nil
+    var blockedStep: BlockedStep? = nil
 
     static let empty = StartupDiagnostics()
 
@@ -42,6 +43,20 @@ nonisolated struct StartupDiagnostics: Equatable, Sendable {
 
     enum SpaceVsBound: Equatable, Sendable {
         case belowBound, atOrAboveBound
+    }
+
+    /// Where the launch stopped before it opened a store (ADR 0025). The user sees the same screen for all of them.
+    enum BlockedStep: Equatable, Sendable {
+        /// A store existed, and it is not where it should be.
+        case storeLost
+        /// The lock could not be taken, for another reason than a widget that reads.
+        case lockFailed
+        case markerNotRemoved
+        case storeFolderNotCreated
+        /// The folder of a first launch that was cut off.
+        case emptyFolderNotRemoved
+        /// The state file names a store, and there is none.
+        case stateWithoutStore
     }
 }
 
