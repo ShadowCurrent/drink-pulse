@@ -170,3 +170,31 @@ Append-only. Never edit or delete previous entries.
 
 ### Verification
 - `WidgetEntryPlanTests`, `WidgetSummaryTests`: 23 of 23 passed, no warnings. VoiceOver and a locked iPhone were not checked.
+
+## 2027-01-01 — Task 6: the Add Drink link
+
+### Done
+- `WidgetLink` in both targets, `RootShellView.openLink`, the widget uses `WidgetLink.addDrinkURL`. Commit `9306d6f1`. The scheme is not registered.
+- After the review: an open form wins over the link. Commit `3f499fc7`.
+
+### The review finding, and the owner's decision
+- The plan protected only an open Add Drink sheet. The link replaced a changed template form without a question, and its input was lost. A tap on the reminder had the same older defect.
+- First ruling: the request waits until the form is closed. **The owner decided otherwise: the tap is ignored while a form is open, filled or not,** and nothing opens later. It holds for the link
+  and the reminder, and for Add Drink, the template form and the short profile form. Under the onboarding and Delete Data covers the request still waits.
+- `RootShellView` had 300 lines; the log feedback fetch and the UI-test probe moved to their own files (now 281).
+
+### Discoveries
+- `XCUIApplication.open(_:)` delivers the unregistered scheme, but always starts the app again. So tests of the running app use the Debug-only hook `-dp_uitest_warm_link <url>`
+  (`UITestSeed+WidgetLink.swift`): once, on the return from the background, it hands the URL to the handler of `onOpenURL`. The name of the plan, `-dp_uitest_open_url`, was already taken. No
+  automated test proves that the system delivers the URL to a running app.
+- **Older than this plan:** `explicitFolders = (Features/Templates)` of the UI test group in `project.pbxproj` (`370287de`) keeps that folder out of the target. `TemplateFormUITests` and
+  `TemplatesAccessibilityAuditUITests` do not run, also not in the full suite, and nothing fails. In a copy without the entry `TemplateFormUITests` passes, 6 of 6. The entry was kept by
+  the owner's decision, made without knowing this effect, so it is the owner's to change.
+
+### Sources
+- Xcode documentation: SwiftUI `onOpenURL(perform:)` (iOS 14.0), `onAppear`, `onDisappear`, `interactiveDismissDisabled(_:)` (does not affect programmatic dismissal); WidgetKit "Linking to specific
+  app scenes from your widget or Live Activity"; "Defining a custom URL scheme for your app"; XCUIAutomation `XCUIApplication.open(_:)` (iOS 16.4).
+
+### Verification
+- `WidgetLinkTests`, `WidgetLinkUITests` (9), `AddDrinkRequestTests`, `OpenFormsTests`, `LogFeedbackTests`, `NotificationActionHandlerTests`, `TemplateFormViewModelTests`: all passed; before the fix
+  `OnboardingFlowUITests` 7 of 7. Debug and Release without warnings.

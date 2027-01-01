@@ -296,7 +296,9 @@ The Today widget (`DrinkPulseWidgets/`, three sizes) shows the numbers of the To
 - **Locked iPhone:** the Data Protection entitlement of the extension makes WidgetKit show the placeholder. It has no level, percent or bars.
 - **Shared code:** files in `Domain/Widget/` and a few others are in both targets through the exception set of `DrinkPulseWidgetsExtension` in `project.pbxproj`. They must not use
   app-only types.
-- **Add Drink link:** `WidgetLink`, handled by `RootShellView.openLink`. It waits under a cover, like a tap on a reminder. The scheme is not registered.
+- **Add Drink link:** `WidgetLink`, handled by `RootShellView.openLink`. The scheme is not registered. The link and a tap on the reminder follow one rule, `AddDrinkRequest`: under a cover
+  the request waits; while a form is open in a sheet it is ignored and nothing opens later (owner, 2027-01-01). A new form in a sheet of a screen needs `.countsAsOpenForm()`
+  (`OpenForms`), otherwise the shell's Add Drink sheet replaces it and its input is lost.
 
 ## State management
 
