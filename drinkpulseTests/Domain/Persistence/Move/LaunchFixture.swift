@@ -37,8 +37,10 @@ final class LaunchFixture {
         )
     }
 
-    static func with(_ body: (LaunchFixture) async throws -> Void) async throws {
-        let root = FileManager.default.temporaryDirectory.appending(
+    static func with(
+        in parent: URL = FileManager.default.temporaryDirectory, _ body: (LaunchFixture) async throws -> Void
+    ) async throws {
+        let root = parent.appending(
             path: "launch-\(UUID().uuidString)", directoryHint: .isDirectory
         )
         let fixture = LaunchFixture(root: root)

@@ -50,6 +50,29 @@ extension StoreMoveEndToEndTests {
         }
     }
 
+    /// Delete Data wrote its intent, and then the process ended. The user wanted this store gone, although the
+    /// app itself never would have removed it.
+    @Test func test_deleteDataThatStopped_isFinished_withoutAConfirmation() async throws {
+        try await LaunchFixture.with { fixture in
+            try fixture.seed(.v7, at: fixture.oldStoreURL)
+            fixture.setTime(0)
+            fixture.aroundOpen = Self.losingADrink
+            var ops = StoreFileOps.live
+            ops.remove = { _ in throw Injected() }
+            _ = try await fixture.launch { container in
+                #expect(!fixture.removal(live: container.onlyStoreURL, ops: ops).run())
+            }
+            fixture.aroundOpen = { try $0() }
+            #expect(fixture.receipt?.comparison == .different)
+            #expect(fixture.exists(fixture.oldStoreURL))
+
+            _ = try await fixture.launch()
+            #expect(try fixture.oldFiles().isEmpty)
+            #expect(!fixture.exists(fixture.recoveryRoot))
+            #expect(fixture.receipt?.oldStoreRemovedAt != nil)
+        }
+    }
+
     /// The new store loses a drink during its first open.
     @Test func test_storeWithFewerDrinks_isNotConfirmed_andTheOldOneStays() async throws {
         try await LaunchFixture.with { fixture in

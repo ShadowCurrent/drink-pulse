@@ -32,9 +32,11 @@ struct OldStoreRemoval {
         )
         if isLive(location.storeURL) { removeOldStore(location) }
         mover.removeLeftovers()
-        // An old store that stays because nobody knows which one is open is a copy too.
+        // A store that stays because it is not the open one, or because nobody knows which one is, is a copy too.
         let hasOldCopy = !isLive(location.oldStoreURL) && hasOldFiles(location)
-        return !hasOldCopy && !mover.hasLeftover()
+        let hasGroupCopy = !isLive(location.storeURL)
+            && !StoreFileSet(storeURL: location.storeURL).presentFiles(using: ops).isEmpty
+        return !hasOldCopy && !hasGroupCopy && !mover.hasLeftover()
     }
 
     private func isLive(_ url: URL) -> Bool {
@@ -47,7 +49,7 @@ struct OldStoreRemoval {
         guard hasOldFiles(location) else { return finish(location) }
         // If the process ends below, or a file stays, the next launch then knows these files. Otherwise it
         // would take them for a changed store and offer the deleted drinks as a recovered copy.
-        changeReceipt(location) { receipt in
+        changeReceipt(location, createIfMissing: true) { receipt in
             receipt.oldFiles = try StoreFingerprint.read(location.oldStoreURL)
             receipt.oldStoreRemovedAt = nil
             receipt.copyFolderName = nil
@@ -101,10 +103,19 @@ struct OldStoreRemoval {
 
     /// The receipt stays, because it proves that the group had a store. A failure is only logged: the user
     /// wants the drinks gone, with or without a receipt.
-    private func changeReceipt(_ location: StoreLocation, _ change: (inout StoreMoveReceipt) throws -> Void) {
-        guard case .loaded(let receipt) = StoreMoveReceipt.load(at: location.receiptURL) else { return }
+    private func changeReceipt(
+        _ location: StoreLocation, createIfMissing: Bool = false, _ change: (inout StoreMoveReceipt) throws -> Void
+    ) {
+        let receipt: StoreMoveReceipt?
+        switch StoreMoveReceipt.load(at: location.receiptURL) {
+        case .loaded(let loaded): receipt = loaded
+        case .missing where createIfMissing: receipt = nil
+        case .missing, .unreadable: return
+        }
         do {
-            var changed = receipt
+            // As in `StoreMoveFollowUp`: a receipt must not reach the disk before its store.
+            if receipt == nil { try flush(location.storeFolder.deletingLastPathComponent()) }
+            var changed = receipt ?? StoreMoveReceipt(origin: .moved, movedAt: now())
             try change(&changed)
             guard changed != receipt else { return }
             try changed.save(to: location.receiptURL, write: write)

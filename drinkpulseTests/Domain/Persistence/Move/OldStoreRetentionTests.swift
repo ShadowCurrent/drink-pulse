@@ -59,14 +59,10 @@ struct OldStoreRetentionTests {
         #expect(Self.decide(receipt, now: .distantFuture) == .keep)
     }
 
-    /// Nothing but both together is a confirmation, also while a removal is said to run.
-    @Test(arguments: [false, true])
-    func test_halfAConfirmation_isNone(isRemoving: Bool) {
-        let started = isRemoving ? Self.due : nil
-        let withoutDate = Self.receipt { $0.confirmedAt = nil; $0.removalStartedAt = started }
-        let withoutComparison = Self.receipt { $0.comparison = .different; $0.removalStartedAt = started }
-        #expect(Self.decide(withoutDate) == .keep)
-        #expect(Self.decide(withoutComparison) == .keep)
+    /// Nothing but both together is a confirmation.
+    @Test func test_halfAConfirmation_isNone() {
+        #expect(Self.decide(Self.receipt { $0.confirmedAt = nil }) == .keep)
+        #expect(Self.decide(Self.receipt { $0.comparison = .different }) == .keep)
     }
 
     // MARK: - Changed files
@@ -120,6 +116,15 @@ struct OldStoreRetentionTests {
         let receipt = Self.receipt { $0.removalStartedAt = Self.due }
         #expect(Self.decide(receipt, files) == .remove)
         #expect(Self.decide(receipt, files, now: .distantPast) == .remove, "a clock set back does not matter any more")
+    }
+
+    /// Delete Data removes an old store that was never confirmed, and it can be cut off too.
+    @Test(arguments: [nil, .different, .unreadable] as [StoreMoveReceipt.Comparison?])
+    func test_removalThatStopped_goesOn_withoutAConfirmation(comparison: StoreMoveReceipt.Comparison?) {
+        let receipt = Self.receipt { ($0.comparison, $0.confirmedAt, $0.removalStartedAt) = (comparison, nil, Self.due) }
+        #expect(Self.decide(receipt) == .remove)
+        #expect(Self.decide(receipt, StoreFingerprint(wal: Self.wal)) == .remove)
+        #expect(Self.decide(receipt, StoreFingerprint(main: Self.changedFile)) == .preserveAsCopy)
     }
 
     @Test(arguments: [

@@ -178,3 +178,29 @@ Approved, no Critical or Important finding. Five small ones are **not fixed yet*
 
 ### Verification
 - iPhone 18 Pro simulator: 517 test functions including `DeleteAllDataUITests`, and after the last fix 187 in 7 classes, 0 failed; case lists compared with the sources. No compiler warnings in Debug with tests; the Release build is clean too (CLI, because Xcode MCP has no Release build).
+
+## 2027-01-02 — Task 5: the five findings of the review
+
+### Done
+1. A removal that Delete Data started is finished by the next launch, also without a confirmation. A store that somebody changed in between still becomes a recovered copy.
+2. Without a receipt, Delete Data writes one with its intent before the first file goes, and forces the App Group to disk before that, so that a receipt never exists without its store.
+3. With the live store at the old place, a store in the group counts as a remaining copy. It is reported, not deleted.
+4. The comparison of the live URL is tested with dots, percent encoding, a directory hint and with and without `/private`. The code was right already.
+5. The Developer status counts the state file as part of the old store, and its comment is exact.
+
+- Nine cases failed before the change, each for the expected reason. After it the six classes around it pass, 263 runs, with a new whole-launch test for finding 1.
+
+### Search of Task 5, copied from its report
+`default.store`, `applicationSupportDirectory`, `groupContainer` and `storeURL` in the app, the widget and the tests. The widget and the UI tests have no hit. Nothing had to change: the gap was a missing call in Delete Data, not a wrong path.
+
+| Hit | Verdict |
+|---|---|
+| `StoreLocation` | right: the one definition of both places |
+| `StoreOpenPipeline` | right: the old place without an App Group |
+| `PreMigrationBackup`, `StoreBootstrap` | right: backups and copies stay in the app container, tested |
+| `RecoveredCopyCatalog` | right: a file name inside a copy folder |
+| `UITestSeed*`, `StartupErrorView+Previews` | right: temporary folders and preview data |
+| `Move/*`, `StoreOpenCoordinator*`, `StoreOpenEnvironment`, `StoreRollback`, `StoreProbe`, `StoreStateFile`, `StoreFileSet`, `QuiescentStoreReader` | right: the URL is passed in |
+| `StartupError`, `ContainerLoader`, `StoreCopyExport` | right: the store that failed, tested for the group |
+| `RecoveredCopyReader`, `RecoveredDataModel*` | right: the store inside a recovered copy |
+| Tests | right: temporary folders, or they pin the two places |

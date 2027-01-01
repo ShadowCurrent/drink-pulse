@@ -2,7 +2,8 @@ import Foundation
 
 #if DEBUG
 /// What the Developer part of Settings shows about the store and its move into the App Group (ADR 0025).
-/// It reads files and counts records, so make one only when someone looks. It changes nothing.
+/// It reads files and counts records, so make one only when someone looks. It changes no record;
+/// counting can touch the `-shm`, which holds no data.
 struct StoreStatus: Equatable {
     struct Row: Equatable, Identifiable {
         let title: String
@@ -21,6 +22,7 @@ struct StoreStatus: Equatable {
         let loaded = StoreMoveReceipt.load(at: location.receiptURL)
         let receipt: StoreMoveReceipt? = if case .loaded(let receipt) = loaded { receipt } else { nil }
         let hasOldStore = !StoreFileSet(storeURL: location.oldStoreURL).presentFiles(using: .live).isEmpty
+            || StoreFileOps.live.exists(StoreStateFile.url(forStore: location.oldStoreURL))
         let liveFiles = StoreFileSet(storeURL: liveStoreURL ?? location.storeURL)
 
         rows = [

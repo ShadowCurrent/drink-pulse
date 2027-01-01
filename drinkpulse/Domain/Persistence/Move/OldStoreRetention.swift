@@ -22,8 +22,9 @@ nonisolated enum OldStoreRetention {
             // Without the main file there is no store to keep, and what is left is not ours to delete.
             return oldFiles.main == nil ? .keep : .preserveAsCopy
         }
-        guard receipt.comparison == .equal, let confirmedAt = receipt.confirmedAt else { return .keep }
+        // Also without a confirmation: then the user deleted the data, and that removal stopped.
         if isRemoving { return .remove }
+        guard receipt.comparison == .equal, let confirmedAt = receipt.confirmedAt else { return .keep }
         // With the clock set back, this is negative.
         let isDue = now.timeIntervalSince(confirmedAt) >= retention && receipt.launchesSinceConfirmed >= requiredLaunches
         return isDue && oldFiles.main != nil ? .remove : .keep

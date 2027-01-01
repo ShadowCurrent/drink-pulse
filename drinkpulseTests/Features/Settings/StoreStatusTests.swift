@@ -48,6 +48,14 @@ struct StoreStatusTests {
         }
     }
 
+    /// It names the store that was there, so it is a trace of the history too.
+    @Test func aStateFileAlone_isNotGone() async throws {
+        try await LaunchFixture.with { fixture in
+            try fixture.write("{}", to: StoreStateFile.url(forStore: fixture.oldStoreURL))
+            #expect(Self.values(fixture, live: fixture.location.storeURL)["Old store"] == "still there")
+        }
+    }
+
     @Test func atTheOldPlace_saysSo() async throws {
         try await LaunchFixture.with { fixture in
             try fixture.seed(.v7, at: fixture.oldStoreURL)

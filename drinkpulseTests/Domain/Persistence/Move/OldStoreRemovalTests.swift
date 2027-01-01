@@ -62,12 +62,10 @@ struct OldStoreRemovalTests {
             #expect(try fixture.oldFiles().isEmpty)
             #expect(try fixture.names(in: fixture.group) == ["Store", "store-ready.json", "store.lock"])
             #expect(try Self.groupFiles(fixture) == group, "the store, its folder and the marker stay")
-            if progress != .noReceipt {
-                let receipt = try #require(fixture.receipt)
-                #expect(receipt.origin == .moved)
-                #expect(receipt.oldStoreRemovedAt == LaunchFixture.movedAt)
-                #expect(receipt.removalStartedAt == nil && receipt.copyFolderName == nil)
-            }
+            let receipt = try #require(fixture.receipt)
+            #expect(receipt.origin == .moved)
+            #expect(receipt.oldStoreRemovedAt == LaunchFixture.movedAt)
+            #expect(receipt.removalStartedAt == nil && receipt.copyFolderName == nil)
         }
     }
 
@@ -116,9 +114,23 @@ struct OldStoreRemovalTests {
         }
     }
 
-    /// The process can end at any point. The deleted drinks must not come back as a recovered copy, and the
-    /// next Delete Data removes the rest.
-    @Test(arguments: Progress.allCases.filter { $0 != .noReceipt })
+    /// A receipt without its store would block the app, so the store reaches the disk first.
+    @Test func test_removal_withoutAReceipt_writesOneAfterTheStoreIsOnDisk() async throws {
+        try await LaunchFixture.with { fixture in
+            try Progress.noReceipt.prepare(fixture)
+            let recorder = MoveRecorder()
+            fixture.write = recorder.write
+            fixture.flush = recorder.sync
+            #expect(fixture.removal(live: fixture.location.storeURL, ops: recorder.ops).run())
+            #expect(recorder.operations.filter { $0.kind != .list }.map(\.description).prefix(5) == [
+                "sync Group", "write store-move.json", "sync store-move.json", "sync App", "remove default.store"
+            ])
+        }
+    }
+
+    /// The process can end at any point. The next launch finishes the removal, and the deleted drinks do not
+    /// come back as a recovered copy.
+    @Test(arguments: Progress.allCases)
     func test_kill_neverLeadsToARecoveredCopy(progress: Progress) async throws {
         let complete = MoveRecorder()
         try await LaunchFixture.with { fixture in
@@ -144,8 +156,8 @@ struct OldStoreRemovalTests {
                 fixture.flush = { _ in }
                 fixture.followUp()
                 #expect(!fixture.exists(fixture.recoveryRoot), "\(stop)")
-                #expect(fixture.removal(live: fixture.location.storeURL).run(), "\(stop)")
                 #expect(try fixture.oldFiles().isEmpty, "\(stop)")
+                #expect(fixture.removal(live: fixture.location.storeURL).run(), "\(stop)")
                 #expect(fixture.receipt?.oldStoreRemovedAt != nil, "\(stop)")
             }
         }
@@ -163,7 +175,8 @@ struct OldStoreRemovalTests {
             let before = try fixture.snapshot().filter { !$0.key.contains(".incoming-") }
             #expect(try fixture.oldFiles().count == 4)
 
-            #expect(fixture.removal(live: fixture.location.oldStoreURL).run())
+            let isComplete = fixture.removal(live: fixture.location.oldStoreURL).run()
+            #expect(isComplete != hasStoreInTheGroup, "a store in the group that is not open is a copy too")
             #expect(try fixture.snapshot() == before, "the state file and the receipt stay too")
         }
     }
@@ -179,11 +192,35 @@ struct OldStoreRemovalTests {
         }
     }
 
-    /// The same place, written in another way.
-    @Test func test_liveInTheGroup_isFound_whenTheURLLooksDifferent() async throws {
-        try await LaunchFixture.with { fixture in
+    enum Spelling: CaseIterable {
+        case dots, percentEncoded, directoryHint, otherPrivate
+
+        func url(_ store: URL) throws -> URL {
+            switch self {
+            case .dots:
+                let folder = store.deletingLastPathComponent()
+                return URL(filePath: folder.path + "/./../\(folder.lastPathComponent)/default.store")
+            case .percentEncoded:
+                // Every letter of the name, which no API does by itself.
+                let name = store.lastPathComponent.utf8.map { "%" + String($0, radix: 16) }.joined()
+                return try #require(URL(string: store.deletingLastPathComponent().absoluteString + name))
+            case .directoryHint:
+                return URL(filePath: store.path, directoryHint: .isDirectory)
+            case .otherPrivate:
+                let path = store.path
+                return URL(filePath: path.hasPrefix("/private/") ? String(path.dropFirst(8)) : "/private" + path)
+            }
+        }
+    }
+
+    /// The same place, written in another way. In `/var/tmp`, because only there the path has a form with
+    /// `/private`, as on an iPhone.
+    @Test(arguments: Spelling.allCases, ["/var/tmp", "/private/var/tmp"])
+    func test_liveInTheGroup_isFound_whenTheURLLooksDifferent(spelling: Spelling, parent: String) async throws {
+        try await LaunchFixture.with(in: URL(filePath: parent, directoryHint: .isDirectory)) { fixture in
             try Progress.confirmed.prepare(fixture)
-            let live = URL(filePath: fixture.group.path + "/./Store/../Store/default.store")
+            let live = try spelling.url(fixture.location.storeURL)
+            #expect(live != fixture.location.storeURL)
             #expect(fixture.removal(live: live).run())
             #expect(try fixture.oldFiles().isEmpty)
         }

@@ -41,7 +41,7 @@ nonisolated struct StoreMoveReceipt: Codable, Equatable, Sendable {
     var oldFiles: StoreFingerprint?
     /// Nil until the first open after the move.
     var comparison: Comparison?
-    /// When `comparison` became `equal`. Without it the old store is never removed.
+    /// When `comparison` became `equal`. Without it only Delete Data removes the old store.
     var confirmedAt: Date?
     var launchesSinceConfirmed = 0
     /// Set while the app removes the old store, so that the rest of a removal that stopped is not taken
