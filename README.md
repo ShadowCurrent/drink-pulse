@@ -53,6 +53,11 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
   (change by drink type, alcohol-free time, alcohol-free drinks, lightest and heaviest month) and two converters (a walk, a glass)
 - Empty state with Log a Drink before the first drink; VoiceOver announces each period change
 
+### Home Screen widget
+- Small, medium and large: today's alcohol with the limit and a risk-coloured ring; medium and large add the last 7 days, large also the bars of this week and the alcohol-free streak
+- Add Drink link; the widget itself never logs a drink
+- Shows each new day without opening the app, up to 30 days; no numbers while the iPhone is locked
+
 ### Settings
 - Biological sex
 - Guideline choice: WHO, UK NHS, US NIAAA, German DHS, or custom weekly goal
@@ -85,6 +90,7 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 | State | `@Observable` macro (Observation framework) |
 | Persistence | SwiftData |
 | Charts | Swift Charts |
+| Widget | WidgetKit, fed by a summary file in an App Group (ADR-0024) |
 | Concurrency | Swift 6 strict concurrency, `@MainActor` throughout |
 | Sync | CloudKit via SwiftData *(planned)* |
 
@@ -116,6 +122,7 @@ drinkpulse/
 │   │   └── Settings/            # Settings Form: profile, guideline, preferences, Drink List, notifications, Health, data
 │   ├── Services/                # Platform-capability wrappers behind protocols (ReminderService)
 │   └── drinkpulseApp.swift      # App entry point, ModelContainer setup
+├── DrinkPulseWidgets/           # Widget extension (Today widget)
 ├── drinkpulse.xcodeproj/
 ├── drinkpulseTests/             # Unit tests (domain logic, view-model calculations)
 ├── drinkpulseUITests/           # XCUITest UI tests (every user-facing feature)

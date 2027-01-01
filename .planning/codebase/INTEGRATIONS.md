@@ -81,7 +81,10 @@ The app has no backend and makes no network request: `drinkpulse/` contains no `
 - Panels: `fileImporter` and `fileExporter` in `drinkpulse/Features/Settings/Components/DataSection.swift`, `drinkpulse/Features/Recovery/RecoveredDataView.swift` and `StartupErrorView.swift`.
 
 **Preferences:**
-- `UserDefaults.standard`, keys in `drinkpulse/DesignSystem/AppStorageKeys.swift`. No app group.
+- `UserDefaults.standard`, keys in `drinkpulse/DesignSystem/AppStorageKeys.swift`. Not in the App Group.
+
+**App Group `group.com.haniewicz.drinkpulse`:**
+- Holds one file, `widget-summary.json`, written by `drinkpulse/Services/WidgetSummaryService.swift` and read by the widget extension (ADR-0024). The store is not in it.
 
 **Caching:**
 - None beyond in-memory caches.
@@ -120,7 +123,8 @@ The app has no backend and makes no network request: `drinkpulse/` contains no `
 ## Webhooks & Callbacks
 
 **Incoming:**
-- No webhooks, URL schemes, universal links, widgets or App Intents.
+- No webhooks, registered URL schemes, universal links or App Intents.
+- The Today widget (`DrinkPulseWidgets/`) opens `drinkpulse://add-drink`, which only the app's own widget can do. `RootShellView` handles it.
 - Notification taps arrive in `drinkpulse/Services/NotificationActionHandler.swift`. It sets a pending flag in `UserDefaults` for a cold launch and posts an in-app `Notification` for a running app. The reminder opens Add Drink; the weekly summary opens Insights. `drinkpulse/drinkpulseApp.swift` assigns the delegate in `init()`; keep it there so a cold-launch tap is not lost.
 
 **Outgoing:**

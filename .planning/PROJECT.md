@@ -251,8 +251,8 @@ staged migration with an unknown model version" after an amended
 ## Future Milestone Ideas
 
 Not yet scoped: BAC estimate (gated on owner design approval), spending
-tracker, monthly trend charts, widget/Watch
-companion, AI natural-language entry, PDF export, iPad layout, SwiftData
+tracker, monthly trend charts, Watch
+companion, Lock Screen widgets (the Home Screen widget is done, plan 0058), AI natural-language entry, PDF export, iPad layout, SwiftData
 performance work. Also outstanding from Cluster B triage but not in
 v1.3 scope: reserve vs-prev row height in Insights all-time hero card,
 suppress entrance animation on first render of progress indicators (see

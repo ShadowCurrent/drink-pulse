@@ -16,6 +16,7 @@ drinkpulse/                          # repository root
 │   ├── Domain/                      # models, calculations, shared rules
 │   │   ├── DataTransfer/            # export, import, restore values and merge
 │   │   ├── DrinkStatistics/         # figures of the Your Drinks screen
+│   │   ├── Widget/                  # summary, its file, link (also in the widget target)
 │   │   └── Persistence/             # store open, backup, rollback, diagnosis
 │   │       ├── Recovery/            # listing and reading recovered copies
 │   │       └── Schemas/             # SchemaV1 to SchemaV7
@@ -36,6 +37,7 @@ drinkpulse/                          # repository root
 │   ├── Assets.xcassets, AppIcon.icon
 │   ├── Localizable.xcstrings        # string catalog
 │   ├── Info.plist, PrivacyInfo.xcprivacy, drinkpulse.entitlements
+├── DrinkPulseWidgets/               # widget extension: provider, views, own entitlements
 ├── drinkpulseTests/                 # unit tests, mirror the app tree
 ├── drinkpulseUITests/               # UI tests by feature
 ├── drinkpulse.xcodeproj/            # one project, shared scheme `drinkpulse`

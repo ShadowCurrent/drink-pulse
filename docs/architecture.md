@@ -28,6 +28,8 @@ drinkpulse/
 ├── DesignSystem/             # Tokens, shared components, modifiers
 ├── Diagnostics/              # Dev-only #if DEBUG instrumentation (view-load timing, …)
 └── drinkpulseApp.swift       # App entry point, ModelContainer setup (always shows the shell)
+
+DrinkPulseWidgets/            # Widget extension: provider and views of the Today widget, no calculations
 ```
 
 Each feature folder contains: `*View.swift`, `*ViewModel.swift` (when needed),
@@ -277,6 +279,24 @@ fails; quick 261205-fjy)
   throws, so an edit followed by a quick delete leaves no orphan sample. Ordering
   through `runSerial`, opt-in, non-blocking behavior and the device-local cache
   semantics are unchanged.
+
+## Home Screen widget
+
+The Today widget (`DrinkPulseWidgets/`, three sizes) shows the numbers of the Today screen and never calculates them (plan 0058,
+[ADR-0024](decisions/0024-widget-summary-file-in-an-app-group.md)).
+
+- **Flow:** `WidgetSummaryBuilder` (`Features/Dashboard/`) asks `DashboardViewModel` for today and the next 29 days. `WidgetSummaryService` writes the result as
+  `widget-summary.json` to the App Group and reloads the widget, both only when something changed. In the extension `WidgetEntryPlan` turns the file into one
+  entry per day; `TodayProvider` only translates it for WidgetKit.
+- **One listener:** `refreshesWidgetSummary()` on the shell reacts to every `ModelContext.didSave`, a new day or time zone, becoming active, the background and the end of
+  onboarding. A screen that changes data does not have to know the widget.
+- **Speed:** `WidgetSummaryBuilder.relevant` leaves out drinks that cannot change a value, and `DashboardViewModel.reusingDailySums` builds the daily sums once for one
+  calculation. They are not kept after it, because an edit changes a drink in place.
+- **No file, a damaged one, another version, or the last day is over:** "Open DrinkPulse to update", never 0. Before onboarding is done there is no file.
+- **Locked iPhone:** the Data Protection entitlement of the extension makes WidgetKit show the placeholder. It has no level, percent or bars.
+- **Shared code:** files in `Domain/Widget/` and a few others are in both targets through the exception set of `DrinkPulseWidgetsExtension` in `project.pbxproj`. They must not use
+  app-only types.
+- **Add Drink link:** `WidgetLink`, handled by `RootShellView.openLink`. It waits under a cover, like a tap on a reminder. The scheme is not registered.
 
 ## State management
 
@@ -662,6 +682,8 @@ the test targets carried it).
 
 `Domain/Persistence/StoreBootstrap.swift` owns the `ModelContainer` creation:
 
+- **The store stays in the app container**: `productionConfiguration` passes `groupContainer: .none`. Without it SwiftData would open an empty store in the
+  App Group of the widget ([ADR-0024](decisions/0024-widget-summary-file-in-an-app-group.md)).
 - **Versioned schema + migration plan**: the container is governed by an explicit
   `MigrationPlan` (`SchemaMigrationPlan`, `schemas = [SchemaV1, SchemaV2, SchemaV3, SchemaV4, SchemaV5, SchemaV6, SchemaV7]`,
   `stages = [v1ToV2, v2ToV3, v3ToV4, v4ToV5, v5ToV6, v6ToV7]`) under `Domain/Persistence/`.

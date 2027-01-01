@@ -70,7 +70,7 @@ last_mapped_at: 2026-12-25
 
 ## Pattern Overview
 
-**Overall:** MVVM on SwiftUI and SwiftData, without a repository layer (ADR-0004), in one app target.
+**Overall:** MVVM on SwiftUI and SwiftData, without a repository layer (ADR-0004), in one app target. A widget extension (`DrinkPulseWidgets/`) draws a summary file that the app writes (ADR-0024).
 
 **Key Characteristics:**
 - Views read with `@Query` and mutate through `@Environment(\.modelContext)`.
@@ -270,6 +270,11 @@ A drink belongs to the calendar day of the zone it was logged in. "Today" is the
 - Location: `drinkpulse/Services/NotificationActionHandler.swift`
 - Triggers: a tap on the reminder or the weekly summary
 - Responsibilities: `route(identifier:defaults:)` sets a pending flag and posts an event; `RootShellView` opens Add Drink or Insights, and waits while a cover is shown
+
+**Widget link:**
+- Location: `RootShellView.openLink`, `drinkpulse/Domain/Widget/WidgetLink.swift`
+- Triggers: a tap on Add Drink in the Today widget
+- Responsibilities: sets the pending flag and opens Add Drink, and waits while a cover is shown
 
 **File import:**
 - Location: `drinkpulse/Features/Settings/Components/DataSection.swift`

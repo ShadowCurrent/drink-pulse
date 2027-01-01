@@ -9,7 +9,7 @@ last_mapped_at: 2026-12-25
 ## Languages
 
 **Primary:**
-- Swift, language mode 6.0 (`SWIFT_VERSION = 6.0` on all three targets in `drinkpulse.xcodeproj/project.pbxproj`) - all app and test code. File counts: `drinkpulse/` 377, `drinkpulseTests/` 286, `drinkpulseUITests/` 132.
+- Swift, language mode 6.0 (`SWIFT_VERSION = 6.0` on all targets in `drinkpulse.xcodeproj/project.pbxproj`) - all app and test code. File counts: `drinkpulse/` 377, `drinkpulseTests/` 286, `drinkpulseUITests/` 132.
 
 **Secondary:**
 - POSIX shell - the "Embed Git Commit (Debug)" build phase in `drinkpulse.xcodeproj/project.pbxproj` and the developer hook `.claude/hooks/check-xcode.sh`.
