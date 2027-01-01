@@ -97,9 +97,11 @@ struct RecoveredCopyCatalogTests {
 
     /// A recovered folder holds the live store's files under their own names.
     @Test func defaultStoreFileName_isTheProductionStoreName() {
-        let production = StoreBootstrap.productionConfiguration(schema: MigrationFixtures.liveSchema())
+        let root = URL(filePath: "/unused", directoryHint: .isDirectory)
+        let production = StoreLocation(groupRoot: root, appSupport: root)
         let catalog = RecoveredCopyCatalog(root: URL(fileURLWithPath: "/unused"))
-        #expect(catalog.storeFileName == production.url.lastPathComponent)
+        #expect(catalog.storeFileName == production.storeURL.lastPathComponent)
+        #expect(catalog.storeFileName == production.oldStoreURL.lastPathComponent)
     }
 
     // MARK: - Handled

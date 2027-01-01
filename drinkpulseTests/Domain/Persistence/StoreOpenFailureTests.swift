@@ -42,7 +42,7 @@ struct StoreOpenFailureTests {
 
     // MARK: - Helpers
 
-    /// Opens `storeURL` through the production `makeContainer`; returns the thrown
+    /// Opens `storeURL` through the production coordinator; returns the thrown
     /// `StartupError`, or nil when the open succeeded or threw anything else.
     static func openError(_ storeURL: URL) -> StartupError? {
         let schema = MigrationFixtures.liveSchema()

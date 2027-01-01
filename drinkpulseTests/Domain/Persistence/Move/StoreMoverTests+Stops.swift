@@ -17,7 +17,7 @@ extension StoreMoverTests {
             try MoveFixture.with(image.files) { fixture in
                 try Self.launchAndKill(fixture, at: stop, image)
                 try Self.finish(fixture, image, "\(stop)")
-                #expect(try MoveFixture.records(at: fixture.target) == image.records, "\(stop)")
+                #expect(try fixture.records(at: fixture.target) == image.records, "\(stop)")
             }
         }
     }

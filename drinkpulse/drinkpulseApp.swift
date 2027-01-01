@@ -86,7 +86,7 @@ struct drinkpulseApp: App {
     }
 
     /// The store open the loader runs: the UI-test container under `-dp_uitest`, otherwise
-    /// the production store through `StoreBootstrap` (one protected-data instance shared with
+    /// the production store through `StoreOpenPipeline` (one protected-data instance shared with
     /// the loader).
     private static func makeOpen(
         schema: Schema, protectedData: SystemProtectedData
@@ -102,12 +102,9 @@ struct drinkpulseApp: App {
             if UITestSeed.isActive {
                 container = try UITestSeed.makeContainer(schema: schema)
             } else {
-                let configuration = StoreBootstrap.productionConfiguration(schema: schema)
-                let storeExistedBefore = FileManager.default.fileExists(atPath: configuration.url.path)
-                startupLog.notice("Container load starting — pre-existing store: \(storeExistedBefore, privacy: .public)")
-                container = try StoreBootstrap.makeContainer(
-                    schema: schema, configuration: configuration, protectedData: protectedData
-                )
+                container = try await StoreOpenPipeline.production(
+                    schema: schema, protectedData: protectedData
+                ).open()
             }
             ViewLoadNavigation.markRequested()
             return container

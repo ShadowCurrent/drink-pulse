@@ -14,39 +14,17 @@ struct StoreBootstrap {
     nonisolated static let cloudKitContainerID = "iCloud.com.drinkpulse.app"
 
     @MainActor
-    static func productionConfiguration(schema: Schema) -> ModelConfiguration {
-        // Keep `.none`. The default `.automatic` moves the store into the app's App Group container as
-        // soon as the app has such an entitlement: the app then opens an empty store there, and the
-        // user's history in Application Support looks lost.
-        ModelConfiguration(schema: schema, isStoredInMemoryOnly: false, groupContainer: .none)
+    static func productionConfiguration(schema: Schema, url: URL) -> ModelConfiguration {
+        // Always an explicit URL, which `StorePlacement` decides. Never `groupContainer: .automatic`: it lets
+        // the entitlements pick the place, and the app would then open an empty store there while the
+        // user's history looks lost (ADR 0025).
+        ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .automatic)
     }
 
     /// The plain open: live schema plus `MigrationPlan`, no catch, no file action.
     @MainActor
     static func openContainer(schema: Schema, configuration: ModelConfiguration) throws -> ModelContainer {
         try ModelContainer(for: schema, migrationPlan: MigrationPlan.self, configurations: [configuration])
-    }
-
-    /// Opens the store through the safety-net pipeline (`StoreOpenCoordinator`, plan 14-04):
-    /// pending-migration backup and journal before the open, probe-decided handling of a failed
-    /// open. Throws only `StartupError`. Tests pass temporary roots so nothing is written into
-    /// the host app's Application Support.
-    @MainActor
-    static func makeContainer(
-        schema: Schema,
-        configuration: ModelConfiguration,
-        protectedData: any ProtectedDataProviding = SystemProtectedData(),
-        backupRoot: URL = PreMigrationBackup.defaultRoot(),
-        recoveryRoot: URL? = nil
-    ) throws -> ModelContainer {
-        let environment = StoreOpenEnvironment.production(
-            schema: schema, configuration: configuration, protectedData: protectedData,
-            backupRoot: backupRoot,
-            recoveryRoot: recoveryRoot ?? defaultRecoveryRoot() ?? URL.applicationSupportDirectory
-                .appendingPathComponent("RecoveredStores", isDirectory: true),
-            holdsExclusiveAccess: true
-        )
-        return try StoreOpenCoordinator(env: environment).open()
     }
 
     // MARK: - Internal (nonisolated — FileManager only)

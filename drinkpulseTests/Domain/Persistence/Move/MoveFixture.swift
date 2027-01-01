@@ -131,15 +131,15 @@ struct MoveFixture {
     func targetFiles() throws -> [String: Data] { try Self.files(in: targetFolder) }
     func groupNames() throws -> [String] { try FileManager.default.contentsOfDirectory(atPath: group.path).sorted() }
 
-    /// The records that a new container returns.
-    static func records(at url: URL) throws -> StoreRecords {
+    /// The records that a new container returns. `url` is somewhere under `root`.
+    func records(at url: URL) throws -> StoreRecords {
         let records = try autoreleasepool {
             let container = try ModelContainer(
                 for: MigrationFixtures.liveSchema(), configurations: [MigrationFixtures.liveConfiguration(at: url)]
             )
             return try StoreRecords.take(from: container.mainContext)
         }
-        #expect(StoreHandles.waitUntilClosed(under: url.deletingLastPathComponent()))
+        #expect(StoreHandles.waitUntilClosed(under: root))
         return records
     }
 }

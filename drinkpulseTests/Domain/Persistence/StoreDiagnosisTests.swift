@@ -4,7 +4,7 @@ import SwiftData
 @testable import drinkpulse
 
 /// D-02 classifier (Phase 14, REC-01, REC-03). Fixture cases go through the production
-/// `StoreBootstrap.makeContainer` with a scripted protected-data fake; synthetic cases build
+/// coordinator with a scripted protected-data fake; synthetic cases build
 /// `StoreProbeReport` values directly.
 @MainActor
 struct StoreDiagnosisTests {

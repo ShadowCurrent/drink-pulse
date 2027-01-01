@@ -25,7 +25,7 @@ nonisolated enum RecoveredCopyError: Error, Equatable {
 /// names, manifests and whether the main store file exists; it never opens a store.
 nonisolated struct RecoveredCopyCatalog: Sendable {
     let root: URL
-    /// The production store name (`StoreBootstrap.productionConfiguration`); a move-aside keeps it.
+    /// The production store name (`StoreLocation`); a move-aside keeps it.
     var storeFileName = "default.store"
     var ops: StoreFileOps = .live
 

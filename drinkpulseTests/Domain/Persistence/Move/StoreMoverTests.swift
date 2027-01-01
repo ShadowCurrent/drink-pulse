@@ -18,14 +18,14 @@ struct StoreMoverTests {
                 at: mainAlone.deletingLastPathComponent(), withIntermediateDirectories: true
             )
             try FileManager.default.copyItem(at: fixture.source, to: mainAlone)
-            #expect(try MoveFixture.records(at: mainAlone).snapshot.eventCount == 0)
+            #expect(try fixture.records(at: mainAlone).snapshot.eventCount == 0)
 
             try fixture.mover().run()
 
             #expect(try fixture.sourceFiles() == image.files)
             #expect(try fixture.targetFiles() == image.movedFiles)
             #expect(try fixture.groupNames() == ["Store"])
-            #expect(try MoveFixture.records(at: fixture.target) == image.records)
+            #expect(try fixture.records(at: fixture.target) == image.records)
             #expect(try fixture.sourceFiles() == image.files)
         }
     }
@@ -40,7 +40,7 @@ struct StoreMoverTests {
 
             #expect(try fixture.targetFiles() == image.movedFiles)
             #expect(try MoveFixture.files(in: appFolder) == image.movedFiles)
-            #expect(try MoveFixture.records(at: appFolder.appending(path: "default.store")) == image.records)
+            #expect(try fixture.records(at: appFolder.appending(path: "default.store")) == image.records)
         }
     }
 
