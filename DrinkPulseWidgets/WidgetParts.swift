@@ -140,7 +140,7 @@ struct AddDrinkLink: View {
     private var fill: Color { renderingMode == .fullColor ? Brand.accentFill : .white.opacity(0.2) }
 
     var body: some View {
-        if let url = URL(string: "drinkpulse://add-drink") {
+        if let url = WidgetLink.addDrinkURL {
             Link(destination: url) {
                 if isCompact {
                     Image(systemName: "plus")

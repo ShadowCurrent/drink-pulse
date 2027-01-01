@@ -89,12 +89,7 @@ struct RootShellView: View {
                     .accessibilityLabel(sampleCountLabel)
             }
         }
-        // Prototype: the widget's Add Drink link. Under a cover the pending flag waits, as for a reminder.
-        .onOpenURL { url in
-            guard url.scheme == "drinkpulse", url.host() == "add-drink" else { return }
-            pendingAddDrink = true
-            openAddDrinkIfPending()
-        }
+        .onOpenURL(perform: openLink)
         .onAppear {
             ShellStartup.run(context: modelContext)
             openPendingScreens()
@@ -107,6 +102,7 @@ struct RootShellView: View {
             }
             if phase == .active {
                 if hasEnteredBackground { UITestSeed.switchZoneIfRequested() }
+                if hasEnteredBackground { UITestSeed.handOverLinkIfRequested(to: openLink) }
                 deliverArmedWarmTapIfNeeded()
                 Task { await reminderService.scheduleIfEnabled() }
                 Task { await weeklySummaryService.scheduleIfEnabled(context: modelContext) }
@@ -253,6 +249,13 @@ struct RootShellView: View {
     private func openPendingScreens() {
         openAddDrinkIfPending()
         openInsightsIfPending()
+    }
+
+    /// The widget's Add Drink link. Under a cover the pending flag waits, as for a reminder.
+    private func openLink(_ url: URL) {
+        guard WidgetLink.isAddDrink(url) else { return }
+        pendingAddDrink = true
+        openAddDrinkIfPending()
     }
 
     private func openAddDrinkIfPending() {

@@ -84,6 +84,7 @@
 				"DesignSystem/RiskLevel+Status.swift",
 				"DesignSystem/RiskLevel+Tone.swift",
 				Domain/RiskLevel.swift,
+				Domain/Widget/WidgetLink.swift,
 				"Domain/Widget/WidgetSummary+Sample.swift",
 				Domain/Widget/WidgetSummary.swift,
 				Domain/Widget/WidgetSummaryFile.swift,
