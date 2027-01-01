@@ -36,3 +36,30 @@ Append-only. Never edit or delete previous entries.
 ### Verification
 - `StoreBootstrapTests`, `RecoveredCopyCatalogTests`, `StoreOpenCoordinatorTests`, `StoreOpenCoordinatorEndToEndTests`: 95 of 95 passed, no warnings.
 - Without the entitlement the two tests pass either way; they guard from Task 3 on. Proven on the iOS 27.3 simulator, not on a device (owner hand-check 1).
+
+## 2027-01-01 — Task 2: summary and builder
+
+### Done
+- `WidgetSummary` and `WidgetSummaryBuilder`; `DashboardViewModel.reusingDailySums`. Commits `927a2667` (view model) and `4b49f53d`; reviewed, approved.
+
+### The 100 ms limit, and the owner's decision
+- First version: 183-193 ms for 5000 drinks over 5 years (Debug, simulator), 304-320 ms after 1500 days without alcohol. The view model built the sums per day four times for each
+  of the 30 days. The work stopped here, as the plan asks.
+- Offered: calculate day by day with pauses (recommended), a higher limit, or a change of `DashboardViewModel`. **The owner chose the change of `DashboardViewModel`.** This lifts
+  the ban of the plan for this one purpose.
+- Ruling: the sums are reused only inside `reusingDailySums`, one synchronous calculation that the builder opens. A lasting cache would show old numbers on Today, because an edit
+  changes a drink in place and `onChange(of: allEvents)` does not see it. So Today itself does not get faster, unlike the offer said; the owner was told.
+- No formula changed. The values inside and outside of the scope are compared exactly for all 30 days. The owner checks `927a2667` by hand.
+- Now: 38-40 ms; 71-77 ms after 400 days without alcohol, 159-162 ms after 1500. Fetching 5000 drinks takes about 63 ms more (Task 4).
+
+### Deviations from plan
+- Texts are "20.0 g", not "20 g" as in the plan: Today always shows one decimal, and the widget shows what Today shows. This holds for the later tasks too.
+- Extra tests: first and last second of each day, values that are not finite, the scope (`DashboardDailySumsTests`).
+
+### Sources
+- Foundation `JSONEncoder.encode(_:)`: throws `EncodingError.invalidValue` for infinity and NaN by default. `Calendar.veryShortStandaloneWeekdaySymbols`, already used in `ReminderDaysRow`.
+  Xcode documentation; both compile for iOS 27.0.
+
+### Verification
+- `WidgetSummaryTests`, `WidgetSummaryBuilderTests`, `DashboardViewModelTests`, `DashboardOwnDayTests`, `DashboardZoneChangeTests`, `DashboardDailySumsTests`, `LogFeedback` tests: 203 of 203
+  passed, no warnings. Deliberate errors in the builder and a lasting cache made tests fail. Coverage: `WidgetSummary` 100 %, `WidgetSummaryBuilder` 97.9 %.
