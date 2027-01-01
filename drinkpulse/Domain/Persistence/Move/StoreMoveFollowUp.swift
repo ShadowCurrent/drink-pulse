@@ -19,16 +19,23 @@ struct StoreMoveFollowUp {
     /// Forces a file or a folder to disk.
     let flush: (URL) throws -> Void
 
-    /// Right before the open, so that the numbers are those of the move.
-    func beforeOpen() {
-        guard ops.exists(location.storeURL), StoreMoveReceipt.load(at: location.receiptURL) == .missing else { return }
-        _ = makeReceipt()
+    /// Right before the open, so that the numbers are those of the move. Returns whether the new store is
+    /// still the unused copy of the old one. Only then does a comparison after the open prove anything.
+    func beforeOpen() -> Bool {
+        guard ops.exists(location.storeURL) else { return false }
+        switch StoreMoveReceipt.load(at: location.receiptURL) {
+        case .missing: return makeReceipt()?.oldFiles != nil
+        // Reading both stores takes time, so only while the answer matters.
+        case .loaded(let receipt): return receipt.isWaitingForComparison && isUnusedCopy()
+        case .unreadable: return false
+        }
     }
 
     /// After a successful open, before anyone can change a record. `isNew` says that there was no store in
-    /// the group before it.
-    func afterOpen(isNew: Bool) {
+    /// the group before it, and `isUnusedCopy` is the answer of `beforeOpen`.
+    func afterOpen(isNew: Bool, isUnusedCopy: Bool) {
         var receipt: StoreMoveReceipt
+        var canCompare = isUnusedCopy
         switch StoreMoveReceipt.load(at: location.receiptURL) {
         case .loaded(let loaded):
             receipt = loaded
@@ -36,11 +43,12 @@ struct StoreMoveFollowUp {
             // Otherwise it failed before the open, and the next launch tries again.
             guard isNew, let new = makeReceipt() else { return }
             receipt = new
+            canCompare = new.oldFiles != nil
         case .unreadable:
             return
         }
         do {
-            if recordLaunch(in: &receipt) { try save(receipt) }
+            if recordLaunch(in: &receipt, canCompare: canCompare) { try save(receipt) }
             let oldFiles = try StoreFingerprint.read(oldStoreURL)
             switch OldStoreRetention.decision(receipt: receipt, oldFiles: oldFiles, now: now()) {
             case .keep:
@@ -67,8 +75,14 @@ struct StoreMoveFollowUp {
             var receipt = StoreMoveReceipt(origin: .created, movedAt: now())
             if oldFiles.main != nil {
                 receipt.origin = .moved
-                receipt.oldFiles = oldFiles
-                receipt.counts = StoreRecordCounts.read(at: oldStoreURL)
+                // An older build can have changed the old store since the move. Without `oldFiles` it then
+                // becomes a recovered copy.
+                if isUnusedCopy() {
+                    receipt.oldFiles = oldFiles
+                    receipt.counts = StoreRecordCounts.read(at: oldStoreURL)
+                } else {
+                    log.error("Old and new store differ before the receipt")
+                }
             } else {
                 try flush(location.storeFolder)
             }
@@ -82,22 +96,28 @@ struct StoreMoveFollowUp {
         }
     }
 
+    /// The mover copied these two files, and every change to a store changes one of them.
+    private func isUnusedCopy() -> Bool {
+        let old = StoreFileSet(storeURL: oldStoreURL), new = StoreFileSet(storeURL: location.storeURL)
+        return ["", "-wal"].allSatisfy { ops.isSame(old.url(suffix: $0), new.url(suffix: $0)) }
+    }
+
     func save(_ receipt: StoreMoveReceipt) throws {
         try receipt.save(to: location.receiptURL, write: write)
     }
 
     /// The first launch compares the two stores, each later one is counted. True when the receipt changed.
-    private func recordLaunch(in receipt: inout StoreMoveReceipt) -> Bool {
-        // Without an old store there is nothing to confirm, and after its end nobody needs the number.
-        guard receipt.origin == .moved, receipt.oldStoreRemovedAt == nil else { return false }
-        if receipt.comparison == nil {
-            let comparison = compare(with: receipt.counts)
+    private func recordLaunch(in receipt: inout StoreMoveReceipt, canCompare: Bool) -> Bool {
+        if receipt.isWaitingForComparison {
+            // An earlier launch could not save its result. Equal numbers could be a lost drink and a new one.
+            let comparison = canCompare ? compare(with: receipt.counts) : .unreadable
             receipt.comparison = comparison
             receipt.confirmedAt = comparison == .equal ? now() : nil
             log.notice("New store compared with the old one: \(comparison.rawValue, privacy: .public)")
             return true
         }
-        guard receipt.confirmedAt != nil else { return false }
+        // After the end of the old store nobody needs the number.
+        guard receipt.confirmedAt != nil, receipt.oldStoreRemovedAt == nil else { return false }
         receipt.launchesSinceConfirmed += 1
         return true
     }

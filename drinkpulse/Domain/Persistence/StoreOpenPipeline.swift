@@ -57,13 +57,13 @@ struct StoreOpenPipeline {
             location: location, oldStoreURL: oldStoreURL, recoveryRoot: coordinator.env.recoveryRoot,
             ops: coordinator.env.ops, now: coordinator.env.now, write: coordinator.env.writeState, flush: flush
         )
-        followUp.beforeOpen()
+        let isUnusedCopy = followUp.beforeOpen()
         let container = try coordinator.open()
         writeMarker(at: location.markerURL)
         // Once per process, because it counts launches.
         if !placement.rollbackGate.didOpenInGroup {
             placement.rollbackGate.didOpenInGroup = true
-            followUp.afterOpen(isNew: isNew)
+            followUp.afterOpen(isNew: isNew, isUnusedCopy: isUnusedCopy)
         }
         return container
     }

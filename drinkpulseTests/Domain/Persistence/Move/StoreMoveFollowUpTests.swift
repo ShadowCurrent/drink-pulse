@@ -61,14 +61,10 @@ struct StoreMoveFollowUpTests {
             try fixture.makeMovedStore()
             let away = fixture.group.appending(path: "away")
             try FileManager.default.moveItem(at: fixture.location.storeURL, to: away)
-            let followUp = StoreMoveFollowUp(
-                location: fixture.location, oldStoreURL: fixture.oldStoreURL, recoveryRoot: fixture.recoveryRoot,
-                ops: .live, now: fixture.now, write: fixture.write, flush: fixture.flush
-            )
-            followUp.beforeOpen()
-            #expect(fixture.receipt == nil)
-            try FileManager.default.moveItem(at: away, to: fixture.location.storeURL)
-            followUp.afterOpen(isNew: true)
+            try fixture.followUp(duringOpen: {
+                #expect(fixture.receipt == nil)
+                try FileManager.default.moveItem(at: away, to: fixture.location.storeURL)
+            })
             #expect(fixture.receipt?.origin == .moved)
             #expect(fixture.receipt?.confirmedAt != nil)
         }
@@ -138,8 +134,7 @@ struct StoreMoveFollowUpTests {
         try await LaunchFixture.with { fixture in
             try fixture.makeMovedStore()
             let complete = try MoveFixture.files(in: fixture.location.storeFolder)
-            try Self.replaceNewStore(fixture, with: try Self.smallStore())
-            fixture.followUp()
+            try fixture.followUp(duringOpen: { try Self.replaceNewStore(fixture, with: try Self.smallStore()) })
             #expect(fixture.receipt?.comparison == .different)
             #expect(fixture.receipt?.confirmedAt == nil)
 
@@ -169,16 +164,19 @@ struct StoreMoveFollowUpTests {
     func test_unreadableStore_isNeverConfirmed(isTheOldOne: Bool) async throws {
         try await LaunchFixture.with { fixture in
             try fixture.makeMovedStore()
-            let url = isTheOldOne ? fixture.oldStoreURL : fixture.location.storeURL
-            let complete = try Data(contentsOf: url)
-            try StoreFailureFixture.removeSidecars(of: url)
-            try fixture.write("not a database", to: url)
-            fixture.followUp()
+            let new = fixture.location.storeURL
+            let complete = try Data(contentsOf: new)
+            if isTheOldOne {
+                for url in [fixture.oldStoreURL, new] { try Self.damage(url) }
+                fixture.followUp()
+            } else {
+                try fixture.followUp(duringOpen: { try Self.damage(new) })
+            }
             #expect(fixture.receipt?.counts == (isTheOldOne ? nil : Self.counts))
             #expect(fixture.receipt?.comparison == .unreadable)
             #expect(fixture.receipt?.confirmedAt == nil)
 
-            if !isTheOldOne { try complete.write(to: url) }
+            if !isTheOldOne { try complete.write(to: new) }
             fixture.setTime(LaunchFixture.threeDays * 10)
             for _ in 1...4 { fixture.followUp() }
             #expect(fixture.receipt?.confirmedAt == nil)
@@ -186,8 +184,9 @@ struct StoreMoveFollowUpTests {
         }
     }
 
-    /// The store is open anyway, and the next launch compares.
-    @Test func test_comparisonNotSaved_isDoneByTheNextLaunch() async throws {
+    /// The next launch compares, unless somebody has used the new store since: then equal numbers prove nothing.
+    @Test(arguments: [false, true])
+    func test_comparisonNotSaved_isDoneByTheNextLaunch_onlyWithAnUnusedStore(isUsed: Bool) async throws {
         try await LaunchFixture.with { fixture in
             try fixture.makeMovedStore()
             var writes = 0
@@ -200,10 +199,19 @@ struct StoreMoveFollowUpTests {
             #expect(writes == 2)
             #expect(fixture.receipt?.comparison == nil)
 
-            writes = 0
+            if isUsed {
+                // The numbers stay equal: SQLite ignores what follows the last valid frame.
+                try Self.append("x", to: StoreFileSet(storeURL: fixture.location.storeURL).url(suffix: "-wal"))
+                #expect(StoreRecordCounts.read(at: fixture.location.storeURL) == Self.counts)
+            }
+            fixture.write = { try $0.write(to: $1, options: .atomic) }
             fixture.setTime(60)
             fixture.followUp()
-            #expect(fixture.receipt?.confirmedAt == LaunchFixture.movedAt.addingTimeInterval(60))
+            #expect(fixture.receipt?.comparison == (isUsed ? .unreadable : .equal))
+            #expect(fixture.receipt?.confirmedAt == (isUsed ? nil : fixture.now()))
+            fixture.setTime(LaunchFixture.threeDays * 10)
+            for _ in 1...3 { fixture.followUp() }
+            #expect(fixture.exists(fixture.oldStoreURL) == isUsed)
         }
     }
 
@@ -224,6 +232,11 @@ struct StoreMoveFollowUpTests {
         try FileManager.default.removeItem(at: fixture.location.storeFolder)
         try FileManager.default.createDirectory(at: fixture.location.storeFolder, withIntermediateDirectories: true)
         for (name, data) in files { try data.write(to: fixture.location.storeFolder.appending(path: name)) }
+    }
+
+    private static func damage(_ storeURL: URL) throws {
+        try StoreFailureFixture.removeSidecars(of: storeURL)
+        try Data("not a database".utf8).write(to: storeURL)
     }
 
     /// Two drinks.

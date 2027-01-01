@@ -128,22 +128,26 @@ extension StoreMoveFollowUpTests {
         }
     }
 
-    /// An older build started again in between and made a new store. Both are kept, in two copies.
+    /// An older build started again in between and made a new store, which goes into a copy of its own. The
+    /// first copy keeps only the main file: the rest was still at the old place, where the older build replaced
+    /// it with its own files. The drinks that were only in that `-wal` are lost, and no later launch can help.
     @Test func test_copyThatStopped_isNotMixedWithANewStore() async throws {
         try await LaunchFixture.with { fixture in
             try fixture.makeMovedStore()
             fixture.followUp()
             let changed = try Self.changeOldStore(fixture)
             try Self.stopAfterTheMainFile(fixture)
+            // What the older build does with the files that belong to no main file.
             for name in try fixture.oldFiles().keys { try FileManager.default.removeItem(at: fixture.app.appending(path: name)) }
             try fixture.write("older build", to: fixture.oldStoreURL)
             fixture.setTime(60)
             fixture.followUp()
             #expect(try fixture.oldFiles().isEmpty)
             let copies = try fixture.names(in: fixture.recoveryRoot).map {
-                try Data(contentsOf: fixture.recoveryRoot.appending(path: $0).appending(path: "default.store"))
+                try MoveFixture.files(in: fixture.recoveryRoot.appending(path: $0))
             }
-            #expect(Set(copies) == [Data("older build".utf8), try #require(changed["default.store"])])
+            let first = ["default.store": try #require(changed["default.store"])]
+            #expect(Set(copies) == [["default.store": Data("older build".utf8)], first])
         }
     }
 

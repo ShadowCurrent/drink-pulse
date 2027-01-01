@@ -127,7 +127,7 @@ nonisolated struct StoreMover {
             try step("copy") { try ops.copy(file.source, file.copy) }
         }
         // After the last copy and for the missing files too, so that a change in between shows.
-        guard copies.allSatisfy({ isSame($0.source, $0.copy) }) else {
+        guard copies.allSatisfy({ ops.isSame($0.source, $0.copy) }) else {
             log.error("Store move stopped: a copy differs")
             throw .different
         }
@@ -137,12 +137,6 @@ nonisolated struct StoreMover {
             try step("flush") { try sync(item) }
         }
         return present.count
-    }
-
-    /// Present on both sides and equal, or on neither.
-    private func isSame(_ file: URL, _ copy: URL) -> Bool {
-        let exists = ops.exists(file)
-        return exists == ops.exists(copy) && (!exists || ops.contentsEqual(file, copy))
     }
 
     private func rename(_ incoming: URL) throws(StoreMoveError) {

@@ -50,20 +50,20 @@ extension StoreMoveEndToEndTests {
         }
     }
 
-    /// The group lost a drink before its first open.
+    /// The new store loses a drink during its first open.
     @Test func test_storeWithFewerDrinks_isNotConfirmed_andTheOldOneStays() async throws {
         try await LaunchFixture.with { fixture in
             try fixture.seed(.v7, at: fixture.oldStoreURL)
-            _ = try await fixture.launch(hasAppGroup: false, onOpened: fixture.addDrink)
-            try fixture.seed(.v7, at: fixture.location.storeURL)
             fixture.setTime(0)
+            fixture.aroundOpen = Self.losingADrink
             let first = try await fixture.launch(onOpened: fixture.addDrink)
-            #expect(first.drinks == 3, "equal to the old store by now")
+            fixture.aroundOpen = { try $0() }
+            #expect(first.drinks == 2, "equal to the old store by now")
             #expect(fixture.receipt?.comparison == .different)
             for _ in 1...4 {
                 fixture.setTime(LaunchFixture.threeDays * 10)
                 let launch = try await fixture.launch()
-                #expect(launch.drinks == 3)
+                #expect(launch.drinks == 2)
             }
             #expect(fixture.receipt?.confirmedAt == nil)
             #expect(fixture.exists(fixture.oldStoreURL))
@@ -88,15 +88,7 @@ extension StoreMoveEndToEndTests {
             #expect(launch.storeURL == fixture.location.storeURL)
             #expect(launch.drinks == 2)
             #expect(try fixture.oldFiles().isEmpty)
-            let catalog = RecoveredCopyCatalog(root: fixture.recoveryRoot)
-            let entry = try #require(catalog.entries().first)
-            #expect(catalog.entries().count == 1)
-            let scratch = fixture.root.appending(path: "tmp", directoryHint: .isDirectory)
-            try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
-            let records = try RecoveredCopyReader.read(
-                storeURL: try catalog.storeURL(for: entry.id), scratchRoot: scratch, available: nil
-            )
-            #expect(records.events.count == 3)
+            #expect(try Self.recordsOfTheCopy(fixture).events.count == 3)
         }
     }
 
@@ -185,7 +177,7 @@ extension StoreMoveEndToEndTests {
 
     /// The app is killed at any step from the rename to the end of the launch.
     @Test func test_moveKilledFromTheRenameOn_isConfirmedAndCleanedUpLater() async throws {
-        let all = try await Self.stops()
+        let all = try await Self.stops { _ = try await Self.openOnceAtTheOldPlace($0) }
         let rename = try #require(all.firstIndex { $0.operation.kind == .move })
         let stops = all[rename...]
         #expect(stops.filter { $0.operation.url.lastPathComponent == StoreLocation.receiptName }.count == 4)
@@ -209,10 +201,10 @@ extension StoreMoveEndToEndTests {
         }
     }
 
-    private static func stops() async throws -> [MoveRecorder.Stop] {
+    static func stops(_ prepare: (LaunchFixture) async throws -> Void) async throws -> [MoveRecorder.Stop] {
         var stops: [MoveRecorder.Stop] = []
         try await LaunchFixture.with { fixture in
-            _ = try await openOnceAtTheOldPlace(fixture)
+            try await prepare(fixture)
             let recorder = MoveRecorder()
             try await launch(fixture, recorder)
             stops = recorder.possibleStops
@@ -220,7 +212,7 @@ extension StoreMoveEndToEndTests {
         return stops
     }
 
-    private static func launch(_ fixture: LaunchFixture, _ recorder: MoveRecorder) async throws {
+    static func launch(_ fixture: LaunchFixture, _ recorder: MoveRecorder) async throws {
         fixture.ops = recorder.ops
         fixture.write = recorder.write
         fixture.flush = recorder.sync

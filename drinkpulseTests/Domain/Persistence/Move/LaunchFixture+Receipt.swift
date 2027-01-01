@@ -37,13 +37,19 @@ extension LaunchFixture {
     }
 
     func followUp(ops: StoreFileOps? = nil, oldStoreURL: URL? = nil) {
+        followUp(ops: ops, oldStoreURL: oldStoreURL, duringOpen: {})
+    }
+
+    /// `duringOpen` changes the files where the container would open.
+    func followUp(ops: StoreFileOps? = nil, oldStoreURL: URL? = nil, duringOpen: () throws -> Void) rethrows {
         let isNew = !exists(location.storeURL)
         let followUp = StoreMoveFollowUp(
             location: location, oldStoreURL: oldStoreURL ?? self.oldStoreURL, recoveryRoot: recoveryRoot,
             ops: ops ?? self.ops, now: now, write: write, flush: flush
         )
-        followUp.beforeOpen()
-        followUp.afterOpen(isNew: isNew)
+        let isUnusedCopy = followUp.beforeOpen()
+        try duringOpen()
+        followUp.afterOpen(isNew: isNew, isUnusedCopy: isUnusedCopy)
     }
 
     /// Confirmed, with one more launch, and three days old: the next launch removes the old store.

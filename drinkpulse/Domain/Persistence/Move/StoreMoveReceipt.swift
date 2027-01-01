@@ -21,7 +21,7 @@ nonisolated struct StoreMoveReceipt: Codable, Equatable, Sendable {
     /// user logs and deletes drinks.
     enum Comparison: String, Codable, Sendable {
         case equal, different
-        /// One of the two stores could not be counted.
+        /// One of the two stores could not be counted, or the comparison came too late to prove anything.
         case unreadable
     }
 
@@ -35,9 +35,9 @@ nonisolated struct StoreMoveReceipt: Codable, Equatable, Sendable {
     var formatVersion = StoreMoveReceipt.currentFormatVersion
     var origin: Origin
     var movedAt: Date
-    /// The old store; nil when it could not be read.
+    /// The old store; nil when it could not be read, or without `oldFiles`.
     var counts: StoreRecordCounts?
-    /// The old store when the receipt was written; nil without one.
+    /// The old store when the receipt was written; nil without one, and when it was not the one that moved.
     var oldFiles: StoreFingerprint?
     /// Nil until the first open after the move.
     var comparison: Comparison?
@@ -56,6 +56,9 @@ nonisolated struct StoreMoveReceipt: Codable, Equatable, Sendable {
     var expectedOldFiles: StoreFingerprint {
         oldStoreRemovedAt == nil ? oldFiles ?? StoreFingerprint() : StoreFingerprint()
     }
+
+    /// Without `oldFiles` the old store becomes a recovered copy, so there is nothing to confirm.
+    var isWaitingForComparison: Bool { oldFiles != nil && comparison == nil && oldStoreRemovedAt == nil }
 
     static func load(at url: URL) -> LoadResult {
         let receipt: StoreMoveReceipt

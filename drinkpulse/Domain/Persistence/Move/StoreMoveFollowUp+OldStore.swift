@@ -80,6 +80,7 @@ extension StoreMoveFollowUp {
     // MARK: - The recovered copy
 
     /// The name from the receipt, unless an older build made a new store after that copy got its main file.
+    /// That copy then stays without the `-wal` that was still at the old place: the older build has replaced it.
     private func copyName(for receipt: StoreMoveReceipt) -> String {
         if let name = receipt.copyFolderName, !(ops.exists(mainFile(in: copyFolder(name))) && ops.exists(oldStoreURL)) {
             return name

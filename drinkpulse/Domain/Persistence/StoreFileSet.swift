@@ -48,3 +48,11 @@ nonisolated struct StoreFileOps: Sendable {
         listDirectory: { try FileManager.default.contentsOfDirectory(atPath: $0.path) }
     )
 }
+
+nonisolated extension StoreFileOps {
+    /// Both files have the same bytes, or both are missing.
+    func isSame(_ file: URL, _ copy: URL) -> Bool {
+        let hasFile = exists(file)
+        return hasFile == exists(copy) && (!hasFile || contentsEqual(file, copy))
+    }
+}
