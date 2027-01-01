@@ -39,6 +39,7 @@ struct StartupErrorTests {
         (.lowSpace(neededMB: 120), "startup-error-category: low-space"),
         (.cannotOpenWithThisVersion(.unknownDataStoreSchema), "startup-error-category: cannot-open-with-this-version"),
         (.corrupt(.malformed), "startup-error-category: corrupt-file"),
+        (.storeBusy, "startup-error-category: store-busy"),
         (.unknown, "startup-error-category: unknown"),
     ])
     func diagnosticSummary_namesVariantOnly(diagnosis: StoreDiagnosis, expected: String) {
@@ -50,6 +51,7 @@ struct StartupErrorTests {
     @Test(arguments: [
         (StoreDiagnosis.locked, AutoRetryTrigger.protectedDataAvailable),
         (.lowSpace(neededMB: 50), .returnToForeground),
+        (.storeBusy, .returnToForeground),
         (.cannotOpenWithThisVersion(.migrationFailed), .newBuild),
         (.cannotOpenWithThisVersion(.unknownDataStoreSchema), .none),
         (.corrupt(.truncated), .none),
@@ -62,7 +64,7 @@ struct StartupErrorTests {
     @Test func allowsManualRetry_isFalse_onlyForMigrationFailed() {
         #expect(!Self.error(.cannotOpenWithThisVersion(.migrationFailed)).allowsManualRetry)
         let others: [StoreDiagnosis] = [
-            .locked, .lowSpace(neededMB: 10), .corrupt(.emptyFile), .unknown,
+            .locked, .lowSpace(neededMB: 10), .corrupt(.emptyFile), .storeBusy, .unknown,
             .cannotOpenWithThisVersion(.unknownDataStoreSchema),
             .cannotOpenWithThisVersion(.backwardMigration),
             .cannotOpenWithThisVersion(.metadataUnreadable),

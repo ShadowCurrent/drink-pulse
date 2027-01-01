@@ -6,6 +6,7 @@ nonisolated enum StartupErrorVariant: Equatable, Sendable {
     case lowSpace(neededMB: Int)
     case cannotOpenWithThisVersion
     case corruptFile
+    case storeBusy
     case unknown
 
     var caseName: String {
@@ -14,6 +15,7 @@ nonisolated enum StartupErrorVariant: Equatable, Sendable {
         case .lowSpace: "low-space"
         case .cannotOpenWithThisVersion: "cannot-open-with-this-version"
         case .corruptFile: "corrupt-file"
+        case .storeBusy: "store-busy"
         case .unknown: "unknown"
         }
     }
@@ -65,7 +67,7 @@ nonisolated struct StartupError: Error, Equatable, Sendable {
         if diagnostics.diagnosis == .cannotOpenWithThisVersion(.migrationFailed) { return .newBuild }
         switch variant {
         case .deviceLocked: return .protectedDataAvailable
-        case .lowSpace: return .returnToForeground
+        case .lowSpace, .storeBusy: return .returnToForeground
         case .cannotOpenWithThisVersion, .corruptFile, .unknown: return .none
         }
     }

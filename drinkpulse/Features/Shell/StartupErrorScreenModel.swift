@@ -82,7 +82,7 @@ struct StartupErrorScreenModel: Equatable {
     /// D-09 order per variant, before availability gates; the first available one is primary.
     private static func actionOrder(for variant: StartupErrorVariant) -> [StartupErrorAction] {
         switch variant {
-        case .lowSpace: [.retry, .shareDiagnostics]
+        case .lowSpace, .storeBusy: [.retry, .shareDiagnostics]
         case .cannotOpenWithThisVersion: [.checkForUpdate, .emailDeveloper, .shareDiagnostics, .retry]
         case .corruptFile: [.saveCopy, .emailDeveloper, .shareDiagnostics, .retry]
         case .unknown: [.retry, .emailDeveloper, .checkForUpdate, .shareDiagnostics]
@@ -100,6 +100,8 @@ struct StartupErrorScreenModel: Equatable {
             (String(localized: "startup.error.corrupt.title"), String(localized: "startup.error.corrupt.body"))
         case .lowSpace(let neededMB):
             (String(localized: "startup.error.lowSpace.title"), String(localized: "startup.error.lowSpace.body \(neededMB)"))
+        case .storeBusy:
+            (String(localized: "startup.error.busy.title"), String(localized: "startup.error.busy.body"))
         case .deviceLocked:
             (String(localized: "startup.error.locked.title"), String(localized: "startup.error.locked.body"))
         }

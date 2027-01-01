@@ -5213,6 +5213,28 @@
         }
       }
     },
+    "startup.error.busy.body" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A widget is reading it. Try again in a moment."
+          }
+        }
+      }
+    },
+    "startup.error.busy.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your history is in use"
+          }
+        }
+      }
+    },
     "startup.error.cannotOpen.body" : {
       "extractionState" : "manual",
       "localizations" : {

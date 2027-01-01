@@ -67,3 +67,7 @@ private enum StartupErrorPreviewModels {
 #Preview("Device locked") {
     StartupErrorView(model: StartupErrorPreviewModels.model(.locked), onEvent: { _ in })
 }
+
+#Preview("History in use") {
+    StartupErrorView(model: StartupErrorPreviewModels.model(.storeBusy), onEvent: { _ in })
+}

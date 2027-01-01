@@ -120,6 +120,18 @@ struct StartupErrorScreenModelTests {
         #expect(model.secondaryActions.isEmpty)
     }
 
+    @Test func storeBusy_retryThenShare() {
+        let model = Self.model(.storeBusy)
+        #expect(model.primaryAction == .retry)
+        #expect(model.secondaryActions == [.shareDiagnostics])
+    }
+
+    @Test func storeBusy_saysThatAWidgetIsReading() {
+        let model = Self.model(.storeBusy)
+        #expect(model.title == "Your history is in use")
+        #expect(model.message == "A widget is reading it. Try again in a moment.")
+    }
+
     @Test func unknown_keepsTheExistingTitle() {
         #expect(Self.model(.unknown).title == String(localized: "startup.error.title"))
     }
@@ -128,9 +140,9 @@ struct StartupErrorScreenModelTests {
         let titles = [
             Self.model(.unknown).title, Self.model(.locked).title,
             Self.model(.lowSpace(neededMB: 1)).title, Self.model(.corrupt(.badHeader)).title,
-            Self.model(.cannotOpenWithThisVersion(.backwardMigration)).title,
+            Self.model(.cannotOpenWithThisVersion(.backwardMigration)).title, Self.model(.storeBusy).title,
         ]
-        #expect(Set(titles).count == 5)
+        #expect(Set(titles).count == 6)
     }
 
     // MARK: - URLs and diagnostics

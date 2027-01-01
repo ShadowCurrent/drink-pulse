@@ -44,11 +44,13 @@ final class ContainerLoader {
 
     /// First open at launch, run once: SwiftUI may re-run `.task` when the shown branch
     /// changes, and a locked store must not be re-opened before the protected-data signal.
+    /// The open gets a task of its own, because SwiftUI can also cancel `.task`: a cancelled wait for
+    /// the store lock looks like a store in use, and that screen would stay.
     func loadIfNeeded() async {
         guard !didStartInitialLoad, !isOpening else { return }
         didStartInitialLoad = true
         isOpening = true
-        await runOpen(manual: false)
+        await Task { await runOpen(manual: false) }.value
     }
 
     func handle(_ event: StartupErrorEvent) {
@@ -61,8 +63,8 @@ final class ContainerLoader {
         }
     }
 
-    /// Locked: shows the Unlock variant only while active. Low space: re-opens on return to
-    /// the foreground, no polling (D-06).
+    /// Locked: shows the Unlock variant only while active. Low space, or a history in use by a
+    /// widget: re-opens on return to the foreground, no polling (D-06, ADR 0025).
     /// A repeated report of the same phase (a re-fired `onChange(initial:)`) is ignored.
     func scenePhaseDidChange(_ phase: ScenePhase) {
         guard phase != scenePhase else { return }

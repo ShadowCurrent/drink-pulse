@@ -29,6 +29,12 @@ struct StartupDiagnosticsTextTests {
         #expect(!text.contains("123"))
     }
 
+    @Test func render_namesABusyStore() {
+        let text = StartupDiagnosticsText.render(error: Self.error(.storeBusy), app: Self.app)
+        #expect(text.contains("variant: store-busy"))
+        #expect(text.contains("diagnosis: store-busy"))
+    }
+
     @Test func render_neverContainsPathOrStoreFileNameOrErrorDescription() {
         let text = StartupDiagnosticsText.render(error: Self.error(.corrupt(.badHeader)), app: Self.app)
         #expect(!text.contains("/"))

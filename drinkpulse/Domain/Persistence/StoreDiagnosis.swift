@@ -9,6 +9,8 @@ nonisolated enum StoreDiagnosis: Equatable, Sendable {
     case corrupt(CorruptEvidence)
     case cannotOpenWithThisVersion(CannotOpenCause)
     case lowSpace(neededMB: Int)
+    /// A widget did not free the lock in time (ADR 0025).
+    case storeBusy
     case unknown
 
     var variant: StartupErrorVariant {
@@ -17,6 +19,7 @@ nonisolated enum StoreDiagnosis: Equatable, Sendable {
         case .corrupt: .corruptFile
         case .cannotOpenWithThisVersion: .cannotOpenWithThisVersion
         case .lowSpace(let neededMB): .lowSpace(neededMB: neededMB)
+        case .storeBusy: .storeBusy
         case .unknown: .unknown
         }
     }
@@ -28,6 +31,7 @@ nonisolated enum StoreDiagnosis: Equatable, Sendable {
         case .corrupt(let evidence): "corrupt-\(evidence.caseName)"
         case .cannotOpenWithThisVersion(let cause): "cannot-open-with-this-version-\(cause.caseName)"
         case .lowSpace: "low-space"
+        case .storeBusy: "store-busy"
         case .unknown: "unknown"
         }
     }
