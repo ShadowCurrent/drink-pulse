@@ -49,7 +49,7 @@ struct StoreMoveEndToEndTests {
 
             let after = try fixture.snapshot()
             for (name, data) in before { #expect(after["App/\(name)"] == data, "\(name) changed") }
-            #expect(try fixture.names(in: fixture.app) == (before.keys + ["PreMigrationBackups"]).sorted())
+            #expect(try fixture.names(in: fixture.app) == (before.keys + ["PreMigrationBackups", "store-move.json"]).sorted())
             #expect(try fixture.names(in: fixture.backupRoot).count == 1)
             #expect(try fixture.names(in: fixture.group) == ["Store", "store-ready.json", "store.lock"])
         }
@@ -86,14 +86,14 @@ struct StoreMoveEndToEndTests {
                 StoreState(schemaMarker: SchemaMarker(appSchema: "SchemaV7", fileDigest: digest)),
                 forStore: fixture.location.oldStoreURL
             )
-            let before = try MoveFixture.files(in: fixture.app)
+            let before = try fixture.oldDataFiles()
 
             let launch = try await fixture.launch()
             #expect(launch.storeURL == fixture.location.storeURL)
             #expect(launch.drinks == StoreImage.drinkCount)
             #expect(launch.records == image.records)
             #expect(!fixture.exists(fixture.backupRoot))
-            #expect(try MoveFixture.files(in: fixture.app) == before)
+            #expect(try fixture.oldDataFiles() == before)
         }
     }
 
@@ -217,12 +217,12 @@ struct StoreMoveEndToEndTests {
             #expect(first.drinks == 1)
             #expect(first.wasLockFreeDuringOpen == false)
             #expect(fixture.marker == Self.ready)
-            #expect(try fixture.names(in: fixture.app).isEmpty)
+            #expect(try fixture.names(in: fixture.app) == ["store-move.json"])
 
             let second = try await fixture.launch()
             #expect(second.records == first.records)
             #expect(second.wasLockFreeDuringOpen == true)
-            #expect(try fixture.names(in: fixture.app).isEmpty)
+            #expect(try fixture.names(in: fixture.app) == ["store-move.json"])
         }
     }
 

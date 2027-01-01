@@ -8,6 +8,8 @@ final class RollbackGate {
     var didRollBack = false
     /// True once this process tried to open a container (ADR 0021).
     var didAttemptOpen = false
+    /// True once this process opened the store in the App Group (ADR 0025).
+    var didOpenInGroup = false
 }
 
 /// Everything `StoreOpenCoordinator` touches, injected so tests run against temporary roots

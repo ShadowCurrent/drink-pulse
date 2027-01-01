@@ -79,9 +79,11 @@ struct StoreBootstrap {
                 moved: moved, storeURL: storeURL, destination: destination, moveItem: moveItem
             )
             // Remove the empty snapshot folder only after a complete rollback, so a failed
-            // rollback never deletes the files it could not restore.
+            // rollback never deletes the files it could not restore. `rmdir` fails for a folder
+            // that is not empty: a move can fail after the file arrived. A folder that stays is
+            // harmless, so the result is ignored.
             if rolledBack {
-                try? fm.removeItem(at: destination)
+                _ = rmdir(destination.path)
             }
             log.error("Store move-aside failed — category: recovery, rolled back: \(rolledBack, privacy: .public)")
             throw error

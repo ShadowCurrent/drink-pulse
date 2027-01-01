@@ -25,6 +25,7 @@ extension StoreMoveEndToEndTests {
             try fixture.seed(.v6, at: fixture.location.oldStoreURL)
             let moved = try await fixture.launch()
             #expect(moved.storeURL == fixture.location.storeURL)
+            try FileManager.default.removeItem(at: fixture.location.receiptURL)
             for file in StoreBootstrap.storeFiles(of: fixture.location.storeURL) where fixture.exists(file) {
                 try FileManager.default.removeItem(at: file)
             }

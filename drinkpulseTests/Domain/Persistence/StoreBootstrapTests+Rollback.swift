@@ -93,6 +93,23 @@ extension StoreBootstrapTests {
         #expect(try FileManager.default.contentsOfDirectory(atPath: fixture.recoveryRoot.path).isEmpty)
     }
 
+    @Test func recoverStore_keepsTheSnapshot_whenTheMoveFailsAfterTheFileArrived() throws {
+        let fixture = try makeFixture()
+        defer { fixture.cleanUp() }
+
+        // The main file is in the snapshot, but nobody knows: for the rollback nothing was moved.
+        #expect(throws: Failure.move) {
+            try StoreBootstrap.recoverStore(at: fixture.main, recoveryRoot: fixture.recoveryRoot) { from, to in
+                try FileManager.default.moveItem(at: from, to: to)
+                throw Failure.move
+            }
+        }
+
+        #expect(try fixture.existsInSnapshot(fixture.main))
+        #expect(fixture.existsAtLivePath(fixture.wal))
+        #expect(fixture.existsAtLivePath(fixture.shm))
+    }
+
     // MARK: - Incomplete rollback: the snapshot takes every file that can be moved
 
     @Test func recoverStore_movesWalAndShmIntoSnapshot_whenTheWalMoveFailsOnceAndMainRestoreFails() throws {

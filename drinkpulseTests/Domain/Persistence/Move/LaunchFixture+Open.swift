@@ -64,13 +64,18 @@ extension LaunchFixture {
                     root: backupRoot, ops: ops, verifyCopy: environment.backup.verifyCopy
                 )
                 environment.capacity = capacity
+                environment.now = now
+                environment.writeState = write
                 environment.lastStageIsCustom = MigrationPlan.isCustom(plan.stages.last)
                 environment.open = {
                     willOpen()
-                    return try ModelContainer(for: schema, migrationPlan: plan, configurations: [configuration])
+                    return try self.aroundOpen {
+                        try ModelContainer(for: schema, migrationPlan: plan, configurations: [configuration])
+                    }
                 }
                 return environment
-            }
+            },
+            flush: flush
         )
     }
 
@@ -86,8 +91,8 @@ extension LaunchFixture {
         #expect(waitUntilClosed())
     }
 
-    /// The lock file does not count: a widget of the test may hold it.
-    private func waitUntilClosed() -> Bool {
+    /// The lock file does not count: a widget of the test or the launch itself may hold it.
+    func waitUntilClosed() -> Bool {
         let deadline = ContinuousClock.now + .seconds(10)
         while StoreHandles.openFiles(under: root).contains(where: { !$0.hasSuffix("/store.lock") }) {
             guard ContinuousClock.now < deadline else { return false }

@@ -5,7 +5,7 @@ import Foundation
 /// of them like a killed process: from there on every operation fails, `remove` included, so no cleanup runs.
 /// `exists` and `size` only read and are not written down. Used from one thread.
 nonisolated final class MoveRecorder: @unchecked Sendable {
-    enum Kind: String { case list, makeDirectory, copy, compare, sync, move, remove }
+    enum Kind: String { case list, makeDirectory, copy, compare, sync, move, remove, write }
 
     struct Operation: CustomStringConvertible {
         let kind: Kind
@@ -18,7 +18,7 @@ nonisolated final class MoveRecorder: @unchecked Sendable {
         var moments: [Moment] {
             switch kind {
             case .copy, .remove: [.before, .halfway, .after]
-            case .makeDirectory, .move: [.before, .after]
+            case .makeDirectory, .move, .write: [.before, .after]
             case .list, .compare, .sync: [.before]
             }
         }
@@ -81,6 +81,11 @@ nonisolated final class MoveRecorder: @unchecked Sendable {
     /// Does not flush anything: a test cannot cut the power, and hundreds of real flushes take minutes.
     func sync(_ url: URL) throws {
         try perform(.sync, url) {}
+    }
+
+    /// An atomic write, so there is no half of it.
+    func write(_ data: Data, to url: URL) throws {
+        try perform(.write, url) { try data.write(to: url, options: .atomic) }
     }
 
     private func perform<T>(

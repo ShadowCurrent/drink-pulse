@@ -17,6 +17,12 @@ final class LaunchFixture {
     var capacity: any StorageCapacityProviding = MutableCapacity(100_000_000_000)
     var moveLockTimeout: Duration = .milliseconds(60)
     var openLockTimeout: Duration = .milliseconds(60)
+    var now: () -> Date = { Date() }
+    /// Writes the state file and the receipt.
+    var write: (Data, URL) throws -> Void = { try $0.write(to: $1, options: .atomic) }
+    var flush: (URL) throws -> Void = StoreMover.flushToDisk
+    /// Runs around `ModelContainer.init`, as in `E2EStore`.
+    var aroundOpen: (() throws -> ModelContainer) throws -> ModelContainer = { try $0() }
 
     var app: URL { root.appending(path: "App", directoryHint: .isDirectory) }
     var group: URL { root.appending(path: "Group", directoryHint: .isDirectory) }

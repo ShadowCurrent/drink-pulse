@@ -4,8 +4,8 @@ import SwiftData
 
 private nonisolated let log = Logger(subsystem: "com.drinkpulse.app", category: "persistence")
 
-/// One open of the store by the app (ADR 0025): the placement, the lock, the coordinator and the marker for
-/// the widget, in this order. No way out of `open()` keeps the lock.
+/// One open of the store by the app (ADR 0025): the placement, the lock, the coordinator, the marker for
+/// the widget and the follow-up of the move, in this order. No way out of `open()` keeps the lock.
 struct StoreOpenPipeline {
     /// Nil without an App Group.
     var location: StoreLocation?
@@ -13,6 +13,8 @@ struct StoreOpenPipeline {
     var placement: StorePlacement.Environment
     /// The coordinator's environment for a store URL, and whether the app has exclusive access to it.
     var makeEnvironment: (_ storeURL: URL, _ holdsExclusiveAccess: Bool) -> StoreOpenEnvironment
+    /// Forces a file or a folder to disk.
+    var flush: (URL) throws -> Void = StoreMover.flushToDisk
 
     func open() async throws(StartupError) -> ModelContainer {
         let access = ExclusiveStoreAccess()
@@ -50,8 +52,19 @@ struct StoreOpenPipeline {
             }
         }
         if isNew { try makeStoreFolder(location) }
-        let container = try coordinator(location.storeURL, holdsExclusiveAccess: access.isHeld).open()
+        let coordinator = coordinator(location.storeURL, holdsExclusiveAccess: access.isHeld)
+        let followUp = StoreMoveFollowUp(
+            location: location, oldStoreURL: oldStoreURL, recoveryRoot: coordinator.env.recoveryRoot,
+            ops: coordinator.env.ops, now: coordinator.env.now, write: coordinator.env.writeState, flush: flush
+        )
+        followUp.beforeOpen()
+        let container = try coordinator.open()
         writeMarker(at: location.markerURL)
+        // Once per process, because it counts launches.
+        if !placement.rollbackGate.didOpenInGroup {
+            placement.rollbackGate.didOpenInGroup = true
+            followUp.afterOpen(isNew: isNew)
+        }
         return container
     }
 
