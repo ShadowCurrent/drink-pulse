@@ -65,6 +65,14 @@ final class WidgetSummaryFileTests {
         #expect(try isExcludedFromBackup() == true)
     }
 
+    /// The flag cannot be set on a read-only file, and an atomic write keeps the permissions of the old one.
+    @Test func write_whenTheBackupFlagFails_leavesNoFile_andThrows() throws {
+        try file.write(summary())
+        try setPermissions(0o400, of: file.url)
+        #expect(throws: CocoaError.self) { try file.write(summary(text: "33.0 g")) }
+        #expect(!FileManager.default.fileExists(atPath: file.url.path))
+    }
+
     @Test func write_intoAMissingFolder_throws() {
         let lost = WidgetSummaryFile(url: folder.appending(path: "missing/widget-summary.json"))
         #expect(throws: CocoaError.self) { try lost.write(summary()) }

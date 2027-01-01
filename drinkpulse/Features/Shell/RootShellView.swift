@@ -100,6 +100,7 @@ struct RootShellView: View {
             openPendingScreens()
             deleteProfileMidSessionIfUITest()
         }
+        .refreshesWidgetSummary()
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {
                 hasEnteredBackground = true

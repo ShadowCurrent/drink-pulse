@@ -51,7 +51,13 @@ nonisolated struct WidgetSummaryFile: Sendable {
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         var file = url
-        try file.setResourceValues(values)
+        do {
+            try file.setResourceValues(values)
+        } catch {
+            // Better no file than one that goes into a backup. `try?`: the first error says more.
+            try? FileManager.default.removeItem(at: url)
+            throw error
+        }
     }
 
     /// No error when there is no file.
