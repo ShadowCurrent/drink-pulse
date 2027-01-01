@@ -137,3 +137,36 @@ Append-only. Never edit or delete previous entries.
 
 ### Verification
 - `WidgetSummaryServiceTests`, `WidgetSummaryFileTests`, `DeleteAllDataTests`, `HealthWriteHooksTests`: 87 of 87 passed, no warnings. Coverage: service 94.5 %.
+
+## 2027-01-01 — Task 5: the widget shows the real numbers
+
+### Done
+- `WidgetEntryPlan`, `TodayProvider`, `WidgetSummary+Sample`, views with the texts of the app; `SampleState.swift` and the four prototype keys are gone. Commit `fe3d7024`; reviewed,
+  approved.
+- Extra files `WeekChart.swift` and `TodayWidget+Previews.swift`. No `DesignSystem` file had to be added to the widget target.
+
+### Decisions
+- `privacySensitive()` is removed: it redacts only texts, so the ring and the bars would still show the level. With the redaction reasons `.privacy` or `.placeholder` the whole
+  content is replaced by the placeholder (neutral empty tracks, no percent, no bars).
+
+### On the Home Screen (new simulator, real onboarding)
+- One wine: 1.5 of 2.0 std, 75 %; then a beer: 3.5 of 2.0 std, 175 %, 7 Days 35 %. All three sizes equal Today. Add Drink opens from each size. Dark, Clear and Tinted are readable;
+  there the system draws rings and bars white, so the tone of the risk is lost and the percent and the limit line remain.
+- Three small edits came after this check (redaction switch, count of days over the limit, number format of the day text) and were seen in renders only.
+- Previews: six states in three sizes, Light and Dark, and the longest texts at AX5. At AX5 a cut amount was found and fixed. The preview seems to cap the text size.
+
+### Discoveries
+- Twice a build ended with "The build was cancelled by a user interaction in Xcode", each time right after an edit of `project.pbxproj`. The agent built again without asking;
+  the owner was told.
+- Without `specifier: "%lld"` Xcode writes the key `^[%@ day](inflect: true)` back into the catalog.
+
+### Open, from the review (for the whole-branch review)
+- When only one of the two amounts shrinks, the columns are uneven. The limit text may shrink to about 10 pt with the longest texts. Without a profile VoiceOver reads only "This week"
+  for the chart (as planned). Four `Calendar` fallbacks of the sample are not covered (95.3 %).
+
+### Sources
+- Xcode documentation: WidgetKit `TimelineProvider`, `StaticConfiguration`, `TimelineProviderContext.isPreview`, `TimelineReloadPolicy` (iOS 14); "Creating a widget extension" (hide
+  sensitive content, `RedactionReasons.privacy`); "Linking to specific app scenes" (`Link` in the small size); Swift Charts "Customizing axes" (iOS 16).
+
+### Verification
+- `WidgetEntryPlanTests`, `WidgetSummaryTests`: 23 of 23 passed, no warnings. VoiceOver and a locked iPhone were not checked.
