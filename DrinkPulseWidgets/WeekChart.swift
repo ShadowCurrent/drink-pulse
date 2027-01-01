@@ -15,8 +15,7 @@ struct WeekChart: View {
             chart(day)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(String(localized: "widget.week.accessibilityLabel"))
-                // Empty without a limit.
-                .accessibilityValue(Text(day.daysOverLimit.map(WidgetSummary.Day.spokenDaysOverLimit) ?? ""))
+                .accessibilityValue(Text(day.spokenWeek))
         } else {
             RoundedRectangle(cornerRadius: 8)
                 .fill(Brand.ink(for: scheme).opacity(0.15))

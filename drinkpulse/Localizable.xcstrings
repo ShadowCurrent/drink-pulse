@@ -6405,6 +6405,17 @@
           }
         }
       }
+    },
+    "widget.week.accessibilityValue.noLimit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld day](inflect: true) with alcohol"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

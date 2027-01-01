@@ -60,10 +60,20 @@ nonisolated extension WidgetSummary.Day {
         return week.compactMap(\.fraction).count { RiskLevel.isOverLimit(pct: $0) }
     }
 
+    /// What VoiceOver reads for the bars of the week. Without a limit there is nothing to compare them with.
+    var spokenWeek: AttributedString {
+        daysOverLimit.map(Self.spokenDaysOverLimit) ?? Self.spokenDaysWithAlcohol(week.count(where: \.hasAlcohol))
+    }
+
     /// `AttributedString`, because only it applies the inflection.
     static func spokenDaysOverLimit(_ count: Int) -> AttributedString {
         AttributedString(localized: "widget.week.accessibilityValue",
                          defaultValue: "^[\(count) day](inflect: true) over the daily limit")
+    }
+
+    static func spokenDaysWithAlcohol(_ count: Int) -> AttributedString {
+        AttributedString(localized: "widget.week.accessibilityValue.noLimit",
+                         defaultValue: "^[\(count) day](inflect: true) with alcohol")
     }
 }
 

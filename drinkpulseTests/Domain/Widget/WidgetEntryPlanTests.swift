@@ -103,4 +103,19 @@ struct WidgetEntryPlanTests {
     func weekAccessibilityValue_isInflected(count: Int, expected: String) {
         #expect(String(WidgetSummary.Day.spokenDaysOverLimit(count).characters) == expected)
     }
+
+    @Test(arguments: [(0, "0 days with alcohol"), (1, "1 day with alcohol"), (3, "3 days with alcohol")])
+    func weekAccessibilityValue_withoutALimit_isInflected(count: Int, expected: String) {
+        #expect(String(WidgetSummary.Day.spokenDaysWithAlcohol(count).characters) == expected)
+    }
+
+    /// Two days with alcohol, one of them over 24 g.
+    @Test func spokenWeek_comparesWithTheLimit_onlyWhenThereIsOne() {
+        func spoken(dailyLimit: Double?) -> String {
+            let days = WidgetSummary.sample(grams: [20, 0, 33], dailyLimit: dailyLimit, now: now, calendar: calendar).days
+            return String(days[0].spokenWeek.characters)
+        }
+        #expect(spoken(dailyLimit: 24) == "1 day over the daily limit")
+        #expect(spoken(dailyLimit: nil) == "2 days with alcohol")
+    }
 }
