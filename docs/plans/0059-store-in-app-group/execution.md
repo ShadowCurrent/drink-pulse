@@ -41,3 +41,38 @@ Append-only. Never edit or delete previous entries.
 ### Sources
 - flock(2) and open(2) (man pages); `Mutex`, `ContinuousClock.sleep(until:tolerance:)`, `containerURL(forSecurityApplicationGroupIdentifier:)`, `Data.WritingOptions.atomic`, and "nonisolated(nonsending) By Default" in the build settings reference
   (Xcode documentation). The search results gave no iOS versions; all compile for iOS 27.0 without an availability check.
+
+## 2027-01-01 — Task 2: `StoreMover`
+
+### Done
+- `StoreMover` in `Domain/Persistence/Move/`, and `FileProtection.setUntilFirstUnlock` for one file. Nothing calls them yet. Commits `3293fea8`, `50b56119`.
+
+### Deviations from the plan, both towards more safety
+1. `run()` looks for the target and the source before it removes leftovers, not after. Without a source, a leftover could be the last copy.
+2. For the same reason neither the cleanup after an error nor `removeLeftovers()` deletes an incoming folder while no main file exists in the source or the target.
+
+### Rulings
+- An error after the rename (the last flush of the parent folder) is logged and does not fail the move. The app would otherwise open the old store although the new one is the truth.
+- **For Task 4:** after a loss of power the rename may be gone if that flush failed. A receipt that says "moved" must therefore not reach the disk before the rename does; otherwise a complete old store ends in the blocking screen.
+- **For Task 5:** `removeLeftovers()` gives no result and does nothing without a main file. Delete Data has to call it while a main file exists and has to check for remaining folders itself.
+
+### Review
+- No finding that loses a store or lets an incomplete one count. Three small ones were fixed (a wrong comment about errors, deviation 2, `errno` read too late).
+
+### Verification
+- iPhone 18 Pro simulator: `StoreMoverTests` and `FileProtectionTests`, 33 of 33. No compiler warnings in a build with the tests.
+- The move is stopped before, during and after every operation that a clean run records, and a second time in the repair. After one stop a container is opened and every field compared; after two stops the bytes are compared.
+- 11 deliberate errors in the code were each found by a test.
+- Not proven: that the mover sets the protection class. The simulator does not keep it; the seam of Task 6 and check A4 on the iPhone cover it. Two fallbacks have no test: an unknown `errno`, and a failing `fsync` on a file system without `F_FULLFSYNC`.
+
+### Sources
+- `FileManager.moveItem(at:to:)`, `copyItem(at:to:)`, `FileProtectionType.completeUntilFirstUserAuthentication` (Xcode documentation); fsync(2) and fcntl(2) (`F_FULLFSYNC`), man pages.
+
+## 2027-01-01 — Rulings before Task 3
+
+The launch table leaves some cases open. Decided in favour of "never an empty store while data may exist":
+1. An old store whose state file has a journal or a failure marker, or cannot be read, stays at the old place for this launch, also when its main file is away (an unfinished rollback).
+2. `Store` without its main file and with an unreadable state file: blocking screen, nothing is changed.
+3. No store in either place and no receipt, but an incoming folder with a main file: blocking screen, because that folder could be the last copy.
+4. The marker is removed only under the lock. An ordinary launch leaves it and writes it only if it says something else, so that the widget does not blink.
+5. While protected data is unavailable no place is decided at all.
