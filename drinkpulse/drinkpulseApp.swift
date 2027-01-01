@@ -99,7 +99,9 @@ struct drinkpulseApp: App {
                 startupLog.notice("Container load finished in \(elapsedMs, privacy: .public) ms")
             }
             let container: ModelContainer
-            if UITestSeed.isActive {
+            if let storeMove = UITestSeed.storeMove {
+                container = try await storeMove.open(schema: schema, protectedData: protectedData)
+            } else if UITestSeed.isActive {
                 container = try UITestSeed.makeContainer(schema: schema)
             } else {
                 container = try await StoreOpenPipeline.production(

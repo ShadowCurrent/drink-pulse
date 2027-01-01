@@ -131,9 +131,11 @@ struct OldStoreRemoval {
 
 extension OldStoreRemoval {
     /// For the store that `container` has open.
-    static func production(container: ModelContainer) -> OldStoreRemoval {
+    static func production(
+        container: ModelContainer, location: StoreLocation? = .production()
+    ) -> OldStoreRemoval {
         OldStoreRemoval(
-            location: .production(), liveStoreURL: container.onlyStoreURL, ops: .live, now: { Date() },
+            location: location, liveStoreURL: container.onlyStoreURL, ops: .live, now: { Date() },
             write: { try $0.write(to: $1, options: .atomic) }, flush: StoreMover.flushToDisk
         )
     }

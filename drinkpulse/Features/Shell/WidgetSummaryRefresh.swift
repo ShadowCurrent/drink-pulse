@@ -20,11 +20,15 @@ struct WidgetSummaryRefresh: ViewModifier {
     @AppStorage private var onboardingDone: Bool
     let service: WidgetSummaryService
     private let defaults: UserDefaults
+    /// An app that is suspended while it writes or reads the store in the App Group is ended (ADR 0025).
+    @State private var backgroundTask: SceneBackgroundTask
 
-    /// Tests pass their own service and defaults.
-    init(service: WidgetSummaryService = .shared, defaults: UserDefaults = .standard) {
+    /// Tests pass their own service, defaults and background tasks.
+    init(service: WidgetSummaryService = .shared, defaults: UserDefaults = .standard,
+         backgroundTasks: any BackgroundTaskProviding = SystemBackgroundTasks.shared) {
         self.service = service
         self.defaults = defaults
+        _backgroundTask = State(initialValue: SceneBackgroundTask(provider: backgroundTasks))
         _onboardingDone = AppStorage(wrappedValue: false, AppStorageKeys.onboardingDone, store: defaults)
     }
 
@@ -38,12 +42,17 @@ struct WidgetSummaryRefresh: ViewModifier {
             .onChange(of: scenePhase) {
                 switch scenePhase {
                 case .active:
+                    backgroundTask.didReturn()
                     becameActive()
+                case .inactive:
+                    backgroundTask.willLeave()
                 case .background:
+                    backgroundTask.willLeave()
                     // At once: the system may suspend the app before a delay ends. A new or edited drink may
                     // also still wait for the autosave, which comes seconds after the change.
                     service.refresh(context: modelContext, onboardingDone: isOnboardingDone, dates: dateSource)
-                default:
+                    backgroundTask.didLeave()
+                @unknown default:
                     break
                 }
             }

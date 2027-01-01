@@ -24,6 +24,9 @@ final class ContainerLoader {
     @ObservationIgnored private var lockedError: StartupError?
     @ObservationIgnored private var lockedWaiter: Task<Void, Never>?
     @ObservationIgnored private var scenePhase: ScenePhase?
+    @ObservationIgnored private var wasInBackground = false
+    /// The app came back from the background while an open was running, for example while it waited for the lock.
+    @ObservationIgnored private var didReturnDuringOpen = false
     @ObservationIgnored private var exportCache: (error: StartupError, items: [StoreFileCopyItem])?
 
     init(
@@ -69,7 +72,12 @@ final class ContainerLoader {
     func scenePhaseDidChange(_ phase: ScenePhase) {
         guard phase != scenePhase else { return }
         scenePhase = phase
-        guard !isOpening else { return }
+        let isReturn = phase == .active && wasInBackground
+        if phase != .inactive { wasInBackground = phase == .background }
+        guard !isOpening else {
+            if isReturn { didReturnDuringOpen = true }
+            return
+        }
         if let lockedError {
             state = phase == .active ? .failed(lockedError) : .loading
             return
@@ -120,8 +128,18 @@ final class ContainerLoader {
         }
     }
 
-    /// Runs one open; the caller has already set `isOpening`.
+    /// Runs one open; the caller has already set `isOpening`. A return to the foreground during it gives one
+    /// more attempt, because no later change of the phase would.
     private func runOpen(manual: Bool) async {
+        await openOnce(manual: manual)
+        let didReturn = didReturnDuringOpen
+        didReturnDuringOpen = false
+        guard didReturn, scenePhase == .active, case .failed(let error) = state,
+              error.autoRetryTrigger == .returnToForeground else { return }
+        startAttempt(manual: false)
+    }
+
+    private func openOnce(manual: Bool) async {
         defer {
             isOpening = false
             screenState.isRetrying = false

@@ -52,7 +52,7 @@ extension UITestSeed {
         return argument(after: "-dp_uitest_template_save_failure")?.uppercased() == "YES"
     }()
 
-    private static func argument(after flag: String) -> String? {
+    nonisolated static func argument(after flag: String) -> String? {
         let args = ProcessInfo.processInfo.arguments
         guard let idx = args.firstIndex(of: flag), args.indices.contains(idx + 1) else { return nil }
         return args[idx + 1]

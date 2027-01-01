@@ -40,6 +40,8 @@ extension UITestSeed {
     /// then filled with the requested copies. Nil outside of a UI test.
     static let recoveryRoot: URL? = {
         guard isActive else { return nil }
+        // The copies that a launch over real files makes, so that Today would show them.
+        if let storeMove { return storeMove.recoveryRoot }
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("UITestRecoveredStores", isDirectory: true)
         do {

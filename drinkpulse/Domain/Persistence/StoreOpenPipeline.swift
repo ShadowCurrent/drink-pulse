@@ -15,8 +15,17 @@ struct StoreOpenPipeline {
     var makeEnvironment: (_ storeURL: URL, _ holdsExclusiveAccess: Bool) -> StoreOpenEnvironment
     /// Forces a file or a folder to disk.
     var flush: (URL) throws -> Void = StoreMover.flushToDisk
+    /// Sets the protection class of one item.
+    var setClass: (URL) -> Void = FileProtection.setUntilFirstUnlock
+    var backgroundTasks: any BackgroundTaskProviding
 
+    /// In a background task, because an app that is suspended with the lock is ended (ADR 0025, decision 15).
+    /// It begins before the wait for the lock and ends after the release.
     func open() async throws(StartupError) -> ModelContainer {
+        try await backgroundTasks.run("Open store") { () async throws(StartupError) in try await openStore() }
+    }
+
+    private func openStore() async throws(StartupError) -> ModelContainer {
         let access = ExclusiveStoreAccess()
         defer { access.release() }
         let place = try await StorePlacement.resolve(
@@ -65,6 +74,7 @@ struct StoreOpenPipeline {
             placement.rollbackGate.didOpenInGroup = true
             followUp.afterOpen(isNew: isNew, isUnusedCopy: isUnusedCopy)
         }
+        FileProtection.apply(to: location, setClass: setClass)
         return container
     }
 
@@ -103,8 +113,18 @@ extension StoreOpenPipeline {
     /// The app's own containers. Backups and recovered copies stay in Application Support, where no widget
     /// reads them.
     static func production(schema: Schema, protectedData: any ProtectedDataProviding) -> StoreOpenPipeline {
-        let appSupport = URL.applicationSupportDirectory
-        let location = StoreLocation.production()
+        production(
+            schema: schema, protectedData: protectedData, location: .production(),
+            appSupport: .applicationSupportDirectory, backupRoot: PreMigrationBackup.defaultRoot(),
+            recoveryRoot: StoreBootstrap.defaultRecoveryRoot()
+        )
+    }
+
+    /// The same with other folders, for UI tests with files on disk.
+    static func production(
+        schema: Schema, protectedData: any ProtectedDataProviding, location: StoreLocation?, appSupport: URL,
+        backupRoot: URL, recoveryRoot: URL?
+    ) -> StoreOpenPipeline {
         return StoreOpenPipeline(
             location: location,
             oldStoreURL: location?.oldStoreURL ?? appSupport.appending(path: "default.store", directoryHint: .notDirectory),
@@ -115,12 +135,13 @@ extension StoreOpenPipeline {
             makeEnvironment: { url, holdsExclusiveAccess in
                 StoreOpenEnvironment.production(
                     schema: schema, configuration: StoreBootstrap.productionConfiguration(schema: schema, url: url),
-                    protectedData: protectedData, backupRoot: PreMigrationBackup.defaultRoot(),
-                    recoveryRoot: StoreBootstrap.defaultRecoveryRoot()
+                    protectedData: protectedData, backupRoot: backupRoot,
+                    recoveryRoot: recoveryRoot
                         ?? appSupport.appending(path: "RecoveredStores", directoryHint: .isDirectory),
                     holdsExclusiveAccess: holdsExclusiveAccess
                 )
-            }
+            },
+            backgroundTasks: SystemBackgroundTasks.shared
         )
     }
 }

@@ -26,17 +26,20 @@ nonisolated struct StoreMover {
     private let ops: StoreFileOps
     private let available: Int64?
     private let sync: (URL) throws -> Void
+    private let setClass: (URL) -> Void
 
     /// `available` is the free space in bytes; nil means unknown, and the move tries.
     init(
         source: URL, targetFolder: URL, ops: StoreFileOps, available: Int64?,
-        sync: @escaping (URL) throws -> Void = StoreMover.flushToDisk
+        sync: @escaping (URL) throws -> Void = StoreMover.flushToDisk,
+        setClass: @escaping (URL) -> Void = FileProtection.setUntilFirstUnlock
     ) {
         self.source = source
         self.targetFolder = targetFolder
         self.ops = ops
         self.available = available
         self.sync = sync
+        self.setClass = setClass
     }
 
     private var parent: URL { targetFolder.deletingLastPathComponent() }
@@ -138,7 +141,7 @@ nonisolated struct StoreMover {
             throw .different
         }
         let written = present.map(\.copy) + [incoming]
-        written.forEach(FileProtection.setUntilFirstUnlock)
+        written.forEach(setClass)
         for item in written {
             try step("flush") { try sync(item) }
         }

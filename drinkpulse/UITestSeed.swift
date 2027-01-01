@@ -100,7 +100,8 @@ enum UITestSeed {
 
     @MainActor
     static func seedFixtures(into context: ModelContext) {
-        guard !forceShowOnboarding else { return }
+        // With files on disk the drinks are in them, and an empty history is the result of a test.
+        guard !forceShowOnboarding, storeMove == nil else { return }
         let unitSystem = resolvedUnitSystem()
         let profile = UserProfile(
             bodyWeightKg: 80.0,

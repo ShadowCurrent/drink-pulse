@@ -23,6 +23,61 @@ extension ContainerLoaderTests {
         #expect(Self.isReady(loader.state))
     }
 
+    /// The wait for the lock can take seconds. The user leaves and comes back meanwhile, and no later change of
+    /// the phase would bring the next attempt.
+    @Test func storeBusy_reopens_whenTheReturnWasDuringTheOpen() async {
+        let script = ScriptedOpen([.storeBusy, nil])
+        script.suspendNext = true
+        let loader = makeLoader(script)
+        loader.scenePhaseDidChange(.active)
+        let launch = Task { await loader.loadIfNeeded() }
+        await waitUntil { script.isHeld }
+        loader.scenePhaseDidChange(.background)
+        loader.scenePhaseDidChange(.inactive)
+        loader.scenePhaseDidChange(.active)
+        script.release()
+        await launch.value
+        await loader.inFlight?.value
+        #expect(script.calls == 2)
+        #expect(Self.isReady(loader.state))
+        #expect(!loader.screenState.isRetrying)
+    }
+
+    /// Every launch goes through "inactive", and a glance at Control Center is no return either.
+    @Test func storeBusy_doesNotReopen_withoutTheBackground() async {
+        let script = ScriptedOpen([.storeBusy])
+        script.suspendNext = true
+        let loader = makeLoader(script)
+        loader.scenePhaseDidChange(.inactive)
+        let launch = Task { await loader.loadIfNeeded() }
+        await waitUntil { script.isHeld }
+        loader.scenePhaseDidChange(.active)
+        loader.scenePhaseDidChange(.inactive)
+        loader.scenePhaseDidChange(.active)
+        script.release()
+        await launch.value
+        await loader.inFlight?.value
+        #expect(script.calls == 1)
+    }
+
+    /// One return gives one attempt. Another error gives none.
+    @Test(arguments: [(StoreDiagnosis.storeBusy, 2), (.unknown, 1)])
+    func returnDuringTheOpen_isUsedOnce(diagnosis: StoreDiagnosis, calls: Int) async {
+        let script = ScriptedOpen([diagnosis])
+        script.suspendNext = true
+        let loader = makeLoader(script)
+        loader.scenePhaseDidChange(.active)
+        let launch = Task { await loader.loadIfNeeded() }
+        await waitUntil { script.isHeld }
+        loader.scenePhaseDidChange(.background)
+        loader.scenePhaseDidChange(.active)
+        script.release()
+        await launch.value
+        await loader.inFlight?.value
+        for _ in 0..<50 { await Task.yield() }
+        #expect(script.calls == calls)
+    }
+
     @Test func storeBusy_manualRetryReopens() async {
         let script = ScriptedOpen([.storeBusy, nil])
         let loader = makeLoader(script)

@@ -7,6 +7,8 @@ import SwiftUI
 struct StoreStatusSection: View {
     @Environment(\.modelContext) private var modelContext
     @State private var status: StoreStatus?
+    @State private var lockedCheck = "not run"
+    @State private var isChecking = false
 
     var body: some View {
         Section {
@@ -17,6 +19,22 @@ struct StoreStatusSection: View {
                     Text(verbatim: row.title)
                 }
             }
+            LabeledContent {
+                Text(verbatim: lockedCheck)
+            } label: {
+                Text(verbatim: "Locked check")
+            }
+            Button {
+                checkLocked()
+            } label: {
+                Label {
+                    Text(verbatim: "Check on Locked iPhone")
+                } icon: {
+                    Image(systemName: "lock")
+                }
+            }
+            .disabled(isChecking || location == nil)
+            .accessibilityIdentifier("dp_dev_check_locked")
             Button {
                 refresh()
             } label: {
@@ -31,14 +49,27 @@ struct StoreStatusSection: View {
         } header: {
             Text(verbatim: "Store")
         } footer: {
-            Text(verbatim: "Debug builds only. Read when this part appears and with Refresh.")
+            Text(verbatim: "Debug builds only. Read when this part appears and with Refresh. The check waits 20 seconds: tap it, then lock the iPhone.")
         }
     }
 
-    /// A UI test has its store in memory, so the real places say nothing about it.
+    /// A UI test has its store in memory or in folders of its own, so the real places say nothing about it.
+    private var location: StoreLocation? { UITestSeed.isActive ? UITestSeed.storeMove?.location : .production() }
+
+    private func checkLocked() {
+        guard let location else { return }
+        isChecking = true
+        lockedCheck = "waiting"
+        Task {
+            lockedCheck = await StoreLockedCheck(location: location).run()
+            isChecking = false
+            refresh()
+        }
+    }
+
     private func refresh() {
         status = StoreStatus(
-            location: UITestSeed.isActive ? nil : .production(),
+            location: location,
             liveStoreURL: modelContext.container.onlyStoreURL,
             lastLockWait: ExclusiveStoreAccess.lastWait
         )

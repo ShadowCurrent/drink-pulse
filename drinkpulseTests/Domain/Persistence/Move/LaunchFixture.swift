@@ -21,6 +21,8 @@ final class LaunchFixture {
     /// Writes the state file and the receipt.
     var write: (Data, URL) throws -> Void = { try $0.write(to: $1, options: .atomic) }
     var flush: (URL) throws -> Void = StoreMover.flushToDisk
+    var setClass: (URL) -> Void = { _ in }
+    var backgroundTasks = FakeBackgroundTasks()
     /// Runs around `ModelContainer.init`, as in `E2EStore`.
     var aroundOpen: (() throws -> ModelContainer) throws -> ModelContainer = { try $0() }
 

@@ -30,6 +30,21 @@ struct StoreMoverTests {
         }
     }
 
+    /// Before the rename, so that no store is ever at the new place without the class.
+    @Test func test_move_setsTheClassOfEveryItem_beforeTheRename() throws {
+        try MoveFixture.with(try StoreImage.withAllDrinksInTheWAL().files) { fixture in
+            var items: [String] = []
+            try StoreMover(
+                source: fixture.source, targetFolder: fixture.targetFolder, ops: .live, available: nil, sync: { _ in },
+                setClass: {
+                    #expect(!fixture.targetExists)
+                    items.append($0.lastPathComponent.hasPrefix("Store.incoming-") ? "folder" : $0.lastPathComponent)
+                }
+            ).run()
+            #expect(items.sorted() == ["default.store", "default.store-wal", "default.store.state.json", "folder"])
+        }
+    }
+
     @Test func test_move_worksInTheOppositeDirection() throws {
         let image = try StoreImage.withAllDrinksInTheWAL()
         try MoveFixture.with(image.files) { fixture in
