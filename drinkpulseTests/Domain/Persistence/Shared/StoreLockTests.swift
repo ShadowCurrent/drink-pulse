@@ -100,8 +100,11 @@ final class StoreLockTests {
     @Test func aFileThatCannotBeLocked_failsWithTheSystemError() {
         let pipe = Pipe()
         let pipeURL = URL(filePath: "/dev/fd/\(pipe.fileHandleForReading.fileDescriptor)")
-        #expect(throws: StoreLockError.failed(ENOTSUP)) {
-            try StoreLock.tryAcquire(.shared, at: pipeURL, creating: false)
+        // Without this, Swift may close the pipe as soon as its number is read.
+        withExtendedLifetime(pipe) {
+            #expect(throws: StoreLockError.failed(ENOTSUP)) {
+                try StoreLock.tryAcquire(.shared, at: pipeURL, creating: false)
+            }
         }
     }
 
@@ -173,8 +176,9 @@ final class StoreLockTests {
         #expect(try openDescriptorCount() == 1)
     }
 
-    /// The main thread is blocked from the release until the waiter has the lock, so a wait that needs the
-    /// main thread can never get it.
+    /// The main thread is blocked until the waiter has the lock, so a wait that needs the main thread can
+    /// never get it. The lock stays held for the first 0.3 s, so that the first try of the waiter fails and
+    /// only a later one can get it.
     @MainActor
     @Test func acquire_getsALockThatBecomesFree_whileTheMainThreadIsBlocked() async throws {
         let held = try lock(.exclusive)
@@ -184,9 +188,15 @@ final class StoreLockTests {
             return try await StoreLock.acquire(.shared, at: url, creating: true, timeout: .seconds(60))
         }
         while !isWaiting { await Task.yield() }
+        blockThread(seconds: 0.3)
         held.release()
         #expect(blockUntilTheLockIsTaken(limit: .seconds(30)))
         try await waiter.value.release()
+    }
+
+    /// `Thread.sleep` cannot be called from an async function directly.
+    private func blockThread(seconds: TimeInterval) {
+        Thread.sleep(forTimeInterval: seconds)
     }
 
     /// Blocks the calling thread. False when nobody took the lock in time.
@@ -197,7 +207,7 @@ final class StoreLockTests {
             // Any error ends the loop, and `.busy` is the only one that an existing file can give.
             guard let probe = try? lock(.exclusive) else { return true }
             probe.release()
-            Thread.sleep(forTimeInterval: 0.02)
+            blockThread(seconds: 0.02)
         }
         return false
     }

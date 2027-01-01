@@ -2,8 +2,8 @@ import Foundation
 import Synchronization
 
 nonisolated enum StoreLockError: Error, Equatable {
-    /// Another holder had the lock until the wait ended. A cancelled wait ends like this too, because it
-    /// can only be cancelled while another one has the lock.
+    /// The last try found the lock taken. A cancelled wait ends like this too, and the lock may be free by
+    /// then: a caller that shows "in use" has to check `Task.isCancelled` first.
     case busy
     /// There is no lock file, and the caller may not create it.
     case missing
