@@ -96,3 +96,44 @@ Append-only. Never edit or delete previous entries.
 ### Verification
 - `WidgetSummaryFileTests` and `StoreBootstrapTests` with `+Location`, with the entitlement: 39 of 39 passed, no warnings. Coverage of `WidgetSummaryFile`: 100 %.
 - CLI used for the old build, the build for the new simulator and the Release build: Xcode MCP builds only the main checkout and has no configuration parameter.
+
+## 2027-01-01 — Task 4: keep the file up to date
+
+### Done
+- `WidgetSummaryService`, `WidgetSummaryRefresh`, one line in `RootShellView` (297 lines). `WidgetSummaryFile.write` removes the file when the backup flag cannot be set. Commit
+  `86a932a0`; reviewed, approved.
+
+### In the real app (Step 5), new simulator, real onboarding, no launch arguments
+
+| Action | Today / limit; 7 days / limit in the file |
+|--------|-------------------------------------------|
+| before and during onboarding | no file |
+| onboarding done | 0.0 / 2.0 std; 0.0 / 10.0 std |
+| log a beer, Home at once | 2.0 / 2.0 std; 2.0 / 10.0 std |
+| edit to 3 portions, Home at once | 6.0 / 2.0 std; 6.0 / 10.0 std |
+| delete the drink | 0.0 / 2.0 std; 0.0 / 10.0 std |
+| log a beer, unit to grams | 19.7 / 20.0 g; 19.7 / 100.0 g |
+| guideline to Germany, Home at once | 19.7 / 24.0 g; 19.7 / 120.0 g |
+| Delete Data, drinks only | 0.0 / 24.0 g; 0.0 / 120.0 g |
+| Delete Data, drinks and profile | no file, onboarding shown |
+
+- The refresh at `.background` was proven on its own with a temporary build whose delay was 600 s.
+
+### Discoveries
+- While the app stays open, a new or edited drink reaches the file only with the autosave, 10 to 15 s later: those screens do not call `save()`. Going Home writes at once, and the
+  widget is not visible before that.
+- One `refresh` with 5000 drinks takes 90-93 ms on the main actor (Debug, simulator), 300 ms after the save. After a very long time without alcohol about 210 ms (estimate).
+
+### Deviations from plan
+- The weekly goal has no screen that changes it, so the guideline was changed instead; both limits follow through the same save.
+
+### Open, from the review (for the whole-branch review)
+- Two windows on iPad make two services: double writes and reloads. A save that ends in the background still waits 300 ms, so after Delete Data and going Home at once the old
+  amounts can stay until the app is opened. No automated test covers the triggers. The `didSave` test observes only the main context.
+
+### Sources
+- Xcode documentation and developer.apple.com: `ModelContext.didSave`, `autosaveEnabled`, `FetchDescriptor.includePendingChanges` (iOS 17.0), `WidgetCenter.reloadTimelines(ofKind:)`
+  (iOS 14.0; "Keeping a widget up to date": no budget is used while the app is in the foreground), `ScenePhase.background` (iOS 14.0).
+
+### Verification
+- `WidgetSummaryServiceTests`, `WidgetSummaryFileTests`, `DeleteAllDataTests`, `HealthWriteHooksTests`: 87 of 87 passed, no warnings. Coverage: service 94.5 %.
