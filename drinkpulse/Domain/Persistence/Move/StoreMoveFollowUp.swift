@@ -87,6 +87,8 @@ struct StoreMoveFollowUp {
                 try flush(location.storeFolder)
             }
             try flush(location.storeFolder.deletingLastPathComponent())
+            // iOS creates no Application Support, and with the store in the group nothing else does.
+            try ops.makeDirectory(location.receiptURL.deletingLastPathComponent())
             try save(receipt)
             log.notice("Store move receipt written — origin: \(receipt.origin.rawValue, privacy: .public)")
             return receipt

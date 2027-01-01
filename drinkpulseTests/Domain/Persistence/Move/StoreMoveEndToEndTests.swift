@@ -208,7 +208,7 @@ struct StoreMoveEndToEndTests {
             let marker = fixture.location.markerURL
             let wasThereAtTheFirstChange = Mutex<Bool?>(nil)
             fixture.ops.makeDirectory = { url in
-                wasThereAtTheFirstChange.withLock { $0 = FileManager.default.fileExists(atPath: marker.path) }
+                wasThereAtTheFirstChange.withLock { $0 = $0 ?? FileManager.default.fileExists(atPath: marker.path) }
                 try StoreFileOps.live.makeDirectory(url)
             }
             let first = try await fixture.launch(onOpened: fixture.addDrink)
