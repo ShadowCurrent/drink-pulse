@@ -47,10 +47,10 @@ nonisolated struct StoreMover {
         [source, StoreFileSet(storeURL: source).url(suffix: "-wal"), StoreStateFile.url(forStore: source)]
     }
 
-    /// An error means that the target folder was not created by this run and the source is still the truth.
+    /// An error means that this run did not create the target folder. The source is the truth only if the
+    /// target folder does not exist.
     func run() throws(StoreMoveError) {
         let start = ContinuousClock.now
-        // Before the leftovers go: without a source, one of them could be the last copy.
         guard !ops.exists(targetFolder) else { throw .targetExists }
         guard ops.exists(source) else { throw .sourceMissing }
         removeLeftovers()
@@ -66,7 +66,8 @@ nonisolated struct StoreMover {
             count = try fill(incoming)
             try rename(incoming)
         } catch {
-            if ops.exists(incoming) { remove(incoming) }
+            // If the source vanished during the move, this folder could be the last copy.
+            if ops.exists(source), ops.exists(incoming) { remove(incoming) }
             throw error
         }
         // The target is the truth now, so nothing below may fail the move.
@@ -79,10 +80,12 @@ nonisolated struct StoreMover {
         log.notice("Store moved: \(count, privacy: .public) files in \(elapsedMs, privacy: .public) ms")
     }
 
-    /// Removes what interrupted moves left next to the target. A failure is logged only: a leftover takes
-    /// space but is never opened.
+    /// Removes what interrupted moves left next to the target, but only while the source or the target has
+    /// its main file: otherwise a leftover could be the last copy. A failure is logged only: a leftover
+    /// takes space but is never opened.
     func removeLeftovers() {
-        guard ops.exists(parent) else { return }
+        let target = targetFolder.appending(path: source.lastPathComponent)
+        guard ops.exists(parent), ops.exists(source) || ops.exists(target) else { return }
         do {
             for name in try ops.listDirectory(parent) where name.hasPrefix(incomingPrefix) {
                 remove(parent.appending(path: name))
@@ -163,12 +166,17 @@ nonisolated struct StoreMover {
     /// order (man page fsync(2)). Works for folders too.
     static func flushToDisk(_ url: URL) throws {
         let descriptor = open(url.path, O_RDONLY | O_CLOEXEC)
-        guard descriptor >= 0 else { throw lastPOSIXError() }
+        guard descriptor >= 0 else { throw posixError(errno) }
         defer { close(descriptor) }
-        if fcntl(descriptor, F_FULLFSYNC) == 0 { return }
+        let fullFlush = fcntl(descriptor, F_FULLFSYNC)
+        let fullFlushCode = errno
+        if fullFlush == 0 { return }
         // Only for a file system without it: after a real write error `fsync` could still report success.
-        guard [ENOTSUP, ENOTTY, ENODEV].contains(errno), fsync(descriptor) == 0 else { throw lastPOSIXError() }
+        guard [ENOTSUP, ENOTTY, ENODEV].contains(fullFlushCode) else { throw posixError(fullFlushCode) }
+        let flush = fsync(descriptor)
+        let flushCode = errno
+        guard flush == 0 else { throw posixError(flushCode) }
     }
 
-    private static func lastPOSIXError() -> POSIXError { POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+    private static func posixError(_ code: Int32) -> POSIXError { POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO) }
 }

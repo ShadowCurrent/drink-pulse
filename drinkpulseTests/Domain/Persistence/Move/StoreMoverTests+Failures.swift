@@ -36,9 +36,10 @@ extension StoreMoverTests {
         }
     }
 
-    enum Change: CaseIterable { case mainIsWritten, walAppears, walVanishes }
+    enum Change: CaseIterable { case mainIsWritten, mainVanishes, walAppears, walVanishes }
 
-    /// Somebody else uses the old store during the copy. The change comes after the last copy.
+    /// Somebody else uses the old store during the copy. The change comes after the last copy. When the
+    /// main file is gone, the copy may be the last one, so it stays.
     @Test(arguments: Change.allCases)
     func test_move_fails_whenTheSourceChangesDuringTheCopy(change: Change) throws {
         var files = try StoreImage.withAllDrinksInTheWAL().files
@@ -52,16 +53,27 @@ extension StoreMoverTests {
                 guard copy.lastPathComponent.hasSuffix(".state.json") else { return }
                 switch change {
                 case .mainIsWritten: try Data("written".utf8).write(to: main)
+                case .mainVanishes: try StoreFileOps.live.remove(main)
                 case .walAppears: try Data("new".utf8).write(to: wal)
                 case .walVanishes: try StoreFileOps.live.remove(wal)
                 }
             }
+            let copied = files.filter { $0.key != "default.store-shm" }
             switch change {
             case .mainIsWritten: files["default.store"] = Data("written".utf8)
+            case .mainVanishes: files["default.store"] = nil
             case .walAppears: files["default.store-wal"] = Data("new".utf8)
             case .walVanishes: files["default.store-wal"] = nil
             }
-            try expectFailure(.different, in: fixture, leaving: files, ops: ops)
+            #expect(throws: StoreMoveError.different) { try fixture.mover(ops: ops).run() }
+            #expect(try fixture.sourceFiles() == files)
+            guard change == .mainVanishes else {
+                #expect(try fixture.groupNames() == [])
+                return
+            }
+            let name = try #require(try fixture.groupNames().first)
+            #expect(name.hasPrefix("Store.incoming-"))
+            #expect(try MoveFixture.files(in: fixture.group.appending(path: name)) == copied)
         }
     }
 
@@ -183,6 +195,35 @@ extension StoreMoverTests {
             #expect(try fixture.groupNames() == (others + ["Store"]).sorted())
             #expect(try fixture.targetFiles() == image.movedFiles)
             #expect(try fixture.sourceFiles() == image.files)
+        }
+    }
+
+    /// Neither place has a main file, so an incoming folder could be the last copy. An empty target folder
+    /// does not change that.
+    @Test(arguments: [false, true])
+    func test_removeLeftovers_removesNothing_whenThereIsNoStore(withEmptyTarget: Bool) throws {
+        try MoveFixture.with([:]) { fixture in
+            let names = ["Store.incoming-1"] + (withEmptyTarget ? ["Store"] : [])
+            for name in names {
+                try FileManager.default.createDirectory(
+                    at: fixture.group.appending(path: name), withIntermediateDirectories: true
+                )
+            }
+            fixture.mover().removeLeftovers()
+            #expect(try fixture.groupNames() == names.sorted())
+        }
+    }
+
+    /// The old store may be gone once the new one is confirmed.
+    @Test func test_removeLeftovers_removesThem_whenOnlyTheTargetExists() throws {
+        try MoveFixture.with(["default.store": Data("main".utf8)]) { fixture in
+            try fixture.mover().run()
+            try FileManager.default.removeItem(at: fixture.source)
+            try FileManager.default.createDirectory(
+                at: fixture.group.appending(path: "Store.incoming-1"), withIntermediateDirectories: true
+            )
+            fixture.mover().removeLeftovers()
+            #expect(try fixture.groupNames() == ["Store"])
         }
     }
 
