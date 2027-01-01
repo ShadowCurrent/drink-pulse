@@ -84,6 +84,8 @@
 				"DesignSystem/RiskLevel+Status.swift",
 				"DesignSystem/RiskLevel+Tone.swift",
 				Domain/RiskLevel.swift,
+				Domain/Widget/WidgetSummary.swift,
+				Domain/Widget/WidgetSummaryFile.swift,
 				Localizable.xcstrings,
 			);
 			target = 4FE489C730E7992F001948ED /* DrinkPulseWidgetsExtension */;
@@ -635,6 +637,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = DrinkPulseWidgets/DrinkPulseWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -666,6 +669,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = DrinkPulseWidgets/DrinkPulseWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = NXXRPVVLH8;
