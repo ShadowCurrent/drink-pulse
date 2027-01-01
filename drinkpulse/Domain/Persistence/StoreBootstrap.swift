@@ -15,7 +15,10 @@ struct StoreBootstrap {
 
     @MainActor
     static func productionConfiguration(schema: Schema) -> ModelConfiguration {
-        ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+        // Keep `.none`. The default `.automatic` moves the store into the app's App Group container as
+        // soon as the app has such an entitlement: the app then opens an empty store there, and the
+        // user's history in Application Support looks lost.
+        ModelConfiguration(schema: schema, isStoredInMemoryOnly: false, groupContainer: .none)
     }
 
     /// The plain open: live schema plus `MigrationPlan`, no catch, no file action.
