@@ -61,8 +61,11 @@ nonisolated enum StoreMetadataReader {
     }
 
     /// Opens `url` read-only, prepares `sql` and steps once. Never throws: every outcome is a
-    /// result code, so callers can pin the exact code per fixture.
-    static func probe(at url: URL, sql: String, target: OpenTarget? = nil) -> ProbeResult {
+    /// result code, so callers can pin the exact code per fixture. Without `busyTimeoutMs` it
+    /// reports SQLITE_BUSY at once.
+    static func probe(
+        at url: URL, sql: String, target: OpenTarget? = nil, busyTimeoutMs: Int32? = nil
+    ) -> ProbeResult {
         let target = target ?? .plain(url)
         var db: OpaquePointer?
         let openRC = sqlite3_open_v2(target.name, &db, target.flags | SQLITE_OPEN_READONLY, nil)
@@ -70,6 +73,7 @@ nonisolated enum StoreMetadataReader {
         guard openRC == SQLITE_OK else {
             return ProbeResult(openRC: openRC, prepareRC: nil, stepRC: nil, firstText: nil)
         }
+        if let busyTimeoutMs { sqlite3_busy_timeout(db, busyTimeoutMs) }
         var statement: OpaquePointer?
         let prepareRC = sqlite3_prepare_v2(db, sql, -1, &statement, nil)
         defer { sqlite3_finalize(statement) }

@@ -1,4 +1,5 @@
 import Foundation
+import SQLite3
 import SwiftData
 import Testing
 @testable import drinkpulse
@@ -54,6 +55,31 @@ struct StoreRecordCountsTests {
             if let content { try Data(content.utf8).write(to: url) }
             #expect(StoreRecordCounts.read(at: url) == nil)
             #expect(FileManager.default.fileExists(atPath: url.path) == (content != nil))
+        }
+    }
+
+    /// One result decides about the old store for good, so a short lock must not become "unreadable". Another
+    /// connection holds the store exclusively and lets it go while the count waits.
+    @Test func test_read_waitsForAShortLock() throws {
+        try MoveFixture.with(try StoreImage.withAllDrinksInTheWAL().files) { fixture in
+            nonisolated(unsafe) var db: OpaquePointer?
+            #expect(sqlite3_open_v2(fixture.source.path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK)
+            // Closing would delete the `-wal` under the waiting reader.
+            var keepsWAL: Int32 = 1
+            #expect(sqlite3_file_control(db, nil, SQLITE_FCNTL_PERSIST_WAL, &keepsWAL) == SQLITE_OK)
+            let lock = "PRAGMA locking_mode = EXCLUSIVE; BEGIN EXCLUSIVE; COMMIT;"
+            #expect(sqlite3_exec(db, lock, nil, nil, nil) == SQLITE_OK)
+            let sql = "SELECT COUNT(*) FROM ZCONSUMPTIONEVENT"
+            let withoutWaiting = StoreMetadataReader.probe(at: fixture.source, sql: sql)
+            #expect((withoutWaiting.stepRC ?? withoutWaiting.prepareRC) == SQLITE_BUSY, "the other callers do not wait")
+
+            let released = DispatchSemaphore(value: 0)
+            DispatchQueue.global().asyncAfter(deadline: .now() + .milliseconds(50)) {
+                sqlite3_close(db)
+                released.signal()
+            }
+            #expect(StoreRecordCounts.read(at: fixture.source)?.drinks == StoreImage.drinkCount)
+            released.wait()
         }
     }
 }

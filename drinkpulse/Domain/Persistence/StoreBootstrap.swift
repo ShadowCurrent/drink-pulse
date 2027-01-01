@@ -35,9 +35,10 @@ struct StoreBootstrap {
     }
 
     /// Moves the store's file set into a snapshot folder under `recoveryRoot` and returns that
-    /// folder. Only the failed-migration rollback calls it (`StoreRollback`, plan 14-04), with a
-    /// `folderName` already recorded in the journal; without one a timestamped name is made. It
-    /// never deletes an older snapshot folder (REC-11, D-17).
+    /// folder. The failed-migration rollback calls it (`StoreRollback`, plan 14-04), and the
+    /// follow-up of the move into the App Group for an old store that changed (`StoreMoveFollowUp`,
+    /// ADR 0025). Both pass a `folderName` that they recorded before; without one a timestamped name
+    /// is made. It never deletes an older snapshot folder (REC-11, D-17).
     ///
     /// `moveItem` defaults to `FileManager.moveItem(at:to:)`; tests inject a failing mover to
     /// exercise the rollback paths, which cannot be reproduced reliably with real file permissions.

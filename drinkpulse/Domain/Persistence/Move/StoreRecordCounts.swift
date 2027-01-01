@@ -19,7 +19,9 @@ nonisolated struct StoreRecordCounts: Codable, Equatable, Sendable {
                 SELECT (SELECT COUNT(*) FROM ZCONSUMPTIONEVENT) || ' ' || (SELECT COUNT(*) FROM ZDRINKTEMPLATE)
                 || ' ' || (SELECT COUNT(*) FROM ZUSERPROFILE)
                 """,
-            target: QuiescentStoreReader.target(for: storeURL)
+            target: QuiescentStoreReader.target(for: storeURL),
+            // The result is used once and for good, so a short lock must not decide it.
+            busyTimeoutMs: 1000
         )
         let numbers = (result.firstText ?? "").split(separator: " ").compactMap { Int($0) }
         guard numbers.count == 3 else {
