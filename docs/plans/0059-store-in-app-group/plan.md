@@ -2,10 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development with superpowers:test-driven-development to implement this plan task by task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status**: draft
+**Status**: in-progress
 **Size**: large
 **Created**: 2027-01-01
 **Approved**: 2027-01-01 by the owner; the work starts in a new session
+**Frozen**: 2027-01-01
 
 **Goal:** The SwiftData store moves by itself and without loss into the App Group, and one configurable widget reads it.
 
