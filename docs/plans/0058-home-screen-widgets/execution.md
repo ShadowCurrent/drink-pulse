@@ -198,3 +198,42 @@ Append-only. Never edit or delete previous entries.
 ### Verification
 - `WidgetLinkTests`, `WidgetLinkUITests` (9), `AddDrinkRequestTests`, `OpenFormsTests`, `LogFeedbackTests`, `NotificationActionHandlerTests`, `TemplateFormViewModelTests`: all passed; before the fix
   `OnboardingFlowUITests` 7 of 7. Debug and Release without warnings.
+
+## 2027-01-01 — Final review and its fixes
+
+### Result
+- Whole-branch review (`370287de` to `9b8fb488`): nothing critical, two important findings, ready with fixes. One fix wave, `d144e9c4` to `634df30b`; the re-review found both closed.
+
+### Fixed
+1. **The widget could keep "Open DrinkPulse to update" after the app was opened,** when WidgetKit had read the file on a locked iPhone and the summary was unchanged. Ruling: each time the app
+   becomes active the widget is reloaded once, also without a change. This **deviates from `design.md`** ("An unchanged summary is neither written nor reloaded"), which stays true for all other triggers.
+2. **Deleted amounts could stay on the Home Screen** when Delete Data ended in the background. There the refresh has no delay now, but it is still a `Task`: inside `didSave` the onboarding flag is not
+   reset yet, and the file would be written again with 0.
+3. One `WidgetSummaryService.shared` for all windows; tests of the triggers (`WidgetSummaryRefreshTests`); `didSave` is delivered on the main queue; the widget kind exists once; even columns when one amount
+   shrinks; VoiceOver reads the days with alcohol when there is no limit; a UI test for the reminder tap with an open form (Debug-only hook `-dp_uitest_warm_reminder_tap`).
+4. Outdated lines in `AGENTS.md`, `docs/architecture.md` and `.planning/codebase/`.
+
+### Left, by ruling
+- At AX5 there is a gap above the amount (the price of the even columns); the limit text can shrink to about 10 pt with the longest texts; `reusingDailySums` relies on a comment for "only `now` may change".
+
+### Home Screen, repeated on the final code (new simulator, real onboarding)
+- All sizes equal Today (100 %, then 200 %). A tap on the real widget opens Add Drink with the app in the background and after it was terminated. A changed template form stays. After Delete Data with
+  "drinks and profile" and Home at once all sizes ask to open the app.
+- Not possible or not tried there: a locked file, and Delete Data with Apple Health on. Both rest on unit tests.
+
+### Verification
+- Named unit classes and `WidgetLinkUITests` (11): 186 of 186 passed. Debug and Release without warnings. No Swift file over 300 lines.
+
+## 2027-01-01 — Regression found by all unit tests
+
+- First run of all unit tests: 2488 of 2489 passed. `StoreDiskUsageTests/threeChangedRetries_peaksWithinBound_persistentOneBackupOneEvidence` failed (peak 5.5, bound 4.5).
+- **Cause:** the `didSave` listener of `WidgetSummaryRefresh` (since Task 4) received the whole notification, which holds the `ModelContext`. It was kept for a while, so a store opened elsewhere (a migration,
+  a recovered copy) stayed open. No sign of lost data.
+- **Fix, `6c9f6cd9`:** only the signal is passed on. The publisher is `nonisolated`, because a closure of the main actor crashes when a save runs on another thread. Test: `save_ofAnotherStore_doesNotKeepItOpen`.
+- The same commit closes two small findings of the re-review: a day change in the background keeps its delay, so the next activation does not reload twice; day and zone change have tests. Re-review: approved.
+- This was a second fix round, outside the "one fix wave" rule: the plan's own verification found a regression.
+- **The disk test was unstable before this plan.** Runs that failed: 2 of 5 on `370287de`, 6 of 6 before the fix, 1 of 12 after it. The older cause is unknown. SQLite logs "vnode renamed while in use" in both versions.
+- **Left, by ruling:** in the background a day change can replace the immediate refresh of a save by a delayed one. The window is one turn of the main actor.
+
+### All unit tests, second run (on `6c9f6cd9`)
+- 2492 of 2492 passed on iPhone 18 Pro simulators, iOS 27.3, in two parts that do not overlap: 358 (store and migration classes) and 2134 (the rest). CLI, because Xcode MCP cannot run one whole target with coverage.

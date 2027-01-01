@@ -286,7 +286,8 @@ The Today widget (`DrinkPulseWidgets/`, three sizes) shows the numbers of the To
 [ADR-0024](decisions/0024-widget-summary-file-in-an-app-group.md)).
 
 - **Flow:** `WidgetSummaryBuilder` (`Features/Dashboard/`) asks `DashboardViewModel` for today and the next 29 days. `WidgetSummaryService` writes the result as
-  `widget-summary.json` to the App Group and reloads the widget, both only when something changed. In the extension `WidgetEntryPlan` turns the file into one
+  `widget-summary.json` to the App Group and reloads the widget, both only when something changed. Becoming active always reloads once: if WidgetKit read the
+  file while the iPhone was locked, the widget asks to open the app, and that text must go away. In the background a save is written without the 300 ms delay. In the extension `WidgetEntryPlan` turns the file into one
   entry per day; `TodayProvider` only translates it for WidgetKit.
 - **One listener:** `refreshesWidgetSummary()` on the shell reacts to every `ModelContext.didSave`, a new day or time zone, becoming active, the background and the end of
   onboarding. A screen that changes data does not have to know the widget.

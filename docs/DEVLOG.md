@@ -8227,3 +8227,23 @@ existing `pendingAddDrink` flag.
 `XCUIApplication.open(_:)`.
 
 **Open:** The owner's approval of `plan.md`. Whether `open(_:)` delivers an unregistered scheme is checked in Task 6, which has a fallback.
+
+## 2027-01-01 14:29 — Plan 0058 completed: Home Screen widgets
+
+**What changed and why:** The Today widget (small, medium, large) shows the amounts of today and of the last 7 days against the limit, a week chart and an Add Drink link. The app writes a summary file for 30 days to the App Group
+`group.com.haniewicz.drinkpulse`; the widget only reads it. The SwiftData store stays in the app container (`groupContainer: .none`).
+
+**Decisions:** Owner: `DashboardViewModel` may reuse its daily sums while the summary is built (rejected: a higher time limit, or computing day by day); Add Drink from the widget or the reminder is ignored while a form is open
+(rejected: open it later). Ruling: each activation of the app reloads the widget once, which deviates from `design.md`. Structure in ADR 0024, all rulings in `execution.md`.
+
+**Regression found and fixed:** The listener for `ModelContext.didSave` kept the context of other stores alive. It passes on only the signal now (`6c9f6cd9`).
+
+**Sources:** Apple documentation in Xcode, 2027-01-01: WidgetKit "Keeping a widget up to date", `WidgetCenter.reloadTimelines(ofKind:)` (iOS 14.0), `ScenePhase` (iOS 14.0), `ModelContext.didSave` (iOS 17.0), SwiftUI `onOpenURL(perform:)` (iOS 14.0),
+Combine `receive(on:options:)`. More per task in `execution.md`.
+
+**Verification:** All unit tests: 2492 of 2492. `WidgetLinkUITests` 11 of 11, before `6c9f6cd9`. The Home Screen was checked on a new simulator, also before `6c9f6cd9`: numbers equal Today in all sizes.
+
+**Full suite:** Proposed to the owner and recommended, because the store location and shared code are affected. No answer yet.
+
+**Open:** Checks on the owner's iPhone (backup first; locked screen, StandBy, VoiceOver). `StoreDiskUsageTests` was unstable before this plan, cause unknown. The `explicitFolders` entry keeps the UI tests in `Features/Templates` from
+running; the owner decides.
