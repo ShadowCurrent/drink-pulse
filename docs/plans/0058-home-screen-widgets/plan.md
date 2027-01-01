@@ -2,9 +2,10 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development with superpowers:test-driven-development to implement this plan task by task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status**: draft
+**Status**: in-progress
 **Size**: medium
 **Created**: 2027-01-01
+**Frozen**: 2027-01-01
 
 **Goal:** A Today widget in three sizes that shows the numbers of the Today screen and opens Add Drink.
 
