@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import Synchronization
 import Testing
 @testable import drinkpulse
 
@@ -33,6 +34,7 @@ struct StoreMoveEndToEndTests {
             let launch = try await fixture.launch()
             #expect(launch.storeURL == fixture.location.storeURL)
             #expect(launch.drinks == 2)
+            #expect(launch.wasLockFreeDuringOpen == false, "one hold for the move and the migration")
             if let uuids = seed.drinkUUIDs {
                 #expect(launch.records == expected)
                 #expect(Set(try #require(launch.records).snapshot.events.keys) == uuids)
@@ -181,18 +183,22 @@ struct StoreMoveEndToEndTests {
             // A remainder that a widget must not trust while the store is created.
             try StoreReadyMarker(schema: "SchemaV7").write(to: fixture.location.markerURL)
             let marker = fixture.location.markerURL
+            let wasThereAtTheFirstChange = Mutex<Bool?>(nil)
             fixture.ops.makeDirectory = { url in
-                #expect(!FileManager.default.fileExists(atPath: marker.path))
+                wasThereAtTheFirstChange.withLock { $0 = FileManager.default.fileExists(atPath: marker.path) }
                 try StoreFileOps.live.makeDirectory(url)
             }
             let first = try await fixture.launch(onOpened: fixture.addDrink)
+            #expect(wasThereAtTheFirstChange.withLock { $0 } == false)
             #expect(first.storeURL == fixture.location.storeURL)
             #expect(first.drinks == 1)
+            #expect(first.wasLockFreeDuringOpen == false)
             #expect(fixture.marker == Self.ready)
             #expect(try fixture.names(in: fixture.app).isEmpty)
 
             let second = try await fixture.launch()
             #expect(second.records == first.records)
+            #expect(second.wasLockFreeDuringOpen == true)
             #expect(try fixture.names(in: fixture.app).isEmpty)
         }
     }

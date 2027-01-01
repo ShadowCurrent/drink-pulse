@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import Synchronization
 import Testing
 @testable import drinkpulse
 
@@ -147,12 +148,15 @@ extension StoreMoveEndToEndTests {
             try fixture.seed(.v6, at: fixture.location.storeURL)
             try StoreReadyMarker(schema: "SchemaV6").write(to: fixture.location.markerURL)
             let marker = fixture.location.markerURL
+            let wasThereAtTheBackup = Mutex<Bool?>(nil)
             fixture.ops.makeDirectory = { url in
-                #expect(!FileManager.default.fileExists(atPath: marker.path), "gone before the backup")
+                wasThereAtTheBackup.withLock { $0 = FileManager.default.fileExists(atPath: marker.path) }
                 try StoreFileOps.live.makeDirectory(url)
             }
             let launch = try await fixture.launch()
+            #expect(wasThereAtTheBackup.withLock { $0 } == false)
             #expect(launch.drinks == 2)
+            #expect(launch.wasLockFreeDuringOpen == false)
             #expect(fixture.marker == Self.ready)
         }
     }

@@ -12,6 +12,8 @@ extension LaunchFixture {
         var storeURL: URL?
         var records: StoreRecords?
         var openCalls = 0
+        /// Whether a widget could have read the store while the container opened.
+        var wasLockFreeDuringOpen: Bool?
 
         var diagnosis: StoreDiagnosis? { error?.diagnostics.diagnosis }
         var drinks: Int? { records?.snapshot.eventCount }
@@ -26,7 +28,11 @@ extension LaunchFixture {
         var launch = Launch()
         do {
             let container = try await pipeline(
-                plan: plan, build: build, hasAppGroup: hasAppGroup, gate: gate, willOpen: { launch.openCalls += 1 }
+                plan: plan, build: build, hasAppGroup: hasAppGroup, gate: gate, willOpen: { [self] in
+                    launch.openCalls += 1
+                    // The probe would create a missing lock file, and then the test would change the group.
+                    launch.wasLockFreeDuringOpen = !exists(location.lockURL) || isLockFree()
+                }
             ).open()
             launch.storeURL = container.configurations.first?.url
             try onOpened(container)
@@ -54,6 +60,9 @@ extension LaunchFixture {
                 )
                 environment.build = build
                 environment.ops = ops
+                environment.backup = PreMigrationBackup(
+                    root: backupRoot, ops: ops, verifyCopy: environment.backup.verifyCopy
+                )
                 environment.capacity = capacity
                 environment.lastStageIsCustom = MigrationPlan.isCustom(plan.stages.last)
                 environment.open = {
