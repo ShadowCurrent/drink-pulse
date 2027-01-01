@@ -62,3 +62,4 @@ Next number: **0059**
 | [0056](0056-log-searched-drink/) | Add Drink step 1: log a drink under a searched name that does not exist yet (type section on no match, “Add” row on a partial match) | completed | medium | 2026-12-29 |
 | [0057](0057-drink-templates/) | Drink List and drink templates: hide types on Add Drink, own templates in two layouts, created from Settings, History, Edit Drink and Add Drink (`SchemaV7`) | completed | large | 2026-12-30 |
 | [0058](0058-home-screen-widgets/) | Home Screen widgets: Today in three sizes, drawn from a summary file that the app writes to an App Group; Add Drink link | completed | medium | 2027-01-01 |
+| [0059](0059-store-in-app-group/) | The store moves to the App Group by itself (lock between processes, ready marker, old store kept), and the first configurable widget, "Drinks by Day" | draft | large | 2027-01-01 |
