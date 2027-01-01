@@ -8247,3 +8247,13 @@ Combine `receive(on:options:)`. More per task in `execution.md`.
 
 **Open:** Checks on the owner's iPhone (backup first; locked screen, StandBy, VoiceOver). `StoreDiskUsageTests` was unstable before this plan, cause unknown. The `explicitFolders` entry keeps the UI tests in `Features/Templates` from
 running; the owner decides.
+
+## 2027-01-01 14:46 — Plan 0058 merged
+
+**What changed and why:** The owner asked to merge plan 0058 into `gsd/v1.5-reliability-hardening` and to push that branch.
+
+**Verification:** `WidgetLinkUITests` repeated on the final code: 11 of 11. The target branch had not moved, so the merged code is the tested code.
+
+**Full suite:** Not run. It was recommended; the owner asked for the merge without answering that question.
+
+**Open:** Unchanged from the previous entry, with the decision about `explicitFolders`.
