@@ -3,7 +3,7 @@ import WidgetKit
 
 struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "TodayWidget", provider: TodayProvider()) { entry in
+        StaticConfiguration(kind: WidgetSummary.widgetKind, provider: TodayProvider()) { entry in
             TodayWidgetView(entry: entry)
         }
         .configurationDisplayName(String(localized: "dashboard.section.today"))

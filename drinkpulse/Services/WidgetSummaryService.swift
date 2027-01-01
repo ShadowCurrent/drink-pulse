@@ -10,16 +10,21 @@ protocol WidgetReloading {
 
 struct SystemWidgetReloader: WidgetReloading {
     func reload() {
-        // The `kind` of the widget in the extension.
-        WidgetCenter.shared.reloadTimelines(ofKind: "TodayWidget")
+        WidgetCenter.shared.reloadTimelines(ofKind: WidgetSummary.widgetKind)
     }
 }
 
 /// Keeps the summary file of the Home Screen widget equal to what the Today screen shows, and asks for
-/// a reload of the widget only when the file changed.
+/// a reload of the widget only when the file changed, or when the app became active.
 @MainActor
 final class WidgetSummaryService {
     private static let logger = Logger(subsystem: "com.drinkpulse.app", category: "WidgetSummary")
+
+    /// One for all windows of the app: a second one would write and reload again, and would not know what
+    /// the first has written. Under `UITestSeed.isActive` without a file, so a UI test never changes the
+    /// widget of the simulator.
+    static let shared = WidgetSummaryService(file: UITestSeed.isActive ? nil : .shared(),
+                                             reloader: SystemWidgetReloader())
 
     /// Nil when there is nothing to keep up to date.
     private let file: WidgetSummaryFile?
@@ -28,6 +33,8 @@ final class WidgetSummaryService {
     private var scheduled: Task<Void, Never>?
     /// The content of the file, as far as this service knows it.
     private var current = Current.unknown
+    /// The next refresh reloads the widget also when the summary is unchanged.
+    private var needsReload = false
 
     private enum Current {
         /// Before the first refresh: an earlier launch may have left a file.
@@ -43,19 +50,23 @@ final class WidgetSummaryService {
         self.delay = delay
     }
 
-    /// Under `UITestSeed.isActive` without a file, so a UI test never changes the widget of the simulator.
-    static func live() -> WidgetSummaryService {
-        WidgetSummaryService(file: UITestSeed.isActive ? nil : .shared(), reloader: SystemWidgetReloader())
-    }
+    /// Call it when the app becomes active, before the refresh. If WidgetKit found the file locked, the widget
+    /// asks the user to open the app, and an unchanged summary would leave that text there.
+    func reloadWithNextRefresh() { needsReload = true }
 
     /// Coalesces calls: one `refresh` after `delay`, which starts again with every call. The refresh reads
     /// the drinks, the flag and the date when it runs, so it never writes an older state over a newer one.
-    func scheduleRefresh(context: ModelContext, onboardingDone: @escaping () -> Bool, dates: DateSource) {
+    ///
+    /// `isInBackground`: without the delay, because the system may suspend the app before it ends. Still not
+    /// at once: `DeleteAllData` resets the onboarding flag only after its save returned, and a refresh inside
+    /// the save would write a file with 0.
+    func scheduleRefresh(context: ModelContext, onboardingDone: @escaping () -> Bool, dates: DateSource,
+                         isInBackground: Bool = false) {
         guard file != nil else { return }
         scheduled?.cancel()
         scheduled = Task { [delay] in
             // `try?`: the only error is the cancellation, which the next line checks.
-            try? await Task.sleep(for: delay)
+            if !isInBackground { try? await Task.sleep(for: delay) }
             guard !Task.isCancelled else { return }
             refresh(context: context, onboardingDone: onboardingDone(), dates: dates)
         }
@@ -69,12 +80,15 @@ final class WidgetSummaryService {
         guard onboardingDone else { return remove(file) }
         do {
             let summary = try summary(of: context, dates: dates)
-            guard !isCurrent(summary, in: file) else { return }
+            guard !isCurrent(summary, in: file) else {
+                if needsReload { reload() }
+                return
+            }
             // Before the write: if it fails, the next call must not find this summary "unchanged".
             current = .outdated
             try file.write(summary)
             current = .summary(summary)
-            reloader.reload()
+            reload()
         } catch {
             Self.logger.error("Widget summary not updated: \(String(describing: type(of: error)), privacy: .public)")
         }
@@ -98,12 +112,17 @@ final class WidgetSummaryService {
         }
     }
 
+    private func reload() {
+        needsReload = false
+        reloader.reload()
+    }
+
     private func remove(_ file: WidgetSummaryFile) {
         let hadContent = file.read() != .missing
         do {
             try file.remove()
             current = .outdated
-            if hadContent { reloader.reload() }
+            if hadContent { reload() }
         } catch {
             Self.logger.error("Widget summary not removed: \(String(describing: type(of: error)), privacy: .public)")
         }

@@ -3,6 +3,8 @@ import Foundation
 /// What the Home Screen widget shows on each of the next days. The app calculates and formats it, the
 /// widget only draws it. Foundation only, because this file is also compiled into the extension.
 nonisolated struct WidgetSummary: Codable, Equatable, Sendable {
+    /// The `kind` of the widget. A widget on the Home Screen belongs to it, so it must not change.
+    static let widgetKind = "TodayWidget"
     static let currentVersion = 1
     static let dayCount = 30
 
