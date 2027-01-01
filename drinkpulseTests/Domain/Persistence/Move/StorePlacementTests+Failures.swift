@@ -101,14 +101,21 @@ extension StorePlacementTests {
 
     // MARK: - The marker
 
-    @Test(arguments: [true, false])
-    func markerNotRemoved_stopsBeforeAnyFileChanges(hasFolder: Bool) async throws {
+    /// A move that cannot be done never blocks (ADR 0025, decision 6).
+    @Test(arguments: [(Old.settled, false), (.settled, true), (.failed, true), (.rollingBackWithoutMain, true)])
+    func markerNotRemoved_opensTheOldStore_andChangesNothing(old: Old, hasFolder: Bool) async throws {
         try await LaunchFixture.with { fixture in
-            try Old.settled.write(to: fixture)
+            try old.write(to: fixture)
             if hasFolder { try Self.makeFolder(fixture) }
-            try StoreReadyMarker(schema: "SchemaV7").write(to: fixture.location.markerURL)
-            #expect(fixture.isLockFree(), "creates the lock file, which a read-only folder would not allow")
-            try StoreFailureFixture.setReadOnly(fixture.group)
+            try fixture.makeTheMarkerStay()
+            try await Self.expect(Self.atTheOldPlace, unchanged: fixture)
+        }
+    }
+
+    @Test func markerNotRemoved_withOnlyAnEmptyFolder_isUnknown() async throws {
+        try await LaunchFixture.with { fixture in
+            try Self.makeFolder(fixture)
+            try fixture.makeTheMarkerStay()
             try await Self.expect(.unknown, unchanged: fixture)
         }
     }

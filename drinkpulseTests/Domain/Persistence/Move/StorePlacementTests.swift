@@ -103,7 +103,7 @@ struct StorePlacementTests {
     func folderWithoutAStore_withAReceipt_isLost(old: Old) async throws {
         try await LaunchFixture.with { fixture in
             try old.write(to: fixture)
-            try fixture.save(Self.settledState, forStoreIn: fixture.location.storeFolder)
+            try FileManager.default.createDirectory(at: fixture.location.storeFolder, withIntermediateDirectories: true)
             try fixture.write("receipt", to: fixture.location.receiptURL)
             try await Self.expect(Self.lost, unchanged: fixture)
         }
@@ -121,17 +121,9 @@ struct StorePlacementTests {
         }
     }
 
-    @Test(arguments: [Old.none, .settled], [true, false])
-    func unreadableStateInTheGroup_withoutAStore_isLost(old: Old, hasReceipt: Bool) async throws {
-        try await LaunchFixture.with { fixture in
-            try old.write(to: fixture)
-            try fixture.write("garbage", to: StoreStateFile.url(forStore: fixture.location.storeURL))
-            if hasReceipt { try fixture.write("receipt", to: fixture.location.receiptURL) }
-            try await Self.expect(Self.lost, unchanged: fixture)
-        }
-    }
-
     // MARK: - Row 3: the folder without its main file, no receipt
+
+    // With a state file it is no cut-off first launch: `StorePlacementTests+VanishedStore`.
 
     @Test func cutOffFirstLaunch_removesTheFolder_andStartsAsNew() async throws {
         try await LaunchFixture.with { fixture in
@@ -282,12 +274,5 @@ struct StorePlacementTests {
             try fixture.write("half", to: fixture.incoming.appending(path: "default.store"))
             try await Self.expect(Self.inGroup, unchanged: fixture, isFirstOpen: false)
         }
-    }
-}
-
-private extension LaunchFixture {
-    func save(_ state: StoreState, forStoreIn folder: URL) throws {
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try save(state, forStore: folder.appending(path: "default.store"))
     }
 }

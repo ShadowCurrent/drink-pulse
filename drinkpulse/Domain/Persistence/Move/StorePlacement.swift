@@ -89,8 +89,9 @@ private struct StorePlacementDecision {
         if hasFolder {
             switch StoreStateFile.load(at: StoreStateFile.url(forStore: location.storeURL)) {
             case .loaded(let state) where state.journal != nil: return .decided(group)
-            case .unreadable: return .decided(.lost)
-            case .loaded, .fresh: break
+            // The app writes this file only for a store that existed, so a first launch was not cut off here.
+            case .loaded, .unreadable: return .decided(.lost)
+            case .fresh: break
             }
         }
         if ops.exists(location.receiptURL) { return .decided(.lost) }
@@ -153,7 +154,8 @@ private struct StorePlacementDecision {
         }
     }
 
-    /// False when only the lock is missing and the old store can be used instead.
+    /// False when the old store can be used instead: a move that cannot be done never blocks (ADR 0025,
+    /// decision 6). A marker that stays does no harm then, because there is no store next to it.
     private func beginAccess(orUseOldStore hasOldStore: Bool) async throws(StartupError) -> Bool {
         do {
             try await access.begin(
@@ -162,7 +164,12 @@ private struct StorePlacementDecision {
             )
             return true
         } catch {
-            if case .lock = error, hasOldStore { return false }
+            switch error {
+            case .lock, .markerNotRemoved:
+                if hasOldStore { return false }
+            case .deviceLocked:
+                break
+            }
             throw StartupError(diagnosis: error.diagnosis, diagnostics: .empty, storeURL: location.storeURL)
         }
     }

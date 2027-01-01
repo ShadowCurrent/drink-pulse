@@ -164,15 +164,33 @@ extension StoreMoveEndToEndTests {
     @Test func test_markerNotRemoved_stopsBeforeTheMigration() async throws {
         try await LaunchFixture.with { fixture in
             try fixture.seed(.v6, at: fixture.location.storeURL)
-            try StoreReadyMarker(schema: "SchemaV6").write(to: fixture.location.markerURL)
-            #expect(fixture.isLockFree(), "creates the lock file, which a read-only folder would not allow")
-            try StoreFailureFixture.setReadOnly(fixture.group)
+            try fixture.makeTheMarkerStay()
             let before = try fixture.snapshot()
             let launch = try await fixture.launch()
             #expect(launch.diagnosis == .unknown)
             #expect(launch.openCalls == 0)
             #expect(try fixture.snapshot() == before)
             #expect(fixture.isLockFree())
+        }
+    }
+
+    /// Only the move needs the marker gone, and the old store works without it.
+    @Test func test_markerNotRemoved_opensTheOldStore_andALaterLaunchMoves() async throws {
+        try await LaunchFixture.with { fixture in
+            _ = try await Self.openOnceAtTheOldPlace(fixture)
+            try fixture.makeTheMarkerStay()
+            let names = try fixture.names(in: fixture.group)
+            let stayed = try await fixture.launch(onOpened: fixture.addDrink)
+            #expect(stayed.storeURL == fixture.location.oldStoreURL)
+            #expect(stayed.drinks == 3)
+            #expect(try fixture.names(in: fixture.group) == names)
+            #expect(fixture.isLockFree())
+
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: fixture.group.path)
+            let moved = try await fixture.launch()
+            #expect(moved.storeURL == fixture.location.storeURL)
+            #expect(moved.records == stayed.records)
+            #expect(fixture.marker == Self.ready)
         }
     }
 

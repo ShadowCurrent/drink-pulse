@@ -103,6 +103,13 @@ final class LaunchFixture {
         )
     }
 
+    /// Writes a marker that the app cannot remove. Nothing else in the group folder can change either.
+    func makeTheMarkerStay() throws {
+        try StoreReadyMarker(schema: "SchemaV6").write(to: location.markerURL)
+        #expect(isLockFree(), "creates the lock file, which a read-only folder would not allow")
+        try StoreFailureFixture.setReadOnly(group)
+    }
+
     // MARK: - Placement
 
     func placementEnvironment(gate: RollbackGate) -> StorePlacement.Environment {

@@ -218,6 +218,25 @@ struct StoreMoveEndToEndTests {
         }
     }
 
+    /// Without a receipt only the state file still says that there was a store.
+    @Test func test_storeThatVanishedFromTheGroup_opensNeitherAnEmptyStore_norTheOldOne() async throws {
+        try await LaunchFixture.with { fixture in
+            try fixture.seed(.v6, at: fixture.location.oldStoreURL)
+            let moved = try await fixture.launch()
+            #expect(moved.storeURL == fixture.location.storeURL)
+            for file in StoreBootstrap.storeFiles(of: fixture.location.storeURL) where fixture.exists(file) {
+                try FileManager.default.removeItem(at: file)
+            }
+            let before = try fixture.snapshot()
+            let launch = try await fixture.launch()
+            #expect(launch.diagnosis == .unknown)
+            #expect(launch.error?.storeURL == fixture.location.storeURL)
+            #expect(launch.openCalls == 0)
+            #expect(try fixture.snapshot() == before)
+            #expect(fixture.isLockFree())
+        }
+    }
+
     /// iOS can start the app in the background after an update, before the iPhone was unlocked.
     @Test func test_lockedIPhone_touchesNothing_andTheLaunchAfterUnlockingMoves() async throws {
         try await LaunchFixture.with { fixture in

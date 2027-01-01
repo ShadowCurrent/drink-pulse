@@ -26,7 +26,8 @@ final class ExclusiveStoreAccess {
 
     var isHeld: Bool { lock != nil }
 
-    /// Waits for the lock and then removes the marker. An error means that no store file may change.
+    /// Waits for the lock and then removes the marker. An error means that no file in the group may
+    /// change.
     func begin(
         at location: StoreLocation, timeout: Duration, isProtectedDataAvailable: () -> Bool
     ) async throws(Failure) {
