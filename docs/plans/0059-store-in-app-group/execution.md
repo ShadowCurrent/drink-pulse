@@ -156,3 +156,25 @@ Little room is left at the peak. A task that adds a copy has to measure again.
 
 ### Sources
 - lstat(2), rmdir(2) (man pages); `sqlite3_busy_timeout` (SQLite); `NSPrivacyAccessedAPITypes` (Xcode documentation, which does not list the reasons).
+
+## 2027-01-01 — Task 5: the places that assume the old location (fix round open)
+
+### Done
+- Delete Data removes the old store, confirmed or not, and folders of interrupted moves (`OldStoreRemoval`), only when the open container is the one in the group. The result is read from the disk and goes into `copiesRemain`.
+- `StoreStatusSection` in Settings > Developer (Debug only). The startup diagnostics name the step where a launch stopped. Tests for backups, restore and `StoreCopyExport` with the store in the group.
+- Commits `c22e90ea`, `6c588501`, `47044af7`, `998edf04`, `f4a96639`, `5b3035f3`. The list of search hits is in the report of the task, `.superpowers/sdd/plan/task-5-report.md` (not in git), and still has to be copied here.
+
+### Found and fixed: a defect of Task 4
+- A new installation never got a receipt, because iOS does not create `Library/Application Support` and the write failed. A store lost later would have looked like a new installation. The fixtures always created the folder, so no test and no review saw it.
+  Fixed in `5b3035f3` with a whole-launch test; checked on a new simulator.
+
+### Review
+Approved, no Critical or Important finding. Five small ones are **not fixed yet**:
+1. `OldStoreRetention.swift:25`: Delete Data is killed after it wrote its intent, and the old store was not confirmed: the next launch keeps it for good. Return `remove` for `isRemoving` before the check of the comparison, with a launch test.
+2. `OldStoreRemoval.swift:105`: without a receipt there is no intent, so after a kill the deleted drinks can come back as a recovered copy. Write a receipt with the intent.
+3. `OldStoreRemoval.swift:36`: with the live store at the old place, a store in the group is not reported as a remaining copy. No launch reaches this.
+4. `OldStoreRemovalTests.swift:183`: also test `/private/var`, percent encoding and a directory hint.
+5. `StoreStatus.swift:5,23,32`: "gone" ignores the state file, and the comment "changes nothing" is not exact (`-shm`).
+
+### Verification
+- iPhone 18 Pro simulator: 517 test functions including `DeleteAllDataUITests`, and after the last fix 187 in 7 classes, 0 failed; case lists compared with the sources. No compiler warnings in Debug with tests; the Release build is clean too (CLI, because Xcode MCP has no Release build).
