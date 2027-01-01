@@ -8315,3 +8315,7 @@ deferred restore.
 **Full suite:** Not run. Not recommended for this change, because only tests of the store changed. The owner decides.
 
 **Open:** The trial of step 2 in `current-focus.md`.
+
+## 2027-01-01 19:10 — Full suite skipped after the disk test fix
+
+**Decision:** The owner skips further tests for `3598aea0`. Next, in a new session: where the store lives, starting with the trial of step 2 in `current-focus.md`.
