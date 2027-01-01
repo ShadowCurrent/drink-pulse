@@ -987,7 +987,7 @@ test target; no production file changed in Phase 12.
 ## Sync
 
 CloudKit sync is planned and not enabled. The app has no iCloud/CloudKit
-entitlement (`drinkpulse.entitlements` carries only the HealthKit keys) and no
+entitlement (`drinkpulse.entitlements` carries only the HealthKit keys and the App Group of the widget) and no
 provisioned container, so all data stays in the on-device SwiftData store.
 
 The schema and app-level identity are already CloudKit-ready (see "Record

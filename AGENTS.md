@@ -210,7 +210,8 @@ type or a relationship).
 - **Every bug fix has a regression test that failed before the fix.** Why: it proves the cause was found.
 - **Test files mirror the source tree**: `drinkpulse/Domain/AlcoholUnit.swift` →
   `drinkpulseTests/Domain/AlcoholUnitTests.swift`; UI tests go in `drinkpulseUITests/Features/<X>/`. All
-  three targets are file-system-synchronized, so a new file needs no `project.pbxproj` edit.
+  four targets are file-system-synchronized, so a new file needs no `project.pbxproj` edit. Exception: a
+  file that the widget needs too goes into the exception set of `DrinkPulseWidgetsExtension`.
 - **Unit tests use Swift Testing**; leave existing XCTest tests as they are. Names describe behaviour:
   `test_pureAlcohol_returnsZero_whenABVIsZero`. Fake the service protocol, not anything below it; test
   domain calculations with real inputs.

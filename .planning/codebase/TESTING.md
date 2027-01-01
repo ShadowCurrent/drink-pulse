@@ -38,7 +38,7 @@ Never start the full suite. Propose it to the owner at the end of a task (`AGENT
 
 **Location:**
 - Separate targets that mirror the source tree: `drinkpulse/Domain/AlcoholUnit.swift` has `drinkpulseTests/Domain/AlcoholUnitTests.swift`. UI tests go in `drinkpulseUITests/Features/<Feature>/`.
-- All targets are file-system-synchronized, so a new file needs no project edit.
+- All targets are file-system-synchronized, so a new file needs no project edit. The widget extension has no test target; its logic is in `drinkpulse/Domain/Widget/` and tested there.
 
 **Naming:**
 - Unit: `<Type>Tests.swift`. Split by topic with `<Type>Tests+Topic.swift` (an extension of the same suite) or `<Type><Topic>Tests.swift` (its own suite).

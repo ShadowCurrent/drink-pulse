@@ -38,6 +38,7 @@ There is no Objective-C, C or C++ source.
 | SwiftData | Persistence, versioned schemas | `drinkpulse/Domain/`, `drinkpulse/Domain/Persistence/` |
 | Observation | `@Observable` state | view models in `drinkpulse/Features/` |
 | Swift Charts | Charts | `drinkpulse/Features/Insights/`, `drinkpulse/Features/Dashboard/Components/ThisWeekCard.swift` |
+| WidgetKit | Today widget, reload from the app | `DrinkPulseWidgets/`, `drinkpulse/Services/WidgetSummaryService.swift` |
 | UIKit | Three ADR-approved UI areas, plus non-UI adapters | see below |
 | HealthKit | Alcohol samples | `drinkpulse/Services/HealthKitAdapter.swift` (only import) |
 | UserNotifications | Local reminders | `drinkpulse/Services/` |
@@ -86,9 +87,9 @@ There is no Objective-C, C or C++ source.
 **Build:**
 - `drinkpulse.xcodeproj/project.pbxproj` - all settings; there are no `.xcconfig` files.
 - `drinkpulse.xcodeproj/xcshareddata/xcschemes/drinkpulse.xcscheme` - the one shared scheme. It runs both test targets and autocreates its test plan; no `.xctestplan` is committed.
-- All three source folders are file-system-synchronized groups, so new files need no project edit. `drinkpulse/Info.plist` is the only membership exception.
+- All four source folders are file-system-synchronized groups, so new files need no project edit. Exceptions: both `Info.plist` files, and a file that the widget needs too goes into the exception set of `DrinkPulseWidgetsExtension`.
 - `drinkpulse/Info.plist` is hand-maintained (`GENERATE_INFOPLIST_FILE = NO`); the test targets generate theirs.
-- `drinkpulse/drinkpulse.entitlements` - HealthKit only.
+- `drinkpulse/drinkpulse.entitlements` - HealthKit and the App Group. `DrinkPulseWidgets/DrinkPulseWidgets.entitlements` - the App Group and Data Protection.
 - `drinkpulse/PrivacyInfo.xcprivacy` - privacy manifest.
 - The build phase "Embed Git Commit (Debug)" writes `GitCommit.txt` into Debug builds and removes it in Release. `drinkpulse/Features/Settings/AppVersionInfo.swift` reads it. The app target sets `ENABLE_USER_SCRIPT_SANDBOXING = NO`.
 
