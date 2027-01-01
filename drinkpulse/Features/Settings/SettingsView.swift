@@ -35,6 +35,7 @@ struct SettingsView: View {
 
                 #if DEBUG
                 DeveloperSection()
+                StoreStatusSection()
                 #endif
             }
             .brandRowBackground()

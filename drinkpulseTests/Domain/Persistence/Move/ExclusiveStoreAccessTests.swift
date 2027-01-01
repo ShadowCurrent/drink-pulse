@@ -69,4 +69,22 @@ struct ExclusiveStoreAccessTests {
             #expect(fixture.isLockFree())
         }
     }
+
+    /// Also a wait that ended without the lock: that one is the longest.
+    @Test(arguments: [true, false])
+    func begin_remembersTheWait(isInUse: Bool) async throws {
+        try await LaunchFixture.with { fixture in
+            fixture.openLockTimeout = .milliseconds(120)
+            let access = ExclusiveStoreAccess()
+            defer { access.release() }
+            let widget = isInUse
+                ? try StoreLock.tryAcquire(.shared, at: fixture.location.lockURL, creating: true) : nil
+            defer { widget?.release() }
+            let failure = await Self.begin(access, fixture)
+            // Nothing runs on the main actor between the end of `begin` and this line.
+            let wait = try #require(ExclusiveStoreAccess.lastWait)
+            #expect(failure == (isInUse ? .lock(.busy) : nil))
+            #expect((wait >= .milliseconds(120)) == isInUse)
+        }
+    }
 }

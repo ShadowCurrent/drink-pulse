@@ -1,0 +1,73 @@
+import Foundation
+
+#if DEBUG
+/// What the Developer part of Settings shows about the store and its move into the App Group (ADR 0025).
+/// It reads files and counts records, so make one only when someone looks. It changes nothing.
+struct StoreStatus: Equatable {
+    struct Row: Equatable, Identifiable {
+        let title: String
+        let value: String
+        var id: String { title }
+    }
+
+    let rows: [Row]
+
+    /// `location` is nil without an App Group, `liveStoreURL` when nobody knows which store is open.
+    init(location: StoreLocation?, liveStoreURL: URL?, lastLockWait: Duration?) {
+        guard let location else {
+            rows = [Row(title: "Place", value: "no App Group")]
+            return
+        }
+        let loaded = StoreMoveReceipt.load(at: location.receiptURL)
+        let receipt: StoreMoveReceipt? = if case .loaded(let receipt) = loaded { receipt } else { nil }
+        let hasOldStore = !StoreFileSet(storeURL: location.oldStoreURL).presentFiles(using: .live).isEmpty
+        let liveFiles = StoreFileSet(storeURL: liveStoreURL ?? location.storeURL)
+
+        rows = [
+            Row(title: "Place", value: Self.place(liveStoreURL, location)),
+            Row(title: "Origin", value: Self.origin(loaded)),
+            Row(title: "Confirmed", value: receipt?.confirmedAt == nil ? "no" : "yes"),
+            Row(title: "Comparison", value: receipt?.comparison?.rawValue ?? "none"),
+            Row(title: "Launches since", value: "\(receipt?.launchesSinceConfirmed ?? 0)"),
+            Row(title: "Old store", value: hasOldStore ? "still there" : "gone"),
+            Row(title: "Marker schema", value: StoreReadyMarker.read(at: location.markerURL)?.schema ?? "none"),
+        ] + StoreFileSet.suffixes.map { suffix in
+            Row(title: "Class of default.store\(suffix)", value: Self.protection(of: liveFiles.url(suffix: suffix)))
+        } + [
+            Row(title: "Records, old store", value: Self.records(at: location.oldStoreURL)),
+            Row(title: "Records, new store", value: Self.records(at: location.storeURL)),
+            Row(title: "Last lock wait", value: lastLockWait.map { "\(Int($0 / .milliseconds(1))) ms" } ?? "none"),
+        ]
+    }
+
+    private static func place(_ live: URL?, _ location: StoreLocation) -> String {
+        switch live?.standardizedFileURL.path {
+        case location.storeURL.standardizedFileURL.path: "App Group"
+        case location.oldStoreURL.standardizedFileURL.path: "App container"
+        default: "unknown"
+        }
+    }
+
+    private static func origin(_ receipt: StoreMoveReceipt.LoadResult) -> String {
+        switch receipt {
+        case .missing: "no receipt"
+        case .loaded(let receipt): receipt.origin.rawValue
+        case .unreadable: "receipt unreadable"
+        }
+    }
+
+    private static func protection(of file: URL) -> String {
+        guard FileManager.default.fileExists(atPath: file.path) else { return "no file" }
+        // Only shown, so a failure reads like a missing value. The Simulator reports none.
+        let attributes = try? FileManager.default.attributesOfItem(atPath: file.path)
+        guard let type = attributes?[.protectionKey] as? FileProtectionType else { return "not reported" }
+        return type.rawValue.replacingOccurrences(of: "NSFileProtection", with: "")
+    }
+
+    private static func records(at store: URL) -> String {
+        guard FileManager.default.fileExists(atPath: store.path) else { return "none" }
+        guard let counts = StoreRecordCounts.read(at: store) else { return "unreadable" }
+        return "\(counts.drinks) drinks, \(counts.templates) templates, \(counts.profiles) profiles"
+    }
+}
+#endif

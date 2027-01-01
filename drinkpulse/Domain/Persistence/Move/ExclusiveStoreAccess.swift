@@ -23,6 +23,10 @@ final class ExclusiveStoreAccess {
         }
     }
 
+    /// How long the last try of this process waited for the lock, also one that failed. Only the Developer
+    /// part of Settings shows it.
+    private(set) static var lastWait: Duration?
+
     private var lock: StoreLock?
 
     /// The lock is taken and the marker is gone.
@@ -35,6 +39,8 @@ final class ExclusiveStoreAccess {
     ) async throws(Failure) {
         let wasHeld = isHeld
         if !wasHeld {
+            let start = ContinuousClock.now
+            defer { Self.lastWait = start.duration(to: .now) }
             do {
                 lock = try await StoreLock.acquire(.exclusive, at: location.lockURL, creating: true, timeout: timeout)
             } catch {
