@@ -63,3 +63,36 @@ Append-only. Never edit or delete previous entries.
 ### Verification
 - `WidgetSummaryTests`, `WidgetSummaryBuilderTests`, `DashboardViewModelTests`, `DashboardOwnDayTests`, `DashboardZoneChangeTests`, `DashboardDailySumsTests`, `LogFeedback` tests: 203 of 203
   passed, no warnings. Deliberate errors in the builder and a lasting cache made tests fail. Coverage: `WidgetSummary` 100 %, `WidgetSummaryBuilder` 97.9 %.
+
+## 2027-01-01 — Task 3: App Group and summary file
+
+### Done
+- `WidgetSummaryFile`, the App Group in both targets, Data Protection (`NSFileProtectionComplete`) in the extension only. Commit `1bc47875`; reviewed, approved.
+- Read from the built products, Debug and Release: the app has no data protection key, the extension has both.
+
+### An existing history survives the update (Step 6, passed)
+- New iPhone 18 Pro simulator, real UI: build of `4b49f53d` (no entitlement), onboarding, a beer and a wine; then the build of this task installed over it. History shows both
+  drinks before and after; a copy of the store has 2 drinks and 1 profile both times, `integrity_check` ok. Simulator and worktree deleted.
+- `find` after the update:
+
+  ```
+  app:   .../Data/Application/34D4C02D-.../Library/Application Support/
+         default.store  default.store-shm  default.store-wal  default.store.state.json
+  group: .../Shared/AppGroup/54B2BDF7-...
+         .com.apple.mobile_container_manager.metadata.plist  Library  Library/Caches  Library/Preferences
+  ```
+
+### Discoveries
+- The simulator does not show the protection class that `.completeFileProtection` asks for, so no test covers it, nor `.unreadable` on a locked iPhone; the tests use file
+  permissions. Both belong to the owner hand-check.
+- Ruling: when the backup flag cannot be set, the new file is already in place without it, and after a relaunch "unchanged" would skip the repair. Task 4 makes `write` remove
+  the file in that case.
+
+### Sources
+- Xcode documentation and developer.apple.com: `containerURL(forSecurityApplicationGroupIdentifier:)` (iOS 7.0), `NSData.WritingOptions.completeFileProtection` (iOS 4.0),
+  `URLResourceValues.isExcludedFromBackup` (iOS 8.0, "Set this property each time you save a file"), entitlements `com.apple.security.application-groups` and
+  `com.apple.developer.default-data-protection` (WidgetKit, "Creating a widget extension", hide sensitive content).
+
+### Verification
+- `WidgetSummaryFileTests` and `StoreBootstrapTests` with `+Location`, with the entitlement: 39 of 39 passed, no warnings. Coverage of `WidgetSummaryFile`: 100 %.
+- CLI used for the old build, the build for the new simulator and the Release build: Xcode MCP builds only the main checkout and has no configuration parameter.
