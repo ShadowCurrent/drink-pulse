@@ -1,6 +1,6 @@
 # 0059 — The Store Moves to the App Group, and the First Configurable Widget
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans with superpowers:test-driven-development to implement this plan task by task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development with superpowers:test-driven-development to implement this plan task by task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Status**: draft
 **Size**: large
@@ -155,9 +155,9 @@ Order in `makeOpen`: protected data; placement (lock for the move: 2 s, then the
 - `OldStoreRetention.decision(receipt:oldFiles:now:) -> Decision` — `keep`, `remove`, `preserveAsCopy`.
 
 Rules: counts are read with `StoreMetadataReader` before the move and compared right after the first open, before `RecordDeduplicator.sweep` runs. Different or unreadable counts: not confirmed, logged, the old store stays and is never removed
-automatically. `remove` after 30 days and at least 2 later launches. `preserveAsCopy` when the old files changed: `StoreBootstrap.recoverStore` moves them to `RecoveredStores/` as a snapshot, and the existing card on Today offers to merge them.
+automatically. `remove` after 3 days and at least 2 later launches. `preserveAsCopy` when the old files changed: `StoreBootstrap.recoverStore` moves them to `RecoveredStores/` as a snapshot, and the existing card on Today offers to merge them.
 
-- [ ] Failing tests `StoreMoveReceiptTests`, `OldStoreRetentionTests`: 29 and 30 days, 1 and 2 launches, unconfirmed, different counts, changed files, a clock set back, a removal that stops half-way and is finished by the next launch.
+- [ ] Failing tests `StoreMoveReceiptTests`, `OldStoreRetentionTests`: just under and exactly 3 days, 1 and 2 launches, unconfirmed, different counts, changed files, a clock set back, a removal that stops half-way and is finished by the next launch.
 - [ ] `StoreDiskUsageTests`: a case with the move and a failing migration. Bounds 5.5 at peak and 4.0 persistent; also report the measured values. If a value is higher, stop and ask the owner.
 - [ ] Implement, run, commit.
 
@@ -187,7 +187,7 @@ automatically. `remove` after 30 days and at least 2 later launches. `preserveAs
       process at a chosen moment.
 - [ ] A fresh reviewer for Stage A. Fix the findings. Propose the full suite (recommended: shared persistence code changed).
 
-**Stop. The owner decides about installation A (checklist below).**
+No installation here: the owner chose one installation with the widget (2027-01-01).
 
 ## Stage B — the widget
 
@@ -231,18 +231,21 @@ Reader: marker; shared lock (1 s); marker again; all three files exist; `ModelCo
 - [ ] Living docs: `architecture.md` (persistence, widget, Delete Data, disk bounds), `README.md`, `PROJECT.md`, `current-focus.md`, `open-questions.md`, `CONCERNS.md`. DEVLOG. Coverage and the 300-line check.
 - [ ] A fresh reviewer for the whole branch. Propose the full suite.
 
-**Stop. The owner decides about installation B.**
+**Stop. The owner decides about the installation (checklist below).**
 
 ## Checklist on the iPhone
 
-Before each installation: export a new backup in the app, save it outside the iPhone, and write down the number of drinks, the newest and the oldest drink and the profile. Keep the iPhone connected to the Mac so that the log can be read.
+There is one installation. Before it: export a new backup in the app, save it outside the iPhone, and write down the number of drinks, the newest and the oldest drink and the profile. Keep the iPhone connected to the Mac so that the log can be read.
+
+Order: A1 to A4 and A6 on the first day, because the old store is removed after 3 days. Add the new widget to the Home Screen only after A5. Until then nothing reads the store beside the app, so a problem before that comes from the move and one
+after it from the widget.
 
 | # | Check | Passed when | If not |
 |---|---|---|---|
 | A1 | First launch | The app opens without a question. Developer: App Group, confirmed, counts equal | "Old": the history is complete, read the log, fix in a new build. Counts differ: log no new drink, do not delete the app, keep the iPhone as it is |
 | A2 | Number, newest, oldest, profile, a time zone drink | Equal to the notes | The same |
 | A3 | Log, edit and delete a drink, end the app, open it | All changes are there | The same |
-| A4 | Locked: "Check on locked iPhone", lock, wait a minute, unlock | The read worked; three times the class "until first unlock" | Fix the class before Stage B |
+| A4 | Locked: "Check on locked iPhone", lock, wait a minute, unlock | The read worked; three times the class "until first unlock" | Do not add the widget; fix the class in a new build |
 | A5 | Background: use the app normally for two days, with saves right before leaving it | No crash report with `0xdead10cc` in Settings > Privacy & Security > Analytics Data | No data is lost by it. First extend the background task; if the idle store is the cause, decide about the retreat |
 | A6 | iPhone backup to the Mac | `Manifest.db` lists `Store/default.store` for the group | No release. Decide about the retreat |
 | B1 | Widget in two configurations | Equal to a count by hand; equal after a new drink | Remove the widget; the app is not affected |
@@ -251,7 +254,7 @@ Before each installation: export a new backup in the app, save it outside the iP
 | B4 | Memory and time from the log | Under 20 MB and under 2 s | Smaller batches or a shorter longest period |
 | B5 | Restart the iPhone, look at the widget before and after the first unlock | Placeholder, then the number | Fix in the widget only |
 
-**Emergency order, if drinks are missing:** (1) do not delete the app and do not use Delete Data; (2) copy the app container and the group container with Xcode or `devicectl`; (3) the old store still has everything up to the move; a new build
+**Emergency order, if drinks are missing:** (1) do not delete the app and do not use Delete Data; (2) copy the app container and the group container with Xcode or `devicectl`; (3) in the first 3 days the old store still has everything up to the move, and a new build
 can use it; (4) only if both are damaged, import the backup of the owner. Never install an older build as a repair.
 
 A6 makes an unencrypted copy of the history on the Mac; delete that backup afterwards. It shows that the store is in the backup, not that it comes back. A real restore needs a second or an erased iPhone; it is a check before the App Store release.
@@ -264,18 +267,17 @@ A6 makes an unencrypted copy of the history on the Mac; delete that backup after
   migrates; the extension opens with `allowsSave: false`, without a `MigrationPlan`, and only after the ready marker."
 - *SwiftData schema changes*: "A new schema also changes `StoreSchemaName.current`."
 
-## Open questions
+## Decisions of the owner (2027-01-01)
 
-Recommended answer first.
+1. The old store is removed by itself 3 days after the confirmation and at least 2 later launches (30 days were proposed).
+2. One installation on the iPhone, with the move and the widget.
+3. The widget shows the number of drinks and of days, with the choices above. No grams.
+4. `beginBackgroundTask` is approved, behind a protocol in `Services/`.
+5. Disk bounds of 5.5 x and 4 x the store size while the old store exists are approved.
+6. A moved store that is missing in the group: blocking screen.
+7. A fresh agent and a fresh reviewer for each task, one task at a time, and one reviewer for the whole branch at the end. Agents: Opus, effort never above high.
 
-- [ ] 1. **When is the old store removed?** A: by itself, 30 days after the confirmation and 2 later launches. B: only in a later release. C: at the next launch.
-- [ ] 2. **One or two installations?** A: two, first the move, then the widget, with two days between them, so that a problem has one possible cause. B: one.
-- [ ] 3. **Scope of the widget as proposed?** Number of drinks and days, small, four types, Friday to Sunday, 0 % not counted. Alternative: also pure alcohol, which needs the profile and the density rules in the widget.
-- [ ] 4. **`beginBackgroundTask`** is UIKit API without a UIKit view, behind a protocol in `Services/`, as with `ProtectedDataService` (ADR 0017). A: yes; Apple names it for `0xdead10cc`. B: only Foundation's `performExpiringActivity`, which is made for
-      extensions and runs work on another queue.
-- [ ] 5. **Higher disk bounds** while the old store exists: 5.5 x and 4 x the store size instead of 4.5 x and 3 x. A: yes. B: remove the old store before a migration, which takes away the safety copy.
-- [ ] 6. **Moved store missing in the group:** A: blocking screen. B: show the old copy, which lacks every drink since the move.
-- [ ] 7. **How to run the plan:** A: in the main session, one task after another, with one fresh reviewer after Stage A and one at the end. B: a fresh agent and a fresh reviewer per task.
+No open questions.
 
 ## Apple sources for the widget
 

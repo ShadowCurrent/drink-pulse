@@ -31,7 +31,7 @@ Three facts shape the decision:
 5. **Only a settled store moves:** no migration journal and no failure marker. Otherwise the app first works on the old store, as before, and moves it at a later launch. A pending migration does not stop the move; it
    runs afterwards, at the new place.
 6. **A move that cannot be done never blocks the app.** Without the lock, without space or after a failed copy, the app opens the old store and tries again in the next process. The widget then says "open the app".
-7. **The old store stays** until the new one is confirmed: it opened, and the number of drinks, templates and profiles equals that of the old one. It is removed 30 days after that, if at least two later launches
+7. **The old store stays** until the new one is confirmed: it opened, and the number of drinks, templates and profiles equals that of the old one. It is removed 3 days after that (owner, 2027-01-01), if at least two later launches
    opened the new store and the old files did not change. Delete Data removes it at once. A changed old store (an older build wrote to it) is never deleted; it becomes a recovered copy, which the user can merge.
 8. **A lost group is not a new installation.** If the receipt in the app container says that the store was moved or created in the group, and it is missing there, the app shows the blocking screen and creates no empty store.
 
@@ -59,9 +59,9 @@ Three facts shape the decision:
 
 - Widgets can ask new questions without a change in the app.
 - A change of the schema now affects the widget too. Until the app was opened after such an update, the widget says "open the app".
-- The history exists twice for at least 30 days. A single drink that the user deletes stays in the old copy until then, as it does in a migration backup.
+- The history exists twice for at least 3 days. A single drink that the user deletes stays in the old copy until then, as it does in a migration backup.
 - Disk: 1 x the store size more while the old store exists. The bounds of ADR 0017 become 5.5 x at peak (4.5 x before) and 4 x persistent (3 x before). The free-space check before a migration stays at 4.5 x, because it
-  is measured after the move.
+  is measured after the move (owner, 2027-01-01).
 - **Going back to an older build is not supported.** It opens the old store and shows the history of the day of the move; after the removal it shows an empty app. The new store is not touched in either case. A retreat is
   therefore a new build that moves the store back into the app container with the same code.
 - The first App Store release already has the store in the group. The move itself serves the iPhone of the owner and test builds, and still has to be safe for every user.
