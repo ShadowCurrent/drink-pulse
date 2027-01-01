@@ -17,4 +17,17 @@ nonisolated enum FileProtection {
             log.error("Protection class copy failed")
         }
     }
+
+    /// Readable from the first unlock after a start of the device, also while it is locked later: the class
+    /// of every store file (ADR 0025).
+    static func setUntilFirstUnlock(_ url: URL) {
+        do {
+            try FileManager.default.setAttributes(
+                [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: url.path
+            )
+        } catch {
+            // Not fatal: the item keeps the container default class.
+            log.error("Protection class not set: \(String(describing: type(of: error)), privacy: .public)")
+        }
+    }
 }
