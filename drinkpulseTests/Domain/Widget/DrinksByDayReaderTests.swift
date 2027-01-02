@@ -94,6 +94,10 @@ struct DrinksByDayReaderTests {
         #expect(Set(descriptor.propertiesToFetch) == [
             \.consumptionDate, \.timeZoneIdentifier, \.category, \.abv, \.volumeMl, \.quantity
         ])
+        // SQLite returns drinks of one moment in a stable order today, but promises none without the second key.
+        let byDate = SortDescriptor<ConsumptionEvent>(\.consumptionDate)
+        let byID = SortDescriptor<ConsumptionEvent>(\.uuid)
+        #expect(descriptor.sortBy == [byDate, byID])
     }
 
     private static let now = Fixture.now
