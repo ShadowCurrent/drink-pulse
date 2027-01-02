@@ -99,7 +99,7 @@ The app has no backend and makes no network request: `drinkpulse/` contains no `
 ## Monitoring & Observability
 
 **Error Tracking:**
-- None. Analytics, crash reporters and attribution SDKs are not allowed. `drinkpulse/PrivacyInfo.xcprivacy` declares no tracking and no collected data. It lists three categories of required-reason APIs: UserDefaults (`CA92.1`), file timestamps (`C617.1`) and disk space (`E174.1`, and `7D9E.1` for the free-space range in the startup diagnostics). Update it when code starts to use another one. The widget extension uses none, so it has no manifest; Apple asks for one in each bundle whose own code does.
+- None. Analytics, crash reporters and attribution SDKs are not allowed. `drinkpulse/PrivacyInfo.xcprivacy` declares no tracking and no collected data. It lists three categories of required-reason APIs: UserDefaults (`CA92.1`), file timestamps (`C617.1`) and disk space (`E174.1`, and `7D9E.1` for what the startup diagnostics derive from the free space). Update it when code starts to use another one. The widget extension uses none, so it has no manifest; Apple asks for one in each bundle whose own code does.
 
 **Logs:**
 - `os.Logger`, subsystem `com.drinkpulse.app`, one category per area (for example `persistence`, `migration`, `HealthService`).

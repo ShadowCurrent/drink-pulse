@@ -52,7 +52,7 @@ There is no Objective-C, C or C++ source.
 
 **Where UIKit is imported:**
 - UI areas: `drinkpulse/Features/Shell/`, `drinkpulse/Features/History/Header/`, `drinkpulse/Features/History/Components/DecoratedCalendar.swift` (ADR-0014, ADR-0015, ADR-0016 in `docs/decisions/`).
-- Non-UI use: `drinkpulse/Services/ProtectedDataService.swift`, `drinkpulse/Services/PasteboardService.swift`, `drinkpulse/DesignSystem/Color+Adaptive.swift`.
+- Non-UI use: `drinkpulse/Services/BackgroundTaskService.swift`, `drinkpulse/Services/ProtectedDataService.swift`, `drinkpulse/Services/PasteboardService.swift`, `drinkpulse/DesignSystem/Color+Adaptive.swift`.
 - Do not add UIKit elsewhere without owner approval.
 
 **Testing:**

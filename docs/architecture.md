@@ -705,7 +705,8 @@ the app target in `project.pbxproj` as of Phase 2 of v1.2 (previously only
 the test targets carried it).
 - All `@Observable` view models are `@MainActor`.
 - Async work uses structured concurrency (`async let`, `TaskGroup`).
-- SwiftData operations happen on the main actor via `ModelContext`.
+- The app uses the live store on the main actor via `ModelContext`. Recovered copies are read off the main actor, and the widget
+  reads the store on a background queue of the system (`DrinksByDayLoader`).
   Heavy queries can move to a `@ModelActor` when needed.
 
 ## Persistence bootstrap
@@ -726,8 +727,8 @@ the test targets carried it).
   date of birth (removed in V5); V5 = the shape without the time zone of a drink;
   V6 = the shape before the drink list settings and the price and notes of a template.
   **`SchemaV7` is the live top-level-model shape** (plan 0057).
-  `MigrationPlan.self` is passed to every `ModelContainer`
-  construction path of the app — `StoreBootstrap.openContainer` and `UITestSeed`. The widget opens the store without it,
+  `MigrationPlan.self` is passed wherever the app opens a store with records of the user: `StoreBootstrap.openContainer`,
+  `RecoveredCopyReader` and the in-memory store of `UITestSeed`. `CurrentSchemaDigest` needs none for its empty scratch store. The widget opens the store without it,
   and only when the ready marker names its own schema, so a new schema also changes `StoreSchemaName.current`. See
   [ADR-0009](decisions/0009-versioned-schema-and-migration-plan.md) and
   [ADR-0010](decisions/0010-cloudkit-ready-identity-and-lww.md).
@@ -797,7 +798,7 @@ disk and renames the folder to `Store`. The rename is the only switch. The old s
 the next process.
 
 **The lock** (`StoreLock`, `flock` on `store.lock`): the app takes it exclusively (`ExclusiveStoreAccess`) for the move, the first store, and whenever `needsExclusiveAccess()` says that the open may change files: a journal, a failure
-marker, a pending migration or an unreadable state file. One hold covers the move and a migration after it. An ordinary launch takes none, and neither does a launch that stays at the old place, because no widget reads there. The coordinator and `StoreRollback` refuse a backup, a migration, a restore and a rollback
+marker, a pending migration or an unreadable state file. One hold covers the move and a migration after it. An ordinary launch takes none, and a launch that stays at the old place needs none, because no widget reads there. After a failed move it still holds the lock until the open ends. The coordinator and `StoreRollback` refuse a backup, a migration, a restore and a rollback
 without it. While the old store can be opened instead, the app waits 2 s for the lock; otherwise 5 s, and then it shows "Your history is in use" with Try Again. It also tries again when it returns to the foreground. The wait does not block the main thread. End a hold
 with `release()` in a `defer`, and never delete `store.lock`: two processes could then lock two different files.
 
@@ -836,7 +837,8 @@ REC-15, REC-16). All types live in `Domain/Persistence/` unless noted.
      migration journal, failure marker. An unreadable state file with no live store, while a backup
      or recovery folder still holds files, stops here as `unknown`: the file may have named an
      unfinished rollback, and an open would show an empty app. No file is touched. A journal or a failure marker
-     without a live store, outside a rollback, stops as `unknown` too.
+     without a live store, outside a rollback, stops as `unknown` too, but only after the block checks of step 4: a `migrationFailed`
+     marker of the same build gives `cannotOpenWithThisVersion` without Try Again, and a used `outOfSpace` retry gives `lowSpace`.
   3. A `rollingBack` journal left by an earlier process is finished first (restore, then report).
   4. Block checks: a `migrationFailed` marker blocks the same build without any file action; an
      `outOfSpace` marker allows one retry per build. Builds are told apart by `BuildIdentity`
@@ -895,9 +897,10 @@ REC-15, REC-16). All types live in `Domain/Persistence/` unless noted.
 - **Screen**: `ContainerLoader` (`Features/Shell/`) maps the error to `StartupErrorScreenModel`;
   `StartupErrorView` is a pure renderer of that model, so its later visual redesign touches
   nothing else. The screen is functional only for now (visual design deferred by the owner).
-  Corrupt stores offer Save a copy to Files (`StoreCopyExport`); every variant offers Email the
-  developer and Share Diagnostic Details; Check for update appears once an App Store ID constant
-  is set.
+  Corrupt stores offer Save a copy to Files (`StoreCopyExport`); Share Diagnostic Details is on every
+  screen except the locked one, which has only Try Again. Email the Developer is on the screens for a corrupt store, a store that this version
+  cannot open and an unknown error, not on those for low space and a store in use. Check for update appears once an App Store ID constant
+  is set. The screen does not show the diagnostics text itself (open, see `.planning/codebase/CONCERNS.md`).
 - **Blocked before the open**: a launch that stops in the placement or at the lock shows the same screen as `unknown`, except for a lock in use and a locked iPhone, which have their own; only the line `blocked-step` of the diagnostics names the step
   (`StartupDiagnostics.BlockedStep`).
 - **Services adapters** (protocol plus `@MainActor` type in `Services/`): `ProtectedDataService`
@@ -1014,7 +1017,7 @@ identity and uniqueness moved into app code:
 
 `drinkpulseTests/Domain/Persistence/` holds the test foundation that the store
 recovery (Phase 14) and every new schema version rely on. All of it lives in the
-test target; no production file changed in Phase 12.
+test target, except `StoreMetadataReader`; no production file changed in Phase 12.
 
 - **Store-failure fixtures**: `StoreFailureFixture.with(_:_:)` builds a store for each
   of eight `StoreFailureCategory` cases (garbage, empty, truncated, unreadable,
@@ -1022,8 +1025,8 @@ test target; no production file changed in Phase 12.
   temporary directory and removes it afterwards, also when the test body throws (file
   permissions are restored first). Phase 14 classifier tests reuse it.
   `StoreMetadataReader` is a read-only `SQLite3` probe (`SQLITE_OPEN_READONLY`, return
-  codes only) and a `Z_METADATA` reader. It stays in the test target for now; Phase 14
-  plans to move it into `Domain/Persistence/` by a file move.
+  codes only) and a `Z_METADATA` reader. Phase 14 moved it into
+  `Domain/Persistence/`; its tests stay here.
 - **Error-shape tripwires**: `StoreErrorShapeTests` hard-pins the open outcome of every
   fixture category (the `SwiftDataError` case, domain, code, empty `userInfo`, no
   underlying error, or the opened event count), and `StoreProbeCharacterizationTests`

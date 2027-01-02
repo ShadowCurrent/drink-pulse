@@ -79,7 +79,7 @@ last_mapped_at: 2026-12-25
 - Grams of pure alcohol are the unit of truth. Units, percentages, risk and the calendar day of a drink are derived and never stored.
 - Dependencies are passed by hand: initializer parameters, closures and `@Entry` environment values.
 - File-level persistence logic is built from injected seams, so failures and process kills can be tested.
-- UIKit is limited to the tab bar, the History header and `DecoratedCalendar` (ADR-0014 to ADR-0016). A few other files import UIKit for system APIs only: `drinkpulse/Services/ProtectedDataService.swift`, `drinkpulse/Services/PasteboardService.swift`, `drinkpulse/DesignSystem/Color+Adaptive.swift`.
+- UIKit is limited to the tab bar, the History header and `DecoratedCalendar` (ADR-0014 to ADR-0016). A few other files import UIKit for system APIs only: `drinkpulse/Services/BackgroundTaskService.swift`, `drinkpulse/Services/ProtectedDataService.swift`, `drinkpulse/Services/PasteboardService.swift`, `drinkpulse/DesignSystem/Color+Adaptive.swift`.
 
 ## Layers
 
@@ -99,7 +99,7 @@ last_mapped_at: 2026-12-25
 **Domain:**
 - Purpose: models, calculations, statistics, persistence, import and export.
 - Location: `drinkpulse/Domain/`
-- Depends on: Foundation, SwiftData, SQLite3 (read-only probes), CryptoKit (derived identity). `Persistence/` also uses the protocols `ProtectedDataProviding` and `StorageCapacityProviding` from `drinkpulse/Services/`.
+- Depends on: Foundation, SwiftData, SQLite3 (read-only probes), CryptoKit (derived identity). `Persistence/` also uses the protocols `ProtectedDataProviding`, `StorageCapacityProviding` and `BackgroundTaskProviding` from `drinkpulse/Services/`.
 - Used by: all other layers
 
 **Services:**
@@ -287,7 +287,7 @@ A drink belongs to the calendar day of the zone it was logged in. "Today" is the
 
 ## Architectural Constraints
 
-- **Threading:** the app target uses Swift 6 with `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`. Mark value types and helpers that run off the main actor `nonisolated`. The live store is used on the main actor. Recovered copies are read in `Task.detached`. There is no `@ModelActor`.
+- **Threading:** the app target uses Swift 6 with `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`. Mark value types and helpers that run off the main actor `nonisolated`. The app uses the live store on the main actor. The reader of Drinks by Day opens it in the widget process, on a background queue of the system (`DrinksByDayLoader`). Recovered copies are read in `Task.detached`. There is no `@ModelActor`.
 - **Global state:** `ReminderService.shared`, `RollbackGate.shared`, `ShellStartup.hasSeeded` and `UserDefaults`.
 - **Tab hosts:** each tab is its own `UIHostingController` and does not inherit the environment of `RootShellView`. Add every new `@Entry` that tab content reads to `ShellEnvironment`.
 - **Circular dependencies:** one module, so the compiler does not enforce layers. Known upward references: `Domain/ConsumptionEvent.swift` uses `DrinkTypePreset` (`Features/AddDrink/`), `Services/WeeklySummaryService.swift` uses `InsightsPeriod` (`Features/Insights/`). History and Add Drink use each other's types.

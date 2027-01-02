@@ -72,7 +72,7 @@ Choices settled in `AGENTS.md`, `docs/domain.md` or an accepted ADR are not list
 - Fix approach: Split before adding code. `RootShellView` can move its notification and UI-test parts into extensions.
 
 **Documentation drift [Confirmed]:**
-- `AGENTS.md:198` names a `dietaryAlcohol` write. That type does not exist (ADR-0011); the code writes `numberOfAlcoholicBeverages` (`drinkpulse/Services/HealthKitAdapter.swift:6`).
+- `AGENTS.md`, section "SwiftData schema changes", names a `dietaryAlcohol` write. That type does not exist (ADR-0011); the code writes `numberOfAlcoholicBeverages` (`drinkpulse/Services/HealthKitAdapter.swift:6`).
 - `.claude/context/open-questions.md` still lists two test files over 300 lines and the start of the finished native UI port.
 
 ## Known Bugs
@@ -111,9 +111,9 @@ Choices settled in `AGENTS.md`, `docs/domain.md` or an accepted ADR are not list
 
 **App Store ID not set [Confirmed]:** `appStoreID: nil` in `drinkpulse/Features/Shell/SupportLinks.swift:13`. "Check for update" stays hidden, also for a store written by a newer build.
 
-**The checks of plan 0059 on the iPhone are open [Recorded]:** protection classes, a suspended app with the open store, and the store in an iPhone backup. If one fails, the owner decides about the retreat in ADR-0025. The list is in `docs/plans/0059-store-in-app-group/plan.md`.
+**The checks of plan 0059 on the iPhone are open [Recorded]:** protection classes, a suspended app with the open store, and the store in an iPhone backup. Saving on a locked iPhone, which ADR-0025 also requires, has no check yet (`.claude/context/open-questions.md`). If one fails, the owner decides about the retreat in ADR-0025. The list is in `docs/plans/0059-store-in-app-group/plan.md`.
 
-**Free space in the startup diagnostics [Confirmed]:** `drinkpulse/Domain/Persistence/StartupDiagnostics+Text.swift` puts a coarse range of the free space into the text that the user can mail or share. The manifest declares `7D9E.1` for it, and Apple wants the information shown prominently in the report. The mail draft shows it, but the blocking screen itself does not, and with Share Diagnostic Details (`StartupErrorView.swift`) it depends on the chosen app. Show the text before sharing, or leave out the two lines about space and the reason.
+**Free space in the startup diagnostics [Confirmed]:** the text that the user can send (`drinkpulse/Domain/Persistence/StartupDiagnostics+Text.swift`) holds values that come from the free space: `free-space` and `space-vs-bound`, and also `variant: low-space`, `diagnosis: low-space` and `marker: out-of-space`, which can come from `StoragePreflight` and `StoreRollback.marker`. The manifest declares `7D9E.1` for them, and Apple wants the information shown prominently in the report. The app never shows the text. The low-space screen offers only Try Again and Share Diagnostic Details, so there it depends on the share sheet and the chosen app; only the screens with Email the Developer show it in the mail draft (`StartupErrorScreenModel.actionOrder`). Removing the two space lines is not enough, because the other three values stay. Recommended: show the full text in the app before Share or Email. Open decision of the owner before the App Store release.
 
 **iPad is enabled but not designed [Confirmed]:** `TARGETED_DEVICE_FAMILY = "1,2"` in `drinkpulse.xcodeproj/project.pbxproj:467`, `:498`; several windows and all iPad orientations in `drinkpulse/Info.plist:31-32`, `:47-53`. `AGENTS.md` puts iPad later, and ADR-0014 did not examine it. Ask the owner whether the first release is iPhone only.
 
@@ -231,6 +231,8 @@ None of these is measured on a device.
 - While the old store exists, a drink that the user deletes is still in it, for at least 3 days.
 - An older build opens the old place: it shows the history of the day of the move, or an empty app after the removal. Going back is not supported.
 - The move and a failing migration need up to 5.39 times the store size; the limit is 5.5. A change that adds a copy has to measure again.
+- Delete Data has no background task of its own. When the app leaves the screen during a delete, only the task for the background covers it, until 2 s after the app is in the background.
+- Apple does not document when SwiftData saves by itself around the background, so these 2 s (`SceneBackgroundTask` in `drinkpulse/Services/BackgroundTaskService.swift`) are an assumption.
 - Not proven: the protection classes, because the Simulator reports none.
 
 **The widget that reads the store: accepted limits** (plan 0059):

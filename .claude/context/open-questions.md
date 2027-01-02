@@ -9,7 +9,8 @@ _Move items here when they arise; remove them when resolved (note the resolution
 The move and the first configurable widget are built (ADR 0025, `docs/architecture.md`). The questions about the lock, the marker and the end of the old store are settled there.
 
 **Only an iPhone can answer** (A and B: the checklist in `docs/plans/0059-store-in-app-group/plan.md`):
-1. Do all store files keep their protection class while the widget reads, and can the app read and save on a locked iPhone (A4, B3)? The Simulator reports no class.
+1. Do all store files keep their protection class while the widget reads, and can the app read on a locked iPhone (A4, B3)? The Simulator reports no class.
+   **Saving on a locked iPhone has no check yet.** A4 and B3 only read, and `StoreLockedCheck` changes no record. ADR 0025 requires a working save before the release, so the owner decides how to test it.
 2. Does iOS end the app with `0xdead10cc` when it is suspended with the store open (A5)? Apple does not say whether an idle open WAL store counts as a lock.
 3. Is the store in the App Group part of an iPhone backup (A6)? Whether it comes back after a restore needs a second or an erased iPhone, before the App Store release.
 4. The real memory limit of a widget, and memory and time with a long history (B4). In the simulator the extension used 18 to 21 MB with few drinks; the limit of the check is 20 MB.
@@ -22,7 +23,8 @@ The move and the first configurable widget are built (ADR 0025, `docs/architectu
 
 **The owner decides:**
 1. Which widgets follow after Drinks by Day?
-2. Which drink data may Siri get, and must the iPhone be unlocked? Suggested: `requiresLocalDeviceAuthentication`. The system default allows an intent on a locked iPhone.
+2. How does the app show the startup diagnostics before the user sends them? They hold values from the free space, and the reason `7D9E.1` asks for a prominent display. Before the App Store release; details in `.planning/codebase/CONCERNS.md` ("Release Blockers").
+3. Which drink data may Siri get, and must the iPhone be unlocked? Suggested: `requiresLocalDeviceAuthentication`. The system default allows an intent on a locked iPhone.
 
 ## Drink list and drink templates (plan 0057, 2026-12-31)
 

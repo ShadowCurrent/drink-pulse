@@ -102,8 +102,8 @@ drinkpulse/                          # repository root
 - Key files: `SettingsView.swift`, `DrinkList/DrinkListView.swift`, `DeleteAllData.swift`, `Components/DataSection.swift`, `Components/RecoveredDataSection.swift`
 
 **`drinkpulse/Services/`:**
-- Purpose: adapters for HealthKit, notifications, protected data, disk space, pasteboard
-- Key files: `HealthService.swift`, `HealthWriting.swift`, `HealthWriteHooks.swift`, `ReminderService.swift`, `WeeklySummaryService.swift`, `NotificationActionHandler.swift`
+- Purpose: adapters for HealthKit, notifications, protected data, disk space, pasteboard, background time, widget reloads
+- Key files: `HealthService.swift`, `HealthWriting.swift`, `HealthWriteHooks.swift`, `ReminderService.swift`, `WeeklySummaryService.swift`, `NotificationActionHandler.swift`, `BackgroundTaskService.swift`, `WidgetSummaryService.swift`, `StoreWidgetReloadService.swift`
 
 **`drinkpulseTests/`:**
 - Purpose: unit tests in the same tree as the app

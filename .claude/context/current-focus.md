@@ -11,6 +11,7 @@ Structure in `docs/architecture.md` ("Store in the App Group", "Home Screen widg
 1. Decide about the full suite. It was postponed to the end of the plan and is recommended, because shared persistence code changed.
 2. Check the numbers of the widget by hand. The rules are in `docs/domain.md` ("Drinks by Day widget").
 3. One installation on the iPhone, with the checklist in `plan.md`. Export a new backup right before it. Add the new widget only after check A5. Never install an older build as a repair.
+   The checklist has no check of saving on a locked iPhone, which ADR 0025 requires before the release; decide how to test it (`open-questions.md`).
 
 After the checks: `retrospective.md`, the plan becomes completed, then the merge. If a check fails that cannot be fixed, the owner decides about the retreat in ADR 0025. Push and installation each need the owner's approval.
 
@@ -21,7 +22,7 @@ The Today widget in three sizes reads a summary file that the app writes to an A
 `gsd/v1.5-reliability-hardening` and pushed on 2027-01-01.
 
 - All unit tests passed (2492). The full suite was recommended and has not been run; the owner asked for the merge without choosing.
-- **Next, for the owner:** export a backup, install on the iPhone, compare drinks and profile, check the locked screen and StandBy, review `927a2667` (`DashboardViewModel`).
+- **No separate installation.** What is still unchecked is part of the one installation of plan 0059: A2 compares drinks and profile, B2 covers the locked screen and StandBy; look at the Today widget there too. Still open for the owner: review `927a2667` (`DashboardViewModel`).
 - Open: `explicitFolders` in `project.pbxproj` keeps the UI tests in `Features/Templates` from running.
 
 ## Plan 0057 completed: drink list and drink templates (2026-12-31)

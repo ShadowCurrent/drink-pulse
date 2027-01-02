@@ -8443,3 +8443,17 @@ of the domain, the services and the view models without a test: one error log an
 **Full suite:** Postponed by the owner to the end of the plan. Recommended, because shared persistence code changed; waiting for the owner's choice.
 
 **Open:** The owner's checks: the numbers of the widget by hand, then one installation with the checklist in `plan.md`. Protection classes, the end of a suspended app, memory and iPhone backups can only be checked there. The plan stays in progress until then.
+
+## 2027-01-02 13:27 — Plan 0059: corrections after the review of the docs
+
+**What changed and why:** The review of the last task found statements in the living docs that the code does not support. They are corrected, with one wrong comment in `AppVersionInfo.swift`. No behaviour changed.
+
+**Correction of the entry of 2027-01-02 13:21:** "The mail draft shows it" is not true for the screen where it matters most. The low-space screen offers only Try Again and Share Diagnostic Details (`StartupErrorScreenModel.actionOrder`), so nothing in the app shows the text before it is
+sent. The values from the free space are also more than the range: `free-space`, `space-vs-bound`, `variant: low-space`, `diagnosis: low-space` and `marker: out-of-space`. The reason `7D9E.1` stays.
+
+**Decisions:** None made. Recommended to the owner before the App Store release: show the full diagnostics text in the app before Share or Email. Not enough: removing the two space lines, because the other three values stay.
+
+**Open:**
+- Saving on a locked iPhone, which ADR 0025 requires before the release, has no check: A4 and B3 only read. The owner decides how to test it.
+- Plan 0058 needs no installation of its own. Its open checks are part of the one installation of plan 0059.
+- Full suite: still recommended, waiting for the owner's choice.
