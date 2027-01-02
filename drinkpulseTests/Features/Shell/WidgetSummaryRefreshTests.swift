@@ -79,7 +79,7 @@ final class WidgetSummaryRefreshTests {
     @discardableResult
     func showWindow(_ value: ScenePhase, _ service: WidgetSummaryService) async throws -> Phase {
         let phase = Phase(value)
-        let storeWidgets = StoreWidgetReloadService(reloader: storeReloader, delay: .milliseconds(50))
+        let storeWidgets = StoreWidgetReloadService(reloader: storeReloader)
         let dates = DateSource(now: { self.now }, calendar: { TestZone.calendar(Self.zone) })
         let scenes = UIApplication.shared.connectedScenes
         let window = UIWindow(windowScene: try #require(scenes.compactMap { $0 as? UIWindowScene }.first))

@@ -68,4 +68,36 @@ extension WidgetSummaryRefreshTests {
         #expect(reloader.reloads == 1)
         #expect(storeReloader.reloads == 2)
     }
+
+    /// A reload in the background has no delay, and it must still not come between the steps of a delete.
+    @Test func deleteData_inTheBackground_reloadsTheStoreWidget_onlyAfterItsLastStep() async throws {
+        defer {
+            closeWindows()
+            // It holds the context, which must not outlive the container of this test.
+            storeReloader.onReload = {}
+        }
+        let phase = try await showWindow(.active, makeService(file: file))
+        context.insert(Self.drink(at: now))
+        try context.save()
+        try await set(phase, .background)
+        let folder = FileManager.default.temporaryDirectory.appending(path: "widget-delete-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let before = storeReloader.reloads
+        var isFinished = false
+        var seen: [Bool] = []
+        storeReloader.onReload = { [context] in
+            let drinks = try? context.fetchCount(FetchDescriptor<ConsumptionEvent>())
+            seen.append(isFinished && drinks == 0)
+        }
+        let outcome = await DeleteAllData.run(
+            .everything, in: context, healthService: nil, recoveryRoot: folder.appending(path: "recovered"),
+            backupRoot: folder.appending(path: "backups"), tempRoot: folder,
+            removeOldStore: { true }, suspendRecovery: {}, resetOnboarding: {}, reloadWidgets: { isFinished = true }
+        )
+        try await settle()
+        #expect(outcome == .deleted(healthRemovalIncomplete: false, copiesRemain: false))
+        #expect(storeReloader.reloads > before)
+        #expect(!seen.contains(false))
+    }
 }

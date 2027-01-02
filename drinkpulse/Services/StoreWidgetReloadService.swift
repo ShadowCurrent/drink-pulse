@@ -10,15 +10,11 @@ final class StoreWidgetReloadService {
     )
 
     private let reloader: (any WidgetReloading)?
-    private let delay: Duration
     private var scheduled: Task<Void, Never>?
     /// The widget has not read the store since the last save.
     private var hasChanged = false
 
-    init(reloader: (any WidgetReloading)?, delay: Duration = .milliseconds(300)) {
-        self.reloader = reloader
-        self.delay = delay
-    }
+    init(reloader: (any WidgetReloading)?) { self.reloader = reloader }
 
     /// While the app is open nobody sees the widget, so the reload waits for the background. A save that comes
     /// only there, as the automatic one, reloads too: the widget sees nothing that is not saved.
@@ -39,13 +35,12 @@ final class StoreWidgetReloadService {
         reloader?.reload()
     }
 
-    /// One reload for saves that come close together, because WidgetKit counts those from the background. The
-    /// delay has to fit in the background time of the shell (`SceneBackgroundTask`).
+    /// Without a delay, because the system may suspend the app before it ends. Still not at once: saves of the
+    /// same turn give one reload (WidgetKit counts those from the background), and none comes inside the work that
+    /// saved, as Delete Data.
     private func schedule() {
         scheduled?.cancel()
-        scheduled = Task { [delay] in
-            // `try?`: the only error is the cancellation, which the next line checks.
-            try? await Task.sleep(for: delay)
+        scheduled = Task {
             guard !Task.isCancelled else { return }
             reload()
         }

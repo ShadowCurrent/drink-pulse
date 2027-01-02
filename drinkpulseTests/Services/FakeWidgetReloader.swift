@@ -4,5 +4,10 @@
 final class FakeWidgetReloader: WidgetReloading {
     private(set) var reloads = 0
 
-    func reload() { reloads += 1 }
+    var onReload: () -> Void = {}
+
+    func reload() {
+        reloads += 1
+        onReload()
+    }
 }
