@@ -292,3 +292,35 @@ The search shows no availability; all compile for iOS 27.0 without a check.
 1. After `storeChanged` the widget waits a second and reads once more, because the user may be logging at that moment. The last number is not kept in a file: that would be a second copy of health data.
 2. The intent lives only in the extension, so the app gets no entry in Siri or Shortcuts.
 3. The first check by hand runs on a temporary simulator, so that the data on the usual one stays.
+
+## 2027-01-02 — Task 8: the widget "Drinks by Day"
+
+### Done
+- A small widget with three choices (drinks, days, period), only in the extension and not in Siri or Shortcuts. It shows the choice, the number of drinks, the days and the period. Commits `b15fa7c1` to `e65367d6`.
+- The read runs inside `performExpiringActivity`. Every order of its calls gives exactly one answer, and the block returns only after the store and the lock are free. After `storeChanged` it reads once more.
+- New timeline at the next midnight, or after 15 minutes when there is no number. `StoreWidgetReloadService` reloads the widget after each save in the background, for a save in the foreground when the app leaves it, once when the app becomes active, and as the last step of Delete Data. The Today widget keeps its rules.
+- Settings > Developer shows the result of the same reader for the default choice (Debug only).
+
+### Found and fixed: an older fault of Delete Data (`5bd04a24`, not in the plan)
+Deleting the profile makes the form shorter. The row with the button could leave the screen for a moment, and the alert about something that could not be removed closed with it. The app then stayed under "Deleting Data…" until the next launch. The deletion itself was complete.
+It happened at the largest text size, also without the Debug sections. The alerts now belong to the form; their logic and texts are the same. A UI test failed before the change.
+The alerts for import and export are on rows too. Nothing gets stuck there, but a message could close unseen. Not changed here; recorded in `CONCERNS.md`.
+
+### Decisions
+- At 0 drinks there is no line with the days.
+- Text stops growing at XX Large. From the accessibility sizes on, the line with the days goes and the number grows. From 100 drinks on, the word moves to the last line ("drinks · Last 90 Days"). VoiceOver always says the whole sentence.
+- A save in the background reloads without a delay, because the background time ends 2 s after the app has left. The price is one reload for each such save.
+- The mapping of the intent to `DrinksByDayChoice` has no unit test, because App Intents stay out of the app. Two reviews read it, and the menus were checked by hand.
+
+### Review
+Approved, no Critical or Important finding. Seven small ones: five fixed, one accepted (the mapping), one recorded (import and export). A second round put the word "drinks" back where the number had no unit.
+
+### Verification
+- iPhone 18 Pro simulator: 179 unit test functions, `DrinksByDayUITests` 1 of 1, `DeleteAllDataUITests` 19 of 19, `StoreMoveUITests` 4 of 4, 0 failed. After round 2 the three classes around the texts again. No compiler warnings in Debug with the tests and in Release.
+- `DrinksByDay*` in `Domain/` and the new service at 100 %. Eight deliberate errors were each found; two of them needed a stronger test first.
+- By hand in the simulator: add, configure, two widgets side by side, log a beer ("1 drink, on 1 day"), delete the drinks (0), reinstalled and not opened ("Open DrinkPulse to update"). First read 80 ms, peak memory of the extension 18 to 21 MB with few drinks. **The limit of B4 in the checklist is 20 MB,** so this needs a look on the iPhone.
+- Not checked: StandBy, spoken VoiceOver, a real midnight, a large history inside the extension.
+
+### Sources
+Xcode documentation, 2027-01-02: "Making a configurable widget", `AppIntentConfiguration`, `AppIntentTimelineProvider`, `WidgetConfigurationIntent`, `AppEnum`, `AppIntent.isDiscoverable`, `ProcessInfo.performExpiringActivity(withReason:using:)`, `ModelContext.didSave`, "Keeping a widget up to date",
+"Presenting Alerts and Dialogs with Data Binding" (SwiftUI), HIG "Widgets". The search shows no availability; all compile for iOS 27.0 without a check.
