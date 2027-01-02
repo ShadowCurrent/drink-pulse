@@ -421,3 +421,8 @@ Open: A1 (look at the Developer section), A2 to A7, B1 to B5.
 
 Screenshots of the owner: place App Group, origin moved, confirmed, comparison `equal`, both stores all drinks, 0 templates, 1 profile, marker `SchemaV7`, three times `CompleteUntilFirstUserAuthentication`, no wrong class at launch, lock wait 3 ms.
 The Developer section counts 38 drinks on 22 days for the last 90 days. A separate count with SQL and Python on the copy of the Mac, without code of the app, gives the same. There was no 0 % drink in that period, so this does not test that rule.
+
+## 2027-01-02, about 15:02 — iPhone: A4 passed
+
+"locked, all drinks, save ok, delete ok", three times `CompleteUntilFirstUserAuthentication`, no wrong class at launch, and afterwards 0 templates, so nothing was left behind. The app reads and saves on the locked iPhone (ADR 0025, "To be confirmed", point 2), so far without a widget that reads beside it: B3 repeats the check with one.
+A crash report from about this minute does not count for A5.
