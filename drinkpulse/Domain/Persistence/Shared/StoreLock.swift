@@ -3,7 +3,7 @@ import Synchronization
 
 nonisolated enum StoreLockError: Error, Equatable {
     /// The last try found the lock taken. A cancelled wait ends like this too, and the lock may be free by
-    /// then: a caller that shows "in use" has to check `Task.isCancelled` first.
+    /// then: a caller that shows "in use" has to check first whether it was cancelled.
     case busy
     /// There is no lock file, and the caller may not create it.
     case missing
@@ -59,21 +59,46 @@ nonisolated final class StoreLock: Sendable {
     static func acquire(
         _ mode: Mode, at url: URL, creating: Bool, timeout: Duration
     ) async throws(StoreLockError) -> StoreLock {
-        let clock = ContinuousClock()
-        let deadline = clock.now + timeout
+        let deadline = ContinuousClock.now + timeout
         while true {
+            if let lock = try tryAcquire(mode, at: url, creating: creating, before: deadline) { return lock }
             do {
-                return try tryAcquire(mode, at: url, creating: creating)
-            } catch {
-                guard error == .busy, clock.now < deadline else { throw error }
-            }
-            do {
-                try await clock.sleep(until: min(clock.now + pollInterval, deadline))
+                try await ContinuousClock().sleep(until: nextTry(before: deadline))
             } catch {
                 // Only cancelling ends a sleep early.
                 throw .busy
             }
         }
+    }
+
+    /// The same wait for work that cannot suspend, as in `performExpiringActivity`. It blocks its thread, so
+    /// never call it on the main thread. `isCancelled` is asked before each try and ends the wait as `.busy`.
+    @available(*, noasync)
+    static func acquireBlocking(
+        _ mode: Mode, at url: URL, creating: Bool, timeout: Duration, isCancelled: () -> Bool
+    ) throws(StoreLockError) -> StoreLock {
+        let deadline = ContinuousClock.now + timeout
+        while !isCancelled() {
+            if let lock = try tryAcquire(mode, at: url, creating: creating, before: deadline) { return lock }
+            Thread.sleep(forTimeInterval: (nextTry(before: deadline) - .now) / .seconds(1))
+        }
+        throw .busy
+    }
+
+    /// Nil when the lock is taken and there is time for another try.
+    private static func tryAcquire(
+        _ mode: Mode, at url: URL, creating: Bool, before deadline: ContinuousClock.Instant
+    ) throws(StoreLockError) -> StoreLock? {
+        do {
+            return try tryAcquire(mode, at: url, creating: creating)
+        } catch {
+            guard error == .busy, ContinuousClock.now < deadline else { throw error }
+            return nil
+        }
+    }
+
+    private static func nextTry(before deadline: ContinuousClock.Instant) -> ContinuousClock.Instant {
+        min(.now + pollInterval, deadline)
     }
 
     /// More than one call, also from several threads, is no error.

@@ -231,4 +231,66 @@ final class StoreLockTests {
         try lock(.exclusive).release()
         #expect(try openDescriptorCount() == 0)
     }
+
+    // MARK: - Waiting without a suspension
+
+    private func acquireBlocking(
+        timeout: Duration, creating: Bool = true, isCancelled: () -> Bool = { false }
+    ) throws -> StoreLock {
+        try StoreLock.acquireBlocking(.shared, at: url, creating: creating, timeout: timeout, isCancelled: isCancelled)
+    }
+
+    @Test func blocking_ofAFreeLock_holdsIt() throws {
+        let held = try acquireBlocking(timeout: .zero)
+        defer { held.release() }
+        #expect(throws: StoreLockError.busy) { try lock(.exclusive) }
+        try lock(.shared).release()
+    }
+
+    @Test func blocking_isBusyAfterTheTimeout_andNotBefore() throws {
+        let held = try lock(.exclusive)
+        defer { held.release() }
+        let start = ContinuousClock.now
+        #expect(throws: StoreLockError.busy) { try acquireBlocking(timeout: .milliseconds(220)) }
+        let waited = ContinuousClock.now - start
+        #expect(waited >= .milliseconds(220))
+        #expect(waited < .seconds(30))
+        #expect(try openDescriptorCount() == 1)
+    }
+
+    /// Released after the second try, so that only a later one can get the lock.
+    @Test func blocking_getsALockThatBecomesFree() throws {
+        let held = try lock(.exclusive)
+        var tries = 0
+        let taken = try acquireBlocking(timeout: .seconds(60)) {
+            tries += 1
+            if tries == 3 { held.release() }
+            return false
+        }
+        defer { taken.release() }
+        #expect(tries == 3)
+        #expect(throws: StoreLockError.busy) { try lock(.exclusive) }
+    }
+
+    @Test func blocking_withoutAFile_isMissingAtOnce() {
+        let start = ContinuousClock.now
+        #expect(throws: StoreLockError.missing) { try acquireBlocking(timeout: .seconds(60), creating: false) }
+        #expect(ContinuousClock.now - start < .seconds(30))
+    }
+
+    @Test(arguments: [0, 2]) func blocking_endsAsBusy_whenCancelled(afterTries: Int) throws {
+        let held = try lock(.exclusive)
+        defer { held.release() }
+        let start = ContinuousClock.now
+        var tries = 0
+        #expect(throws: StoreLockError.busy) {
+            try acquireBlocking(timeout: .seconds(300)) {
+                defer { tries += 1 }
+                return tries == afterTries
+            }
+        }
+        #expect(tries == afterTries + 1)
+        #expect(ContinuousClock.now - start < .seconds(60))
+        #expect(try openDescriptorCount() == 1)
+    }
 }
