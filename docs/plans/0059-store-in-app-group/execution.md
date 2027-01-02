@@ -432,3 +432,22 @@ A crash report from about this minute does not count for A5.
 - A2 and A3: the owner reports that both are right.
 - **A6 is not done, by the owner's decision.** Whether the store in the App Group is part of an iPhone backup stays unknown. ADR 0025 names it as a condition before the release, so it stays open there.
 - Observation of the owner: after the add button of the Today widget opened the app and the owner went back to the Home Screen, the widget showed its loading state without numbers for up to a second. Under investigation.
+
+## 2027-01-02 — The empty widget after a return from the app: cause found, decision open
+
+- **Seen by the owner:** after a tap on the Today widget and a return to the Home Screen the widget has no data for about half a second. Always, and only with our widget.
+- **Cause:** the Data Protection entitlement of the extension (`NSFileProtectionComplete`, ADR 0024 and 0025). WidgetKit drops the content as soon as the widget leaves the screen
+  (`PLACEHOLDER ... reasons: [timelineArchiveDataProtected], dropping protected content`) and loads it again on the return. Our timeline, the reload on activation and the file are not involved.
+- **Measured on the iPhone 18 Pro simulator, iOS 27.3, large widget, three returns each, one line of the entitlement changed:**
+
+  | Class | Content dropped | Empty widget visible |
+  |---|---|---|
+  | `NSFileProtectionComplete` (now) | 6 times (two widgets) | 2 of 3 returns, about 0.5 s |
+  | `NSFileProtectionCompleteUnlessOpen` | 6 times | 2 of 3 returns |
+  | `NSFileProtectionCompleteUntilFirstUserAuthentication` | never | never |
+
+  The one return without it came after about 1 s in the app. The Calendar widget of Apple never dropped its content.
+- **Ruled out:** the reload on activation (opened from the icon: reload, no empty widget), CPU load, a missing cached picture.
+- **Not a fault in the data:** nothing is lost or wrong, it is only visible for a moment.
+- **No fix yet.** Only the third class removes it, and it would show the amounts on a locked iPhone after the first unlock. That is a privacy decision of the owner and would need a new ADR. The entitlement is unchanged.
+- Source: Apple, "Creating a widget extension", "Hide sensitive content".
