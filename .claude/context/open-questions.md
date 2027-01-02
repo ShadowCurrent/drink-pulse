@@ -10,7 +10,8 @@ The move and the first configurable widget are built (ADR 0025, `docs/architectu
 
 **Only an iPhone can answer** (A and B: the checklist in `docs/plans/0059-store-in-app-group/plan.md`):
 1. Do all store files keep their protection class while the widget reads, and can the app read on a locked iPhone (A4, B3)? The Simulator reports no class.
-   **Saving on a locked iPhone has no check yet.** A4 and B3 only read, and `StoreLockedCheck` changes no record. ADR 0025 requires a working save before the release, so the owner decides how to test it.
+   The same check now also saves on a locked iPhone: "Check on Locked iPhone" inserts a template through the context of the app, saves, deletes it and saves again. ADR 0025 requires a working save before the release, so A4 and B3 pass only
+   with "save ok, delete ok" (the checklist in `plan.md` is frozen and names only the read). "Wrong class at launch" in the same part of Settings says whether the launch had to repair a class.
 2. Does iOS end the app with `0xdead10cc` when it is suspended with the store open (A5)? Apple does not say whether an idle open WAL store counts as a lock.
 3. Is the store in the App Group part of an iPhone backup (A6)? Whether it comes back after a restore needs a second or an erased iPhone, before the App Store release.
 4. The real memory limit of a widget, and memory and time with a long history (B4). In the simulator the extension used 18 to 21 MB with few drinks; the limit of the check is 20 MB.

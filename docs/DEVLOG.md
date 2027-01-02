@@ -8457,3 +8457,26 @@ sent. The values from the free space are also more than the range: `free-space`,
 - Saving on a locked iPhone, which ADR 0025 requires before the release, has no check: A4 and B3 only read. The owner decides how to test it.
 - Plan 0058 needs no installation of its own. Its open checks are part of the one installation of plan 0059.
 - Full suite: still recommended, waiting for the owner's choice.
+
+## 2027-01-02 14:19 — Plan 0059: the locked check measures and saves; a finding about SQLite's locks that does not hold
+
+**What changed and why:** The final review wanted evidence for what ADR 0025 asks of a locked iPhone.
+- "Check on Locked iPhone" (Debug builds) set the protection class again before anyone had read it, so it could hide the fault it was made for. It now reads the class of the three files and never sets one.
+- On a locked iPhone it also inserts one template through the context of the app, saves, deletes it and saves again, and shows both results. Not locked: it writes nothing. After a failed save it rolls back.
+- Each open logs a wrong class before it repairs it, and the Developer part of Settings shows it ("Wrong class at launch").
+
+**Not changed, because the evidence says otherwise:** the review also wanted the classes of the main file, `-wal` and `-shm` set only before the open. The reason was that setting a class opens and closes the file, and a `close()` cancels the POSIX locks of SQLite
+(sqlite.org, "How To Corrupt An SQLite Database File", 2.2). That is true for the SQLite of sqlite.org. The library of Apple in iOS 27.3 takes open file description locks (`F_OFD_SETLK`, man page fcntl(2)), which such a close does not touch:
+- Measured on macOS 27.3.1 and in the iOS 27.3 simulator, with plain SQLite and with a SwiftData container: after an open and close of all three files another process still sees the locks. A POSIX lock in the same test was gone. On the Mac a real change of the class through
+  `FileManager` changed nothing either.
+- The library of the iPhone (27.3 and 27.3.1, from the device symbols on the Mac) has the same source id. Its code tries `F_OFD_SETLK` first and uses a POSIX lock only after `ENOTSUP` or `ENOTTY`.
+- `FileManager` opens a file only when its class differs, and reads a class with `getattrlist`, without an open (source of swift-foundation).
+
+**Decisions:** The check refuses to save while the context has other changes, because its rollback would drop them. Rejected: saving those first, which would write a drink of the user from a test button.
+
+**Open:**
+- Whether the class should still be set before the open, as a precaution for the POSIX fallback and for iOS 27.0 to 27.2, which could not be examined. Nothing was run on the iPhone.
+- A4 and B3 pass only with "save ok, delete ok".
+- Full suite: still recommended, waiting for the owner's choice.
+
+**Apple sources:** Xcode documentation, 2027-01-02: `ModelContext.rollback()`, `hasChanges`, `save()`, `autosaveEnabled` (SwiftData, iOS 17); "Encrypting Your App's Files" (UIKit); `FileAttributeKey.protectionKey` (Foundation, iOS 4).

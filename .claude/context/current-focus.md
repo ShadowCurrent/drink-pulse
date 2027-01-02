@@ -11,7 +11,7 @@ Structure in `docs/architecture.md` ("Store in the App Group", "Home Screen widg
 1. Decide about the full suite. It was postponed to the end of the plan and is recommended, because shared persistence code changed.
 2. Check the numbers of the widget by hand. The rules are in `docs/domain.md` ("Drinks by Day widget").
 3. One installation on the iPhone, with the checklist in `plan.md`. Export a new backup right before it. Add the new widget only after check A5. Never install an older build as a repair.
-   The checklist has no check of saving on a locked iPhone, which ADR 0025 requires before the release; decide how to test it (`open-questions.md`).
+   A4 and B3 also have to show "save ok, delete ok", because ADR 0025 requires saving on a locked iPhone; the frozen checklist names only the read (`open-questions.md`).
 
 After the checks: `retrospective.md`, the plan becomes completed, then the merge. If a check fails that cannot be fixed, the owner decides about the retreat in ADR 0025. Push and installation each need the owner's approval.
 

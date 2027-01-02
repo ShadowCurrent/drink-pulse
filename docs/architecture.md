@@ -203,7 +203,7 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   unhandled, and handled copies are quiet rows at the end of `DataSection` (see "Recovered data (Phase 15)").
 - **Developer sections** (Debug builds only): `DeveloperSection` (plan 0052) and after it `StoreStatusSection` (plan 0059) end
   Settings, compiled under `#if DEBUG` with verbatim (uncatalogued) copy. `StoreStatusSection` shows the place of the store, the receipt of the move, the
-  record counts of both stores, the protection classes, the marker, the last wait for the lock and the count of the Drinks by Day reader. "Check on Locked iPhone" waits 20 seconds and then reads the store (`StoreLockedCheck`). "Replay Onboarding" calls
+  record counts of both stores, the protection classes, the marker, the last wait for the lock, a wrong class that this launch had to repair, and the count of the Drinks by Day reader. "Check on Locked iPhone" (`StoreLockedCheck`) waits 20 seconds, reads the classes of the three files and counts the drinks; on a locked iPhone it also saves a template "Locked Check (delete me)" through the context of the app and deletes it again. It sets no class and touches no drink. A template that stays after a kill is in Settings > Drink List, where the user can delete it. "Replay Onboarding" calls
   `\.replayOnboarding` (an `Equatable` `OnboardingReplayAction` in
   `Features/Shell/OnboardingReplay.swift`, injected by `RootShellView`),
   which switches to Today, resets `firstRunRevealed` and opens the onboarding cover as a
@@ -815,7 +815,7 @@ An unreadable one counts as existing and is never replaced.
   store is the one in the group. A process that ends between the save of the delete and that first step leaves the old store without the intent (accepted).
 
 **Protection class:** every open in the group ends with `FileProtection.apply`: the store folder, all store files, the state file, the lock and the marker get `completeUntilFirstUserAuthentication`. It is the last step,
-because an atomic write makes a new file. The Simulator does not report classes, so only an iPhone can prove this.
+because an atomic write makes a new file. Before the repair it reads the classes and logs each wrong one; `RollbackGate.wrongClasses` keeps them in memory for the Developer part of Settings. The Simulator does not report classes, so only an iPhone can prove this.
 
 **Background tasks** (`BackgroundTaskProviding` in `Services/`): iOS ends a suspended app that holds a file lock in an App Group (`0xdead10cc`). Besides the open, a task covers the first work of the shell, and one the time from `.inactive` until
 2 s after the app is in the background (`SceneBackgroundTask`), for the automatic save of SwiftData and the refresh of the widgets.
