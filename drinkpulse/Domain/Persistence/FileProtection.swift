@@ -18,12 +18,39 @@ nonisolated enum FileProtection {
         }
     }
 
+    /// A store item that did not have the class of `setUntilFirstUnlock`.
+    struct WrongClass: Equatable {
+        /// The name without its folder. Each one is a constant of this app.
+        let file: String
+        let type: FileProtectionType
+    }
+
+    /// Nil when there is no such file, and in the Simulator, which reports no class.
+    static func currentClass(of url: URL) -> FileProtectionType? {
+        // `try?`: the caller only reports it, and a failure reads like a missing value.
+        (try? FileManager.default.attributesOfItem(atPath: url.path))?[.protectionKey] as? FileProtectionType
+    }
+
     /// Gives the class of `setUntilFirstUnlock` to the store folder, each store file, the state file, the lock
     /// and the marker, as far as they exist. An atomic write makes a new file, so call it after the last one.
-    static func apply(to location: StoreLocation, setClass: (URL) -> Void = setUntilFirstUnlock) {
+    /// Logs and returns what was wrong before, because the repair hides it from everything that looks later.
+    @discardableResult
+    static func apply(
+        to location: StoreLocation, readClass: (URL) -> FileProtectionType? = currentClass,
+        setClass: (URL) -> Void = setUntilFirstUnlock
+    ) -> [WrongClass] {
         let items = [location.storeFolder] + StoreFileSet(storeURL: location.storeURL).allURLs
             + [StoreStateFile.url(forStore: location.storeURL), location.lockURL, location.markerURL]
-        items.filter { FileManager.default.fileExists(atPath: $0.path) }.forEach(setClass)
+        let present = items.filter { FileManager.default.fileExists(atPath: $0.path) }
+        let wrong = present.compactMap { item -> WrongClass? in
+            guard let type = readClass(item), type != .completeUntilFirstUserAuthentication else { return nil }
+            return WrongClass(file: item.lastPathComponent, type: type)
+        }
+        for item in wrong {
+            log.error("Wrong protection class: \(item.file, privacy: .public), \(item.type.rawValue, privacy: .public)")
+        }
+        present.forEach(setClass)
+        return wrong
     }
 
     /// Readable from the first unlock after a start of the device, also while it is locked later: the class

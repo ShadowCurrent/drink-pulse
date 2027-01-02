@@ -77,7 +77,7 @@ extension LaunchFixture {
                 }
                 return environment
             },
-            flush: flush, setClass: setClass, backgroundTasks: backgroundTasks
+            flush: flush, readClass: readClass, setClass: setClass, backgroundTasks: backgroundTasks
         )
     }
 

@@ -15,7 +15,8 @@ struct StoreOpenPipeline {
     var makeEnvironment: (_ storeURL: URL, _ holdsExclusiveAccess: Bool) -> StoreOpenEnvironment
     /// Forces a file or a folder to disk.
     var flush: (URL) throws -> Void = StoreMover.flushToDisk
-    /// Sets the protection class of one item.
+    /// The protection class of one item, and the repair of a wrong one.
+    var readClass: (URL) -> FileProtectionType? = FileProtection.currentClass
     var setClass: (URL) -> Void = FileProtection.setUntilFirstUnlock
     var backgroundTasks: any BackgroundTaskProviding
 
@@ -74,7 +75,8 @@ struct StoreOpenPipeline {
             placement.rollbackGate.didOpenInGroup = true
             followUp.afterOpen(isNew: isNew, isUnusedCopy: isUnusedCopy)
         }
-        FileProtection.apply(to: location, setClass: setClass)
+        let wrong = FileProtection.apply(to: location, readClass: readClass, setClass: setClass)
+        placement.rollbackGate.wrongClasses = (placement.rollbackGate.wrongClasses ?? []) + wrong
         return container
     }
 

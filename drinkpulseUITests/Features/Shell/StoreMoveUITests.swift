@@ -36,6 +36,19 @@ final class StoreMoveUITests: XCTestCase {
         assertDrinks(Self.names + ["Made-up Fourth"])
     }
 
+    /// The check waits 20 seconds. Only a real iPhone can be locked, so here it must not write.
+    func testLockedCheckOnAnUnlockedPhoneSavesNothing() throws {
+        launch("seed")
+        openTab("Settings")
+        let check = app.buttons["dp_dev_check_locked"]
+        for _ in 0..<12 where !(check.exists && check.isHittable) { app.collectionViews.firstMatch.swipeUp() }
+        check.tap()
+        let text = "not locked, 3 drinks, nothing saved"
+        let result = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", text, text)).firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 40), "The check should say that it saved nothing")
+    }
+
     func testBusyHistoryShowsTryAgain() throws {
         launch("busy")
         XCTAssertTrue(app.staticTexts["Your history is in use"].waitForExistence(timeout: 15))

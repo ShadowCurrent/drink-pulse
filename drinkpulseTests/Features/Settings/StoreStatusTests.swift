@@ -94,6 +94,22 @@ struct StoreStatusTests {
         }
     }
 
+    /// The rows above show the class after the repair.
+    @Test func theRepairOfThisLaunch_isShown() async throws {
+        try await LaunchFixture.with { fixture in
+            @MainActor func value(_ wrong: [FileProtection.WrongClass]?) -> String? {
+                StoreStatus(location: fixture.location, liveStoreURL: nil, lastLockWait: nil, wrongClasses: wrong)
+                    .rows.first { $0.title == "Wrong class at launch" }?.value
+            }
+            #expect(value(nil) == "not checked")
+            #expect(value([]) == "none")
+            #expect(value([
+                FileProtection.WrongClass(file: "default.store-wal", type: .complete),
+                FileProtection.WrongClass(file: "default.store-shm", type: .none),
+            ]) == "default.store-wal: Complete, default.store-shm: None")
+        }
+    }
+
     @Test func withoutAnAppGroup_hasOneRow() {
         let status = StoreStatus(location: nil, liveStoreURL: nil, lastLockWait: nil)
         #expect(status.rows == [StoreStatus.Row(title: "Place", value: "no App Group")])

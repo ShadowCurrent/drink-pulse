@@ -32,6 +32,7 @@ struct StoreStatusSection: View {
             } label: {
                 Text(verbatim: "Locked check")
             }
+            .accessibilityIdentifier("dp_dev_locked_check")
             Button {
                 checkLocked()
             } label: {
@@ -57,7 +58,7 @@ struct StoreStatusSection: View {
         } header: {
             Text(verbatim: "Store")
         } footer: {
-            Text(verbatim: "Debug builds only. Read when this part appears and with Refresh. The check waits 20 seconds: tap it, then lock the iPhone.")
+            Text(verbatim: "Debug builds only. Read when this part appears and with Refresh. The check waits 20 seconds: tap it, then lock the iPhone. On a locked iPhone it saves one drink template and deletes it again.")
         }
     }
 
@@ -69,7 +70,7 @@ struct StoreStatusSection: View {
         isChecking = true
         lockedCheck = "waiting"
         Task {
-            lockedCheck = await StoreLockedCheck(location: location).run()
+            lockedCheck = await StoreLockedCheck(location: location, context: modelContext).run()
             isChecking = false
             refresh()
         }
@@ -79,7 +80,8 @@ struct StoreStatusSection: View {
         status = StoreStatus(
             location: location,
             liveStoreURL: modelContext.container.onlyStoreURL,
-            lastLockWait: ExclusiveStoreAccess.lastWait
+            lastLockWait: ExclusiveStoreAccess.lastWait,
+            wrongClasses: RollbackGate.shared.wrongClasses
         )
         counting?.cancel()
         counting = Task {

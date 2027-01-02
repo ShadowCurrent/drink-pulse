@@ -30,6 +30,23 @@ extension StoreMoveEndToEndTests {
         }
     }
 
+    /// The Developer part of Settings shows it, because the repair hides it from everything that looks later.
+    @Test func test_open_remembersTheWrongClassesOfThisProcess() async throws {
+        try await LaunchFixture.with { fixture in
+            try fixture.seed(.v6, at: fixture.oldStoreURL)
+            let gate = RollbackGate()
+            #expect(gate.wrongClasses == nil)
+            fixture.readClass = { $0.lastPathComponent == "default.store-wal" ? .complete : .completeUntilFirstUserAuthentication }
+            _ = try await fixture.launch(gate: gate)
+            let wrong = FileProtection.WrongClass(file: "default.store-wal", type: .complete)
+            #expect(gate.wrongClasses == [wrong])
+
+            fixture.readClass = { _ in .completeUntilFirstUserAuthentication }
+            _ = try await fixture.launch(gate: gate)
+            #expect(gate.wrongClasses == [wrong], "a second open does not hide what the first one found")
+        }
+    }
+
     @Test func test_openAtTheOldPlace_touchesNoClass() async throws {
         try await LaunchFixture.with { fixture in
             try fixture.seed(.v7, at: fixture.oldStoreURL)

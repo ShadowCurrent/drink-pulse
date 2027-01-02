@@ -14,7 +14,11 @@ struct StoreStatus: Equatable {
     let rows: [Row]
 
     /// `location` is nil without an App Group, `liveStoreURL` when nobody knows which store is open.
-    init(location: StoreLocation?, liveStoreURL: URL?, lastLockWait: Duration?) {
+    /// `wrongClasses` is nil when no open of this process looked at the classes.
+    init(
+        location: StoreLocation?, liveStoreURL: URL?, lastLockWait: Duration?,
+        wrongClasses: [FileProtection.WrongClass]? = nil
+    ) {
         guard let location else {
             rows = [Row(title: "Place", value: "no App Group")]
             return
@@ -36,6 +40,7 @@ struct StoreStatus: Equatable {
         ] + StoreFileSet.suffixes.map { suffix in
             Row(title: "Class of default.store\(suffix)", value: Self.protection(of: liveFiles.url(suffix: suffix)))
         } + [
+            Row(title: "Wrong class at launch", value: Self.list(wrongClasses)),
             Row(title: "Records, old store", value: Self.records(at: location.oldStoreURL)),
             Row(title: "Records, new store", value: Self.records(at: location.storeURL)),
             Row(title: "Last lock wait", value: lastLockWait.map { "\(Int($0 / .milliseconds(1))) ms" } ?? "none"),
@@ -66,12 +71,21 @@ struct StoreStatus: Equatable {
         }
     }
 
-    private static func protection(of file: URL) -> String {
+    static func protection(
+        of file: URL, readClass: (URL) -> FileProtectionType? = FileProtection.currentClass
+    ) -> String {
         guard FileManager.default.fileExists(atPath: file.path) else { return "no file" }
-        // Only shown, so a failure reads like a missing value. The Simulator reports none.
-        let attributes = try? FileManager.default.attributesOfItem(atPath: file.path)
-        guard let type = attributes?[.protectionKey] as? FileProtectionType else { return "not reported" }
-        return type.rawValue.replacingOccurrences(of: "NSFileProtection", with: "")
+        // The Simulator reports none.
+        return readClass(file).map(name) ?? "not reported"
+    }
+
+    private static func list(_ wrong: [FileProtection.WrongClass]?) -> String {
+        guard let wrong else { return "not checked" }
+        return wrong.isEmpty ? "none" : wrong.map { "\($0.file): \(name(of: $0.type))" }.joined(separator: ", ")
+    }
+
+    private static func name(of type: FileProtectionType) -> String {
+        type.rawValue.replacingOccurrences(of: "NSFileProtection", with: "")
     }
 
     private static func records(at store: URL) -> String {

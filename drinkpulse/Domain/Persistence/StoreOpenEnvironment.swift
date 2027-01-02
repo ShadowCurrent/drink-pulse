@@ -10,6 +10,9 @@ final class RollbackGate {
     var didAttemptOpen = false
     /// True once this process opened the store in the App Group (ADR 0025).
     var didOpenInGroup = false
+    /// What the opens of this process found before they repaired it; nil before the first one in the App
+    /// Group. Only the Developer part of Settings shows it.
+    var wrongClasses: [FileProtection.WrongClass]?
 }
 
 /// Everything `StoreOpenCoordinator` touches, injected so tests run against temporary roots
