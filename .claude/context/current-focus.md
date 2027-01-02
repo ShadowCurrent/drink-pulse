@@ -4,7 +4,7 @@ _Update this file at the end of every session._
 
 ## Plan 0059: code finished, waiting for the owner (2027-01-02)
 
-The store moves into the App Group by itself, and the configurable widget Drinks by Day counts in it. Everything is on the local branch `plan-0059-store-in-app-group`, not pushed. Installed on the owner's iPhone on 2027-01-02, 14:31: moved, comparison `equal`, all drinks. The checks A1 to B5 are running.
+The store moves into the App Group by itself, and the configurable widget Drinks by Day counts in it. Everything is in `gsd/v1.5-reliability-hardening`, pushed on 2027-01-02 before the checks on the iPhone are finished. Installed on the owner's iPhone on 2027-01-02, 14:31: moved, comparison `equal`, all drinks. The checks A1 to B5 are running.
 Structure in `docs/architecture.md` ("Store in the App Group", "Home Screen widgets"), decision in ADR 0025, log and known limits in `docs/plans/0059-store-in-app-group/execution.md`.
 
 **Next, for the owner, in this order:**
@@ -15,7 +15,7 @@ Structure in `docs/architecture.md` ("Store in the App Group", "Home Screen widg
 
 4. Install the build with ADR 0026 (the widgets keep their content; before, they were empty for half a second after each return from the app), and look at the return and at Today View on the locked iPhone.
 
-After the checks: `retrospective.md`, the plan becomes completed, then the merge. If a check fails that cannot be fixed, the owner decides about the retreat in ADR 0025. Push and installation each need the owner's approval.
+After the checks: `retrospective.md`, and the plan becomes completed. If a check fails that cannot be fixed, the owner decides about the retreat in ADR 0025. Push and installation each need the owner's approval.
 
 ## Plan 0060: Lock Screen widget, waiting for the iPhone (2027-01-02)
 
