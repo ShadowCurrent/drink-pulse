@@ -12,10 +12,10 @@ last_activity_desc: "15-05 done: rehearsal with the real backup passed, new buil
 state_head: 1e4ceeadd80565c0f4ced630441aeed5b78cbec8
 progress:
   total_phases: 8
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 31
   completed_plans: 31
-  percent: 38
+  percent: 50
 ---
 
 # Project State
@@ -34,7 +34,7 @@ Plan: 5 of 5
 Status: All 5 plans of phase 15 done; open before the phase closes: deferred-items.md, "Before Phase 15 closes"
 Last activity: 2026-12-23 — 15-05 done: rehearsal with the real backup passed, new build accepted on the iPhone; phase 15 is not closed yet
 
-Progress: [████░░░░░░] 38%
+Progress: [█████░░░░░] 50%
 
 
 ## Performance Metrics
@@ -136,7 +136,7 @@ locked, 2 superseded/historical — ADR-0003, ADR-0005).
 
 Recent decisions affecting future work:
 
-- v1.5 phase order (owner, 2026-12-06): 12 test foundation → 13 UI-test stabilization (before any recovery UI) → 14 store recovery safety net → 15 restore and surfacing → 17 SchemaV8 index (hard dependency on 14 and 15) → 18 Dashboard flash (device-bound, last); 16 Apple Health can run in parallel with 14 and 15
+- v1.5 phase order (owner, 2026-12-06): 12 test foundation → 13 UI-test stabilization (before any recovery UI) → 14 store recovery safety net → 15 restore and surfacing → 17 SchemaV8 index (hard dependency on 14 and 15) → 18 Dashboard flash (closed without work, owner, 2027-01-02); 16 Apple Health can run in parallel with 14 and 15
 - v1.5 owner decisions D1–D15 (research SUMMARY.md) are resolved per phase in discuss-phase; REC-01 settles D2 (always ask first), REC-04 settles D8 (no migration without a backup), HLTH-03 settles D14 (Health cleanup in v1.5)
 
 - v1.3 phase order follows research's risk-discovery-cost sequencing:
@@ -264,7 +264,6 @@ Recent decisions affecting future work:
 
 - [2026-08-27] [general] Add practical History list filtering — [todo file](.planning/todos/pending/2026-08-27-add-practical-history-list-filtering.md) — Needs Prefer native SwiftUI controls: `.searchable` for case- and.
 - [2026-08-27] [general] Scope name autocomplete by drink category and ABV — [todo file](.planning/todos/pending/2026-08-27-scope-name-autocomplete-by-drink-category-and-abv.md)
-- [2026-09-18] [general] Diagnose Dashboard flash after sheet dismissal — [todo file](.planning/todos/pending/2026-09-18-diagnose-dashboard-flash-after-sheet-dismissal.md)
 - [2026-11-13] [general] Triage deferred Phase 09 code-review findings (WR-01 to WR-04, IN-01 to IN-04) — [todo file](.planning/todos/pending/2026-11-13-triage-deferred-phase-09-review-findings.md)
 - [2026-11-22] [testing] Finish plan 0044 scoped gate run — [todo file](.planning/todos/pending/2026-11-22-finish-plan-0044-scoped-gate-run.md)
 - [2026-11-22] [ui] Name secondary ink and add Increase Contrast variants — [todo file](.planning/todos/pending/2026-11-22-name-secondary-ink-and-add-increase-contrast-variants.md)

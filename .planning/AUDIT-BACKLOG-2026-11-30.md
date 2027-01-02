@@ -62,7 +62,7 @@ Priority: **[I]** important, **[L]** less important.
 | L1 | [I] | Store recovery: allowlist of recovery errors, user notice, restore from `RecoveredStores/`, OBS-C (missing profile spinner), onboarding flag |
 | L2 | [I] | `HealthWriteHooks`: replace fire-and-forget `try? save` (`Services/HealthWriteHooks.swift:15,24`); needs an interleaved update/remove test (raised) |
 | L3 | [I] | Failing / flaky UI tests: `HistoryInteractionUITests`, `ExportUITests`, History calendar and Today dark audits; cause unknown (raised). Added 2026-12-05 by owner decision (from the M10 full UI run, failing when run alone): `SettingsAccessibilityAuditUITests` (3 variants, contrast on `none#type=nil`, also fails before M1 at dbec0ecd), `AddDrinkTypeListUITests.test_step1_showsSections_andNoRecent_whenNoHistory`, `EditDrinkAccessibilityAuditUITests` dark (contrast on Price) and ax5 (Volume clipped) |
-| L4 | [I] | Dashboard flash after Add Drink dismissal (device only, cause unknown) (raised) |
+| L4 | [I] | Dashboard flash after Add Drink dismissal (device only, cause unknown) (raised). Closed 2027-01-02: not seen since the native UI, confirmed by the owner; the cause was never measured |
 | L5 | [L] | Deferred Phase 09 findings WR-01..04, IN-01..04 (raised) |
 | L6 | [L] | Performance: full-table fetches in import / sweep / view models, `seriesData` recomputed while scrubbing; measure first (raised) |
 | L7 | [L] | Multi-currency spend (spend is not displayed anywhere yet) |

@@ -162,8 +162,9 @@ still open and now run on `main`. The onboarding audit class fails 3 of 4
 
 **Known tech debt from v1.4 (accepted, non-blocking):**
 - D1: cross-tab Liquid Glass flicker after Add Drink dismissal and the
-  intermittent iOS 27 simulator `glassEffect` crash — not fixed
-  (`.planning/todos/pending/2026-09-18-diagnose-dashboard-flash-after-sheet-dismissal.md`).
+  intermittent iOS 27 simulator `glassEffect` crash — closed 2027-01-02,
+  not seen since the native UI
+  (`.planning/todos/completed/2026-09-18-diagnose-dashboard-flash-after-sheet-dismissal.md`).
 - Domain coverage 90.06% against the 100% target; overall coverage not
   re-measured at the final tree (historical 94.65% carried, D11-33).
 - Known test failures DL-T01 to DL-T04 (History edit and export-dismiss UI
@@ -226,7 +227,7 @@ the Dashboard flash are diagnosed and fixed.
   update/remove covered by a test
 - Failing and flaky UI tests (audit L3) diagnosed and fixed
 - Dashboard flash after Add Drink dismissal (audit L4, D1) diagnosed on a
-  device and fixed
+  device and fixed (closed 2027-01-02: it no longer occurs)
 - A3-1: `#Index` on `ConsumptionEvent.consumptionDate` as a new `SchemaV8`
   plus `MigrationStage`, after the recovery hardening (`SchemaV6` is the time zone of a drink, plan 0055;
   `SchemaV7` is drink templates, plan 0057)
@@ -244,7 +245,7 @@ staged migration with an unknown model version" after an amended
 
 **Phase 11 verification outcome (2026-11-18, plan 11-24):** MOD-04 is complete: Debug and Release device-SDK builds of the final tree (build hash 3f70ff6) have app-owned deprecation warnings 0. VER-01 is complete with named exceptions: Domain coverage 90.06 percent against its 100 percent target stays recorded debt, and coverage was not re-measured at the final tree (the historical 94.65 percent of plan 11-05 is carried, owner accept-debt, D11-33); the final full run had 888 tests with 4 known failures (DL-T01 to DL-T04). VER-02 is complete with named limitations (no backup-import UI test, partial edit coverage, historical device proof, in-memory UI-test store, interrupted-migration residuals). VER-03 is complete with open items (owner confirmation): the gated accessibility audit class passed 16 of 16 after the gap-closure fixes (Reduce Motion gated through one seam, AX5 layouts, audit groups G01 to G09), and no checklist item has the effective result fail. Open items remain: the VoiceOver rotor and both chart Audio Graphs and History row actions need a device (CHK-00, CHK-01, CHK-02, CHK-10), CHK-03 (no visible callout difference), CHK-07 (Add Drink step 2 placeholders only), and OBS-A and OBS-C (owner briefs pending). See [Phase 11 evidence](phases/11-ios-27-release-verification/11-EVIDENCE.md). Phase 11 UAT (2026-11-18) closed the last two owner items: D11-34 accepts the four `appintentsmetadataprocessor` build-tool notes as non-warnings under MOD-04 (DL-W12 closed), and D11-35 carries code-review 2 items WR-05, WR-06, WR-07, WR-09 and IN-01 to IN-06 as debt DL-O26 to DL-O35 (WR-06, colliding weekday axis initials at accessibility sizes, is a live accessibility defect). Re-verification: passed, 28/28 truths.
 
-**Known issue (deferred, 2026-11-13):** after Add Drink is dismissed and the user switches tab, the whole screen flickers for about a second (owner device since iOS 26; also seen on the simulator), and the iOS 27 simulator crashes intermittently in `glassEffect` material resolution in the same cycle. Not fixed and not device-confirmed; Phase 09 closed with this as the D1 exception. Tracked in `.planning/todos/pending/2026-09-18-diagnose-dashboard-flash-after-sheet-dismissal.md`.
+**Former known issue (D1, closed 2027-01-02):** in the UI before the native port, the whole screen flickered for about a second after Add Drink was dismissed and the tab changed, and the iOS 27 simulator crashed intermittently in `glassEffect` in the same cycle. The owner has not seen the flicker since the port. The cause was never measured. Record: `.planning/todos/completed/2026-09-18-diagnose-dashboard-flash-after-sheet-dismissal.md`.
 
 **Modernization discussion rule (owner, 2026-09-16):** If official documentation or iOS 27 diagnostics reveal a substantial opportunity to replace an API or rewrite an existing implementation, prepare a concrete analysis and discuss scope with the owner before adding the rewrite to an execution plan. Include benefits, costs, alternatives, data and behavior risks, and source links. Reopen this discussion for later discoveries during the milestone. Routine, already-scoped API replacements continue under approved plans.
 
@@ -376,7 +377,7 @@ Milestone v1.5 Reliability Hardening (scoped requirements in
       Tasks 4 and 5), then Phase 15.1
 - [ ] `HealthWriteHooks` save error handling (audit L2)
 - [x] Failing and flaky UI tests (audit L3) — Phase 13 (UIT-01..03; 2026-12-11)
-- [ ] Dashboard flash after Add Drink dismissal (audit L4, D1)
+- [x] Dashboard flash after Add Drink dismissal (audit L4, D1) — closed 2027-01-02: not seen since the native UI, confirmed by the owner; the cause was never measured
 - [x] Drink list and drink templates (plan-0057, outside the milestone) — own
       drinks as templates; types, templates and Recent can be hidden in Add
       Drink (2026-12-31)

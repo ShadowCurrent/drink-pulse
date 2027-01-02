@@ -60,8 +60,8 @@ Requirements for this milestone. Each maps to a roadmap phase.
 
 ### Dashboard flash
 
-- [ ] **FLASH-01**: The cause of the Dashboard flash after Add Drink dismissal is measured on a device with Instruments, or a minimal reproduction is filed with Apple Feedback
-- [ ] **FLASH-02**: Dismissing Add Drink shows no visible flash on the owner's device, confirmed by the owner
+- [ ] **FLASH-01** (dropped 2027-01-02, the flash no longer occurs): The cause of the Dashboard flash after Add Drink dismissal is measured on a device with Instruments, or a minimal reproduction is filed with Apple Feedback
+- [x] **FLASH-02**: Dismissing Add Drink shows no visible flash on the owner's device, confirmed by the owner
 
 ## Future Requirements
 
@@ -118,8 +118,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | HLTH-03 | Phase 16 | Pending |
 | IDX-01 | Phase 17 | Pending |
 | IDX-02 | Phase 17 | Pending |
-| FLASH-01 | Phase 18 | Pending |
-| FLASH-02 | Phase 18 | Pending |
+| FLASH-01 | Phase 18 | Dropped |
+| FLASH-02 | Phase 18 | Complete |
 
 **Coverage:**
 - v1 requirements: 31 total

@@ -280,38 +280,6 @@ on-device debugging.
 
 ---
 
-## Dashboard flash after Add Drink dismissal and tab change
-
-**Question**: Why does the whole screen flicker for about a second after Add Drink is dismissed and the user
-switches to another tab, and is it the same defect as the intermittent iOS 27 simulator crash in `glassEffect`?
-
-**Current state**: Reported by the owner on an iPhone 15 Pro Max (iOS 27) since iOS 26, in light and dark (weaker in
-dark), on Insights and Dashboard, and seen once on the simulator during a harness run. Cross-tab finding (plans
-09-06 and 09-07, simulator evidence only): the crash needs one live `glassEffect` card on either tab after a sheet
-cycle; a material instead of glass is clean 20 of 20, and the Dashboard `GlassEffectContainer` is not required
-(variant V1 crashes like HEAD). Classification C-INCONCLUSIVE; no cure proposed. Owner decision C013
-(`revert-container-only`, 2026-11-13) removed the `553ea58` container; it fixes neither symptom. Nothing is
-device-confirmed, and the flicker was never measured.
-
-**Phase 09 closure (plan 09-10, 2026-11-13)**: Phase 09 closed with this as the D1 exception; MOD-02 is complete with the exception recorded. This entry stays open on purpose. Also still open: empty-data behavior on the device (never measured), the adjacency and ordering assumptions (unchecked). (The skipped-harness check is moot since 13-15 removed the guard.)
-
-**Status**: Deferred by the owner on 2026-11-13 out of Phase 09 to the pending todo
-`.planning/todos/pending/2026-09-18-diagnose-dashboard-flash-after-sheet-dismissal.md` (resume recipe inside).
-Evidence round kept for resumption: worktree `/Users/fempter/Developer/drinkpulse-diag/work`, standalone
-`/Users/fempter/Developer/drinkpulse-diag/minimal-repro`, and all `diag/09-flash-*` and `diag/09-crash-r2-*`
-branches (the `v1`, `v3`, `v4` worktrees were removed after their diffs were recorded). The two harness tests were skipped until plan 13-15 (see the update below). Still open: H1 to H6, crash candidates G1 to G6 (never measured),
-the video flicker metric, the unsubmitted Apple Feedback draft, and owner-device confirmation.
-
-**Update 2026-12-10 (plan 13-15)**: the two sheet-mode harness tests are no longer gated. Each passed 5 of 5
-isolated runs by explicit id on the iPhone 18 Pro simulator (iOS 27.2) without the crash, so the
-`DP_RUN_FLASH_HARNESS` guard was removed; they now run in the normal suite. The flicker itself is still not
-diagnosed, and the Phase 18 re-evaluation stays deferred.
-
-**Update 2027-01-02**: every report is from the UI before the native port. Its glass cards (`DPGlass`) were deleted on
-2026-11-26 (plan 0051), and no flicker is recorded since. The owner thinks the old glass was the cause; that was never measured. At the
-owner's request the `diag/09-*` branches and the `work` worktree named above were deleted; `minimal-repro` stays.
-Open: the owner decides whether Phase 18 (FLASH-01, FLASH-02) is still needed.
-
 ## Deferred Phase 09 code-review findings
 
 **Question**: Which of WR-01 to WR-04 and IN-01 to IN-04 (Phase 09 review) are worth fixing, and in which phase?

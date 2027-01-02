@@ -96,10 +96,6 @@ Choices settled in `AGENTS.md`, `docs/domain.md` or an accepted ADR are not list
 - Trigger: A fast double tap while the sheet closes.
 - Fix approach: A UI test with a double tap (IN-02 in the same todo).
 
-**Screen flash after closing Add Drink [Recorded, planned as Phase 18]:**
-- Symptoms: The owner sees the screen flicker for about one second on an iPhone 15 Pro Max after closing Add Drink and changing the tab. The cause is unknown.
-- Files: `drinkpulse/Features/Shell/RootShellView.swift`, `.planning/todos/pending/2026-09-18-diagnose-dashboard-flash-after-sheet-dismissal.md`
-
 **An accessibility audit is red [Recorded, 2026-12-23]:**
 - Symptoms: `NoProfileUITests.test_noProfile_accessibilityAudit_ax5` failed on the contrast of "Calories" and "Drinks". The colours changed on 2026-12-24; no later run is recorded.
 - Files: `drinkpulseUITests/Features/ProfileSetup/NoProfileUITests.swift:159`, `.planning/phases/15-store-recovery-restore-and-surfacing/deferred-items.md`

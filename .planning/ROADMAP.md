@@ -77,7 +77,7 @@ Full detail: `.planning/milestones/v1.4-ROADMAP.md`
 - [ ] **Phase 15.1: Automatic local backups** (INSERTED) - Rotating, verified JSON backups that the Phase 15 screens can restore
 - [ ] **Phase 16: Apple Health write reliability** - Save failures caught and logged by category, interleaved update/remove proven safe, explicit removal of all DrinkPulse samples
 - [ ] **Phase 17: SchemaV8 consumption-date index** - `SchemaV8` with a `MigrationStage` adds the `consumptionDate` index; fresh and upgraded installs match
-- [ ] **Phase 18: Dashboard flash after Add Drink** - Flash cause measured on a device (or filed with Apple) and no visible flash on the owner's device
+- [x] **Phase 18: Dashboard flash after Add Drink** - Closed without work on 2027-01-02: the flash no longer occurs
 
 ## Phase Details
 
@@ -261,20 +261,12 @@ Plans:
 **Plans**: TBD
 
 ### Phase 18: Dashboard flash after Add Drink
-**Goal**: The flash after Add Drink dismissal, open since 2026-09, is either measured to a cause and fixed or reproduced minimally and filed with Apple. Last because it is device-bound and the index change in Phase 17 could move the symptom.
-**Depends on**: Phase 17
-**Requirements**: FLASH-01, FLASH-02
-**Success Criteria** (what must be TRUE):
-  1. The cause of the flash is measured on a device with Instruments (Animation Hitches, SwiftUI) and screen recording, or a minimal reproduction is filed with Apple Feedback.
-  2. The owner confirms that dismissing Add Drink shows no visible flash on their device.
-**Owner decisions (discuss-phase)**: D5 (approve a physical-device Instruments session; project memory says simulator only); any UIKit change in the shell needs owner approval first (AGENTS.md, ADR-0014).
-**Plans**: TBD
-**UI hint**: yes
+**Closed without work (owner, 2027-01-02).** The flash belonged to the UI before the native port; the owner has not seen it once since. FLASH-02 is confirmed by the owner. FLASH-01 is dropped, because there is nothing left to measure: the cause was never measured. If the flash comes back, it gets a new analysis.
 
 ## Progress
 
 **Execution Order:**
-12 → 13 → 14 → 15 → 15.1 → 17 → 18, with 16 able to run in parallel with 14 and 15.
+12 → 13 → 14 → 15 → 15.1 → 17, with 16 able to run in parallel with 14 and 15.
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
@@ -285,6 +277,6 @@ Plans:
 | 15.1. Automatic local backups | v1.5 | 0/TBD | Not started | - |
 | 16. Apple Health write reliability | v1.5 | 0/TBD | Not started | - |
 | 17. SchemaV8 consumption-date index | v1.5 | 0/TBD | Not started | - |
-| 18. Dashboard flash after Add Drink | v1.5 | 0/TBD | Not started | - |
+| 18. Dashboard flash after Add Drink | v1.5 | - | Closed without work | 2027-01-02 |
 
 **Full-suite runs:** propose (never start) at the end of Phases 14, 15 and 17, which touch shared Domain code (AGENTS.md); the owner decides.

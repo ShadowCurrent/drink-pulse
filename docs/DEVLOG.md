@@ -8504,3 +8504,9 @@ sent. The values from the free space are also more than the range: `free-space`,
 **Open:** The four checks on the iPhone in `execution.md`. Full suite: recommended before the release.
 
 **Apple sources:** Xcode documentation: "Creating a widget extension" (hide sensitive content), "Creating accessory widgets and watch complications"; `privacySensitive(_:)` (iOS 15), `accessoryCircular`, `accessoryRectangular`, `AccessoryWidgetBackground` (iOS 16).
+
+## 2027-01-02 16:35 — Dashboard flash (D1, Phase 18) closed
+
+**What and why:** The owner has not seen the flash once since the native UI port and closed it. FLASH-02 is confirmed by that; FLASH-01 (measure the cause) is dropped, because there is nothing left to measure. The old glass cards are the likely cause, never measured. Earlier today all `diag/*` branches and the `work` worktree were deleted at the owner's request. `SheetDismissTabSwitchUITests` stays: it still checks that the app can be used after the same steps.
+
+**If it comes back:** a new analysis, not this one reopened. No code changed, so no tests were run.

@@ -668,7 +668,7 @@ figure: [11-EVIDENCE.md](../../.planning/phases/11-ios-27-release-verification/1
 - **New decision records:** ADR 0013 (accessibility motion seam and adaptive layout); D11-23 to D11-33 in 11-CONTEXT.md.
 
 **Next:** re-run the Phase 11 verifier, then milestone closure. Also open: owner decisions on OBS-A and OBS-C, a device
-pass for the VoiceOver items, DL-O19, the D1 flash and crash (todo `2026-09-18-...`), the phase-verifier re-runs for Phases
+pass for the VoiceOver items, DL-O19, the phase-verifier re-runs for Phases
 08, 09 and 10 (deferred by D11-01), and the Domain coverage gap.
 
 **Side task done 2026-11-19:** plan 0039 (History List search by custom name, inline field with All / Named /
@@ -737,7 +737,7 @@ UAT test 7 is `skipped`. The D1 todo stays pending. Next: the orchestrator runs 
 the unauthorized Dashboard `GlassEffectContainer` from commit `553ea58` (plan 09-08). It fixes neither the
 whole-screen glass flicker seen after Add Drink dismissal and a tab switch, nor the intermittent iOS 27 simulator
 `glassEffect` crash; the owner deferred both (D1) to the pending todo
-`.planning/todos/pending/2026-09-18-diagnose-dashboard-flash-after-sheet-dismissal.md`. Two harness tests in
+`.planning/todos/completed/2026-09-18-diagnose-dashboard-flash-after-sheet-dismissal.md` (closed 2027-01-02). Two harness tests in
 `SheetDismissTabSwitchUITests` are skipped in the `drinkpulse` scheme (they crash the simulator); two
 `HistoryInteractionUITests` edit tests fail on their own and have their own todo
 (`2026-11-13-history-edit-uitests-failing.md`). Plan 09-09 (records and cleanup) is done; plan 09-10 closes Phase 09
