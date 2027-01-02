@@ -170,10 +170,9 @@ Privacy is the product promise, and consumption, notes, body metrics and goals a
   app and its widget can read (ADR-0025). The widget only reads, fetches only the fields it needs, logs no
   contents and shows none on a locked iPhone. Export files hold the full history: never upload or cache
   them automatically.
-- Every on-disk `ModelConfiguration` gets an explicit URL; until plan 0059 has moved the store, the
-  production one keeps `groupContainer: .none`. Why: SwiftData's default picks a place by entitlement and
-  would open an empty store.
-- From plan 0059 on, code that moves, replaces or migrates store files holds the exclusive `StoreLock`.
+- Every on-disk `ModelConfiguration` gets an explicit URL; the production one gets its URL from
+  `StorePlacement`. Why: SwiftData's default picks a place by entitlement and would open an empty store.
+- Code that moves, replaces or migrates store files holds the exclusive `StoreLock`.
   Only the app migrates; the extension opens with `allowsSave: false`, without a `MigrationPlan`, and only
   after the ready marker. Why: a restore while the widget read left no store at the live path.
 - Log with `os.Logger`, subsystem `com.drinkpulse.app`, one `category` per area; no `print` in
@@ -194,8 +193,8 @@ type or a relationship).
   with "Cannot use staged migration with an unknown model version" and fall into store recovery. It has
   already cost real data. Only exception: the owner writes that the current migration should be amended,
   because no device has installed it.
-- **A new schema also changes `StoreSchemaName.current`** (from plan 0059 on). Why: the widget opens only a
-  store of its own schema.
+- **A new schema also changes `StoreSchemaName.current`.** Why: the widget opens only a store of its own
+  schema.
 - **Plan the migration before shipping.** Wiping the store is acceptable in development only, must be
   called out, and is never the App Store strategy.
 - **Stay ready for CloudKit and HealthKit, even while sync is off.** Why: an incompatible model is a
