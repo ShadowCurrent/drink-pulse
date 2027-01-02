@@ -158,6 +158,10 @@ struct DrinksByDayReaderRefusalTests {
         }
     }
 
+    /// Everything before the sleep has to fit in, also on a busy Mac.
+    private static let shortLimit = Duration.seconds(2)
+    private static func sleepPastTheLimit() { Thread.sleep(forTimeInterval: 2.1) }
+
     /// The lock is held by then, and a store that is opened after the time of the widget ran out may keep it.
     @Test func whenCancelled_afterTheLock_doesNotOpenTheStore() throws {
         try Fixture.with(Self.drinks) { fixture in
@@ -184,11 +188,11 @@ struct DrinksByDayReaderRefusalTests {
     @Test func afterTheTimeLimit() throws {
         try Fixture.with(Self.drinks) { fixture in
             var reader = Self.reader(fixture)
-            reader.timeLimit = .milliseconds(200)
+            reader.timeLimit = Self.shortLimit
             var calls = 0
             let outcome = fixture.read(using: reader, isCancelled: {
                 calls += 1
-                if calls == 4 { Thread.sleep(forTimeInterval: 0.25) }
+                if calls == 4 { Self.sleepPastTheLimit() }
                 return false
             })
             #expect(calls == 4)
@@ -201,12 +205,12 @@ struct DrinksByDayReaderRefusalTests {
     func afterTheLastBatch(reason: DrinksByDayReader.Reason) throws {
         try Fixture.with(Self.drinks) { fixture in
             var reader = Self.reader(fixture)
-            if reason == .tooSlow { reader.timeLimit = .milliseconds(200) }
+            if reason == .tooSlow { reader.timeLimit = Self.shortLimit }
             var calls = 0
             let outcome = fixture.read(using: reader, isCancelled: {
                 calls += 1
                 guard calls == 7 else { return false }
-                if reason == .tooSlow { Thread.sleep(forTimeInterval: 0.25) }
+                if reason == .tooSlow { Self.sleepPastTheLimit() }
                 return reason == .cancelled
             })
             #expect(calls == 7)
