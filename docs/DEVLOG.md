@@ -8510,3 +8510,7 @@ sent. The values from the free space are also more than the range: `free-space`,
 **What and why:** The owner has not seen the flash once since the native UI port and closed it. FLASH-02 is confirmed by that; FLASH-01 (measure the cause) is dropped, because there is nothing left to measure. The old glass cards are the likely cause, never measured. Earlier today all `diag/*` branches and the `work` worktree were deleted at the owner's request. `SheetDismissTabSwitchUITests` stays: it still checks that the app can be used after the same steps.
 
 **If it comes back:** a new analysis, not this one reopened. No code changed, so no tests were run.
+
+## 2027-01-02 16:41 — The widget extension builds for the iPhone again
+
+**What and why:** The device build failed, because the provisioning profile kept the old Data Protection class. The entry is removed from the extension; the default of WidgetKit is the same class. Details in plan 0059, `execution.md`. Rejected: going back to `NSFileProtectionComplete`, which brings back the empty widget. `WidgetEntitlementsTests` and `WidgetEntryPlanTests` passed (26).

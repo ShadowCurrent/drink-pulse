@@ -327,7 +327,7 @@ Year). It shows the number of drinks and the days with at least one of them (pla
 
 ### Both widgets
 
-- **Locked iPhone:** the Data Protection entitlement of the extension is `NSFileProtectionCompleteUntilFirstUserAuthentication` ([ADR-0026](decisions/0026-widgets-keep-their-content-on-a-locked-iphone.md)). A widget that somebody adds to Today View or StandBy can show its amounts on a locked iPhone. Before the
+- **Locked iPhone:** the extension has no Data Protection entitlement, so WidgetKit uses its default, protection until the first unlock ([ADR-0026](decisions/0026-widgets-keep-their-content-on-a-locked-iphone.md)). A widget that somebody adds to Today View or StandBy can show its amounts on a locked iPhone. Before the
   first unlock after a restart, and when the system redacts, the placeholder shows: no number, level, percent or bars, and not the choice of the user. A stricter class makes WidgetKit drop the content whenever the widget leaves the screen, and the widget is then empty for a moment after each return.
 - **Shared code:** the files that the extension needs from the app are in both targets through the exception set of `DrinkPulseWidgetsExtension` in `project.pbxproj`: `Domain/Widget/`, `Domain/Persistence/Shared/`, the models
   and a few domain and design types. None is from `Features/`, and none may use app-only types. The recovery code stays out: it needs `UIApplication.shared`.
