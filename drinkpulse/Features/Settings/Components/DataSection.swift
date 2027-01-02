@@ -208,5 +208,6 @@ struct DataSection: View {
     )
     container.mainContext.insert(UserProfile.preview)
     return Form { DataSection() }
+        .deletesAllData()
         .modelContainer(container)
 }

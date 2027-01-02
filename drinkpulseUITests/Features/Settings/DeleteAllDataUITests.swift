@@ -59,6 +59,15 @@ final class DeleteAllDataUITests: XCTestCase {
         assertOnboardingStarts(after: "Some Health Data Remains", saying: "could not be removed from Apple Health")
     }
 
+    /// Without the profile the form is shorter, and with large text the row of the button leaves the screen for
+    /// a moment. An alert that belongs to the row closed with it, and the app stayed covered.
+    func test_deleteAll_healthFailure_withTheLargestText_keepsTheWarning() throws {
+        launch(failure: "health",
+               extraArguments: ["-UIPreferredContentSizeCategoryName", AuditLaunch.ax5Category])
+        confirmDelete(scrollToDeleteAll())
+        assertOnboardingStarts(after: "Some Health Data Remains", saying: "could not be removed from Apple Health")
+    }
+
     func test_deleteAll_copiesFailure_showsSomeCopiesRemain_thenOnboarding() throws {
         launch(failure: "copies")
         confirmDelete(scrollToDeleteAll())
@@ -131,7 +140,7 @@ final class DeleteAllDataUITests: XCTestCase {
                       "Settings navigation bar should appear")
         let delete = app.buttons["Delete Data…"]
         var swipes = 0
-        while !(delete.exists && delete.isHittable) && swipes < 8 {
+        while !(delete.exists && delete.isHittable) && swipes < 30 {
             app.collectionViews.firstMatch.swipeUp()
             swipes += 1
         }

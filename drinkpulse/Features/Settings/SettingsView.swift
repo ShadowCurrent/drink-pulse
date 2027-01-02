@@ -41,8 +41,9 @@ struct SettingsView: View {
             .brandRowBackground()
         }
         .brandListBackground()
-        // Outside of the rows: the pushed screen stays when handling the copy removes its row.
+        // Outside of the rows: the pushed screen stays when handling the copy removes its row, and so do the alerts.
         .navigationDestination(for: RecoveredDataRoute.self) { $0.destination }
+        .deletesAllData()
         .sheet(isPresented: $showsProfileSetup) { ProfileSetupSheet() }
         .brandNavigationTitle("tab.settings")
         .dp_logViewLoad("Settings")
