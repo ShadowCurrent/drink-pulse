@@ -42,6 +42,14 @@ struct StoreStatus: Equatable {
         ]
     }
 
+    /// What the Drinks by Day widget gets from its reader.
+    static func widgetCount(_ outcome: DrinksByDayReader.Outcome) -> String {
+        switch outcome {
+        case .result(let result): "\(result.drinks) drinks, \(result.days) days"
+        case .openApp(let reason): "open the app (\(reason.rawValue))"
+        }
+    }
+
     private static func place(_ live: URL?, _ location: StoreLocation) -> String {
         switch live?.standardizedFileURL.path {
         case location.storeURL.standardizedFileURL.path: "App Group"

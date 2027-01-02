@@ -165,3 +165,38 @@ struct AddDrinkLink: View {
         }
     }
 }
+
+/// Shown when there is nothing to show: on Today without a summary, or when it has no more days, 30 days after the
+/// app was last open; on Drinks by Day when the store cannot be read.
+struct OutdatedView: View {
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: "arrow.clockwise").font(.title2).accessibilityHidden(true)
+            Text(String(localized: "widget.outdated"))
+                .font(.subheadline)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+extension View {
+    /// The mesh of the Today hero and its text colour. The system removes the background in StandBy.
+    func widgetBackground() -> some View { modifier(WidgetBackground()) }
+}
+
+private struct WidgetBackground: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        content
+            .foregroundStyle(Brand.ink(for: scheme))
+            .containerBackground(for: .widget) {
+                MeshGradient(width: 3, height: 3,
+                             points: [[0, 0], [0.5, 0], [1, 0],
+                                      [0, 0.5], [0.6, 0.45], [1, 0.5],
+                                      [0, 1], [0.5, 1], [1, 1]],
+                             colors: Brand.heroMesh(for: scheme))
+            }
+    }
+}

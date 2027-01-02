@@ -7,6 +7,7 @@ import SwiftUI
 struct StoreStatusSection: View {
     @Environment(\.modelContext) private var modelContext
     @State private var status: StoreStatus?
+    @State private var widgetCount = "not read"
     @State private var lockedCheck = "not run"
     @State private var isChecking = false
 
@@ -19,6 +20,12 @@ struct StoreStatusSection: View {
                     Text(verbatim: row.title)
                 }
             }
+            LabeledContent {
+                Text(verbatim: widgetCount)
+            } label: {
+                Text(verbatim: "Widget count, last 90 days")
+            }
+            .accessibilityIdentifier("dp_dev_widget_count")
             LabeledContent {
                 Text(verbatim: lockedCheck)
             } label: {
@@ -73,6 +80,11 @@ struct StoreStatusSection: View {
             liveStoreURL: modelContext.container.onlyStoreURL,
             lastLockWait: ExclusiveStoreAccess.lastWait
         )
+        Task {
+            widgetCount = StoreStatus.widgetCount(
+                await DrinksByDayLoader.load(.standard, from: location, now: .now, calendar: .current)
+            )
+        }
     }
 }
 

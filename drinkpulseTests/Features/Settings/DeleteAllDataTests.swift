@@ -52,6 +52,7 @@ struct DeleteAllDataTests {
         let folders: Folders
         let flag = Flag()
         let saved = Flag()
+        let reloaded = Flag()
         var removeOldStore: () -> Bool = { true }
 
         /// The delete with the folders of this fixture.
@@ -66,6 +67,7 @@ struct DeleteAllDataTests {
                 suspendRecovery: {},
                 resetOnboarding: { flag.set(folders) },
                 didSave: { saved.set(folders) },
+                reloadWidgets: { reloaded.set(folders) },
                 save: save
             )
         }

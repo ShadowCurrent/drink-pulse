@@ -27,6 +27,7 @@ import OSLog
 ///    recovered copies, the migration backups, and what the move into the App Group left behind: the old
 ///    store and the folders of interrupted moves (`OldStoreRemoval`, ADR-0025). What cannot be removed is
 ///    reported; running the delete again removes the rest.
+/// 7. Reload the widgets that count in the store.
 ///
 /// The live store and its state file stay, also when the live store is still at the old place. The state
 /// file holds no drinks, and the next launch needs it to recognize the store.
@@ -54,7 +55,7 @@ enum DeleteAllData {
     /// The folders and `removeOldStore` have no default values, so a test cannot reach those of the app by
     /// accident. `removeOldStore` returns whether nothing is left. The caller resumes what
     /// `suspendRecovery` stopped. `didSave` runs for both scopes, after `resetOnboarding` and before the
-    /// folders are removed.
+    /// folders are removed. `reloadWidgets` runs after every other step, when something was deleted.
     static func run(
         _ scope: Scope,
         in context: ModelContext,
@@ -66,6 +67,7 @@ enum DeleteAllData {
         suspendRecovery: () async -> Void,
         resetOnboarding: () -> Void,
         didSave: () -> Void = {},
+        reloadWidgets: () -> Void = {},
         save: (ModelContext) throws -> Void = { try $0.save() }
     ) async -> Outcome {
         await suspendRecovery()
@@ -113,6 +115,7 @@ enum DeleteAllData {
             StoreBootstrap.clearPreMigrationBackups(root: backupRoot),
         ]
         let copiesRemain = removed.contains(false)
+        reloadWidgets()
         logger.notice("Delete all done: \(events.count) events, health incomplete: \(healthIncomplete), copies remain: \(copiesRemain)")
         return .deleted(healthRemovalIncomplete: healthIncomplete, copiesRemain: copiesRemain)
     }

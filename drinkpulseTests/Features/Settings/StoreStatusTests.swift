@@ -98,4 +98,10 @@ struct StoreStatusTests {
         let status = StoreStatus(location: nil, liveStoreURL: nil, lastLockWait: nil)
         #expect(status.rows == [StoreStatus.Row(title: "Place", value: "no App Group")])
     }
+
+    @Test func theCountOfTheWidget_orWhyThereIsNone() {
+        #expect(StoreStatus.widgetCount(.count(18, on: 12)) == "18 drinks, 12 days")
+        #expect(StoreStatus.widgetCount(.count(0, on: 0)) == "0 drinks, 0 days")
+        #expect(StoreStatus.widgetCount(.openApp(.filesMissing)) == "open the app (filesMissing)")
+    }
 }

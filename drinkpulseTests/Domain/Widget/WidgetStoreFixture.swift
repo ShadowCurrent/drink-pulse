@@ -33,13 +33,26 @@ struct WidgetStoreFixture {
     var reader: DrinksByDayReader { DrinksByDayReader(location: location) }
 
     static func with(_ drinks: [StoredDrink], _ body: (WidgetStoreFixture) throws -> Void) throws {
+        let fixture = try make(drinks)
+        // Best effort: a folder left behind in tmp does not affect another test.
+        defer { try? FileManager.default.removeItem(at: fixture.root) }
+        try body(fixture)
+    }
+
+    /// What the widget would get, through the loader.
+    static func loaded(_ drinks: [StoredDrink], _ choice: DrinksByDayChoice) async throws -> DrinksByDayReader.Outcome {
+        let fixture = try make(drinks)
+        // Best effort, as above.
+        defer { try? FileManager.default.removeItem(at: fixture.root) }
+        return await DrinksByDayLoader.load(choice, from: fixture.location, now: now, calendar: calendar)
+    }
+
+    private static func make(_ drinks: [StoredDrink]) throws -> WidgetStoreFixture {
         let root = FileManager.default.temporaryDirectory
             .appending(path: "widget-store-\(UUID().uuidString)", directoryHint: .isDirectory)
         let fixture = WidgetStoreFixture(
             root: root, location: StoreLocation(groupRoot: root, appSupport: root.appending(path: "App"))
         )
-        // Best effort: a folder left behind in tmp does not affect another test.
-        defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: fixture.location.storeFolder, withIntermediateDirectories: true)
         try autoreleasepool {
             let context = ModelContext(try fixture.openAsApp())
@@ -47,7 +60,7 @@ struct WidgetStoreFixture {
             try context.save()
         }
         try fixture.finishAsApp()
-        try body(fixture)
+        return fixture
     }
 
     /// A container that can write, as the app has one.
@@ -99,7 +112,7 @@ struct WidgetStoreFixture {
 
 extension DrinksByDayChoice {
     /// All types on every day of the last 90 days.
-    static let everything = DrinksByDayChoice(type: nil, days: .everyDay, period: .last90Days)
+    static let everything = DrinksByDayChoice.standard
 }
 
 extension DrinksByDayReader.Outcome {

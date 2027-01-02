@@ -3,7 +3,8 @@ import SwiftData
 import SwiftUI
 
 extension View {
-    /// Keeps the file of the Home Screen widget up to date while the app runs. Used once, by the shell.
+    /// Keeps the Home Screen widgets up to date while the app runs: the file of Today, and the reload of the one
+    /// that reads the store itself. Used once, by the shell.
     func refreshesWidgetSummary() -> some View { modifier(WidgetSummaryRefresh()) }
 }
 
@@ -19,14 +20,17 @@ struct WidgetSummaryRefresh: ViewModifier {
     /// Only tells that the flag changed; the refresh reads it itself.
     @AppStorage private var onboardingDone: Bool
     let service: WidgetSummaryService
+    let storeWidgets: StoreWidgetReloadService
     private let defaults: UserDefaults
     /// An app that is suspended while it writes or reads the store in the App Group is ended (ADR 0025).
     @State private var backgroundTask: SceneBackgroundTask
 
-    /// Tests pass their own service, defaults and background tasks.
-    init(service: WidgetSummaryService = .shared, defaults: UserDefaults = .standard,
+    /// Tests pass their own services, defaults and background tasks.
+    init(service: WidgetSummaryService = .shared, storeWidgets: StoreWidgetReloadService = .shared,
+         defaults: UserDefaults = .standard,
          backgroundTasks: any BackgroundTaskProviding = SystemBackgroundTasks.shared) {
         self.service = service
+        self.storeWidgets = storeWidgets
         self.defaults = defaults
         _backgroundTask = State(initialValue: SceneBackgroundTask(provider: backgroundTasks))
         _onboardingDone = AppStorage(wrappedValue: false, AppStorageKeys.onboardingDone, store: defaults)
@@ -34,7 +38,10 @@ struct WidgetSummaryRefresh: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .onReceive(Self.saves) { schedule(isInBackground: scenePhase == .background) }
+            .onReceive(Self.saves) {
+                schedule(isInBackground: scenePhase == .background)
+                storeWidgets.storeDidSave(isInBackground: scenePhase == .background)
+            }
             // Also when the app becomes active. In the background with the delay: nothing was deleted, and
             // the next activation refreshes and reloads anyway.
             .onCurrentDateChange { _, _ in schedule() }
@@ -51,6 +58,7 @@ struct WidgetSummaryRefresh: ViewModifier {
                     // At once: the system may suspend the app before a delay ends. A new or edited drink may
                     // also still wait for the autosave, which comes seconds after the change.
                     service.refresh(context: modelContext, onboardingDone: isOnboardingDone, dates: dateSource)
+                    storeWidgets.didEnterBackground()
                     backgroundTask.didLeave()
                 @unknown default:
                     break
@@ -81,6 +89,7 @@ struct WidgetSummaryRefresh: ViewModifier {
     private func becameActive() {
         service.reloadWithNextRefresh()
         schedule()
+        storeWidgets.reload()
     }
 
     private func schedule(isInBackground: Bool = false) {

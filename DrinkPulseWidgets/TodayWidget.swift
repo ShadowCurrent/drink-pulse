@@ -14,7 +14,6 @@ struct TodayWidget: Widget {
 
 struct TodayWidgetView: View {
     @Environment(\.widgetFamily) private var family
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.redactionReasons) private var redactionReasons
     let entry: TodayEntry
 
@@ -26,15 +25,7 @@ struct TodayWidgetView: View {
     }
 
     var body: some View {
-        content
-            .foregroundStyle(Brand.ink(for: scheme))
-            .containerBackground(for: .widget) {
-                MeshGradient(width: 3, height: 3,
-                             points: [[0, 0], [0.5, 0], [1, 0],
-                                      [0, 0.5], [0.6, 0.45], [1, 0.5],
-                                      [0, 1], [0.5, 1], [1, 1]],
-                             colors: Brand.heroMesh(for: scheme))
-            }
+        content.widgetBackground()
     }
 
     @ViewBuilder
@@ -104,18 +95,5 @@ private struct LargeView: View {
             AlcoholFreeRow(day: day)
             AddDrinkLink()
         }
-    }
-}
-
-/// Shown when there is no summary, or when it has no more days: 30 days after the app was last open.
-private struct OutdatedView: View {
-    var body: some View {
-        VStack(spacing: 6) {
-            Image(systemName: "arrow.clockwise").font(.title2).accessibilityHidden(true)
-            Text(String(localized: "widget.outdated"))
-                .font(.subheadline)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

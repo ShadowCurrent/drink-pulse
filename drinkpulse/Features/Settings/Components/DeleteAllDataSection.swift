@@ -98,6 +98,7 @@ struct DeleteAllDataSection: View {
                 suspendRecovery: { await recoveredData?.suspend() },
                 resetOnboarding: { UserDefaults.standard.set(false, forKey: AppStorageKeys.onboardingDone) },
                 didSave: { UITestSeed.deleteAllDidSave() },
+                reloadWidgets: { StoreWidgetReloadService.shared.reload() },
                 save: { context in
                     // Debug-only UI-test hook (`-dp_uitest_deleteall_failure store`); nil in production.
                     if UITestSeed.deleteAllFailure == .store { throw UITestForcedDeleteAllFailure() }

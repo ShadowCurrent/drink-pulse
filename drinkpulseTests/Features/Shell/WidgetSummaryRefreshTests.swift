@@ -37,6 +37,8 @@ final class WidgetSummaryRefreshTests {
     let file: WidgetSummaryFile
     private let container: ModelContainer
     let reloader = FakeWidgetReloader()
+    /// Of the widget that reads the store itself.
+    let storeReloader = FakeWidgetReloader()
     let backgroundTasks = FakeBackgroundTasks()
     private let suite = "widget-refresh-\(UUID().uuidString)"
     private let defaults: UserDefaults
@@ -77,12 +79,13 @@ final class WidgetSummaryRefreshTests {
     @discardableResult
     func showWindow(_ value: ScenePhase, _ service: WidgetSummaryService) async throws -> Phase {
         let phase = Phase(value)
+        let storeWidgets = StoreWidgetReloadService(reloader: storeReloader, delay: .milliseconds(50))
         let dates = DateSource(now: { self.now }, calendar: { TestZone.calendar(Self.zone) })
         let scenes = UIApplication.shared.connectedScenes
         let window = UIWindow(windowScene: try #require(scenes.compactMap { $0 as? UIWindowScene }.first))
         window.rootViewController = UIHostingController(
-            rootView: Shell(phase: phase, refresh: WidgetSummaryRefresh(service: service, defaults: defaults,
-                                                                        backgroundTasks: backgroundTasks),
+            rootView: Shell(phase: phase, refresh: WidgetSummaryRefresh(service: service, storeWidgets: storeWidgets,
+                                                                        defaults: defaults, backgroundTasks: backgroundTasks),
                             dates: dates).modelContainer(container)
         )
         window.makeKeyAndVisible()

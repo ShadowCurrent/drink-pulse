@@ -1,6 +1,6 @@
 import Foundation
 
-extension DrinkTypeGroup {
+nonisolated extension DrinkTypeGroup {
     /// One word for legends and chart rows; `title` is the full name ("Beer & Cider").
     var shortTitle: String {
         switch self {

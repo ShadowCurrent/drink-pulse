@@ -9,8 +9,10 @@ protocol WidgetReloading {
 }
 
 struct SystemWidgetReloader: WidgetReloading {
+    let kind: String
+
     func reload() {
-        WidgetCenter.shared.reloadTimelines(ofKind: WidgetSummary.widgetKind)
+        WidgetCenter.shared.reloadTimelines(ofKind: kind)
     }
 }
 
@@ -24,7 +26,7 @@ final class WidgetSummaryService {
     /// the first has written. Under `UITestSeed.isActive` without a file, so a UI test never changes the
     /// widget of the simulator.
     static let shared = WidgetSummaryService(file: UITestSeed.isActive ? nil : .shared(),
-                                             reloader: SystemWidgetReloader())
+                                             reloader: SystemWidgetReloader(kind: WidgetSummary.widgetKind))
 
     /// Nil when there is nothing to keep up to date.
     private let file: WidgetSummaryFile?

@@ -5,5 +5,6 @@ import WidgetKit
 struct DrinkPulseWidgetsBundle: WidgetBundle {
     var body: some Widget {
         TodayWidget()
+        DrinksByDayWidget()
     }
 }

@@ -56,6 +56,9 @@ nonisolated struct DrinksByDayChoice: Equatable, Sendable {
         }
     }
 
+    /// Of a widget that the user has not edited. The intent has the same values.
+    static let standard = DrinksByDayChoice(type: nil, days: .everyDay, period: .last90Days)
+
     /// Nil counts every type.
     var type: DrinkTypeGroup?
     var days: Days
