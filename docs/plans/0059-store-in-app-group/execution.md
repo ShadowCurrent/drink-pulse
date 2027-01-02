@@ -324,3 +324,25 @@ Approved, no Critical or Important finding. Seven small ones: five fixed, one ac
 ### Sources
 Xcode documentation, 2027-01-02: "Making a configurable widget", `AppIntentConfiguration`, `AppIntentTimelineProvider`, `WidgetConfigurationIntent`, `AppEnum`, `AppIntent.isDiscoverable`, `ProcessInfo.performExpiringActivity(withReason:using:)`, `ModelContext.didSave`, "Keeping a widget up to date",
 "Presenting Alerts and Dialogs with Data Binding" (SwiftUI), HIG "Widgets". The search shows no availability; all compile for iOS 27.0 without a check.
+
+## 2027-01-02 — Task 9: living docs, privacy manifest, coverage
+
+### Done
+- The living docs describe the store in the App Group, the lock, the reader and the widget. `AGENTS.md` states its store rules as in force. Commits `5db11d3f` to `54886009`.
+- `PrivacyInfo.xcprivacy`: file times are declared with `C617.1` (`DDA9.1` was wrong), and free disk space with `E174.1` and `7D9E.1`. The extension uses no API of the list and needs no manifest.
+- The plan stays in-progress until the checks on the iPhone are done, because they can still lead to a retreat. The retrospective comes after them.
+
+### Review
+Three Important findings, all in the docs, fixed and checked again: a wrong statement about what the user sees before sending diagnostics, a check on the locked iPhone that covers less than the docs said, and a second installation for plan 0058. The entries of the manifest are right.
+
+### Open for the owner
+1. **Saving on a locked iPhone has no check.** ADR 0025 requires it before the release, and A4 and B3 only read.
+2. **The diagnostics hold values that come from the free disk space.** Apple wants such data to be shown to the user in the report. The app does not show the text before Share or Email. To decide before the App Store release; recommended: show it.
+3. The rule about the lock in `AGENTS.md` is wider than the code: work on a store at the old place runs without the lock, because no widget reads there.
+
+### Verification
+- iPhone 18 Pro simulator: 88 classes around store, launch, widget, shell and Delete Data, 1019 unit test functions, 0 failed, the case list compared with the sources. No compiler warnings in Debug with the tests and in Release.
+- Coverage of the changed files: `Services/` 100 %, `Domain/` 96.9 %. Below the target of 100 % because of older failure paths, preview data, and the protection class, which the simulator does not report. Of the lines of this branch only three are open: two in `FileProtection`, one in `StoreLock`.
+
+### Sources
+developer.apple.com, 2027-01-02: `NSPrivacyAccessedAPIType`, `NSPrivacyAccessedAPITypeReasons`, "Describing use of required reason API", "Adding a privacy manifest to your app or third-party SDK".
