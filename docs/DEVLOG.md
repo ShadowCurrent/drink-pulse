@@ -8406,3 +8406,40 @@ Delete Data now removes the old store before every other copy, so that a process
 **Full suite:** Recommended, not run. Waiting for the owner's choice.
 
 **Open:** Stage B (the widget, tasks 7 to 9). Protection classes, the end of a suspended app and iPhone backups can only be checked on the iPhone. Do not install this branch before the plan is finished.
+
+## 2027-01-02 13:21 — Plan 0059: the widget Drinks by Day, and the close of the code (Stage B)
+
+**What changed and why:** The reason for the move of the store is now there: a small widget that counts drinks by the choices of the user (drinks, days, period). It reads the store in the App Group itself, under a shared lock, and never writes to it.
+Any doubt ends as "Open DrinkPulse to update", never as a number. The living docs, AGENTS.md and the privacy manifest now describe the project after the move. Log and numbers: `docs/plans/0059-store-in-app-group/execution.md`.
+
+**Decisions:**
+- A save of the app during a read: `PRAGMA data_version` before and after the count, then one more try. Rejected: SwiftData history (its behaviour with `allowsSave: false` is not clear), file dates (they can lag behind the `-wal`), and a file with the last
+  number (a second copy of health data).
+- The intent exists only in the extension. Rejected: an intent in the app too, because it would appear in Siri and Shortcuts, which the owner has not decided.
+- A save in the background reloads the widget without a delay, because the background time ends 2 s later. The price is one reload for each such save.
+- A drink counts by the rules of Your Drinks. The calculation module did not change.
+
+**Found on the way:**
+- Delete Data could leave the app covered until the next launch: an alert on a row of the form closed unseen when the form became shorter. The alerts now belong to the form (`5bd04a24`). The alerts of import and export have the same cause and only lose a
+  message; recorded in `CONCERNS.md`, not changed.
+- A test of the reader without limits used 27 GB and the Mac ran out of memory; the tests now count outcomes, pause and have limits.
+
+**Privacy manifest, checked against the code and the built apps:**
+- File timestamps: `C617.1` instead of `DDA9.1`. The app compares size and time of its own files (`StoreFingerprint`) and reads the time of its executable to tell builds apart (`BuildIdentity`). Apple's text speaks of the app container and does not name the
+  app bundle; `C617.1` is the closest reason. `DDA9.1` is for showing a timestamp to the person, which only Debug builds do.
+- Disk space, which was missing: `E174.1` for the check before the move, a migration and the reading of a recovered copy, and `7D9E.1`, because the diagnostics that the user can send hold a coarse range of the free space, and `E174.1` forbids sending anything derived from it.
+  Apple wants that information shown prominently in the report. The mail draft shows it; with Share Diagnostic Details only the share sheet and the chosen app do. Recorded in `CONCERNS.md`.
+- User defaults stay at `CA92.1`. No use of the boot time or the active keyboards. `NSPrivacyCollectedDataTypes` stays empty: the app sends nothing by itself.
+- The extension has no manifest. Apple asks for one in each bundle whose own executable uses such an API, and the binary of the extension uses none.
+- **Correction of the entry of 2026-12-05 11:20:** it swaps two reasons. `C617.1` is for files in the app container, the App Group or the CloudKit container; `DDA9.1` is for showing timestamps; files that the user granted access to are `3B52.1`. `1C8F.1` is for user
+  defaults shared in an App Group, not for SDKs.
+
+**Checks:** 88 unit test classes around the store, the launch, the widgets and Delete Data on the iPhone 18 Pro simulator (iOS 27.3): 1019 test functions, 0 failed, the case list equals the sources. Changed files: `Domain/` 96.9 %, `Services/` 100 %. New lines
+of the domain, the services and the view models without a test: one error log and one brace that no test in the simulator can reach, and Debug-only code. Debug with the tests and Release build without compiler warnings. No Swift file over 300 lines.
+
+**Apple sources:** Xcode documentation, 2027-01-02: "Describing use of required reason API", "Privacy manifest files", "Adding a privacy manifest to your app or third-party SDK". The reasons are only on developer.apple.com, same day:
+`NSPrivacyAccessedAPIType` and `NSPrivacyAccessedAPITypeReasons` (bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes). Sources of the widget are in `execution.md`.
+
+**Full suite:** Postponed by the owner to the end of the plan. Recommended, because shared persistence code changed; waiting for the owner's choice.
+
+**Open:** The owner's checks: the numbers of the widget by hand, then one installation with the checklist in `plan.md`. Protection classes, the end of a suspended app, memory and iPhone backups can only be checked there. The plan stays in progress until then.

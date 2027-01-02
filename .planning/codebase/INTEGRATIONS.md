@@ -49,25 +49,26 @@ The app has no backend and makes no network request: `drinkpulse/` contains no `
 ## Data Storage
 
 **Databases:**
-- SwiftData on a local SQLite store, at the default `ModelConfiguration` location.
+- SwiftData on a local SQLite store in the App Group, at `Store/default.store` (ADR-0025).
   - Models: `drinkpulse/Domain/ConsumptionEvent.swift`, `drinkpulse/Domain/DrinkTemplate.swift`, `drinkpulse/Domain/UserProfile.swift`. The current schema is `SchemaV7`.
-  - Open path: `drinkpulse/drinkpulseApp.swift` calls `StoreBootstrap.makeContainer`, which runs `StoreOpenCoordinator` (`drinkpulse/Domain/Persistence/`). It backs up the store before a pending migration and handles a failed open. Always open the production store this way.
+  - Open path: `drinkpulse/drinkpulseApp.swift` calls `StoreOpenPipeline`, which decides the place, moves an old store, takes the lock and runs `StoreOpenCoordinator` (`drinkpulse/Domain/Persistence/`). The coordinator backs up the store before a pending migration and handles a failed open. Always open the production store this way.
   - Failure: the open throws only `StartupError`, shown by `StartupErrorView`.
 
 **CloudKit sync: off.**
 - `drinkpulse/drinkpulse.entitlements` has no iCloud entitlement.
 - `StoreBootstrap.cloudKitContainerID` (`iCloud.com.drinkpulse.app`) is declared but not referenced anywhere.
-- Caution: `StoreBootstrap.productionConfiguration` does not pass `cloudKitDatabase`, so the default `.automatic` applies. Per Apple's SwiftData documentation, `.automatic` syncs with the first container in the app's entitlements. Adding an iCloud container entitlement would therefore turn sync on with no code change. Treat that entitlement as the switch, and ask the owner first.
-- Scratch and recovery stores pass `.none` explicitly (`CurrentSchemaDigest.swift`, `Recovery/RecoveredCopyReader.swift`). Do the same for any new secondary store.
+- Caution: `StoreBootstrap.productionConfiguration` passes `cloudKitDatabase: .automatic`. Per Apple's SwiftData documentation, `.automatic` syncs with the first container in the app's entitlements. Adding an iCloud container entitlement would therefore turn sync on with no code change. Treat that entitlement as the switch, and ask the owner first.
+- Scratch and recovery stores and the widget pass `.none` explicitly (`CurrentSchemaDigest.swift`, `Recovery/RecoveredCopyReader.swift`, `drinkpulse/Domain/Widget/DrinksByDayReader.swift`). Do the same for any new secondary store.
 - Schema readiness: there is no unique attribute, and stored properties have defaults or are optional. All relationships are optional since `SchemaV7`, as Apple's documentation requires for CloudKit; `MigrationV6ToV7Tests` pins it.
 
 **File Storage:**
-- Local files in the app container only.
+- Local files in the app container and the App Group only.
 
 | Data | Location | Code |
 |------|----------|------|
 | Backups before a migration | Application Support, `PreMigrationBackups/` | `drinkpulse/Domain/Persistence/PreMigrationBackup.swift` |
 | Stores set aside after a failed migration | Application Support, `RecoveredStores/` | `drinkpulse/Domain/Persistence/StoreBootstrap.swift` |
+| Receipt of the move into the App Group | Application Support, `store-move.json` | `drinkpulse/Domain/Persistence/Move/StoreMoveReceipt.swift` |
 | Store state journal | File named after the store with `.state.json` | `drinkpulse/Domain/Persistence/StoreStateFile.swift` |
 
 - `drinkpulse/Domain/Persistence/FileProtection.swift` copies the live store's data-protection class to copied files. Use it for every new copy of the store.
@@ -84,7 +85,8 @@ The app has no backend and makes no network request: `drinkpulse/` contains no `
 - `UserDefaults.standard`, keys in `drinkpulse/DesignSystem/AppStorageKeys.swift`. Not in the App Group.
 
 **App Group `group.com.haniewicz.drinkpulse`:**
-- Holds one file, `widget-summary.json`, written by `drinkpulse/Services/WidgetSummaryService.swift` and read by the widget extension (ADR-0024). The store is not in it.
+- The store in `Store/`, `store.lock` and `store-ready.json` (ADR-0025). The Drinks by Day widget reads the store under a shared lock and never writes to it.
+- `widget-summary.json`, written by `drinkpulse/Services/WidgetSummaryService.swift` and read by the Today widget.
 
 **Caching:**
 - None beyond in-memory caches.
@@ -97,7 +99,7 @@ The app has no backend and makes no network request: `drinkpulse/` contains no `
 ## Monitoring & Observability
 
 **Error Tracking:**
-- None. Analytics, crash reporters and attribution SDKs are not allowed. `drinkpulse/PrivacyInfo.xcprivacy` declares no tracking and no collected data. It lists two required-reason APIs: UserDefaults (`CA92.1`) and file timestamps (`DDA9.1`). Update it when code starts to use another required-reason API.
+- None. Analytics, crash reporters and attribution SDKs are not allowed. `drinkpulse/PrivacyInfo.xcprivacy` declares no tracking and no collected data. It lists three categories of required-reason APIs: UserDefaults (`CA92.1`), file timestamps (`C617.1`) and disk space (`E174.1`, and `7D9E.1` for the free-space range in the startup diagnostics). Update it when code starts to use another one. The widget extension uses none, so it has no manifest; Apple asks for one in each bundle whose own code does.
 
 **Logs:**
 - `os.Logger`, subsystem `com.drinkpulse.app`, one category per area (for example `persistence`, `migration`, `HealthService`).
@@ -123,7 +125,7 @@ The app has no backend and makes no network request: `drinkpulse/` contains no `
 ## Webhooks & Callbacks
 
 **Incoming:**
-- No webhooks, registered URL schemes, universal links or App Intents.
+- No webhooks, registered URL schemes or universal links. The only App Intent configures the Drinks by Day widget (`DrinkPulseWidgets/DrinksByDayIntent.swift`) and is not discoverable.
 - The Today widget (`DrinkPulseWidgets/`) opens `drinkpulse://add-drink`, which only the app's own widget can do. `RootShellView` handles it.
 - Notification taps arrive in `drinkpulse/Services/NotificationActionHandler.swift`. It sets a pending flag in `UserDefaults` for a cold launch and posts an in-app `Notification` for a running app. The reminder opens Add Drink; the weekly summary opens Insights. `drinkpulse/drinkpulseApp.swift` assigns the delegate in `init()`; keep it there so a cold-launch tap is not lost.
 

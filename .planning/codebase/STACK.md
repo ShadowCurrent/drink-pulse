@@ -13,7 +13,7 @@ last_mapped_at: 2026-12-25
 
 **Secondary:**
 - POSIX shell - the "Embed Git Commit (Debug)" build phase in `drinkpulse.xcodeproj/project.pbxproj` and the developer hook `.claude/hooks/check-xcode.sh`.
-- SQL - two read-only inspections of the store file through the SQLite C API, see `drinkpulse/Domain/Persistence/StoreMetadataReader.swift`.
+- SQL - read-only inspections of the store file through the SQLite C API, see `drinkpulse/Domain/Persistence/StoreMetadataReader.swift`.
 
 There is no Objective-C, C or C++ source.
 
@@ -38,15 +38,16 @@ There is no Objective-C, C or C++ source.
 | SwiftData | Persistence, versioned schemas | `drinkpulse/Domain/`, `drinkpulse/Domain/Persistence/` |
 | Observation | `@Observable` state | view models in `drinkpulse/Features/` |
 | Swift Charts | Charts | `drinkpulse/Features/Insights/`, `drinkpulse/Features/Dashboard/Components/ThisWeekCard.swift` |
-| WidgetKit | Today widget, reload from the app | `DrinkPulseWidgets/`, `drinkpulse/Services/WidgetSummaryService.swift` |
+| WidgetKit | Today and Drinks by Day, reload from the app | `DrinkPulseWidgets/`, `drinkpulse/Services/WidgetSummaryService.swift`, `StoreWidgetReloadService.swift` (same folder) |
+| App Intents | Choices of Drinks by Day, in the extension only | `DrinkPulseWidgets/DrinksByDayIntent.swift` |
 | UIKit | Three ADR-approved UI areas, plus non-UI adapters | see below |
 | HealthKit | Alcohol samples | `drinkpulse/Services/HealthKitAdapter.swift` (only import) |
 | UserNotifications | Local reminders | `drinkpulse/Services/` |
 | OSLog | Logging | subsystem `com.drinkpulse.app` |
 | UniformTypeIdentifiers, CoreTransferable | Import and export files | `drinkpulse/Domain/DataTransfer/`, `drinkpulse/Domain/Persistence/StoreCopyExport.swift` |
-| SQLite3 | Store file checks before SwiftData opens it | `StoreProbe.swift`, `StoreMetadataReader.swift`, `QuiescentStoreReader.swift` in `drinkpulse/Domain/Persistence/` |
+| SQLite3 | Store file checks before SwiftData opens it; counts for the move; change check during a widget read | `StoreProbe.swift`, `StoreMetadataReader.swift`, `QuiescentStoreReader.swift`, `Move/StoreRecordCounts.swift`, `Shared/StoreChangeCheck.swift` in `drinkpulse/Domain/Persistence/` |
 | CryptoKit | `SHA256` for stable identity of recovered records | `drinkpulse/Domain/DataTransfer/RecoveredRecords+Identity.swift` |
-| Synchronization | `Mutex` | `drinkpulse/Domain/SearchTextMatcher.swift`, `drinkpulse/Domain/Persistence/Recovery/RecoveredReadMarker.swift` |
+| Synchronization | `Mutex` | `drinkpulse/Domain/SearchTextMatcher.swift`, `drinkpulse/Domain/Persistence/Recovery/RecoveredReadMarker.swift`, `drinkpulse/Domain/Persistence/Shared/StoreLock.swift`, `drinkpulse/Domain/Widget/DrinksByDayLoader.swift` |
 | Accessibility | Chart descriptors, announcements | `*+Accessibility.swift` in `drinkpulse/Features/Insights/Components/`, `drinkpulse/Features/Recovery/RecoveredDataModel+Actions.swift` |
 
 **Where UIKit is imported:**

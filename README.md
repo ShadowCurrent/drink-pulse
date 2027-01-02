@@ -53,10 +53,12 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
   (change by drink type, alcohol-free time, alcohol-free drinks, lightest and heaviest month) and two converters (a walk, a glass)
 - Empty state with Log a Drink before the first drink; VoiceOver announces each period change
 
-### Home Screen widget
-- Small, medium and large: today's alcohol with the limit and a risk-coloured ring; medium and large add the last 7 days, large also the bars of this week and the alcohol-free streak
-- Add Drink link; the widget itself never logs a drink
-- Shows each new day without opening the app, up to 30 days; no numbers while the iPhone is locked
+### Home Screen widgets
+- **Today**, small, medium and large: today's alcohol with the limit and a risk-coloured ring; medium and large add the last 7 days, large also the bars of this week and the alcohol-free streak
+- Today has an Add Drink link; no widget logs a drink by itself
+- Today shows each new day without opening the app, up to 30 days
+- **Drinks by Day**, small: how many drinks, and on how many days; you choose the drinks (all, beer, wine, spirits, mixed), the days (every day, weekends, Monday to Thursday) and the period (this month, last 30 or 90 days, this year)
+- No numbers while the iPhone is locked
 
 ### Settings
 - Biological sex
@@ -88,9 +90,9 @@ A personal alcohol-consumption tracker for iPhone. Log what you drink, see how y
 |-------|-----------|
 | UI | SwiftUI; UIKit only for the shell tab bar (ADR-0014), the History header (ADR-0015) and the History calendar wrapper |
 | State | `@Observable` macro (Observation framework) |
-| Persistence | SwiftData |
+| Persistence | SwiftData; the store is in an App Group that only the app and its widgets can read (ADR-0025) |
 | Charts | Swift Charts |
-| Widget | WidgetKit, fed by a summary file in an App Group (ADR-0024) |
+| Widgets | WidgetKit: Today draws a summary file that the app writes; Drinks by Day (App Intents for its choices) reads the store and never writes to it |
 | Concurrency | Swift 6 strict concurrency, `@MainActor` throughout |
 | Sync | CloudKit via SwiftData *(planned)* |
 
@@ -122,7 +124,7 @@ drinkpulse/
 │   │   └── Settings/            # Settings Form: profile, guideline, preferences, Drink List, notifications, Health, data
 │   ├── Services/                # Platform-capability wrappers behind protocols (ReminderService)
 │   └── drinkpulseApp.swift      # App entry point, ModelContainer setup
-├── DrinkPulseWidgets/           # Widget extension (Today widget)
+├── DrinkPulseWidgets/           # Widget extension (Today and Drinks by Day)
 ├── drinkpulse.xcodeproj/
 ├── drinkpulseTests/             # Unit tests (domain logic, view-model calculations)
 ├── drinkpulseUITests/           # XCUITest UI tests (every user-facing feature)

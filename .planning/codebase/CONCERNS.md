@@ -67,7 +67,7 @@ Choices settled in `AGENTS.md`, `docs/domain.md` or an accepted ADR are not list
 - Fix approach: Put new hooks in `drinkpulse/UITestSeed+<Area>.swift`, and extract one helper that reads an argument.
 
 **Files close to the 300-line limit [Confirmed]:**
-- Files: `drinkpulse/UITestSeed.swift` (291), `drinkpulse/Features/Shell/RootShellView.swift` (281), `drinkpulse/Features/AddDrink/AddDrinkDraft.swift` (292); in `drinkpulseTests/`: `Domain/DataTransfer/RestoreMergeTests.swift` (299), `Domain/Persistence/RecordDeduplicatorTests.swift` (298), `Domain/DataTransfer/TemplateTransferTests.swift` (297), `Domain/Persistence/MigrationV6ToV7Tests.swift` (294), `Features/AddDrink/AddDrinkDraftTemplateTests.swift` (290)
+- Files: `drinkpulse/UITestSeed.swift` (292), `drinkpulse/Features/Shell/RootShellView.swift` (291), `drinkpulse/Features/AddDrink/AddDrinkDraft.swift` (292); in `drinkpulseTests/`: `Domain/DataTransfer/RestoreMergeTests.swift` (299), `Domain/Persistence/RecordDeduplicatorTests.swift` (298), `Domain/DataTransfer/TemplateTransferTests.swift` (297), `Domain/Persistence/Shared/StoreLockTests.swift` (296), `Domain/Persistence/MigrationV6ToV7Tests.swift` (294), `Features/AddDrink/AddDrinkDraftTemplateTests.swift` (290)
 - Impact: No file breaks the limit, but the next change to one of these probably will.
 - Fix approach: Split before adding code. `RootShellView` can move its notification and UI-test parts into extensions.
 
@@ -111,7 +111,9 @@ Choices settled in `AGENTS.md`, `docs/domain.md` or an accepted ADR are not list
 
 **App Store ID not set [Confirmed]:** `appStoreID: nil` in `drinkpulse/Features/Shell/SupportLinks.swift:13`. "Check for update" stays hidden, also for a store written by a newer build.
 
-**Privacy manifest reason to recheck [Recorded]:** `drinkpulse/PrivacyInfo.xcprivacy:26` declares `DDA9.1` for file timestamps. Release builds read the date of the app executable (`drinkpulse/Domain/Persistence/BuildIdentity.swift:18-20`). Whether that reason covers this use has to be checked in Apple's documentation.
+**The checks of plan 0059 on the iPhone are open [Recorded]:** protection classes, a suspended app with the open store, and the store in an iPhone backup. If one fails, the owner decides about the retreat in ADR-0025. The list is in `docs/plans/0059-store-in-app-group/plan.md`.
+
+**Free space in the startup diagnostics [Confirmed]:** `drinkpulse/Domain/Persistence/StartupDiagnostics+Text.swift` puts a coarse range of the free space into the text that the user can mail or share. The manifest declares `7D9E.1` for it, and Apple wants the information shown prominently in the report. The mail draft shows it, but the blocking screen itself does not, and with Share Diagnostic Details (`StartupErrorView.swift`) it depends on the chosen app. Show the text before sharing, or leave out the two lines about space and the reason.
 
 **iPad is enabled but not designed [Confirmed]:** `TARGETED_DEVICE_FAMILY = "1,2"` in `drinkpulse.xcodeproj/project.pbxproj:467`, `:498`; several windows and all iPad orientations in `drinkpulse/Info.plist:31-32`, `:47-53`. `AGENTS.md` puts iPad later, and ADR-0014 did not examine it. Ask the owner whether the first release is iPhone only.
 
@@ -173,8 +175,8 @@ None of these is measured on a device.
 
 **Live schema version:**
 - Files: `drinkpulse/Domain/Persistence/Schemas/SchemaV7.swift`, `drinkpulse/Domain/ConsumptionEvent.swift`, `drinkpulse/Domain/UserProfile.swift`, `drinkpulse/Domain/DrinkTemplate.swift`, `drinkpulse/Domain/Persistence/MigrationPlan.swift`
-- Why fragile: `SchemaV7` points at the live classes. Any edit of a stored property changes a committed version, and a store written with it then no longer opens. The owner's iPhone has V6 since 2026-12-25; V7 is not installed there yet.
-- Safe modification: Freeze V7 as a snapshot, make the live classes `SchemaV8`, add a stage. Keep the last stage lightweight, or read ADR-0021 first.
+- Why fragile: `SchemaV7` points at the live classes. Any edit of a stored property changes a committed version, and a store written with it then no longer opens. The owner's iPhone has V7 since 2026-12-31. The widget opens only the schema in `StoreSchemaName.current`.
+- Safe modification: Freeze V7 as a snapshot, make the live classes `SchemaV8`, add a stage, change `StoreSchemaName.current`. Keep the last stage lightweight, or read ADR-0021 first.
 - Also: the frozen snapshots use the live enums (for example `BiologicalSex` and `GuidelineChoice` in `Schemas/SchemaV1.swift:20-22`). **[Suspected]** Renaming a raw value would make stored rows of every version unreadable. Never rename one.
 - Test coverage: Golden hashes and migration tests in `drinkpulseTests/Domain/Persistence/`. The digest of V6 was not compared with the store on the iPhone.
 
@@ -218,7 +220,30 @@ None of these is measured on a device.
 **Store open, backup and rollback:**
 - Files: `drinkpulse/Domain/Persistence/StoreOpenCoordinator*.swift`, `StoreRollback.swift`, `PreMigrationBackup.swift`, `StoreProbe.swift`, `StoreBootstrap.swift` (same folder)
 - Why fragile: It moves and copies the user's only data, and it depends on error shapes measured on the iOS 27.2 simulator. The probe results without the `-wal` and `-shm` files are not verified on a device.
-- Safe modification: Follow ADR-0017 and ADR-0021, and inject `StoreFileOps` in tests. Measure the error shapes again on each new iOS.
+- Safe modification: Follow ADR-0017, ADR-0021 and ADR-0025, hold the `StoreLock`, and inject `StoreFileOps` in tests. Measure the error shapes again on each new iOS.
+
+**The move into the App Group: accepted limits** (plan 0059, details in its `execution.md`):
+- Files: `drinkpulse/Domain/Persistence/Move/`, `drinkpulse/Features/Settings/DeleteAllData.swift`
+- A kill while a changed old store becomes a recovered copy, between the main file and the `-wal`, followed by a start of an older build: drinks that were only in that `-wal` are lost. Both have to happen within milliseconds and with an old build.
+- Restoring an iPhone backup can change file times. The old store then becomes a recovered copy without need.
+- A kill between a migration at the new place and the saved result of the comparison keeps the old store until Delete Data.
+- A process that ends between the save of Delete Data and the next statement leaves the old store without the intent to remove it. Writing the intent before the save would cost the old store when the save fails.
+- While the old store exists, a drink that the user deletes is still in it, for at least 3 days.
+- An older build opens the old place: it shows the history of the day of the move, or an empty app after the removal. Going back is not supported.
+- The move and a failing migration need up to 5.39 times the store size; the limit is 5.5. A change that adds a copy has to measure again.
+- Not proven: the protection classes, because the Simulator reports none.
+
+**The widget that reads the store: accepted limits** (plan 0059):
+- Files: `drinkpulse/Domain/Widget/DrinksByDayReader.swift`, `DrinksByDayLoader.swift` (same folder), `DrinkPulseWidgets/DrinksByDayIntent.swift`
+- A single fetch that hangs is not interrupted by the limit of 10 s.
+- The tests of a read beside a writing app use threads in one process, not two processes.
+- The mapping of the intent to `DrinksByDayChoice` has no unit test, because App Intents stay out of the app. Read it again after every change; the raw values must never change.
+- The extension used 18 to 21 MB in the simulator with few drinks. The real limit and a long history are not measured.
+
+**Alerts of import and export can close unseen [Suspected]:**
+- Files: `drinkpulse/Features/Settings/Components/DataSection.swift`
+- Why fragile: They are on rows of the form. When rows above change, the row can leave the screen for a moment, and its alert closes with it. Delete Data had the same fault, and there the app stayed covered; fixed in `5bd04a24`. Here nothing gets stuck, but the user can miss a result or an error.
+- Safe modification: Move the alerts to the form, as `DeleteAllDataFlow` does.
 
 **UIKit bridges:**
 - Files: `drinkpulse/Features/Shell/UIKitTabShell.swift`, `TabBarVisibility.swift`, `TabReselect.swift` (same folder), `drinkpulse/Features/History/Header/`, `drinkpulse/Features/History/Components/DecoratedCalendar.swift`
@@ -243,7 +268,7 @@ None of these is measured on a device.
 - Scaling path: Index (Phase 17), date-bounded queries, one computation per change.
 
 **Copies on disk:**
-- Current capacity: At most 4.5 times the store size during a migration and 3 times afterwards (`.planning/ROADMAP.md`, Phase 14).
+- Current capacity: At most 4.5 times the store size during a migration and 3 times afterwards (`.planning/ROADMAP.md`, Phase 14); 5.5 and 4 times while the old store of the move exists (ADR-0025).
 - Limit: Copies that the user has not handled are kept without a time limit, on purpose (`drinkpulse/Domain/Persistence/RecoveryRetention.swift:27-36`).
 - Scaling path: None needed now. Include the backups of Phase 15.1 in the limit.
 

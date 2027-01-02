@@ -2,19 +2,21 @@
 
 _Update this file at the end of every session._
 
-## Decided: the store moves to the App Group before the release (2027-01-01)
+## Plan 0059: code finished, waiting for the owner (2027-01-02)
 
-The owner decided after the trial: the SwiftData store moves to the App Group, so that configurable widgets can query the history, for example "beer on weekends". The simulator trial is not repeated.
-Results in `docs/DEVLOG.md` (2027-01-01, 19:49), decisions and open points in `open-questions.md`.
+The store moves into the App Group by itself, and the configurable widget Drinks by Day counts in it. Everything is on the local branch `plan-0059-store-in-app-group`, not pushed and not on the iPhone.
+Structure in `docs/architecture.md` ("Store in the App Group", "Home Screen widgets"), decision in ADR 0025, log and known limits in `docs/plans/0059-store-in-app-group/execution.md`.
 
-1. **In progress: plan 0059, branch `plan-0059-store-in-app-group`, local only.** Stage A, the move (tasks 1 to 6), is done and reviewed. **Next:** the owner decides about the full suite, then Stage B, the widget, starts with Task 7 (the reader).
-   Log and rulings: `docs/plans/0059-store-in-app-group/execution.md`. The app now moves its store at launch: do not install this branch on the iPhone before the plan is finished. Push, the full suite and the one installation each need the owner's approval.
-2. No separate test app on the iPhone. The checks run on the real app, after the owner has made a new backup right before the installation.
-3. The move runs by itself at the first launch after the update, without an export, an import or any step of the user. The backup of the owner is only an emergency plan: the code has to be as safe as if there were none.
+**Next, for the owner, in this order:**
+1. Decide about the full suite. It was postponed to the end of the plan and is recommended, because shared persistence code changed.
+2. Check the numbers of the widget by hand. The rules are in `docs/domain.md` ("Drinks by Day widget").
+3. One installation on the iPhone, with the checklist in `plan.md`. Export a new backup right before it. Add the new widget only after check A5. Never install an older build as a repair.
+
+After the checks: `retrospective.md`, the plan becomes completed, then the merge. If a check fails that cannot be fixed, the owner decides about the retreat in ADR 0025. Push and installation each need the owner's approval.
 
 ## Plan 0058 completed: Home Screen widgets (2027-01-01)
 
-The Today widget in three sizes reads a summary file that the app writes to an App Group; the store stays in the app container. Structure in `docs/architecture.md`, decision in ADR 0024, log and
+The Today widget in three sizes reads a summary file that the app writes to an App Group. Structure in `docs/architecture.md`, decision in ADR 0024, log and
 `retrospective.md` in `docs/plans/0058-home-screen-widgets/`. Merged into
 `gsd/v1.5-reliability-hardening` and pushed on 2027-01-01.
 

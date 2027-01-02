@@ -13,7 +13,7 @@ backend. CloudKit sync through SwiftData is planned, not enabled (see
 
 ```
 drinkpulse/
-├── Domain/                   # SwiftData models + pure-Swift domain types; Calendar+Days.swift = shared day-list helper (Today, Insights); DrinkStatistics/ = figures of Your Drinks; DrinkIdentity = "the same drink"
+├── Domain/                   # SwiftData models + pure-Swift domain types; Persistence/ = store open, move, recovery; Widget/ = what the widgets show and count; Calendar+Days.swift = shared day-list helper (Today, Insights); DrinkStatistics/ = figures of Your Drinks; DrinkIdentity = "the same drink"
 ├── Features/
 │   ├── Shell/                # RootShellView, UIKitTabShell + ShellTabBarController + TabSymbolImage + TabReselect/TabReselectScroller + TabBarVisibility (UIKit tab bar, ADR-0014), ShellEnvironment, first-run onboarding cover, haptics
 │   ├── Dashboard/            # Today tab (type names stay Dashboard*): hero, tiles, limits, week chart
@@ -29,7 +29,7 @@ drinkpulse/
 ├── Diagnostics/              # Dev-only #if DEBUG instrumentation (view-load timing, …)
 └── drinkpulseApp.swift       # App entry point, ModelContainer setup (always shows the shell)
 
-DrinkPulseWidgets/            # Widget extension: provider and views of the Today widget, no calculations
+DrinkPulseWidgets/            # Widget extension: providers and views of Today and Drinks by Day, the intent of Drinks by Day; no calculations
 ```
 
 Each feature folder contains: `*View.swift`, `*ViewModel.swift` (when needed),
@@ -186,22 +186,24 @@ follows them: the port (steps 2–11, plans 0042–0051) is complete and on `mai
   (menu) at standard sizes, and Add / Edit Drink's `ServingOptionRow` pushing `ServingOptionList`
   (brand colours) at accessibility sizes. The guideline row is a `NavigationLink` to the app's own list
   (`GuidelineSelectionView`, like Edit Drink's type list): the list a `.navigationLink` picker
-  pushes keeps the system greys and does not take the brand background. The Delete Data… row is `DeleteAllDataSection`:
-  an alert asks for a `DeleteAllData.Scope` (`.drinks` keeps the profile and the onboarding flag, `.everything` does not; ADR-0020). Its logic lives in the
+  pushes keeps the system greys and does not take the brand background. The Delete Data… row is `DeleteAllDataSection`; the question, the delete and its
+  alerts are `DeleteAllDataFlow`, which `.deletesAllData()` puts on the form. An alert of the row could close unseen when the delete made the form shorter, and the app stayed covered.
+  An alert asks for a `DeleteAllData.Scope` (`.drinks` keeps the profile and the onboarding flag, `.everything` does not; ADR-0020). Its logic lives in the
   feature-local `DeleteAllData` helper, called by the view with the view's context like
   `EventActions`. The order is a safety property (ADR-0018): suspend the recovery model, pause all
   writes to Apple Health (`HealthService.suspendWrites()`), save earlier changes, Health samples, then one do/catch that deletes drinks, templates and, for `.everything`, every profile per object
   and saves once (rollback on failure). Only after that save come `resetOnboarding` (the flag, `.everything` only), `didSave` (test hook) and the
-  removal of the temporary recovery folders, old `drinkpulse-backup-*.json` and `drinkpulse-recovered-*.json`
-  files in the temporary folder, `RecoveredStores/` and `PreMigrationBackups/`. The outcome says
+  removal of the old store from before the move and the folders of interrupted moves (`OldStoreRemoval`, always first, see "Store in the App Group"), the temporary recovery folders, old `drinkpulse-backup-*.json` and `drinkpulse-recovered-*.json`
+  files in the temporary folder, `RecoveredStores/` and `PreMigrationBackups/`. The reload of Drinks by Day is the last step. The live store, its state file, the lock file and the marker stay. The outcome says
   whether Health samples or copies remain; one alert names them. Then the recovery model resumes, and for `.everything`
   `\.restartOnboarding` starts onboarding first; a complete `.drinks` ends with a success alert. When the model resumes, `RootShellView` also checks the weekly summary again, so none is
   sent for deleted drinks. While the recovery model is suspended, `RootShellView` covers the app (`DeletingDataCover`) and
   notification actions wait, so nothing can be logged and the alert stays with its screen. The folders have no default values and `save` is a closure, so tests use temporary folders
   and can fail the save (audit M1, quick 261205-fjy; 15-05). Recovered copies have two places here: `RecoveredDataSection` is the first section while a copy is
   unhandled, and handled copies are quiet rows at the end of `DataSection` (see "Recovered data (Phase 15)").
-- **Developer section** (plan 0052, Debug builds only): `DeveloperSection` is the last Settings
-  section, compiled under `#if DEBUG` with verbatim (uncatalogued) copy. "Replay Onboarding" calls
+- **Developer sections** (Debug builds only): `DeveloperSection` (plan 0052) and after it `StoreStatusSection` (plan 0059) end
+  Settings, compiled under `#if DEBUG` with verbatim (uncatalogued) copy. `StoreStatusSection` shows the place of the store, the receipt of the move, the
+  record counts of both stores, the protection classes, the marker, the last wait for the lock and the count of the Drinks by Day reader. "Check on Locked iPhone" waits 20 seconds and then reads the store (`StoreLockedCheck`). "Replay Onboarding" calls
   `\.replayOnboarding` (an `Equatable` `OnboardingReplayAction` in
   `Features/Shell/OnboardingReplay.swift`, injected by `RootShellView`),
   which switches to Today, resets `firstRunRevealed` and opens the onboarding cover as a
@@ -280,10 +282,14 @@ fails; quick 261205-fjy)
   through `runSerial`, opt-in, non-blocking behavior and the device-local cache
   semantics are unchanged.
 
-## Home Screen widget
+## Home Screen widgets
 
-The Today widget (`DrinkPulseWidgets/`, three sizes) shows the numbers of the Today screen and never calculates them (plan 0058,
-[ADR-0024](decisions/0024-widget-summary-file-in-an-app-group.md)).
+The extension `DrinkPulseWidgets/` has two widgets. **Today** draws a file that the app writes; **Drinks by Day** counts in the store.
+
+### Today
+
+The Today widget (three sizes) shows the numbers of the Today screen and never calculates them (plan 0058; rules of
+[ADR-0024](decisions/0024-widget-summary-file-in-an-app-group.md), kept by [ADR-0025](decisions/0025-store-in-the-app-group.md)).
 
 - **Flow:** `WidgetSummaryBuilder` (`Features/Dashboard/`) asks `DashboardViewModel` for today and the next 29 days. `WidgetSummaryService` writes the result as
   `widget-summary.json` to the App Group and reloads the widget, both only when something changed. Becoming active always reloads once: if WidgetKit read the
@@ -294,12 +300,33 @@ The Today widget (`DrinkPulseWidgets/`, three sizes) shows the numbers of the To
 - **Speed:** `WidgetSummaryBuilder.relevant` leaves out drinks that cannot change a value, and `DashboardViewModel.reusingDailySums` builds the daily sums once for one
   calculation. They are not kept after it, because an edit changes a drink in place.
 - **No file, a damaged one, another version, or the last day is over:** "Open DrinkPulse to update", never 0. Before onboarding is done there is no file.
-- **Locked iPhone:** the Data Protection entitlement of the extension makes WidgetKit show the placeholder. It has no level, percent or bars.
-- **Shared code:** files in `Domain/Widget/` and a few others are in both targets through the exception set of `DrinkPulseWidgetsExtension` in `project.pbxproj`. They must not use
-  app-only types.
 - **Add Drink link:** `WidgetLink`, handled by `RootShellView.openLink`. The scheme is not registered. The link and a tap on the reminder follow one rule, `AddDrinkRequest`: under a cover
   the request waits; while a form is open in a sheet it is ignored and nothing opens later (owner, 2027-01-01). A new form in a sheet of a screen needs `.countsAsOpenForm()`
   (`OpenForms`), otherwise the shell's Add Drink sheet replaces it and its input is lost.
+
+### Drinks by Day
+
+A small widget with three choices in Edit Widget: drinks (All, Beer, Wine, Spirits, Mixed), days (Every Day, Weekends, Monday to Thursday) and period (This Month, Last 30 Days, Last 90 Days, This
+Year). It shows the number of drinks and the days with at least one of them (plan 0059, [ADR-0025](decisions/0025-store-in-the-app-group.md)). What counts is in `docs/domain.md` ("Drinks by Day widget").
+
+- **Intent:** `DrinksByDayIntent` exists only in the extension and is not discoverable, so the app has no entry in Siri or Shortcuts. Its enums map to `DrinksByDayChoice`. The system stores their raw values with each
+  widget, so the values must not change.
+- **Reader:** `DrinksByDayReader` checks the marker, takes the shared lock (up to 1 s), checks the marker again and that the main file, `-wal` and `-shm` exist, and then opens the store with `allowsSave: false` and without a
+  `MigrationPlan`. It fetches six fields of the drinks of the period in batches of 500, with a new context for each batch, and stops after 10 s. A single fetch is not interrupted. `DrinksByDayTally` adds them up.
+  Any doubt ends as `openApp` with a reason, never as a number.
+- **A save during the read:** the shared lock does not stop ordinary saves of the app, and a save between two batches could skip or double a drink. `StoreChangeCheck` compares SQLite's `PRAGMA data_version` before and after the
+  count. After a change the reader counts once more with a new container; then it gives up with `storeChanged`, and `DrinksByDayLoader` reads once more after a second.
+- **Time in the background:** `DrinksByDayLoader` reads inside `ProcessInfo.performExpiringActivity`. When the time is up the read stops, and the block returns only after the store and the lock are free.
+- **Timeline:** one entry (`DrinksByDayEntryPlan`). The next read is at midnight, or after 15 minutes when there is no number.
+- **Reload from the app:** `StoreWidgetReloadService`, driven by the same listener as Today. A save in the background reloads without a delay, a save in the foreground when the app leaves it. It also reloads when the app becomes
+  active and as the last step of Delete Data. There is no file to compare, so every save counts as a change.
+- **Large text:** the texts stop growing at XX Large. From the accessibility sizes on, the line with the days goes and the number grows; from 100 drinks on, the word moves to the last line. VoiceOver reads one sentence with all of it.
+
+### Both widgets
+
+- **Locked iPhone:** the Data Protection entitlement of the extension (`NSFileProtectionComplete`) makes WidgetKit show the placeholder. It has no number, level, percent or bars, and not the choice of the user.
+- **Shared code:** the files that the extension needs from the app are in both targets through the exception set of `DrinkPulseWidgetsExtension` in `project.pbxproj`: `Domain/Widget/`, `Domain/Persistence/Shared/`, the models
+  and a few domain and design types. None is from `Features/`, and none may use app-only types. The recovery code stays out: it needs `UIApplication.shared`.
 
 ## State management
 
@@ -685,8 +712,9 @@ the test targets carried it).
 
 `Domain/Persistence/StoreBootstrap.swift` owns the `ModelContainer` creation:
 
-- **The store stays in the app container**: `productionConfiguration` passes `groupContainer: .none`. Without it SwiftData would open an empty store in the
-  App Group of the widget ([ADR-0024](decisions/0024-widget-summary-file-in-an-app-group.md)).
+- **The store is in the App Group**, at the explicit URL `Store/default.store` in `group.com.haniewicz.drinkpulse` ([ADR-0025](decisions/0025-store-in-the-app-group.md)).
+  `productionConfiguration(schema:url:)` takes the URL from `StorePlacement`. Never leave the place to `groupContainer: .automatic`: SwiftData would pick it by entitlement and could open an empty store.
+  See "Store in the App Group" below.
 - **Versioned schema + migration plan**: the container is governed by an explicit
   `MigrationPlan` (`SchemaMigrationPlan`, `schemas = [SchemaV1, SchemaV2, SchemaV3, SchemaV4, SchemaV5, SchemaV6, SchemaV7]`,
   `stages = [v1ToV2, v2ToV3, v3ToV4, v4ToV5, v5ToV6, v6ToV7]`) under `Domain/Persistence/`.
@@ -699,7 +727,8 @@ the test targets carried it).
   V6 = the shape before the drink list settings and the price and notes of a template.
   **`SchemaV7` is the live top-level-model shape** (plan 0057).
   `MigrationPlan.self` is passed to every `ModelContainer`
-  construction path — `StoreBootstrap.makeContainer` and `UITestSeed`. See
+  construction path of the app — `StoreBootstrap.openContainer` and `UITestSeed`. The widget opens the store without it,
+  and only when the ready marker names its own schema, so a new schema also changes `StoreSchemaName.current`. See
   [ADR-0009](decisions/0009-versioned-schema-and-migration-plan.md) and
   [ADR-0010](decisions/0010-cloudkit-ready-identity-and-lww.md).
 - **Custom stages**: `v1ToV2` backfills a distinct `uuid` + `modifiedDate` per row
@@ -721,21 +750,81 @@ the test targets carried it).
   rename/`creationDate` change; the fix was to freeze the shipped V2 and add V3 +
   `v2ToV3`. For the next divergence, freeze V7, add `SchemaV8`, and add a
   `v7ToV8` `MigrationStage`; do not edit any shipped snapshot in place.
-- **Store-open safety net**: `makeContainer` runs `StoreOpenCoordinator`; see "Store-open safety
+- **Store-open safety net**: `StoreOpenPipeline` runs `StoreOpenCoordinator` at the place it decided; see "Store-open safety
   net (Phase 14)" below and [ADR-0017](decisions/0017-store-recovery-safety-net.md).
 - `clearRecoveredStores(root:)` and `clearPreMigrationBackups(root:)` are called by Delete Data only
   after the delete was saved, so a failed delete never discards a copy. Each returns `false` when the
   folder may still be there; a missing folder counts as removed. A state file that names a removed backup
   is no problem: the store opens, and the next migration makes a new backup.
 - `drinkpulseApp.swift` builds a `ContainerLoader` whose open closure delegates to
-  `StoreBootstrap.makeContainer` (`@MainActor`); `loader.loadIfNeeded()` runs from a
+  `StoreOpenPipeline.production(...).open()`; `loader.loadIfNeeded()` runs from a
   `.task` after the first frame renders — not eagerly at `App.init` (STARTUP-02) — and
   `onChange(of: scenePhase)` forwards to `loader.scenePhaseDidChange`.
+
+### Store in the App Group
+
+The widget is a second process, so the store is in the App Group and the app moves it there by itself (plan 0059,
+[ADR-0025](decisions/0025-store-in-the-app-group.md)). `Domain/Persistence/Move/` is in the app only, `Shared/` in the app and the widget.
+
+| Place | Files |
+|---|---|
+| App Group | `Store/default.store` with `-wal` and `-shm`, the state file next to it, `store.lock`, `store-ready.json`; during a move `Store.incoming-<id>` |
+| Application Support of the app | `store-move.json` (the receipt), `PreMigrationBackups/`, `RecoveredStores/`, and the old `default.store` until it is removed |
+
+**One open** (`StoreOpenPipeline`): placement, lock, coordinator, marker, follow-up of the move, protection class, in this order. Every open runs in a background task that begins before the wait for the lock and ends after its release.
+
+**How a launch decides** (`StorePlacement`; the first row that fits). The rule behind it: never open an empty or an older store while another one may exist.
+
+| Found | What happens |
+|---|---|
+| Protected data is not available | locked screen; nothing is decided |
+| No App Group | the old store; blocking screen if a receipt or a state file without a store says that one existed |
+| `Store/` with its main file | this store; leftovers of an interrupted move are removed |
+| `Store/` without a main file, its state file has a journal | this place; the coordinator goes on with the rollback, or blocks |
+| `Store/` without a main file, with any other content or not readable | blocking screen |
+| No store in the group, but a receipt | blocking screen: the store was there and is lost |
+| The old place has a state file without a main file | a rollback goes on there; with a journal or a failure marker the coordinator blocks; otherwise blocking screen |
+| No store anywhere, but an incoming folder with a main file | blocking screen: it may be the last copy |
+| `Store/` is empty (a first launch was cut off) | removed under the lock, then decided again |
+| An old store with a journal, a failure marker or an unreadable state file | the old store for this launch; it moves at a later one |
+| A settled old store | the move |
+| Nothing | a new store in the group |
+
+If a container was already tried in this process, nothing is moved or removed: a failed container may still have the files open.
+
+**The move** (`StoreMover`) needs free space for 2 x the store size, at least 50 MB. It copies the main file, the `-wal` and the state file into `Store.incoming-<id>`, compares them byte by byte, sets the protection class, forces them to
+disk and renames the folder to `Store`. The rename is the only switch. The old store is only read. A move that cannot be done (no lock after 2 s, no space, a failed copy) never blocks: the app opens the old store and tries again in
+the next process.
+
+**The lock** (`StoreLock`, `flock` on `store.lock`): the app takes it exclusively (`ExclusiveStoreAccess`) for the move, the first store, and whenever `needsExclusiveAccess()` says that the open may change files: a journal, a failure
+marker, a pending migration or an unreadable state file. One hold covers the move and a migration after it. An ordinary launch takes none, and neither does a launch that stays at the old place, because no widget reads there. The coordinator and `StoreRollback` refuse a backup, a migration, a restore and a rollback
+without it. While the old store can be opened instead, the app waits 2 s for the lock; otherwise 5 s, and then it shows "Your history is in use" with Try Again. It also tries again when it returns to the foreground. The wait does not block the main thread. End a hold
+with `release()` in a `defer`, and never delete `store.lock`: two processes could then lock two different files.
+
+**The marker** (`StoreReadyMarker`) says "ready, schema N". The app removes it under the lock before it changes files, and writes it after a successful open if it does not already say the same. Without it Drinks by Day asks to open the app.
+
+**The receipt** (`StoreMoveReceipt`) says that the store is in the group, as `moved` or `created`, and what happened to the old one. It is written only after the store is safely on disk, because a receipt without a store blocks the app.
+An unreadable one counts as existing and is never replaced.
+
+**The end of the old store** (`StoreMoveFollowUp`, rule in `OldStoreRetention`):
+- Before the first open the old and the new files are compared byte by byte, and after it the numbers of drinks, templates and profiles. Equal numbers confirm the move.
+- The app removes the old store 3 days after the confirmation, once two later launches have opened the new store, if the old files did not change (`StoreFingerprint`: size and modification time).
+- A changed old store becomes a recovered copy. An older build can change it; restoring an iPhone backup can change the file times, which gives a copy without need. Without a confirmation the old store stays until Delete Data.
+- Each way first writes its intent to the receipt, so the next launch finishes what a kill cut off. Delete Data uses the same intent (`OldStoreRemoval`) and removes the old store also without a confirmation, but only when the open
+  store is the one in the group. A process that ends between the save of the delete and that first step leaves the old store without the intent (accepted).
+
+**Protection class:** every open in the group ends with `FileProtection.apply`: the store folder, all store files, the state file, the lock and the marker get `completeUntilFirstUserAuthentication`. It is the last step,
+because an atomic write makes a new file. The Simulator does not report classes, so only an iPhone can prove this.
+
+**Background tasks** (`BackgroundTaskProviding` in `Services/`): iOS ends a suspended app that holds a file lock in an App Group (`0xdead10cc`). Besides the open, a task covers the first work of the shell, and one the time from `.inactive` until
+2 s after the app is in the background (`SceneBackgroundTask`), for the automatic save of SwiftData and the refresh of the widgets.
+
+**UI tests:** `-dp_uitest_store_move <seed|keep|busy>` runs the real placement and pipeline over files in the temporary folder.
 
 ### Store-open safety net (Phase 14)
 
 Phase 14 replaced the automatic move-aside with a pipeline that diagnoses but never sets the
-store aside ([ADR-0017](decisions/0017-store-recovery-safety-net.md), REC-01 to REC-06, REC-11,
+store aside ([ADR-0017](decisions/0017-store-recovery-safety-net.md), decisions 1, 3 and 6 amended by ADR-0025; REC-01 to REC-06, REC-11,
 REC-15, REC-16). All types live in `Domain/Persistence/` unless noted.
 
 - **Pipeline** (`StoreOpenCoordinator`, every seam injected through `StoreOpenEnvironment`;
@@ -746,7 +835,8 @@ REC-15, REC-16). All types live in `Domain/Persistence/` unless noted.
      marker (`appSchema` from `MigrationPlan.schemas.last` plus the `Z_METADATA` digest),
      migration journal, failure marker. An unreadable state file with no live store, while a backup
      or recovery folder still holds files, stops here as `unknown`: the file may have named an
-     unfinished rollback, and an open would show an empty app. No file is touched.
+     unfinished rollback, and an open would show an empty app. No file is touched. A journal or a failure marker
+     without a live store, outside a rollback, stops as `unknown` too.
   3. A `rollingBack` journal left by an earlier process is finished first (restore, then report).
   4. Block checks: a `migrationFailed` marker blocks the same build without any file action; an
      `outOfSpace` marker allows one retry per build. Builds are told apart by `BuildIdentity`
@@ -796,6 +886,7 @@ REC-15, REC-16). All types live in `Domain/Persistence/` unless noted.
   |---|---|---|
   | Locked | when protected data becomes available | yes |
   | Low space | on return to the foreground | yes |
+  | Store in use (the lock is not free) | on return to the foreground | yes |
   | Failed migration | never in the same build; on the first launch of a new build | no |
   | Proven corrupt | no | yes |
   | Cannot open with this version | no | yes |
@@ -807,6 +898,8 @@ REC-15, REC-16). All types live in `Domain/Persistence/` unless noted.
   Corrupt stores offer Save a copy to Files (`StoreCopyExport`); every variant offers Email the
   developer and Share Diagnostic Details; Check for update appears once an App Store ID constant
   is set.
+- **Blocked before the open**: a launch that stops in the placement or at the lock shows the same screen as `unknown`, except for a lock in use and a locked iPhone, which have their own; only the line `blocked-step` of the diagnostics names the step
+  (`StartupDiagnostics.BlockedStep`).
 - **Services adapters** (protocol plus `@MainActor` type in `Services/`): `ProtectedDataService`
   (`UIApplication.isProtectedDataAvailable` and the protected-data-available message),
   `StorageCapacityService` (`volumeAvailableCapacityForImportantUsage`), `PasteboardService`
@@ -820,7 +913,8 @@ REC-15, REC-16). All types live in `Domain/Persistence/` unless noted.
 - **Disk bound (REC-16)**: `StoreDiskUsageTests` measures on real files that peak extra disk use
   during a migration and repeated new-build retries stays within 4.5 x the store size, and
   persistent extra use within 3 x (one backup plus one evidence folder, which holds the migrated
-  store with its `-wal`). The meter counts files under the store directory only, sampled every
+  store with its `-wal`). While the old store of the move still exists, the bounds are 5.5 x and 4 x (owner, 2027-01-01; measured 5.4 x and 3.6 x), so a change
+  that adds a copy has to measure again. The free-space check before a migration stays at 4.5 x, because it runs after the move. The meter counts files under the store directory only, sampled every
   2 ms and after every file operation; files written elsewhere (the container `tmp/`, SQLite temp
   files) and growth shorter than one sample are not counted. The bounds hold for a store that is
   closed when a launch starts and when its files move. SwiftData may close it a little later, so the
@@ -829,7 +923,7 @@ REC-15, REC-16). All types live in `Domain/Persistence/` unless noted.
 - **Late close during a rollback**: the app moves the files of a failed migration at once, also when
   SQLite still has them open. `StoreOpenDuringRollbackTests` holds the store open on purpose and checks
   that the evidence, the backup and the restored store keep every drink. This covers connections of the
-  app's own process only; a second process, such as a widget, would need a lock between processes.
+  app's own process only; `StoreLock` keeps the widget away from the files.
 
 ### Recovered data (Phase 15)
 
@@ -995,7 +1089,7 @@ test target; no production file changed in Phase 12.
 ## Sync
 
 CloudKit sync is planned and not enabled. The app has no iCloud/CloudKit
-entitlement (`drinkpulse.entitlements` carries only the HealthKit keys and the App Group of the widget) and no
+entitlement (`drinkpulse.entitlements` carries only the HealthKit keys and the App Group) and no
 provisioned container, so all data stays in the on-device SwiftData store.
 
 The schema and app-level identity are already CloudKit-ready (see "Record
@@ -1007,8 +1101,8 @@ approval. When enabled it will use SwiftData's built-in CloudKit integration
 only, with no custom sync code. Conflict resolution is planned to be left to
 SwiftData's default last-write-wins.
 
-`StoreBootstrap.productionConfiguration` leaves `cloudKitDatabase` at its
-default (`.automatic`), which per the SwiftData documentation
+`StoreBootstrap.productionConfiguration` sets `cloudKitDatabase: .automatic`, the
+default, which per the SwiftData documentation
 (`ModelConfiguration.CloudKitDatabase.automatic`) enables managed CloudKit sync
 using the primary container from the app's entitlements, so sync stays off only
 because the entitlements file has no CloudKit container.

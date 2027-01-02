@@ -4,46 +4,25 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 ---
 
-## Store in the App Group, free widgets and App Intents (2027-01-01)
+## Store in the App Group, widgets and App Intents (plan 0059, updated 2027-01-02)
 
-Order of work: `current-focus.md`. Nothing here is implemented. ADR 0025 (accepted) and plan 0059 settle the conditions below.
+The move and the first configurable widget are built (ADR 0025, `docs/architecture.md`). The questions about the lock, the marker and the end of the old store are settled there.
 
-**Decided by the owner (2027-01-01, after the trial):**
-- The store moves to the App Group. The simulator trial is not repeated.
-- The full history may be in the App Group for the app and its widget. The widget only reads, fetches only the fields it needs, logs no contents and shows none on a locked iPhone. The store stays in iPhone backups.
-- No separate test app on the iPhone: the points below are checked on the real app, with a new backup made right before the installation.
-- The move is automatic at the first launch after the update, without any step of the user, and as safe as if there were no backup.
-- The Today widget stays on the summary file for now. One simple configurable widget reads the store.
+**Only an iPhone can answer** (A and B: the checklist in `docs/plans/0059-store-in-app-group/plan.md`):
+1. Do all store files keep their protection class while the widget reads, and can the app read and save on a locked iPhone (A4, B3)? The Simulator reports no class.
+2. Does iOS end the app with `0xdead10cc` when it is suspended with the store open (A5)? Apple does not say whether an idle open WAL store counts as a lock.
+3. Is the store in the App Group part of an iPhone backup (A6)? Whether it comes back after a restore needs a second or an erased iPhone, before the App Store release.
+4. The real memory limit of a widget, and memory and time with a long history (B4). In the simulator the extension used 18 to 21 MB with few drinks; the limit of the check is 20 MB.
+5. The widget on a locked iPhone, in StandBy, after a restart and at a real midnight, and how VoiceOver reads it (B2, B5).
 
-**Answered by the trial on the simulator (2027-01-01, numbers in `docs/DEVLOG.md`):** the widget reads reliably while the app writes, needs little memory and time when it filters in the query and reads in
-batches, does not migrate with `allowsSave: false`, and the move keeps every drink also when it is interrupted. Backup, migration and restore need a lock between the processes.
-
-**Conditions for the move; settled in ADR 0025:**
-1. The widget opens the store with `allowsSave: false` and without a `MigrationPlan`. Never `true`: SwiftData then migrates the store by itself, without a plan and without the backup of the app.
-2. The app publishes a marker "ready, schema N"; without a match the widget does not open the store. Apple does not document that `allowsSave: false` prevents a migration, so the marker is the real guard.
-3. Move, migration, backup, restore and rollback take an exclusive lock between processes (`flock` worked), and the widget takes a shared one for each short read. To settle: what the app does when it does not get the
-   lock, for example because iOS suspended the widget while it held it.
-4. The move runs before any container opens: copy the main file and the `-wal` into a temporary folder, compare, then rename the folder once. The old store stays until the new one is confirmed. To settle: when
-   it is removed, and that an older build would open the old store.
-5. The widget reads `-wal` stores only. Without a `-wal` file a store cannot be opened with `allowsSave: false`. The widget then shows "open the app" and never 0.
-6. The widget filters in the predicate and reads in batches (500 at a time), because `propertiesToFetch` saved no memory. It finishes well below 30 s, when iOS ends it.
-7. The widget shares the models, not the recovery code: `SystemProtectedData` uses `UIApplication.shared`, which an extension cannot use.
-8. Drinks added from a widget are written by the process of the app: an intent with `allowedExecutionTargets` set to `.main`. Not tested with a button in a widget.
-
-**Only an iPhone can answer:**
-1. Locked iPhone: an App Intent with the app closed (`StoreOpenCoordinator` is expected to refuse) and with the app in the background; the widget.
-2. File protection. The simulator ignores the Data Protection entitlement of the widget. The widget does create a missing `-shm`. If that file gets `NSFileProtectionComplete`, the app could lose access to the store
-   in the background on a locked iPhone.
-3. Does iOS end the app for a "File Lock" (`0xdead10cc`) when it goes to the background with the store or the lock file in the App Group?
-4. The real memory limit of the widget and real times with 5000 and 20000 drinks.
-5. Is the store in the App Group part of an iPhone backup, and does it come back after a restore?
-6. App Intents with Background App Refresh off, in Low Power Mode, and after the app was swiped away in the app switcher. Apple does not document these cases.
-7. Real Siri, Apple Intelligence and Shortcuts; the cold start in a Release build; the widget after a drink was added while the app was closed.
+**If a widget or Siri should log drinks later:**
+1. The process of the app has to write: an intent with `allowedExecutionTargets` set to `.main`. Not tested with a button in a widget.
+2. App Intents on a locked iPhone, with the app closed (`StoreOpenCoordinator` is expected to refuse), with Background App Refresh off, in Low Power Mode, and after the app was swiped away. Apple does not document these cases.
+3. Real Siri, Apple Intelligence and Shortcuts, and the cold start in a Release build.
 
 **The owner decides:**
-1. ~~Move the store or not?~~ Decided on 2027-01-01, see above.
-2. ~~Which widget comes first?~~ "Drinks by Day", plan 0059. Which ones follow is open.
-3. Which drink data may Siri get, and must the iPhone be unlocked? Suggested: `requiresLocalDeviceAuthentication`. The system default allows an intent on a locked iPhone.
+1. Which widgets follow after Drinks by Day?
+2. Which drink data may Siri get, and must the iPhone be unlocked? Suggested: `requiresLocalDeviceAuthentication`. The system default allows an intent on a locked iPhone.
 
 ## Drink list and drink templates (plan 0057, 2026-12-31)
 
@@ -219,23 +198,18 @@ reverted by commit `420fc20`); round 21 audit policy accepted.
 row-build cost on iOS 27 on a device during step 5.
 
 
-## Production build date and privacy manifest
+## Production build date
 
-**Question**: Should production users see a build date in the Settings version footer, and does the
-app need a privacy manifest before App Store submission?
+**Question**: Should production users see a build date in the Settings version footer?
 
 **Current state**: Release builds show only "Version X (Y)". The Debug-only build time reads a file
-timestamp (a required-reason API) and is compiled out of Release. The privacy-manifest half is
-resolved (2026-12-05, audit M2): `drinkpulse/PrivacyInfo.xcprivacy` declares
-`NSPrivacyAccessedAPICategoryUserDefaults` (CA92.1) and `NSPrivacyAccessedAPICategoryFileTimestamp`
-(DDA9.1; the `RecoveredStores/` trim that read modification dates was removed in Phase 14, and
-`BuildIdentity` now reads the app executable's modification date — recheck the reason code before
-release), no tracking and no collected data types. Relevant to Phase 11 release verification.
+timestamp (a required-reason API) and is compiled out of Release. The privacy manifest was rechecked
+on 2027-01-02 against Apple's reason texts (`docs/DEVLOG.md`): user defaults CA92.1, file timestamps C617.1, disk space
+E174.1 and 7D9E.1.
 
 **To resolve**: Decide whether production users should see a build date. If yes, add a build-time
-source (script phase or Info.plist preprocessing, both edit `project.pbxproj`). A build date read
-from a file timestamp in Release is already covered by DDA9.1 only if the file is inside the app
-container; recheck the manifest if that source changes.
+source (script phase or Info.plist preprocessing, both edit `project.pbxproj`). A build date that
+Release reads from a file timestamp and shows needs the reason DDA9.1 (display to the person) in the manifest.
 
 Phase 11 (2026-11-16): Listed in the Phase 11 debt ledger as DL-M01; not resolved in Phase 11.
 
@@ -248,7 +222,7 @@ and the build blocked; recovery folders are never trimmed by count. Also resolve
 locked during the pre-migration backup copy is now reported as `locked`; a custom last migration
 stage's `didMigrate` runs after the metadata names the new schema (measured on iOS 27.2), so the
 completed-migration guard no longer applies to a custom last stage; REC-16 bounds amended by the
-owner to peak 4.5 x / persistent 3 x the store size, preflight 4.5 x.
+owner to peak 4.5 x / persistent 3 x the store size, preflight 4.5 x (5.5 x and 4 x while the old store of plan 0059 exists).
 
 **Still open:**
 - **Release blocker:** the real support address for "Email the developer" (14-03 placeholder).

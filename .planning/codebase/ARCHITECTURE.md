@@ -20,7 +20,7 @@ last_mapped_at: 2026-12-25
 ┌──────────────────────────────┐  ┌────────────────────────────────────────┐
 │ Store-open safety net        │  │ Shell `Features/Shell/`                │
 │ `Domain/Persistence/`        │  │ RootShellView, UIKitTabShell,          │
-│ StoreBootstrap →             │  │ ShellEnvironment                       │
+│ StoreOpenPipeline →          │  │ ShellEnvironment                       │
 │ StoreOpenCoordinator →       │  ├──────────┬─────────┬─────────┬─────────┤
 │ ModelContainer+MigrationPlan │  │Dashboard │Insights │History  │Settings │
 └──────────────┬───────────────┘  ├──────────┴─────────┴─────────┴─────────┤
@@ -37,7 +37,7 @@ last_mapped_at: 2026-12-25
 └──────────────┬───────────────────────────────┘  │ protected data, disk   │
                ▼                                  └───────────┬────────────┘
 ┌──────────────────────────────────────────────┐  ┌───────────▼────────────┐
-│ SwiftData store (SchemaV7), on device        │  │ HealthKit, UNUser-     │
+│ SwiftData store (SchemaV7), in the App Group │  │ HealthKit, UNUser-     │
 │ + state file, PreMigrationBackups/,          │  │ NotificationCenter,    │
 │   RecoveredStores/ (Application Support)     │  │ UIKit system APIs      │
 └──────────────────────────────────────────────┘  └────────────────────────┘
@@ -51,7 +51,8 @@ last_mapped_at: 2026-12-25
 |-----------|----------------|------|
 | `drinkpulseApp` | Entry point, notification delegate, load-state gate | `drinkpulse/drinkpulseApp.swift` |
 | `ContainerLoader` | One store open at a time, retry policy per error class | `drinkpulse/Features/Shell/ContainerLoader.swift` |
-| `StoreBootstrap` | Production configuration, `makeContainer`, folder cleanup | `drinkpulse/Domain/Persistence/StoreBootstrap.swift` |
+| `StoreOpenPipeline` | One open: place of the store, move, lock, coordinator, marker for the widget | `drinkpulse/Domain/Persistence/StoreOpenPipeline.swift` |
+| `StoreBootstrap` | Production configuration, plain open, folder cleanup | `drinkpulse/Domain/Persistence/StoreBootstrap.swift` |
 | `StoreOpenCoordinator` | Backup, journal, open, failure handling | `drinkpulse/Domain/Persistence/StoreOpenCoordinator.swift` |
 | `MigrationPlan` | `SchemaV1` to `SchemaV7` and the six stages | `drinkpulse/Domain/Persistence/MigrationPlan.swift` |
 | `RootShellView` | Tabs, Add Drink sheet, onboarding cover, pending notification actions, logging haptic | `drinkpulse/Features/Shell/RootShellView.swift` |
@@ -70,7 +71,7 @@ last_mapped_at: 2026-12-25
 
 ## Pattern Overview
 
-**Overall:** MVVM on SwiftUI and SwiftData, without a repository layer (ADR-0004), in one app target. A widget extension (`DrinkPulseWidgets/`) draws a summary file that the app writes (ADR-0024).
+**Overall:** MVVM on SwiftUI and SwiftData, without a repository layer (ADR-0004), in one app target. The widget extension (`DrinkPulseWidgets/`) has the Today widget, which draws a summary file that the app writes, and Drinks by Day, which counts in the store (ADR-0025).
 
 **Key Characteristics:**
 - Views read with `@Query` and mutate through `@Environment(\.modelContext)`.
@@ -122,7 +123,7 @@ last_mapped_at: 2026-12-25
 
 1. `drinkpulseApp.init()` assigns the notification delegate and builds the `ContainerLoader` (`drinkpulse/drinkpulseApp.swift:26`). No store is opened here.
 2. `.task` calls `loader.loadIfNeeded()` after the first frame (`drinkpulse/Features/Shell/ContainerLoader.swift:47`).
-3. `StoreBootstrap.makeContainer` builds a `StoreOpenEnvironment` and runs `StoreOpenCoordinator.open()` (`drinkpulse/Domain/Persistence/StoreBootstrap.swift:32`).
+3. `StoreOpenPipeline.open()` decides the place of the store, moves an old one into the App Group, takes the lock if files may change, and runs `StoreOpenCoordinator.open()` (`drinkpulse/Domain/Persistence/StoreOpenPipeline.swift`; table in `docs/architecture.md`, "Store in the App Group").
 4. The result sets `ContainerLoadState`: `.ready(container)` shows `RootShellView`; `.failed(StartupError)` shows `StartupErrorView`.
 5. `ShellStartup.run(context:)` removes duplicate records (`drinkpulse/Features/Shell/ShellStartup.swift`), and a `.task` starts `RecoveredDataModel`.
 

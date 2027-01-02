@@ -252,7 +252,7 @@ staged migration with an unknown model version" after an amended
 
 Not yet scoped: BAC estimate (gated on owner design approval), spending
 tracker, monthly trend charts, Watch
-companion, Lock Screen widgets (the Home Screen widget is done, plan 0058), AI natural-language entry, PDF export, iPad layout, SwiftData
+companion, Lock Screen widgets (Today and Drinks by Day on the Home Screen are built, plans 0058 and 0059), AI natural-language entry, PDF export, iPad layout, SwiftData
 performance work. Also outstanding from Cluster B triage but not in
 v1.3 scope: reserve vs-prev row height in Insights all-time hero card,
 suppress entrance animation on first render of progress indicators (see
@@ -380,6 +380,11 @@ Milestone v1.5 Reliability Hardening (scoped requirements in
 - [x] Drink list and drink templates (plan-0057, outside the milestone) — own
       drinks as templates; types, templates and Recent can be hidden in Add
       Drink (2026-12-31)
+- [x] Today widget on the Home Screen (plan-0058, outside the milestone;
+      2027-01-01)
+- [ ] The store in the App Group and the configurable widget Drinks by Day
+      (plan-0059, outside the milestone) — code complete on a local branch;
+      open: the owner's checks on the iPhone
 - [ ] A3-1 — `#Index` on `ConsumptionEvent.consumptionDate` as a new
       `SchemaV8` + `MigrationStage` (`SchemaV5` is already used by quick
       261127-l7y, `SchemaV6` by plan 0055, `SchemaV7` by plan 0057). Deferred out of Phase 07 by owner decision D-04.
@@ -461,7 +466,8 @@ Milestone v1.5 Reliability Hardening (scoped requirements in
   SwiftData's CloudKit sync (currently off); no analytics, crash
   reporters, or third-party SDKs; consumption events, notes, and body
   metrics are treated as health data — never logged, never leave the
-  device.
+  device. The store is in an App Group that only the app and its widgets
+  can read; the widgets never write to it (ADR-0025).
 - **Domain integrity**: grams of pure alcohol is the canonical unit;
   every other measure is derived and never stored as primary data;
   guideline limits stay in physical grams; BAC (when built) and calories
@@ -514,7 +520,8 @@ Milestone v1.5 Reliability Hardening (scoped requirements in
 | Quick 261129-0u3: UIKit tab bar with outline icons and a filled selected icon (exception to SwiftUI-only; HIG Tab bars deviation) | The stock bar fills every icon; the owner verified the flattened-bitmap mechanism on a device | ⚠️ Revisit — owner device check and AGENTS.md wording pending; ADR-0014 (branch `try/uikit-tab-lens`) |
 | Quick 261129-ggr: UIKit-owned History header (segmented control, native search with scope bar, push and pop) replaces the 350 ms segment-swap delay (exception to SwiftUI-only) | A SwiftUI toolbar control loses the thumb animation when the content swap changes the bar; the owner approved the UIKit prototype on a device | ⚠️ Revisit — owner device checks and AGENTS.md wording pending; ADR-0015 |
 | Plan 0055 (ADR-0022): a drink keeps the time zone it was logged in; `SchemaV6` | The day of a drink must not change when the owner travels; the day is derived from the stored zone | ✓ Built, on the owner's iPhone since 2026-12-25 (one-way); the Phase 17 index becomes `SchemaV8`, because plan 0057 took `SchemaV7` |
-| Plan 0057 (ADR-0023): drink list settings in the profile, templates under an existing type; `SchemaV7` | The settings belong to the backup and a later sync; own categories would change the statistics and give only a name and an icon | Built, not on the owner's iPhone yet (one-way; a backup export comes first) |
+| Plan 0057 (ADR-0023): drink list settings in the profile, templates under an existing type; `SchemaV7` | The settings belong to the backup and a later sync; own categories would change the statistics and give only a name and an icon | ✓ Built, on the owner's iPhone since 2026-12-31 (one-way) |
+| Plan 0059 (ADR-0025): the store moves to the App Group by itself, with a lock between the processes; the old store is kept for 3 days | Widgets that the user can configure have to query the history, and a widget cannot read the app container | Built, not on the owner's iPhone yet; protection classes, suspension and iPhone backups can only be checked there |
 
 ## Evolution
 
@@ -534,4 +541,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-31, plan 0057*
+*Last updated: 2027-01-02, plan 0059*

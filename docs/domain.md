@@ -618,6 +618,17 @@ tomorrow counts, a wrong date further ahead does not. Drinks without alcohol
 Source of the 3.8 MET: 2024 Adult Compendium of Physical Activities, code 17190. Example: 1289.6 kcal / 266 = 4.85 h,
 shown as "About 5 h". Worked examples for every figure are in the plan.
 
+## Drinks by Day widget (domain rule, plan 0059)
+
+The widget counts the logged drinks itself, by the rules of Your Drinks (`DrinksByDayTally`, `DrinksByDayChoice` in `Domain/Widget/`). Nothing is stored.
+
+- **Drinks** are portions (`countedQuantity`), not logs. A drink with 0 % or without a volume does not count.
+- **Days** are the days with at least one of these drinks. Each drink counts on its own day ("The day of a drink").
+- **Type:** Beer (with cider), Wine, Spirits or Mixed, as in By Type.
+- **Weekends** are Friday to Sunday, as in Weekend or Week; the other choice is Monday to Thursday.
+- **Period:** whole days in the calendar of the iPhone. Last 30 and Last 90 Days are today and the 29 or 89 days before it. This Month and This Year start on their first day.
+- **The end** is the last shown day: a drink dated tomorrow counts, a wrong date further ahead does not. It never lies after the month or the year. Last 30 and Last 90 Days keep their first day then.
+
 ## Backup / restore format
 
 The JSON backup is a versioned `ExportBundle`. The current version is **2**.

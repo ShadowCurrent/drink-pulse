@@ -16,9 +16,11 @@ drinkpulse/                          # repository root
 │   ├── Domain/                      # models, calculations, shared rules
 │   │   ├── DataTransfer/            # export, import, restore values and merge
 │   │   ├── DrinkStatistics/         # figures of the Your Drinks screen
-│   │   ├── Widget/                  # summary, its file, link (also in the widget target)
+│   │   ├── Widget/                  # summary of Today, reader and count of Drinks by Day, link (also in the widget target)
 │   │   └── Persistence/             # store open, backup, rollback, diagnosis
+│   │       ├── Move/                # move into the App Group, receipt, end of the old store
 │   │       ├── Recovery/            # listing and reading recovered copies
+│   │       ├── Shared/              # place, lock, marker, schema name (also in the widget target)
 │   │       └── Schemas/             # SchemaV1 to SchemaV7
 │   ├── Features/
 │   │   ├── Shell/                   # tabs, container loader, startup error screen
@@ -37,7 +39,7 @@ drinkpulse/                          # repository root
 │   ├── Assets.xcassets, AppIcon.icon
 │   ├── Localizable.xcstrings        # string catalog
 │   ├── Info.plist, PrivacyInfo.xcprivacy, drinkpulse.entitlements
-├── DrinkPulseWidgets/               # widget extension: provider, views, own entitlements
+├── DrinkPulseWidgets/               # widget extension: providers, intent, views, own entitlements
 ├── drinkpulseTests/                 # unit tests, mirror the app tree
 ├── drinkpulseUITests/               # UI tests by feature
 ├── drinkpulse.xcodeproj/            # one project, shared scheme `drinkpulse`
@@ -57,7 +59,7 @@ drinkpulse/                          # repository root
 
 **`drinkpulse/Domain/Persistence/`:**
 - Purpose: open the store safely and keep the data when that fails
-- Key files: `StoreBootstrap.swift`, `StoreOpenCoordinator.swift` with `+Preflight`, `+Failure` and `+Killed`, `StoreOpenEnvironment.swift`, `StoreState.swift`, `StoreStateFile.swift`, `MigrationPlan.swift`, `PreMigrationBackup.swift`, `StoreRollback.swift`, `StoreDiagnosis.swift`, `StartupError.swift`, `RecoveryRetention.swift`, `RecordDeduplicator.swift`
+- Key files: `StoreBootstrap.swift`, `StoreOpenPipeline.swift`, `StoreOpenCoordinator.swift` with `+Preflight`, `+Access`, `+Failure` and `+Killed`, `StoreOpenEnvironment.swift`, `StoreState.swift`, `StoreStateFile.swift`, `MigrationPlan.swift`, `PreMigrationBackup.swift`, `StoreRollback.swift`, `StoreDiagnosis.swift`, `StartupError.swift`, `RecoveryRetention.swift`, `RecordDeduplicator.swift`
 
 **`drinkpulse/Domain/Persistence/Recovery/`:**
 - Purpose: list and read recovered copies without touching the originals
@@ -228,6 +230,8 @@ All four targets are file-system-synchronized: a new file in the right folder ne
 **On the device, in Application Support (not in the repository):**
 - `RecoveredStores/`: recovered copies and evidence of failed migrations
 - `PreMigrationBackups/`: normally one verified backup from before a migration
+- `store-move.json`: the receipt of the move into the App Group; the old `default.store` until it is removed
+- The store itself is in the App Group (`INTEGRATIONS.md`, "App Group")
 
 ---
 
