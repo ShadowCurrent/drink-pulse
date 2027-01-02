@@ -51,6 +51,10 @@ recorded in `09-FLASH-DIAGNOSIS.md`; `/Users/fempter/Developer/drinkpulse-diag/w
 
 Status 2026-11-13 (plan 09-10): still pending. Phase 09 was closed with this todo as the D1 exception (MOD-02 complete with the exception recorded in `REQUIREMENTS.md`). The flicker is not fixed and not device-confirmed; the owner's reply to the plan 09-10 checkpoint was the deferral, recorded in `09-FLASH-DIAGNOSIS.md`, "Verification round 1". The todo was not moved to completed.
 
+Status 2027-01-02: no report since the native UI port, which deleted the glass cards. The owner had the `diag/09-*`
+branches and the `work` worktree deleted, so the resume recipe below works only with a new worktree. Whether this todo and
+Phase 18 can be closed is the owner's decision.
+
 ### Two symptoms, possibly distinct defects
 
 1. Device and simulator flicker. The whole screen blinks for about 1 second after Add

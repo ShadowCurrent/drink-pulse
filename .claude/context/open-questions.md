@@ -307,6 +307,11 @@ isolated runs by explicit id on the iPhone 18 Pro simulator (iOS 27.2) without t
 `DP_RUN_FLASH_HARNESS` guard was removed; they now run in the normal suite. The flicker itself is still not
 diagnosed, and the Phase 18 re-evaluation stays deferred.
 
+**Update 2027-01-02**: every report is from the UI before the native port. Its glass cards (`DPGlass`) were deleted on
+2026-11-26 (plan 0051), and no flicker is recorded since. The owner thinks the old glass was the cause; that was never measured. At the
+owner's request the `diag/09-*` branches and the `work` worktree named above were deleted; `minimal-repro` stays.
+Open: the owner decides whether Phase 18 (FLASH-01, FLASH-02) is still needed.
+
 ## Deferred Phase 09 code-review findings
 
 **Question**: Which of WR-01 to WR-04 and IN-01 to IN-04 (Phase 09 review) are worth fixing, and in which phase?
@@ -640,7 +645,7 @@ in Dark. The accent fix itself is a todo outside of Phase 15, so the owner has t
 (`.cancellationAction`, text or `Button(role: .cancel)`) loses the system Back button after a cancelled interactive pop
 (short edge swipe); the leading item slides into its place. Reproduced 3 of 3 on the iPhone 18 Pro simulator, iOS 27.2.
 The app no longer triggers it: step 2 shows Back and Save only (HIG Sheets, multi-step flow). Diagnostic variants A to F2
-are on `diag/backbtn-*` branches in the diag worktree. Hiding the system Back button with a custom one also avoids the bug,
+were on `diag/backbtn-*` branches, deleted on 2027-01-02; the DEVLOG entry of 2026-11-18 18:30 has the results. Hiding the system Back button with a custom one also avoids the bug,
 but disables swipe-back unless a UIKit delegate bridge is added (variant F2, rejected).
 
 **To resolve**: Owner files a Feedback Assistant report with a minimal repro, or decides not to.
