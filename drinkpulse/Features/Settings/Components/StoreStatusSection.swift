@@ -8,6 +8,7 @@ struct StoreStatusSection: View {
     @Environment(\.modelContext) private var modelContext
     @State private var status: StoreStatus?
     @State private var widgetCount = "not read"
+    @State private var counting: Task<Void, Never>?
     @State private var lockedCheck = "not run"
     @State private var isChecking = false
 
@@ -80,10 +81,12 @@ struct StoreStatusSection: View {
             liveStoreURL: modelContext.container.onlyStoreURL,
             lastLockWait: ExclusiveStoreAccess.lastWait
         )
-        Task {
-            widgetCount = StoreStatus.widgetCount(
-                await DrinksByDayLoader.load(.standard, from: location, now: .now, calendar: .current)
-            )
+        counting?.cancel()
+        counting = Task {
+            let outcome = await DrinksByDayLoader.load(.standard, from: location, now: .now, calendar: .current)
+            // A later refresh has begun, and its count is newer also when it ends first.
+            guard !Task.isCancelled else { return }
+            widgetCount = StoreStatus.widgetCount(outcome)
         }
     }
 }

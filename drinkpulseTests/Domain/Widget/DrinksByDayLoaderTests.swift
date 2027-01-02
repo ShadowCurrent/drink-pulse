@@ -156,6 +156,22 @@ struct DrinksByDayLoaderTests {
         #expect(record.reads == 1)
     }
 
+    /// The second read asks too whether the time is up.
+    @Test func expiredDuringTheSecondRead_cancelsIt() {
+        let record = Record()
+        let read = Self.expiringRead(record) { count, isCancelled in
+            guard count == 2 else { return .openApp(.storeChanged) }
+            return Self.wait(until: isCancelled) ? .openApp(.cancelled) : Self.number
+        }
+        let group = DispatchGroup()
+        DispatchQueue.global().async(group: group) { read.run(expired: false) }
+        #expect(Self.wait { record.reads == 2 && record.isReading })
+        read.run(expired: true)
+        #expect(!record.isReading)
+        #expect(group.wait(timeout: .now() + 10) == .success)
+        #expect(record.answers == [.openApp(.cancelled)])
+    }
+
     // MARK: - The real activity
 
     @Test func load_readsInTheActivityOfTheSystem_offTheMainThread() async {

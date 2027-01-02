@@ -19,6 +19,14 @@ extension DeleteAllDataUITests {
         XCTAssertFalse(app.buttons["profile.setUp"].exists, "Today still knows the profile")
     }
 
+    /// The alert that confirms the delete stays too, and its OK uncovers the app.
+    func test_drinksOnly_withTheLargestText_confirmsTheDelete() {
+        launch(extraArguments: ["-UIPreferredContentSizeCategoryName", AuditLaunch.ax5Category])
+        confirmDelete(scrollToDeleteAll(), .drinks)
+        acceptSuccess()
+        assertStaysInSettings()
+    }
+
     /// OK has to uncover the app, and the second run removes the rest.
     func test_drinksOnly_copiesFailure_saysWhatRemains_andASecondDeleteFinishes() {
         launch(failure: "copies")

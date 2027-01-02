@@ -24,8 +24,9 @@ nonisolated struct DrinksByDayEntryPlan: Equatable, Sendable {
 
     init(_ outcome: DrinksByDayReader.Outcome, now: Date, calendar: Calendar) {
         let retry = now + Self.retryInterval
-        // Not 24 hours: a day can have 23 or 25, and it can begin after 0:00.
-        let midnight = calendar.dateInterval(of: .day, for: now)?.end ?? retry
+        // Not 24 hours later: a day can have 23 or 25, and it can begin after 0:00. 36 hours after the start of a
+        // day is always in the next one.
+        let midnight = calendar.startOfDay(for: calendar.startOfDay(for: now) + 36 * 3600)
         switch outcome {
         case .result(let result):
             content = .result(result)
