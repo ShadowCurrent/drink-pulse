@@ -93,9 +93,9 @@ struct AppVersionInfo: Equatable, Sendable {
         #endif
     }
 
-    /// The only place a file timestamp is read. Debug-only: that API category is a
-    /// required-reason API (privacy manifest), and an executable's timestamp is not
-    /// guaranteed to be the build date for App Store installs.
+    /// The only place a file timestamp is read to show it. Debug-only: showing one needs its own reason
+    /// in the privacy manifest (`DDA9.1`), and an executable's timestamp is not guaranteed to be the
+    /// build date for App Store installs. `BuildIdentity` and `StoreFingerprint` only compare timestamps.
     private static func readExecutableDate() -> Date? {
         #if DEBUG
         guard let path = Bundle.main.executableURL?.path else { return nil }
