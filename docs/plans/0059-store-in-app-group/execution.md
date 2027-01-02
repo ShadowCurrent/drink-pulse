@@ -245,3 +245,13 @@ Xcode documentation, 2027-01-02: `beginBackgroundTask(withName:expirationHandler
 - No compiler warnings in Debug with the tests and in Release (CLI: Xcode MCP has no Release build). The Release binary contains no launch argument or drink name of the new test hook.
 
 **Full suite:** recommended, because shared persistence code changed. Waiting for the owner's choice.
+
+## 2027-01-02 — The owner's choice on the full suite, and the start of Stage B
+
+- **Full suite after Task 6: postponed by the owner to the end of the plan.** It is proposed again after Task 9.
+- Tasks 7 to 9 run in one session, in the same way as Tasks 1 to 4. The owner checks the numbers in the widget by hand at the end, with a short instruction. No push and no installation on the iPhone.
+
+### Rulings of the main session before Task 7
+1. **`DrinksByDayReader.read` stays synchronous, as in the plan,** because `performExpiringActivity` runs a synchronous block and ends when that block returns. `StoreLock` therefore needs a wait that does not suspend.
+2. **Periods are whole days in the calendar of the iPhone and end as in Your Drinks.** Last 30 Days is today and the 29 days before it; This Month and This Year start on their first day.
+3. **What counts as a drink, a type and a weekend comes from the existing types,** not from a second copy of the rules. The calculation module does not change.
