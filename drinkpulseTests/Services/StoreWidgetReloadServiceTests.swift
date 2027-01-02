@@ -33,16 +33,27 @@ struct StoreWidgetReloadServiceTests {
         #expect(reloader.reloads == 1, "the change is used up")
     }
 
+    /// As the automatic save, which comes after the scene has left the screen.
+    @Test func aSaveOnlyInTheBackground_reloadsOnce() async throws {
+        let service = makeService()
+        service.didEnterBackground()
+        service.storeDidSave(isInBackground: true)
+        #expect(reloader.reloads == 0)
+        try await settle()
+        #expect(reloader.reloads == 1)
+    }
+
     /// Outside the foreground WidgetKit counts reloads against the budget of the widget.
     @Test func savesCloseTogether_inTheBackground_reloadOnce_afterTheLast() async throws {
-        let service = makeService(delay: .milliseconds(200))
+        let service = makeService(delay: .seconds(1))
         service.storeDidSave(isInBackground: false)
         service.didEnterBackground()
-        for _ in 0..<3 {
+        for _ in 0..<4 {
+            try await Task.sleep(for: .milliseconds(300))
             service.storeDidSave(isInBackground: true)
-            #expect(reloader.reloads == 0)
         }
-        try await Task.sleep(for: .milliseconds(600))
+        #expect(reloader.reloads == 0, "the last save came after the first delay")
+        try await Task.sleep(for: .seconds(2))
         #expect(reloader.reloads == 1)
     }
 
