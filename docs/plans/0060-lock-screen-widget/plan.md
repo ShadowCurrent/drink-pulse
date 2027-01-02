@@ -1,6 +1,6 @@
 # 0060 — Lock Screen widget
 
-**Status**: in-progress  
+**Status**: completed  
 **Size**: small  
 **Created**: 2027-01-02  
 **Frozen**: 2027-01-02

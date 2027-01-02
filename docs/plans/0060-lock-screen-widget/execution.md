@@ -12,3 +12,7 @@
 2. Settings > Widgets > Show Amounts on Lock Screen: on. The amounts show, also on the locked iPhone.
 3. iPhone Settings > Face ID & Passcode, access of Lock Screen widgets off: locked the button, unlocked the amounts.
 4. Turn the setting of the app off again: no amounts, also unlocked.
+
+## 2027-01-02 17:38 — Accepted by the owner, plan completed
+
+Installed on the iPhone at 16:46 (`e386bfe4`). The owner: everything is fine, no more trial days. The checks were not reported one by one; see `retrospective.md`.

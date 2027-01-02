@@ -2,24 +2,12 @@
 
 _Update this file at the end of every session._
 
-## Plan 0059: code finished, waiting for the owner (2027-01-02)
+## Plans 0059 and 0060 completed: store in the App Group, and two more widgets (2027-01-02)
 
-The store moves into the App Group by itself, and the configurable widget Drinks by Day counts in it. Everything is in `gsd/v1.5-reliability-hardening`, pushed on 2027-01-02 before the checks on the iPhone are finished. Installed on the owner's iPhone on 2027-01-02, 14:31: moved, comparison `equal`, all drinks. The checks A1 to B5 are running.
-Structure in `docs/architecture.md` ("Store in the App Group", "Home Screen widgets"), decision in ADR 0025, log and known limits in `docs/plans/0059-store-in-app-group/execution.md`.
+The store is in the App Group, Drinks by Day counts in it, and Today also comes to the Lock Screen, with amounts only after the person allows them in Settings. Accepted by the owner on the iPhone. Structure in `docs/architecture.md`, decisions in ADR 0025 to 0027, logs and `retrospective.md` in the two plan folders.
 
-**Next, for the owner, in this order:**
-1. Decide about the full suite. The owner said "not for now" on 2027-01-02; it stays recommended, because shared persistence code changed.
-2. Check the numbers of the widget by hand. The rules are in `docs/domain.md` ("Drinks by Day widget").
-3. Go on with the checks on the iPhone, with the checklist in `plan.md` and its changes in `execution.md` ("Review of the whole branch"), which win. Start the app from the Home Screen, not from Xcode.  Add the new widget only after check A5. Never install an older build as a repair.
-   A4 and B3 also have to show "save ok, delete ok", because ADR 0025 requires saving on a locked iPhone; the frozen checklist names only the read (`open-questions.md`).
-
-4. Install the build with ADR 0026 (the widgets keep their content; before, they were empty for half a second after each return from the app), and look at the return and at Today View on the locked iPhone.
-
-After the checks: `retrospective.md`, and the plan becomes completed. If a check fails that cannot be fixed, the owner decides about the retreat in ADR 0025. Push and installation each need the owner's approval.
-
-## Plan 0060: Lock Screen widget, waiting for the iPhone (2027-01-02)
-
-Code finished on the same branch as plan 0059. Open: the checks on a locked iPhone in `docs/plans/0060-lock-screen-widget/execution.md`.
+- **Before the App Store release:** the text of the startup diagnostics before Share or Email (decided, not built), the full suite (recommended, not run), and the checks that were skipped (`open-questions.md`).
+- **Next:** close Phase 15 of v1.5, then 15.1, 16 and 17. Never install an older build on the iPhone as a repair.
 
 ## Plan 0058 completed: Home Screen widgets (2027-01-01)
 

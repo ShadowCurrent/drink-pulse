@@ -8514,3 +8514,7 @@ sent. The values from the free space are also more than the range: `free-space`,
 ## 2027-01-02 16:41 — The widget extension builds for the iPhone again
 
 **What and why:** The device build failed, because the provisioning profile kept the old Data Protection class. The entry is removed from the extension; the default of WidgetKit is the same class. Details in plan 0059, `execution.md`. Rejected: going back to `NSFileProtectionComplete`, which brings back the empty widget. `WidgetEntitlementsTests` and `WidgetEntryPlanTests` passed (26).
+
+## 2027-01-02 17:38 — Plans 0059 and 0060 completed
+
+**What and why:** The owner accepted the new build on the iPhone and ended the trial days of check A5. Both plans are completed. Skipped checks are in the retrospective of plan 0059 and in `open-questions.md`. Full suite: still recommended before the release, not run. Only documents changed.

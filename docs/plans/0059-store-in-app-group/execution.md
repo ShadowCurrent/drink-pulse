@@ -468,3 +468,7 @@ A crash report from about this minute does not count for A5.
 - The build for the iPhone failed: the profile of the extension has `NSFileProtectionComplete`, the entitlements file had `NSFileProtectionCompleteUntilFirstUserAuthentication`. Xcode fetched a new profile during the build, and it still had the old value.
 - **Change:** the entry is gone from `DrinkPulseWidgets.entitlements`. Decision 1 of ADR 0026 stays in effect: Apple describes this class as the default behaviour of WidgetKit ("Creating a widget extension", hide sensitive content). `WidgetEntitlementsTests` now checks that the entry is missing. The return to the Home Screen was not measured again without the entry; check it on the iPhone.
 - The simulator does not check profiles, so only a device build could show this.
+
+## 2027-01-02 17:38 — Accepted by the owner, plan completed
+
+Installed on the iPhone at 16:46 (`e386bfe4`). The owner: everything is fine, no more trial days. The checks were not reported one by one; see `retrospective.md`.
