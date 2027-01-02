@@ -158,13 +158,23 @@ struct DrinksByDayReaderRefusalTests {
         }
     }
 
+    /// The lock is held by then, and a store that is opened after the time of the widget ran out may keep it.
+    @Test func whenCancelled_afterTheLock_doesNotOpenTheStore() throws {
+        try Fixture.with(Self.drinks) { fixture in
+            var calls = 0
+            // Byte-identical, with the `-shm`, which changes with each open.
+            try expectRefusal(.cancelled, in: fixture, isCancelled: { calls += 1; return calls > 1 })
+            #expect(calls == 2)
+        }
+    }
+
     /// With the store open. The batches before it must not become a number, and the lock must be free again.
     @Test func whenCancelled_betweenTwoBatches() throws {
         try Fixture.with(Self.drinks) { fixture in
             let before = try fixture.snapshot()
             var calls = 0
             let outcome = fixture.read(using: Self.reader(fixture), isCancelled: { calls += 1; return calls > 3 })
-            #expect(calls == 4, "once for the lock and once for each batch")
+            #expect(calls == 4, "the lock, the start, and before each of two batches")
             #expect(outcome == .openApp(.cancelled))
             #expect(try fixture.changes(since: before, afterOpen: true) == [])
             try StoreLock.tryAcquire(.exclusive, at: fixture.location.lockURL, creating: false).release()
@@ -178,11 +188,29 @@ struct DrinksByDayReaderRefusalTests {
             var calls = 0
             let outcome = fixture.read(using: reader, isCancelled: {
                 calls += 1
-                if calls == 3 { Thread.sleep(forTimeInterval: 0.25) }
+                if calls == 4 { Thread.sleep(forTimeInterval: 0.25) }
                 return false
             })
-            #expect(calls == 3)
+            #expect(calls == 4)
             #expect(outcome == .openApp(.tooSlow))
+        }
+    }
+
+    /// The lock, the start, and four batches come before it.
+    @Test(arguments: [DrinksByDayReader.Reason.cancelled, .tooSlow])
+    func afterTheLastBatch(reason: DrinksByDayReader.Reason) throws {
+        try Fixture.with(Self.drinks) { fixture in
+            var reader = Self.reader(fixture)
+            if reason == .tooSlow { reader.timeLimit = .milliseconds(200) }
+            var calls = 0
+            let outcome = fixture.read(using: reader, isCancelled: {
+                calls += 1
+                guard calls == 7 else { return false }
+                if reason == .tooSlow { Thread.sleep(forTimeInterval: 0.25) }
+                return reason == .cancelled
+            })
+            #expect(calls == 7)
+            #expect(outcome == .openApp(reason))
         }
     }
 }

@@ -34,6 +34,7 @@ nonisolated struct DrinksByDayReader {
 
     /// Blocks its thread: never call it on the main thread. `isCancelled` is asked before each step and has to
     /// stay true once it is.
+    @available(*, noasync)
     func read(
         _ choice: DrinksByDayChoice, now: Date, calendar: Calendar, isCancelled: () -> Bool
     ) -> Outcome {
@@ -42,10 +43,9 @@ nonisolated struct DrinksByDayReader {
         let outcome: Outcome
         do throws(Reason) {
             outcome = .result(try readUnderLock { () throws(Reason) in
-                try count(choice, now: now, calendar: calendar) { () throws(Reason) in
+                try count(choice, now: now, calendar: calendar, batches: &batches) { () throws(Reason) in
                     guard !isCancelled() else { throw .cancelled }
                     guard ContinuousClock.now - start < timeLimit else { throw .tooSlow }
-                    batches += 1
                 }
             } isCancelled: { isCancelled() })
         } catch {
@@ -99,17 +99,23 @@ nonisolated struct DrinksByDayReader {
     /// Offsets are only right while nothing changes, so a count during which the app saved is thrown away. One
     /// more try, because a save is rare and short.
     private func count(
-        _ choice: DrinksByDayChoice, now: Date, calendar: Calendar, beforeBatch: () throws(Reason) -> Void
+        _ choice: DrinksByDayChoice, now: Date, calendar: Calendar, batches: inout Int,
+        checkStop: () throws(Reason) -> Void
     ) throws(Reason) -> DrinksByDayResult {
         for _ in 1...2 {
+            // Before any file of the store is open: without time left, the widget must not open it (decision 15).
+            try checkStop()
             do {
                 // The pool ends the container, and with it the access to the files, before the lock is released.
                 let result = try autoreleasepool {
                     try StoreChangeCheck.unchanged(storeURL: location.storeURL) {
-                        try countOnce(choice, now: now, calendar: calendar, beforeBatch: beforeBatch)
+                        try countOnce(choice, now: now, calendar: calendar, batches: &batches, checkStop: checkStop)
                     }
                 }
-                if let result { return result }
+                if let result {
+                    try checkStop()
+                    return result
+                }
             } catch let reason as Reason {
                 throw reason
             } catch {
@@ -122,7 +128,8 @@ nonisolated struct DrinksByDayReader {
 
     /// With a container of its own, because a container remembers rows, and a second try must not see old ones.
     private func countOnce(
-        _ choice: DrinksByDayChoice, now: Date, calendar: Calendar, beforeBatch: () throws(Reason) -> Void
+        _ choice: DrinksByDayChoice, now: Date, calendar: Calendar, batches: inout Int,
+        checkStop: () throws(Reason) -> Void
     ) throws -> DrinksByDayResult {
         guard let firstDay = choice.period.firstDay(now: now, calendar: calendar) else { throw Reason.readFailed }
         let schema = Schema([DrinkTemplate.self, ConsumptionEvent.self, UserProfile.self])
@@ -133,7 +140,8 @@ nonisolated struct DrinksByDayReader {
         var offset = 0
         var isLast = false
         while !isLast {
-            try beforeBatch()
+            try checkStop()
+            batches += 1
             // A context keeps every drink it fetched, so each batch has its own.
             try autoreleasepool {
                 let context = ModelContext(container)
