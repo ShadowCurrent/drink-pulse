@@ -172,7 +172,7 @@ Privacy is the product promise, and consumption, notes, body metrics and goals a
   them automatically.
 - Every on-disk `ModelConfiguration` gets an explicit URL; the production one gets its URL from
   `StorePlacement`. Why: SwiftData's default picks a place by entitlement and would open an empty store.
-- Code that moves, replaces or migrates store files holds the exclusive `StoreLock`.
+- Code that moves, replaces or migrates store files in the App Group holds the exclusive `StoreLock`.
   Only the app migrates; the extension opens with `allowsSave: false`, without a `MigrationPlan`, and only
   after the ready marker. Why: a restore while the widget read left no store at the live path.
 - Log with `os.Logger`, subsystem `com.drinkpulse.app`, one `category` per area; no `print` in

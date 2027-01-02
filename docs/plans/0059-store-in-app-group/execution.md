@@ -396,3 +396,10 @@ iPhone 18 Pro simulator: 24 unit classes, 667 runs, `StoreMoveUITests` 5 of 5, `
 sqlite.org, "How To Corrupt An SQLite Database File", 2.2; fcntl(2) and getattrlist(2); `sys/fcntl.h` of the iOS 27.3 SDK; swift-foundation (`FileManager+Utilities.swift`, `FileManager+Files.swift`); Xcode documentation: `ModelContext.rollback()`, "Encrypting Your App's Files".
 
 **Full suite:** recommended, because shared persistence code, the launch and the widget changed. The owner postponed it to the end of the plan; it waits for the choice now.
+
+## 2027-01-02 — Decisions of the owner after the final review
+
+1. **Full suite: not for now.** It stays recommended.
+2. **The installation on the iPhone comes next.** The owner has a current backup.
+3. **The app will show the text of the diagnostics before Share or Email,** before the App Store release. It is not part of the build for this installation, so that the reviewed code is what gets installed.
+4. The rule about the lock in `AGENTS.md` now says "in the App Group".

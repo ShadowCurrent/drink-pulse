@@ -24,7 +24,7 @@ The move and the first configurable widget are built (ADR 0025, `docs/architectu
 
 **The owner decides:**
 1. Which widgets follow after Drinks by Day?
-2. How does the app show the startup diagnostics before the user sends them? They hold values from the free space, and the reason `7D9E.1` asks for a prominent display. Before the App Store release; details in `.planning/codebase/CONCERNS.md` ("Release Blockers").
+2. Decided on 2027-01-02, not built yet: the app shows the full text of the startup diagnostics before Share or Email. They hold values from the free space, and the reason `7D9E.1` asks for a prominent display. Before the App Store release; details in `.planning/codebase/CONCERNS.md` ("Release Blockers").
 3. Which drink data may Siri get, and must the iPhone be unlocked? Suggested: `requiresLocalDeviceAuthentication`. The system default allows an intent on a locked iPhone.
 
 ## Drink list and drink templates (plan 0057, 2026-12-31)
