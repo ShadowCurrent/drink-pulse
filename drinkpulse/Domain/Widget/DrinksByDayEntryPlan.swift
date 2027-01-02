@@ -5,7 +5,8 @@ nonisolated enum DrinksByDayContent: Equatable, Sendable {
     /// Also a real 0. It comes only from a read that succeeded.
     case result(DrinksByDayResult)
     case openApp
-    /// Shape without any value. It also stands for the content on a locked iPhone.
+    /// Shape without any value. It also stands for content that the system hides, as after a restart
+    /// until the first unlock.
     case placeholder
 }
 

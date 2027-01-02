@@ -15,7 +15,7 @@ The move and the first configurable widget are built (ADR 0025, `docs/architectu
 2. Does iOS end the app with `0xdead10cc` when it is suspended with the store open (A5)? Apple does not say whether an idle open WAL store counts as a lock.
 3. Is the store in the App Group part of an iPhone backup (A6)? Whether it comes back after a restore needs a second or an erased iPhone, before the App Store release.
 4. The real memory limit of a widget, and memory and time with a long history (B4). In the simulator the extension used 18 to 21 MB with few drinks; the limit of the check is 20 MB.
-5. The widget on a locked iPhone, in StandBy, after a restart and at a real midnight, and how VoiceOver reads it (B2, B5).
+5. The widget on a locked iPhone in Today View and StandBy, which may show amounts since ADR 0026, and the widget after a restart and at a real midnight, and how VoiceOver reads it (B2, B5).
 
 **If a widget or Siri should log drinks later:**
 1. The process of the app has to write: an intent with `allowedExecutionTargets` set to `.main`. Not tested with a button in a widget.

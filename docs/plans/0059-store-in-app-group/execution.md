@@ -451,3 +451,14 @@ A crash report from about this minute does not count for A5.
 - **Not a fault in the data:** nothing is lost or wrong, it is only visible for a moment.
 - **No fix yet.** Only the third class removes it, and it would show the amounts on a locked iPhone after the first unlock. That is a privacy decision of the owner and would need a new ADR. The entitlement is unchanged.
 - Source: Apple, "Creating a widget extension", "Hide sensitive content".
+
+## 2027-01-02 — The widgets keep their content (ADR 0026)
+
+- **Owner's decision:** the default protection class of iOS for the widgets, without a setting. They first asked for a switch in Settings; the class is part of the signed build and cannot be switched while the app runs.
+  Their reason: amounts only show on a locked iPhone if somebody puts a widget there.
+- **Change:** one value in `DrinkPulseWidgets.entitlements`, now `NSFileProtectionCompleteUntilFirstUserAuthentication`. This replaces decision 14 of ADR 0025 and the sentence about the placeholder on a locked iPhone in `plan.md`.
+- **Test:** `WidgetEntitlementsTests` reads the class from the built extension. It failed with `NSFileProtectionComplete` before the change. It cannot see the flash itself.
+- **Measured with the final build** on the iPhone 18 Pro simulator, iOS 27.3: three returns to Drinks by Day and three to the large Today widget. WidgetKit dropped no content, and the recording shows no empty widget.
+- 85 tests of the widget area passed, no compiler warnings. Full suite not run.
+- **Open, only on an iPhone:** the return inside a stack, and what Today View and StandBy show while it is locked. B2 of the checklist expects a placeholder there; that no longer holds. Amounts are right now, and "Open DrinkPulse to update" can show if WidgetKit
+  asks for new content while the iPhone is locked, because `widget-summary.json` keeps complete protection. B3 matters more than before: it shows whether the store files keep their class.

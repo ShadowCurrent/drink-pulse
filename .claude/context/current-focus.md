@@ -13,6 +13,8 @@ Structure in `docs/architecture.md` ("Store in the App Group", "Home Screen widg
 3. Go on with the checks on the iPhone, with the checklist in `plan.md` and its changes in `execution.md` ("Review of the whole branch"), which win. Start the app from the Home Screen, not from Xcode.  Add the new widget only after check A5. Never install an older build as a repair.
    A4 and B3 also have to show "save ok, delete ok", because ADR 0025 requires saving on a locked iPhone; the frozen checklist names only the read (`open-questions.md`).
 
+4. Install the build with ADR 0026 (the widgets keep their content; before, they were empty for half a second after each return from the app), and look at the return and at Today View on the locked iPhone.
+
 After the checks: `retrospective.md`, the plan becomes completed, then the merge. If a check fails that cannot be fixed, the owner decides about the retreat in ADR 0025. Push and installation each need the owner's approval.
 
 ## Plan 0058 completed: Home Screen widgets (2027-01-01)

@@ -168,8 +168,8 @@ Privacy is the product promise, and consumption, notes, body metrics and goals a
   analytics, crash reporters or attribution SDKs.
 - Do not weaken file protection. App data stays in the app container and in the App Group, which only the
   app and its widget can read (ADR-0025). The widget only reads, fetches only the fields it needs, logs no
-  contents and shows none on a locked iPhone. Export files hold the full history: never upload or cache
-  them automatically.
+  contents. Where a person puts a widget decides whether a locked iPhone shows its amounts (ADR-0026).
+  Export files hold the full history: never upload or cache them automatically.
 - Every on-disk `ModelConfiguration` gets an explicit URL; the production one gets its URL from
   `StorePlacement`. Why: SwiftData's default picks a place by entitlement and would open an empty store.
 - Code that moves, replaces or migrates store files in the App Group holds the exclusive `StoreLock`.

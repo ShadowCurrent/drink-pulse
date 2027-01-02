@@ -8480,3 +8480,16 @@ sent. The values from the free space are also more than the range: `free-space`,
 - Full suite: still recommended, waiting for the owner's choice.
 
 **Apple sources:** Xcode documentation, 2027-01-02: `ModelContext.rollback()`, `hasChanges`, `save()`, `autosaveEnabled` (SwiftData, iOS 17); "Encrypting Your App's Files" (UIKit); `FileAttributeKey.protectionKey` (Foundation, iOS 4).
+
+## 2027-01-02 15:50 — Plan 0059: the widgets keep their content on a locked iPhone
+
+**What changed and why:** After every return from the app the widgets were empty for about half a second. WidgetKit drops content with the protection class `NSFileProtectionComplete` as soon as a widget leaves the screen. The extension now has
+`NSFileProtectionCompleteUntilFirstUserAuthentication`, the default of iOS. In the simulator the empty widget is gone in six of six returns.
+
+**Decisions:** The owner chose this without a setting (ADR 0026). Rejected: a switch in the app, because the class is fixed in the signed build; a switch that hides the amounts always; a second, private widget; `NSFileProtectionCompleteUnlessOpen`, which has the same fault.
+
+**Price:** A widget in Today View or StandBy can show amounts on a locked iPhone.
+
+**Open:** The stack, Today View and StandBy on the iPhone, with a new installation. Full suite: still recommended, the owner said not for now.
+
+**Apple source:** "Creating a widget extension", "Hide sensitive content" (WidgetKit, Xcode documentation). `com.apple.developer.default-data-protection`.

@@ -17,9 +17,8 @@ struct TodayWidgetView: View {
     @Environment(\.redactionReasons) private var redactionReasons
     let entry: TodayEntry
 
-    /// The Data Protection entitlement hides the content of a locked iPhone. If the system redacts an
-    /// entry in another way, show the same placeholder: redaction covers only texts, and the ring and
-    /// the bars would still show the level.
+    /// If the system redacts an entry, show the placeholder: redaction covers only texts, and the ring and
+    /// the bars would still show the level. A locked iPhone alone is no reason to redact (ADR 0026).
     private var shownContent: WidgetContent {
         redactionReasons.isDisjoint(with: [.privacy, .placeholder]) ? entry.content : .placeholder
     }

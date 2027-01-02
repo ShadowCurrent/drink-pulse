@@ -81,7 +81,8 @@ nonisolated enum WidgetContent: Equatable, Sendable {
     case day(WidgetSummary.Day)
     /// There is no day to show: the user has to open the app.
     case outdated
-    /// Shape without any value. It also stands for the content on a locked iPhone.
+    /// Shape without any value. It also stands for content that the system hides, as after a restart
+    /// until the first unlock.
     case placeholder
 }
 
