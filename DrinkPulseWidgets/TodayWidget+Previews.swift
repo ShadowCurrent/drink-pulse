@@ -32,3 +32,13 @@ private extension TodayEntry {
 #Preview("Large", as: .systemLarge) { TodayWidget() } timeline: {
     for entry in TodayEntry.states { entry }
 }
+
+#Preview("Lock Screen, circular", as: .accessoryCircular) { TodayWidget() } timeline: {
+    for entry in TodayEntry.states { entry }
+    TodayEntry(date: .now, content: .addDrink)
+}
+
+#Preview("Lock Screen, rectangular", as: .accessoryRectangular) { TodayWidget() } timeline: {
+    for entry in TodayEntry.states { entry }
+    TodayEntry(date: .now, content: .addDrink)
+}

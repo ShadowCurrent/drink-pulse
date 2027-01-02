@@ -8,7 +8,7 @@ struct TodayWidget: Widget {
         }
         .configurationDisplayName(String(localized: "dashboard.section.today"))
         .description(String(localized: "widget.today.description"))
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular])
     }
 }
 
@@ -24,7 +24,11 @@ struct TodayWidgetView: View {
     }
 
     var body: some View {
-        content.widgetBackground()
+        if family.isOnLockScreen {
+            LockScreenView(content: entry.content)
+        } else {
+            content.widgetBackground()
+        }
     }
 
     @ViewBuilder
@@ -32,7 +36,8 @@ struct TodayWidgetView: View {
         switch shownContent {
         case .day(let day): sized(day)
         case .placeholder: sized(nil)
-        case .outdated: OutdatedView()
+        // `.addDrink` is only for the Lock Screen.
+        case .outdated, .addDrink: OutdatedView()
         }
     }
 

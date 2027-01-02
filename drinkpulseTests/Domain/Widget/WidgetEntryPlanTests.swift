@@ -52,6 +52,44 @@ struct WidgetEntryPlanTests {
         #expect(plan.retryAfter == now.addingTimeInterval(15 * 60))
     }
 
+    // MARK: - Lock Screen
+
+    private func lockScreenPlan(_ result: WidgetSummaryFile.ReadResult) -> WidgetEntryPlan {
+        WidgetEntryPlan(result, now: now, isOnLockScreen: true)
+    }
+
+    private func summary(showsLockScreenAmounts: Bool?) -> WidgetSummary {
+        var summary = summary
+        summary.showsLockScreenAmounts = showsLockScreenAmounts
+        return summary
+    }
+
+    @Test(arguments: [false, nil]) func lockScreen_withoutTheSetting_hasNoAmounts(setting: Bool?) {
+        let plan = lockScreenPlan(.summary(summary(showsLockScreenAmounts: setting)))
+        #expect(plan.entries == [.init(date: now, content: .addDrink)])
+        #expect(plan.retryAfter == nil)
+    }
+
+    @Test func lockScreen_withTheSetting_isLikeTheHomeScreen() {
+        let result = WidgetSummaryFile.ReadResult.summary(summary(showsLockScreenAmounts: true))
+        #expect(lockScreenPlan(result) == plan(result))
+    }
+
+    @Test func homeScreen_withoutTheSetting_keepsItsAmounts() {
+        let plan = plan(.summary(summary(showsLockScreenAmounts: false)))
+        #expect(plan.entries.first?.content == summary.days.first.map(WidgetContent.day))
+    }
+
+    @Test func lockScreen_unreadable_hasNoAmounts_andRetries() {
+        let plan = lockScreenPlan(.unreadable)
+        #expect(plan.entries == [.init(date: now, content: .addDrink)])
+        #expect(plan.retryAfter == now.addingTimeInterval(15 * 60))
+    }
+
+    @Test func lockScreen_missing_asksToOpenTheApp() {
+        #expect(lockScreenPlan(.missing).entries == [.init(date: now, content: .outdated)])
+    }
+
     @Test func sample_hasThirtyDays_andLimits() {
         #expect(summary.version == WidgetSummary.currentVersion)
         #expect(summary.days.count == WidgetSummary.dayCount)

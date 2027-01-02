@@ -17,19 +17,26 @@ struct TodayProvider: TimelineProvider {
 
     func getSnapshot(in context: Context, completion: @escaping (TodayEntry) -> Void) {
         let now = Date.now
-        // The gallery shows made-up numbers, also when there is a summary.
-        let plan = context.isPreview ? WidgetEntryPlan(.summary(.sample(now: now)), now: now) : plan(at: now)
+        let plan = plan(at: now, in: context)
         completion(plan.entries.first.map(TodayEntry.planned) ?? placeholder(in: context))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<TodayEntry>) -> Void) {
-        let plan = plan(at: .now)
+        let plan = plan(at: .now, in: context)
         // Without a retry `.never`: the app reloads the widget when the summary changes.
         completion(Timeline(entries: plan.entries.map(TodayEntry.planned),
                             policy: plan.retryAfter.map { .after($0) } ?? .never))
     }
 
-    private func plan(at now: Date) -> WidgetEntryPlan {
-        WidgetEntryPlan(WidgetSummaryFile.shared()?.read() ?? .missing, now: now)
+    private func plan(at now: Date, in context: Context) -> WidgetEntryPlan {
+        var result = WidgetSummaryFile.shared()?.read() ?? .missing
+        if context.isPreview {
+            // The gallery shows made-up numbers, also when there is a summary. On the Lock Screen only if the
+            // widget will show numbers there, too.
+            var sample = WidgetSummary.sample(now: now)
+            if case .summary(let summary) = result { sample.showsLockScreenAmounts = summary.showsLockScreenAmounts }
+            result = .summary(sample)
+        }
+        return WidgetEntryPlan(result, now: now, isOnLockScreen: context.family.isOnLockScreen)
     }
 }

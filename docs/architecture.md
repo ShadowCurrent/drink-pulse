@@ -288,7 +288,7 @@ The extension `DrinkPulseWidgets/` has two widgets. **Today** draws a file that 
 
 ### Today
 
-The Today widget (three sizes) shows the numbers of the Today screen and never calculates them (plan 0058; rules of
+The Today widget (three sizes on the Home Screen, two on the Lock Screen) shows the numbers of the Today screen and never calculates them (plan 0058; rules of
 [ADR-0024](decisions/0024-widget-summary-file-in-an-app-group.md), kept by [ADR-0025](decisions/0025-store-in-the-app-group.md)).
 
 - **Flow:** `WidgetSummaryBuilder` (`Features/Dashboard/`) asks `DashboardViewModel` for today and the next 29 days. `WidgetSummaryService` writes the result as
@@ -303,6 +303,9 @@ The Today widget (three sizes) shows the numbers of the Today screen and never c
 - **Add Drink link:** `WidgetLink`, handled by `RootShellView.openLink`. The scheme is not registered. The link and a tap on the reminder follow one rule, `AddDrinkRequest`: under a cover
   the request waits; while a form is open in a sheet it is ignored and nothing opens later (owner, 2027-01-01). A new form in a sheet of a screen needs `.countsAsOpenForm()`
   (`OpenForms`), otherwise the shell's Add Drink sheet replaces it and its input is lost.
+
+- **Lock Screen:** the same widget in two more sizes, circular and rectangular (`LockScreenView`, [ADR-0027](decisions/0027-lock-screen-widgets-hide-amounts-until-allowed.md)). "Show Amounts on Lock Screen" in Settings is off at first. The app writes the
+  choice into the summary file; when it is off, `WidgetEntryPlan` gives WidgetKit one entry with an Add Drink button and no amount. When it is on, the amounts are `privacySensitive`, so iOS can hide them on a locked iPhone.
 
 ### Drinks by Day
 

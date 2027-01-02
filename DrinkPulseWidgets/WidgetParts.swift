@@ -32,14 +32,14 @@ struct AmountText: View {
     /// Nil in the placeholder.
     let amount: WidgetSummary.Amount?
 
-    private var detail: String {
+    static func detail(_ amount: WidgetSummary.Amount?) -> String {
         guard let limit = amount?.limitText else { return String(localized: "widget.pureAlcohol") }
         return String(format: String(localized: "widget.limit"), limit)
     }
 
-    private var spokenText: String {
+    static func spoken(_ title: String, _ amount: WidgetSummary.Amount?) -> String {
         guard let amount else { return title }
-        return [title, amount.text, detail, amount.fraction.map(DPPercent.limitText)]
+        return [title, amount.text, detail(amount), amount.fraction.map(DPPercent.limitText)]
             .compactMap(\.self).joined(separator: ", ")
     }
 
@@ -58,14 +58,14 @@ struct AmountText: View {
                 // largest text when the height is short, too.
                 .minimumScaleFactor(0.4)
                 .layoutPriority(1)
-                Text(verbatim: detail).font(.caption)
+                Text(verbatim: Self.detail(amount)).font(.caption)
             }
             .redacted(reason: amount == nil ? .placeholder : [])
         }
         .lineLimit(1)
         .minimumScaleFactor(0.5)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: spokenText))
+        .accessibilityLabel(Text(verbatim: Self.spoken(title, amount)))
     }
 }
 

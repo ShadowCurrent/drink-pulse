@@ -29,6 +29,8 @@ struct SettingsView: View {
 
                 HealthSection()
 
+                WidgetsSection()
+
                 PrivacySection()
 
                 DataSection()

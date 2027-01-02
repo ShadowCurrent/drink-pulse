@@ -4861,6 +4861,39 @@
         }
       }
     },
+    "settings.lockScreenAmounts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Amounts on Lock Screen"
+          }
+        }
+      }
+    },
+    "settings.lockScreenAmounts.footer.off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets on the Lock Screen show a button to add a drink, and no amounts."
+          }
+        }
+      }
+    },
+    "settings.lockScreenAmounts.footer.on" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anyone who sees your Lock Screen can read the amounts. To hide them only while iPhone is locked, turn off Lock Screen Widgets in iPhone Settings > Face ID & Passcode."
+          }
+        }
+      }
+    },
     "settings.reminder.days" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5011,6 +5044,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Profile"
+          }
+        }
+      }
+    },
+    "settings.section.widgets" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets"
           }
         }
       }

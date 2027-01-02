@@ -63,3 +63,4 @@ Next number: **0060**
 | [0057](0057-drink-templates/) | Drink List and drink templates: hide types on Add Drink, own templates in two layouts, created from Settings, History, Edit Drink and Add Drink (`SchemaV7`) | completed | large | 2026-12-30 |
 | [0058](0058-home-screen-widgets/) | Home Screen widgets: Today in three sizes, drawn from a summary file that the app writes to an App Group; Add Drink link | completed | medium | 2027-01-01 |
 | [0059](0059-store-in-app-group/) | The store moves to the App Group by itself (lock between processes, ready marker, old store kept), and the first configurable widget, "Drinks by Day"; code complete, waiting for the owner's checks | in-progress | large | 2027-01-01 |
+| [0060](0060-lock-screen-widget/) | Today widget on the Lock Screen in two sizes; amounts only after the person allows them in Settings, and `privacySensitive` | in-progress | small | 2027-01-02 |

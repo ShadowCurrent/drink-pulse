@@ -71,6 +71,11 @@ final class WidgetSummaryRefreshTests {
 
     // MARK: - Helpers
 
+    private var showsLockScreenAmounts: Bool {
+        guard case .summary(let summary) = file.read() else { return false }
+        return summary.showsLockScreenAmounts == true
+    }
+
     func makeService(delay: Duration = .milliseconds(50), file: WidgetSummaryFile?) -> WidgetSummaryService {
         WidgetSummaryService(file: file, reloader: reloader, delay: delay)
     }
@@ -176,6 +181,18 @@ final class WidgetSummaryRefreshTests {
         defaults.set(false, forKey: AppStorageKeys.onboardingDone)
         try await settle()
         #expect(!hasFile)
+        #expect(reloader.reloads == 2)
+    }
+
+    @Test func lockScreenSetting_updatesTheFile() async throws {
+        defer { closeWindows() }
+        let key = AppStorageKeys.lockScreenAmounts
+        try await showWindow(.active, WidgetSummaryService(file: file, reloader: reloader, delay: .milliseconds(50),
+                                                           showsLockScreenAmounts: { [defaults] in defaults.bool(forKey: key) }))
+        #expect(!showsLockScreenAmounts)
+        defaults.set(true, forKey: key)
+        try await settle()
+        #expect(showsLockScreenAmounts)
         #expect(reloader.reloads == 2)
     }
 

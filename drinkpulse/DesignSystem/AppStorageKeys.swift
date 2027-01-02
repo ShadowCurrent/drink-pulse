@@ -12,6 +12,8 @@ nonisolated enum AppStorageKeys {
 
     static let healthWriteEnabled = "dp_health_write_enabled"
 
+    static let lockScreenAmounts = "dp_lock_screen_amounts"
+
     static let weeklySummaryEnabled = "dp_weekly_summary_enabled"
     static let pendingOpenInsights = "dp_pending_open_insights"
 }

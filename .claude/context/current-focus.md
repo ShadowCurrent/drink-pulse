@@ -17,6 +17,10 @@ Structure in `docs/architecture.md` ("Store in the App Group", "Home Screen widg
 
 After the checks: `retrospective.md`, the plan becomes completed, then the merge. If a check fails that cannot be fixed, the owner decides about the retreat in ADR 0025. Push and installation each need the owner's approval.
 
+## Plan 0060: Lock Screen widget, waiting for the iPhone (2027-01-02)
+
+Code finished on the same branch as plan 0059. Open: the checks on a locked iPhone in `docs/plans/0060-lock-screen-widget/execution.md`.
+
 ## Plan 0058 completed: Home Screen widgets (2027-01-01)
 
 The Today widget in three sizes reads a summary file that the app writes to an App Group. Structure in `docs/architecture.md`, decision in ADR 0024, log and

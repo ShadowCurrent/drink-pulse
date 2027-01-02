@@ -32,6 +32,7 @@ final class WidgetSummaryService {
     private let file: WidgetSummaryFile?
     private let reloader: any WidgetReloading
     private let delay: Duration
+    private let showsLockScreenAmounts: () -> Bool
     private var scheduled: Task<Void, Never>?
     /// The content of the file, as far as this service knows it.
     private var current = Current.unknown
@@ -46,10 +47,15 @@ final class WidgetSummaryService {
         case summary(WidgetSummary)
     }
 
-    init(file: WidgetSummaryFile?, reloader: any WidgetReloading, delay: Duration = .milliseconds(300)) {
+    /// `showsLockScreenAmounts` is read at each refresh.
+    init(file: WidgetSummaryFile?, reloader: any WidgetReloading, delay: Duration = .milliseconds(300),
+         showsLockScreenAmounts: @escaping () -> Bool = {
+             UserDefaults.standard.bool(forKey: AppStorageKeys.lockScreenAmounts)
+         }) {
         self.file = file
         self.reloader = reloader
         self.delay = delay
+        self.showsLockScreenAmounts = showsLockScreenAmounts
     }
 
     /// Call it when the app becomes active, before the refresh. If WidgetKit found the file locked, the widget
@@ -102,8 +108,10 @@ final class WidgetSummaryService {
             sortBy: [SortDescriptor(\.consumptionDate, order: .reverse)]
         ))
         let profile = try context.fetch(FetchDescriptor<UserProfile>()).first
-        return WidgetSummaryBuilder.summary(events: events, profile: profile,
-                                            now: dates.now(), calendar: dates.calendar())
+        var summary = WidgetSummaryBuilder.summary(events: events, profile: profile,
+                                                   now: dates.now(), calendar: dates.calendar())
+        summary.showsLockScreenAmounts = showsLockScreenAmounts()
+        return summary
     }
 
     private func isCurrent(_ summary: WidgetSummary, in file: WidgetSummaryFile) -> Bool {

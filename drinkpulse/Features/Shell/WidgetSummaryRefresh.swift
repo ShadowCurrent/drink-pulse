@@ -19,6 +19,8 @@ struct WidgetSummaryRefresh: ViewModifier {
     @Environment(\.dateSource) private var dateSource
     /// Only tells that the flag changed; the refresh reads it itself.
     @AppStorage private var onboardingDone: Bool
+    /// The same: the service reads the setting itself.
+    @AppStorage private var lockScreenAmounts: Bool
     let service: WidgetSummaryService
     let storeWidgets: StoreWidgetReloadService
     private let defaults: UserDefaults
@@ -34,6 +36,7 @@ struct WidgetSummaryRefresh: ViewModifier {
         self.defaults = defaults
         _backgroundTask = State(initialValue: SceneBackgroundTask(provider: backgroundTasks))
         _onboardingDone = AppStorage(wrappedValue: false, AppStorageKeys.onboardingDone, store: defaults)
+        _lockScreenAmounts = AppStorage(wrappedValue: false, AppStorageKeys.lockScreenAmounts, store: defaults)
     }
 
     func body(content: Content) -> some View {
@@ -46,6 +49,7 @@ struct WidgetSummaryRefresh: ViewModifier {
             // the next activation refreshes and reloads anyway.
             .onCurrentDateChange { _, _ in schedule() }
             .onChange(of: onboardingDone) { schedule(isInBackground: scenePhase == .background) }
+            .onChange(of: lockScreenAmounts) { schedule(isInBackground: scenePhase == .background) }
             .onChange(of: scenePhase) {
                 switch scenePhase {
                 case .active:

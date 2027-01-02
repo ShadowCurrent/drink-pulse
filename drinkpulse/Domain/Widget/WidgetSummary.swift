@@ -11,6 +11,8 @@ nonisolated struct WidgetSummary: Codable, Equatable, Sendable {
     var version: Int
     /// Ascending, one per calendar day, without gaps.
     var days: [Day]
+    /// The choice of the user in Settings. Nil, as in a file from before the setting, hides the amounts.
+    var showsLockScreenAmounts: Bool?
 
     nonisolated struct Amount: Codable, Equatable, Sendable {
         var text: String
@@ -81,6 +83,8 @@ nonisolated enum WidgetContent: Equatable, Sendable {
     case day(WidgetSummary.Day)
     /// There is no day to show: the user has to open the app.
     case outdated
+    /// Only on the Lock Screen: a button without any amount.
+    case addDrink
     /// Shape without any value. It also stands for content that the system hides, as after a restart
     /// until the first unlock.
     case placeholder
@@ -100,8 +104,11 @@ nonisolated struct WidgetEntryPlan: Equatable, Sendable {
     /// Nil: wait for the app, which reloads the widget after every change.
     var retryAfter: Date?
 
-    init(_ result: WidgetSummaryFile.ReadResult, now: Date) {
+    /// Hidden amounts are not in the entries at all, so that nothing else has to hide them.
+    init(_ result: WidgetSummaryFile.ReadResult, now: Date, isOnLockScreen: Bool = false) {
         switch result {
+        case .summary(let summary) where isOnLockScreen && summary.showsLockScreenAmounts != true:
+            entries = [Entry(date: now, content: .addDrink)]
         case .summary(let summary):
             let days = summary.days(from: now)
             entries = days.map { Entry(date: max($0.start, now), content: .day($0)) }
@@ -109,7 +116,8 @@ nonisolated struct WidgetEntryPlan: Equatable, Sendable {
         case .missing:
             entries = [Entry(date: now, content: .outdated)]
         case .unreadable:
-            entries = [Entry(date: now, content: .outdated)]
+            // Often a locked iPhone. The Lock Screen then does not ask to open the app; the choice is unknown.
+            entries = [Entry(date: now, content: isOnLockScreen ? .addDrink : .outdated)]
             retryAfter = now + Self.retryInterval
         }
     }

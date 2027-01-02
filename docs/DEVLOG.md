@@ -8493,3 +8493,14 @@ sent. The values from the free space are also more than the range: `free-space`,
 **Open:** The stack, Today View and StandBy on the iPhone, with a new installation. Full suite: still recommended, the owner said not for now.
 
 **Apple source:** "Creating a widget extension", "Hide sensitive content" (WidgetKit, Xcode documentation). `com.apple.developer.default-data-protection`.
+
+## 2027-01-02 16:10 — Plan 0060: the Today widget on the Lock Screen
+
+**What changed and why:** The owner wanted a Lock Screen widget with a choice whether it shows amounts. Today has two more sizes, circular and rectangular, and Settings has "Show Amounts on Lock Screen", off at first. Off, the widget is an Add Drink button and its timeline holds no amount. On, the amounts are
+`privacySensitive`, so iOS can hide them on a locked iPhone.
+
+**Decisions:** ADR 0027. The choice travels in `widget-summary.json` as an optional value, so a file of an earlier version stays readable and hides the amounts. Rejected: a second extension with complete protection, and `privacySensitive` alone.
+
+**Open:** The four checks on the iPhone in `execution.md`. Full suite: recommended before the release.
+
+**Apple sources:** Xcode documentation: "Creating a widget extension" (hide sensitive content), "Creating accessory widgets and watch complications"; `privacySensitive(_:)` (iOS 15), `accessoryCircular`, `accessoryRectangular`, `AccessoryWidgetBackground` (iOS 16).
