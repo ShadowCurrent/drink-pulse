@@ -33,6 +33,11 @@ nonisolated struct DrinksByDayText: Equatable, Sendable {
     /// The number as it is written in `drinks(_:)`.
     static func number(_ result: DrinksByDayResult) -> String { result.drinks.formatted() }
 
+    /// The text of `drinks(_:)` without the number.
+    static func word(_ result: DrinksByDayResult) -> String {
+        drinks(result).replacing(number(result), with: "").trimmingCharacters(in: .whitespaces)
+    }
+
     /// "on 12 days", nil without a drink.
     static func days(_ result: DrinksByDayResult) -> String? {
         result.days > 0 ? String(localized: "widget.drinksByDay.onDays \(result.days)") : nil

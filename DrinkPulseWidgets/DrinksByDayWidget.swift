@@ -41,9 +41,19 @@ struct DrinksByDayView: View {
 }
 
 /// No text is smaller than 11 points at the default size. `DrinksByDayView` reads all texts.
+///
+/// There is no room for five lines of large text, so the texts around the number stop growing at `largestText`.
+/// At the accessibility sizes the line with the days goes, and the number takes its room.
 private struct CountView: View {
+    private static let largestText = DynamicTypeSize.xxLarge
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Large Title. In a widget the text style itself stops growing at the first accessibility size (iOS 27.3).
+    @ScaledMetric(relativeTo: .largeTitle) private var numberSize = 34.0
     let text: DrinksByDayText
     let result: DrinksByDayResult
+
+    private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -54,24 +64,28 @@ private struct CountView: View {
                 Text(verbatim: "\(text.type)\n\(text.days)").lineLimit(2)
             }
             .font(.subheadline.weight(.semibold))
+            .dynamicTypeSize(...Self.largestText)
             .layoutPriority(1)
-            Spacer(minLength: 4)
-            Text(drinks)
-                .fontDesign(.rounded)
-                .monospacedDigit()
-                .minimumScaleFactor(0.4)
-                .widgetAccentable()
             Group {
-                if let days = DrinksByDayText.days(result) { Text(verbatim: days).font(.subheadline) }
+                if isLarge { largeNumber } else { Text(drinks).dynamicTypeSize(...Self.largestText) }
+            }
+            .fontDesign(.rounded)
+            .monospacedDigit()
+            // Of the little that is missing, the number gives way, because it is the largest.
+            .minimumScaleFactor(0.4)
+            .widgetAccentable()
+            // Instead of a spacer, which would share the free height with the number.
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .padding(.top, isLarge ? 0 : 4)
+            Group {
+                if !isLarge, let days = DrinksByDayText.days(result) { Text(verbatim: days).font(.subheadline) }
                 Text(verbatim: text.period).font(.caption)
             }
+            .dynamicTypeSize(...Self.largestText)
             .layoutPriority(1)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.5)
-        // Five lines of a larger size do not fit: some would shrink below the default size. Of the little that is
-        // missing at this size, the number gives way, because it is the largest.
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
@@ -83,5 +97,33 @@ private struct CountView: View {
             drinks[number].font = .largeTitle.bold()
         }
         return drinks
+    }
+
+    /// The largest size that fits, from the one of the user downwards: a scale factor alone shrinks a number that
+    /// is a little too high more than it has to. The word goes when there is no room for it beside a number that
+    /// is clearly larger than at the default size. No `ForEach`: two with the same ids crash in `ViewThatFits`.
+    private var largeNumber: some View {
+        ViewThatFits {
+            numberAndWord(upTo: 54)
+            numberAndWord(upTo: 50)
+            numberAndWord(upTo: 46)
+            numberAndWord(upTo: 43)
+            number(upTo: 58)
+            number(upTo: 54)
+            number(upTo: 50)
+            number(upTo: 46)
+            number(upTo: 43)
+        }
+    }
+
+    private func numberAndWord(upTo size: Double) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            number(upTo: size)
+            Text(verbatim: DrinksByDayText.word(result)).font(.headline).dynamicTypeSize(...Self.largestText)
+        }
+    }
+
+    private func number(upTo size: Double) -> some View {
+        Text(verbatim: DrinksByDayText.number(result)).font(.system(size: min(size, numberSize), weight: .bold))
     }
 }

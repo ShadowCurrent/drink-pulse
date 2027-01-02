@@ -14,6 +14,7 @@ private extension DrinksByDayEntry {
             count(18, 12, beer),
             count(1234, 208, longest),
             count(1, 1, .standard),
+            count(123, 60, longest),
             count(0, 0, beer),
             DrinksByDayEntry(date: .now, choice: beer, content: .openApp),
             DrinksByDayEntry(date: .now, choice: beer, content: .placeholder),

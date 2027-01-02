@@ -42,6 +42,12 @@ struct DrinksByDayTextTests {
         #expect(DrinksByDayText.drinks(result(drinks, 1)).contains(DrinksByDayText.number(result(drinks, 1))))
     }
 
+    /// Large text shows the word smaller than the number, or only the number.
+    @Test(arguments: [(0, "drinks"), (1, "drink"), (18, "drinks"), (1234, "drinks")])
+    func theWord_isTheTextWithoutTheNumber(drinks: Int, word: String) {
+        #expect(DrinksByDayText.word(result(drinks, 1)) == word)
+    }
+
     @Test func zero_isANumber_withoutDays() {
         #expect(DrinksByDayText.drinks(result(0, 0)) == "0 drinks")
         #expect(DrinksByDayText.days(result(0, 0)) == nil)
