@@ -416,3 +416,8 @@ Step 2 says to copy the group container with Xcode or `devicectl`. **`devicectl`
 until it is removed, the copy on the Mac, and a build that copies `Store` into the app container. For the same reason the new store could not be compared row by row from outside; the comparison of the app and A2 stand for it.
 
 Open: A1 (look at the Developer section), A2 to A7, B1 to B5.
+
+## 2027-01-02, 14:45 — iPhone: A1 passed
+
+Screenshots of the owner: place App Group, origin moved, confirmed, comparison `equal`, both stores all drinks, 0 templates, 1 profile, marker `SchemaV7`, three times `CompleteUntilFirstUserAuthentication`, no wrong class at launch, lock wait 3 ms.
+The Developer section counts 38 drinks on 22 days for the last 90 days. A separate count with SQL and Python on the copy of the Mac, without code of the app, gives the same. There was no 0 % drink in that period, so this does not test that rule.
