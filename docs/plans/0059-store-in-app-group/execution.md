@@ -255,3 +255,40 @@ Xcode documentation, 2027-01-02: `beginBackgroundTask(withName:expirationHandler
 1. **`DrinksByDayReader.read` stays synchronous, as in the plan,** because `performExpiringActivity` runs a synchronous block and ends when that block returns. `StoreLock` therefore needs a wait that does not suspend.
 2. **Periods are whole days in the calendar of the iPhone and end as in Your Drinks.** Last 30 Days is today and the 29 days before it; This Month and This Year start on their first day.
 3. **What counts as a drink, a type and a weekend comes from the existing types,** not from a second copy of the rules. The calculation module does not change.
+
+## 2027-01-02 — Task 7: the reader for the widget
+
+### Done
+- `DrinksByDayReader` with `DrinksByDayChoice`, `DrinksByDayResult` and `DrinksByDayTally` in `Domain/Widget/`, and a blocking wait in `StoreLock`. Commits `1b6c139e` to `25a80e40`. No change to the calculation module or the schema; the schema digest is the same.
+- 19 files more in the exception set of the extension, none of them from `Features/`.
+- Any doubt ends as "open the app" with a reason, never as a number.
+
+### Decisions
+- **A save of the app during a read.** The shared lock does not stop ordinary saves, and a save between two batches would skip or double a drink. `StoreChangeCheck` compares SQLite's `PRAGMA data_version` before and after the read. After a change the reader starts again once with a new container, then it gives up (`storeChanged`).
+  Rejected: SwiftData history (its behaviour with `allowsSave: false` is not clear) and file dates (they can lag behind the `-wal`).
+- **`read` cannot be called from async code** (`noasync`), because it blocks its thread.
+- The reader looks for the end of the activity and for the time limit before it opens the store, before each batch and before it returns the number.
+
+### The Mac ran out of memory
+A test of this task caused it. In a run with an unfinished reader, three threads read without a pause and kept every outcome; the test process reached 27 GB. The tests now count outcomes, pause, and have limits for reads and time; the highest sampled value is 90 MB. The runs that were cut off do not count.
+
+### Review
+Approved, no Critical or Important finding; five small ones fixed and checked again. The reviewer also ran the reader in the simulator: no file of the store was open after it returned, also after a cancelled read and with a damaged file.
+One small one is left for Task 8: a limit of 200 ms in two tests is too short for a busy Mac.
+
+### Verification
+- iPhone 18 Pro simulator: 27 classes, 286 cases, 0 failed; after the fixes 70 cases in the classes around the reader, and the parallel class 5 of 5 times. No compiler warnings in Debug with the tests and in Release; the Release build was not repeated after the fixes. New files at 100 %.
+- 12 deliberate errors in the code: 11 were found at once. The second sort key had no visible effect, and a check of the sort order now pins it.
+
+### Known limits
+- A single fetch that hangs is not interrupted by the limit of 10 s.
+- The parallel tests use threads in one process. The real extension, a locked iPhone and the memory limit stay for the checklist.
+
+### Sources
+Xcode documentation, 2027-01-02: `FetchDescriptor`, `ModelConfiguration` (`allowsSave`, `cloudKitDatabase`), "Syncing model data across a person's devices" (`autoreleasepool` ends a container), `ProcessInfo.performExpiringActivity(withReason:using:)`. Not Apple: sqlite.org, "PRAGMA data_version".
+The search shows no availability; all compile for iOS 27.0 without a check.
+
+### Rulings of the main session before Task 8
+1. After `storeChanged` the widget waits a second and reads once more, because the user may be logging at that moment. The last number is not kept in a file: that would be a second copy of health data.
+2. The intent lives only in the extension, so the app gets no entry in Siri or Shortcuts.
+3. The first check by hand runs on a temporary simulator, so that the data on the usual one stays.
