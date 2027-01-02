@@ -426,3 +426,9 @@ The Developer section counts 38 drinks on 22 days for the last 90 days. A separa
 
 "locked, all drinks, save ok, delete ok", three times `CompleteUntilFirstUserAuthentication`, no wrong class at launch, and afterwards 0 templates, so nothing was left behind. The app reads and saves on the locked iPhone (ADR 0025, "To be confirmed", point 2), so far without a widget that reads beside it: B3 repeats the check with one.
 A crash report from about this minute does not count for A5.
+
+## 2027-01-02, afternoon — iPhone: A2 and A3 passed, A6 declined by the owner
+
+- A2 and A3: the owner reports that both are right.
+- **A6 is not done, by the owner's decision.** Whether the store in the App Group is part of an iPhone backup stays unknown. ADR 0025 names it as a condition before the release, so it stays open there.
+- Observation of the owner: after the add button of the Today widget opened the app and the owner went back to the Home Screen, the widget showed its loading state without numbers for up to a second. Under investigation.
