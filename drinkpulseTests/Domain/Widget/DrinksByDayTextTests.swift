@@ -42,10 +42,17 @@ struct DrinksByDayTextTests {
         #expect(DrinksByDayText.drinks(result(drinks, 1)).contains(DrinksByDayText.number(result(drinks, 1))))
     }
 
-    /// Large text shows the word smaller than the number, or only the number.
-    @Test(arguments: [(0, "drinks"), (1, "drink"), (18, "drinks"), (1234, "drinks")])
+    /// Large text shows the word smaller than the number, beside it or in the last line.
+    @Test(arguments: [(0, "drinks"), (1, "drink"), (18, "drinks"), (123, "drinks"), (1234, "drinks")])
     func theWord_isTheTextWithoutTheNumber(drinks: Int, word: String) {
         #expect(DrinksByDayText.word(result(drinks, 1)) == word)
+    }
+
+    @Test func theWordInTheLastLine_comesBeforeThePeriod() {
+        #expect(DrinksByDayText(Self.beer).wordAndPeriod(result(123, 60)) == "drinks · Last 90 Days")
+        let thisYear = DrinksByDayText(DrinksByDayChoice(type: nil, days: .everyDay, period: .thisYear))
+        #expect(thisYear.wordAndPeriod(result(1234, 208)) == "drinks · This Year")
+        #expect(thisYear.wordAndPeriod(result(1, 1)) == "drink · This Year")
     }
 
     @Test func zero_isANumber_withoutDays() {

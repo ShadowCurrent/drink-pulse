@@ -38,6 +38,11 @@ nonisolated struct DrinksByDayText: Equatable, Sendable {
         drinks(result).replacing(number(result), with: "").trimmingCharacters(in: .whitespaces)
     }
 
+    /// "drinks · Last 90 Days", for a number that leaves no room for the word beside it.
+    func wordAndPeriod(_ result: DrinksByDayResult) -> String {
+        String(format: String(localized: "widget.drinksByDay.choice"), Self.word(result), period)
+    }
+
     /// "on 12 days", nil without a drink.
     static func days(_ result: DrinksByDayResult) -> String? {
         result.days > 0 ? String(localized: "widget.drinksByDay.onDays \(result.days)") : nil

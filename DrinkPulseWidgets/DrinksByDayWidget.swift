@@ -54,6 +54,9 @@ private struct CountView: View {
     let result: DrinksByDayResult
 
     private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
+    /// A large number of three digits leaves no room for the word beside it, and a line of its own would cost the
+    /// number its size. Without the word, it could be grams.
+    private var wordIsInLastLine: Bool { isLarge && result.drinks >= 100 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -79,7 +82,7 @@ private struct CountView: View {
             .padding(.top, isLarge ? 0 : 4)
             Group {
                 if !isLarge, let days = DrinksByDayText.days(result) { Text(verbatim: days).font(.subheadline) }
-                Text(verbatim: text.period).font(.caption)
+                Text(verbatim: wordIsInLastLine ? text.wordAndPeriod(result) : text.period).font(.caption)
             }
             .dynamicTypeSize(...Self.largestText)
             .layoutPriority(1)
@@ -100,19 +103,23 @@ private struct CountView: View {
     }
 
     /// The largest size that fits, from the one of the user downwards: a scale factor alone shrinks a number that
-    /// is a little too high more than it has to. The word goes when there is no room for it beside a number that
-    /// is clearly larger than at the default size. No `ForEach`: two with the same ids crash in `ViewThatFits`.
-    private var largeNumber: some View {
-        ViewThatFits {
-            numberAndWord(upTo: 54)
-            numberAndWord(upTo: 50)
-            numberAndWord(upTo: 46)
-            numberAndWord(upTo: 43)
-            number(upTo: 58)
-            number(upTo: 54)
-            number(upTo: 50)
-            number(upTo: 46)
-            number(upTo: 43)
+    /// is a little too high more than it has to. No `ForEach`: two with the same ids crash in `ViewThatFits`.
+    @ViewBuilder private var largeNumber: some View {
+        if wordIsInLastLine {
+            ViewThatFits {
+                number(upTo: 58)
+                number(upTo: 54)
+                number(upTo: 50)
+                number(upTo: 46)
+                number(upTo: 43)
+            }
+        } else {
+            ViewThatFits {
+                numberAndWord(upTo: 54)
+                numberAndWord(upTo: 50)
+                numberAndWord(upTo: 46)
+                numberAndWord(upTo: 43)
+            }
         }
     }
 
