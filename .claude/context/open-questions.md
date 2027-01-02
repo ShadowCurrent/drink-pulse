@@ -8,7 +8,7 @@ _Move items here when they arise; remove them when resolved (note the resolution
 
 The move and the first configurable widget are built (ADR 0025, `docs/architecture.md`). The questions about the lock, the marker and the end of the old store are settled there.
 
-**Only an iPhone can answer** (A and B: the checklist in `docs/plans/0059-store-in-app-group/plan.md`):
+**Only an iPhone can answer** (A and B: the checklist in `docs/plans/0059-store-in-app-group/plan.md`, with the changes in the last entry of `execution.md` beside it):
 1. Do all store files keep their protection class while the widget reads, and can the app read on a locked iPhone (A4, B3)? The Simulator reports no class.
    The same check now also saves on a locked iPhone: "Check on Locked iPhone" inserts a template through the context of the app, saves, deletes it and saves again. ADR 0025 requires a working save before the release, so A4 and B3 pass only
    with "save ok, delete ok" (the checklist in `plan.md` is frozen and names only the read). "Wrong class at launch" in the same part of Settings says whether the launch had to repair a class.

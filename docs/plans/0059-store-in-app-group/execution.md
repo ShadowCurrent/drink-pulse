@@ -346,3 +346,53 @@ Three Important findings, all in the docs, fixed and checked again: a wrong stat
 
 ### Sources
 developer.apple.com, 2027-01-02: `NSPrivacyAccessedAPIType`, `NSPrivacyAccessedAPITypeReasons`, "Describing use of required reason API", "Adding a privacy manifest to your app or third-party SDK".
+
+## 2027-01-02 — Review of the whole branch, its fixes, and the checklist to use
+
+### Result
+A fresh reviewer read the whole branch (`17744e06` to `de4467b6`). No Critical finding, and no realistic way to lose, hide or double a drink beyond the accepted limits. Four Important ones:
+
+| # | Finding | Result |
+|---|---|---|
+| 1 | Setting the protection class on the open store could cancel SQLite's locks | **Wrong for iOS 27.3.** The warning of sqlite.org is about POSIX locks. Apple's library uses open file description locks (`F_OFD_SETLK`), which a close of another descriptor does not cancel. Measured on the Mac and in the simulator, read in the libraries of iOS 27.3 and 27.3.1, and confirmed by the reviewer. Not measured on an iPhone; 27.0 to 27.2 not examined |
+| 2 | "Check on Locked iPhone" repaired the class before it was read | Fixed (`4ed2329f`): the check only measures. A launch logs a wrong class before its repair, and the Developer section shows it |
+| 3 | Nothing tested a save on a locked iPhone | Fixed: on a locked iPhone the check saves one template, "Locked Check (delete me)", and deletes it again. Debug only, no drink is touched |
+| 4 | A5 proves nothing when the app was started from Xcode | In the checklist below |
+
+The fixes were reviewed again, without an open finding.
+
+### Rulings of the main session
+1. **The order of the protection class stays.** Setting it after the open also covers files that the open has made. To do before the App Store release: check iOS 27.0 to 27.2, or also set the class before the open.
+2. **The save check uses the real store,** because only that answers the question of ADR 0025 for the app itself.
+3. **Before the release, not now:** the alerts for import and export on rows, the text of the diagnostics before Share, a restore of an iPhone backup on a second iPhone.
+
+### Checklist for the iPhone: changes to the one in `plan.md`
+`plan.md` is frozen. Its table and its "Emergency order" stay valid; where they differ, this list wins.
+
+**Before the installation**
+1. Export a backup in the app and save it outside the iPhone. Write down the number of drinks, the newest and the oldest one, and the profile.
+2. Also copy the app container to the Mac, with Xcode or `devicectl`. It is an exact copy and still helps after day 3. Delete it when all checks are done: it holds the whole history.
+3. Install, stop the Xcode session, and **start the app from the Home Screen, for every check.** With the debugger of Xcode iOS does not suspend the app, and A5 would prove nothing. Read the log in Console.
+
+**Changed checks**
+
+| # | Change |
+|---|---|
+| A1 | The comparison must say `equal`. Look at it before you log a new drink. If a blocking screen appears: change nothing, do not delete the app, share the diagnostics |
+| A4 | Tap "Check on Locked iPhone", lock within a few seconds, wait a minute, unlock. Passed only with "locked", a number of drinks, "save ok, delete ok" and three times `CompleteUntilFirstUserAuthentication`. "Wrong class at launch" names none of `default.store`, `-wal`, `-shm`. "not locked" or "save not tried": repeat. Then look for a leftover template in Settings > Drink List. Note the time: a crash report from that minute does not count for A5 |
+| A5 | Also save right before locking the iPhone, not only before leaving the app |
+| A7 (new) | After day 3 and two later launches: the old store is gone, Today offers no recovered copy, the number of drinks is right |
+| Before B1 | Make a new export. The old store lacks everything since the move |
+| B3 | Let the widget read once after the app was ended, then repeat A4 |
+| B4 | Use This Year. The simulator already showed 18 to 21 MB with few drinks, so a little over 20 MB is a reason to look, not a fault |
+| B5 | "Open DrinkPulse to update" for up to 15 minutes after the first unlock is no fault |
+
+Do not try Delete Data on this iPhone.
+
+### Verification of the fixes
+iPhone 18 Pro simulator: 24 unit classes, 667 runs, `StoreMoveUITests` 5 of 5, `DeveloperMenuUITests` 2 of 2, 0 failed. No compiler warnings in Debug with the tests and in Release; the Release build contains nothing of the check.
+
+### Sources
+sqlite.org, "How To Corrupt An SQLite Database File", 2.2; fcntl(2) and getattrlist(2); `sys/fcntl.h` of the iOS 27.3 SDK; swift-foundation (`FileManager+Utilities.swift`, `FileManager+Files.swift`); Xcode documentation: `ModelContext.rollback()`, "Encrypting Your App's Files".
+
+**Full suite:** recommended, because shared persistence code, the launch and the widget changed. The owner postponed it to the end of the plan; it waits for the choice now.
