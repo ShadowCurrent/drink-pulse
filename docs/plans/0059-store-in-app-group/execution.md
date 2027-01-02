@@ -403,3 +403,16 @@ sqlite.org, "How To Corrupt An SQLite Database File", 2.2; fcntl(2) and getattrl
 2. **The installation on the iPhone comes next.** The owner has a current backup.
 3. **The app will show the text of the diagnostics before Share or Email,** before the App Store release. It is not part of the build for this installation, so that the reviewed code is what gets installed.
 4. The rule about the lock in `AGENTS.md` now says "in the App Group".
+
+## 2027-01-02, 14:31 — Installed on the iPhone of the owner (iOS 27.3.1)
+
+- Debug build of `752aed14`, at the owner's request. Before it the app container was copied to the Mac, outside the repo: all drinks, 1 profile, no template, `integrity_check` ok, no journal and no failure marker. The build before had no App Group, so plan 0058 was not on this iPhone.
+- **First launch:** moved 3 files in 33 ms, place App Group, receipt `moved`, comparison `equal` (drinks, templates, profile), container open after 130 ms. No error and no wrong protection class in the log.
+- After the move the old main file and `-wal` are byte-identical to the copy made before the installation.
+- The app was started with `devicectl` to read the log. For A5 it has to be started again from the Home Screen.
+
+### The emergency order in `plan.md` has a gap
+Step 2 says to copy the group container with Xcode or `devicectl`. **`devicectl` cannot do that:** it lists and copies only `Library` of an App Group ("outside the directories the container access policy allows"), and the store is in `Store/`. Not tried: Xcode itself. The ways that remain are an export in the app, the old store in the app container
+until it is removed, the copy on the Mac, and a build that copies `Store` into the app container. For the same reason the new store could not be compared row by row from outside; the comparison of the app and A2 stand for it.
+
+Open: A1 (look at the Developer section), A2 to A7, B1 to B5.

@@ -4,13 +4,13 @@ _Update this file at the end of every session._
 
 ## Plan 0059: code finished, waiting for the owner (2027-01-02)
 
-The store moves into the App Group by itself, and the configurable widget Drinks by Day counts in it. Everything is on the local branch `plan-0059-store-in-app-group`, not pushed and not on the iPhone.
+The store moves into the App Group by itself, and the configurable widget Drinks by Day counts in it. Everything is on the local branch `plan-0059-store-in-app-group`, not pushed. Installed on the owner's iPhone on 2027-01-02, 14:31: moved, comparison `equal`, all drinks. The checks A1 to B5 are running.
 Structure in `docs/architecture.md` ("Store in the App Group", "Home Screen widgets"), decision in ADR 0025, log and known limits in `docs/plans/0059-store-in-app-group/execution.md`.
 
 **Next, for the owner, in this order:**
 1. Decide about the full suite. The owner said "not for now" on 2027-01-02; it stays recommended, because shared persistence code changed.
 2. Check the numbers of the widget by hand. The rules are in `docs/domain.md` ("Drinks by Day widget").
-3. One installation on the iPhone, with the checklist in `plan.md` and its changes in `execution.md` ("Review of the whole branch"), which win. Start the app from the Home Screen, not from Xcode. Export a new backup right before it. Add the new widget only after check A5. Never install an older build as a repair.
+3. Go on with the checks on the iPhone, with the checklist in `plan.md` and its changes in `execution.md` ("Review of the whole branch"), which win. Start the app from the Home Screen, not from Xcode.  Add the new widget only after check A5. Never install an older build as a repair.
    A4 and B3 also have to show "save ok, delete ok", because ADR 0025 requires saving on a locked iPhone; the frozen checklist names only the read (`open-questions.md`).
 
 After the checks: `retrospective.md`, the plan becomes completed, then the merge. If a check fails that cannot be fixed, the owner decides about the retreat in ADR 0025. Push and installation each need the owner's approval.
